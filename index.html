@@ -2,286 +2,531 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vixi — Viajes Urbanos y Ruta</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#101242" />
+  <title>VIXI · Viajes Compartidos</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23101242'/%3E%3Cpath d='M256 76c-96 0-174 75-174 168 0 112 174 202 174 202s174-90 174-202c0-93-78-168-174-168z' fill='%2346A0D8'/%3E%3Cpath d='M186 196l22-46h96l22 46h14c14 0 26 12 26 26v40c0 12-8 22-19 25v19c0 11-9 20-20 20h-12c-11 0-20-9-20-20v-18h-78v18c0 11-9 20-20 20h-12c-11 0-20-9-20-20v-19c-11-3-19-13-19-25v-40c0-14 12-26 26-26h14z' fill='%23101242'/%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0b0f17;
-      --card: #131a26;
-      --accent: #00d084;
-      --accent-dark: #009e63;
-      --text: #f3f6fa;
-      --muted: #94a3b8;
-      --border: #243044;
+      --navy: #101242;
+      --navy-card: #181B54;
+      --navy-input: #22266B;
+      --sky: #46A0D8;
+      --sky-light: #E8F4FC;
+      --white: #FFFFFF;
+      --gray-border: #E5E7EB;
+      --bg-page: #F4F6FA;
+      --text-main: #101242;
+      --text-muted: #64748B;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .app { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
-    h1, h2, h3 { margin: 0 0 10px 0; }
-    p { margin: 0 0 10px 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
-    label { display: block; font-size: 13px; color: var(--muted); margin-top: 10px; margin-bottom: 4px; }
-    input, select, button {
-      width: 100%; padding: 11px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: #0d131d; color: var(--text); font-size: 14px;
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg-page); color: var(--text-main); padding-bottom: 84px; }
+
+    /* HEADER ADVISORS NAVY */
+    .top-header {
+      background: var(--navy);
+      color: var(--white);
+      padding: 18px 16px 26px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
     }
-    button {
-      background: var(--accent); color: #06110c; font-weight: 700;
-      border: none; margin-top: 14px; cursor: pointer;
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
     }
-    button:hover { background: var(--accent-dark); color: #fff; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .check { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--muted); }
-    .check input { width: auto; margin-top: 2px; }
-    .resumen { background: #0d131d; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 14px; }
-    .viaje-item { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; font-size: 13px; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(0,208,132,0.15); color: var(--accent); font-size: 12px; font-weight: 600; }
-    .msg { font-size: 13px; margin-top: 8px; color: var(--accent); }
+    .brand-left { display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-size: 24px; font-weight: 800; letter-spacing: 0.5px; color: var(--white); }
+    .brand-sub { font-size: 12px; color: #CBD5E1; margin-top: -2px; }
+    .badge-promo {
+      background: rgba(70, 160, 216, 0.18);
+      border: 1px solid var(--sky);
+      color: var(--white);
+      padding: 7px 11px;
+      border-radius: 14px;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: right;
+      line-height: 1.25;
+    }
+    .badge-promo span { color: var(--sky); font-weight: 700; display: block; }
+
+    /* TABS MODALIDAD */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #CBD5E1;
+      padding: 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .mode-btn.active {
+      background: var(--sky);
+      color: var(--navy);
+    }
+
+    /* CAJA BUSCADOR */
+    .search-box {
+      background: var(--navy-card);
+      border: 1px solid rgba(70, 160, 216, 0.25);
+      border-radius: 20px;
+      padding: 16px;
+    }
+    .field-group { margin-bottom: 11px; }
+    .field-label { display: block; font-size: 12px; color: #CBD5E1; margin-bottom: 5px; font-weight: 600; }
+    .field-input {
+      width: 100%;
+      background: var(--navy-input);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--white);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    .field-input::placeholder { color: #94A3B8; }
+
+    .chips-row { display: flex; gap: 8px; margin: 12px 0 14px; }
+    .chip {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: transparent;
+      color: var(--white);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--sky);
+      border-color: var(--sky);
+      color: var(--navy);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--sky);
+      color: var(--navy);
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* CONTENIDO SECCIONES */
+    .container { padding: 18px 16px; }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .section-title { font-size: 18px; font-weight: 800; color: var(--navy); }
+
+    .trip-card {
+      background: var(--white);
+      border: 1px solid var(--gray-border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(16, 18, 66, 0.04);
+    }
+    .trip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .badge-tag {
+      background: var(--sky-light);
+      color: var(--navy);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .price-pill {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .route-line { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 14px; font-weight: 600; }
+    .dot-solid { width: 10px; height: 10px; border-radius: 50%; background: var(--sky); flex-shrink: 0; }
+    .dot-ring { width: 10px; height: 10px; border-radius: 50%; border: 2.5px solid var(--navy); flex-shrink: 0; }
+    .trip-meta {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #F1F5F9;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* FORMULARIOS BLANCOS PARA PEDIR / PUBLICAR / PERFIL */
+    .white-card {
+      background: var(--white);
+      border: 1px solid var(--gray-border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .white-card label { display: block; font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 5px; }
+    .white-card input, .white-card select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      color: var(--navy);
+      background: #F8FAFC;
+    }
+    .fare-summary {
+      background: var(--sky-light);
+      border: 1px solid var(--sky);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .fare-summary strong { color: var(--navy); }
+
+    /* BARRA INFERIOR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--white);
+      border-top: 1px solid var(--gray-border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px 10px;
+      z-index: 50;
+    }
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .nav-item.active { color: var(--navy); font-weight: 800; }
+    .nav-icon-wrap {
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .nav-item.active .nav-icon-wrap {
+      background: var(--navy);
+      color: var(--sky);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+    .status-msg { font-size: 13px; font-weight: 700; color: var(--sky); margin-top: 8px; text-align: center; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="card">
-      <span class="badge">VIXI PWA</span>
-      <h1>Viajes Urbanos y Ruta Compartida</h1>
-      <p>100% de la tarifa del viaje va para el chofer. Cargo fijo de plataforma: <strong>$1.050 ARS</strong>.</p>
-      <p style="font-size:12px;"><strong>Aviso y reglamento:</strong> Vixi conecta usuarios de forma directa y autónoma. Cada usuario declara la veracidad de su identidad y documentación y acepta el reglamento interno de uso y convivencia.</p>
+
+  <!-- ENCABEZADO AZUL MARINO + LOGO VIXI CON COLORES ADVISORS -->
+  <header class="top-header">
+    <div class="brand-row">
+      <div class="brand-left">
+        <!-- LOGO PIN + AUTO (MISMA FORMA, COLORES ADVISORS) -->
+        <svg width="42" height="42" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="512" height="512" rx="115" fill="#181B54" stroke="#46A0D8" stroke-width="18"/>
+          <path d="M256 76C160 76 82 151 82 244C82 356 256 446 256 446C256 446 430 356 430 244C430 151 352 76 256 76Z" fill="#46A0D8"/>
+          <path d="M186 196L208 150H304L326 196H340C354 196 366 208 366 222V262C366 274 358 284 347 287V306C347 317 338 326 327 326H315C304 326 295 317 295 306V288H217V306C217 317 208 326 197 326H185C174 326 165 317 165 306V287C154 284 146 274 146 262V222C146 208 158 196 172 196H186Z" fill="#101242"/>
+        </svg>
+        <div>
+          <div class="brand-title">VIXI</div>
+          <div class="brand-sub">Viajes compartidos · 100% chofer</div>
+        </div>
+      </div>
+      <div class="badge-promo">
+        Cargo fijo plataforma
+        <span>$1.050 ARS</span>
+      </div>
     </div>
 
-    <div class="card">
-      <h2>1. Perfil y Validación Documental</h2>
-      <label>Nombre completo</label>
-      <input id="nombre" placeholder="Ej. Juan Pérez" />
-
-      <label>Teléfono</label>
-      <input id="telefono" placeholder="Ej. 3815000000" />
-
-      <div class="row">
-        <div>
-          <label>Rol</label>
-          <select id="rol" onchange="toggleChofer()">
-            <option value="pasajero">Pasajero</option>
-            <option value="chofer">Chofer</option>
-          </select>
-        </div>
-        <div>
-          <label>Vehículo</label>
-          <select id="tipo_vehiculo">
-            <option value="auto">Auto</option>
-            <option value="moto">Moto</option>
-          </select>
-        </div>
-      </div>
-
-      <label>Enlace / referencia foto DNI (obligatorio)</label>
-      <input id="dni_url" placeholder="Link o código de respaldo de DNI" />
-
-      <div id="chofer_docs" style="display:none;">
-        <label>Licencia de conducir</label>
-        <input id="licencia_url" placeholder="Link o código de licencia" />
-
-        <label>Cédula del vehículo</label>
-        <input id="cedula_url" placeholder="Link o código de cédula" />
-
-        <label>Seguro vigente</label>
-        <input id="seguro_url" placeholder="Link o código de póliza/seguro" />
-
-        <div class="row">
-          <div>
-            <label>Patente</label>
-            <input id="patente" placeholder="AB123CD" />
-          </div>
-          <div>
-            <label>Modelo</label>
-            <input id="modelo_vehiculo" placeholder="Ej. Cronos / Wave" />
-          </div>
-        </div>
-      </div>
-
-      <label class="check">
-        <input type="checkbox" id="acepto_terminos" />
-        <span>Acepto los términos, el reglamento de la plataforma y el deslinde de responsabilidad de Vixi.</span>
-      </label>
-
-      <button onclick="guardarPerfil()">Guardar perfil</button>
-      <div id="perfil_msg" class="msg"></div>
+    <div class="mode-switch">
+      <button class="mode-btn active" id="btnModeRuta" onclick="setMode('ruta')">🛣️ Larga distancia</button>
+      <button class="mode-btn" id="btnModeUrbano" onclick="setMode('urbano')">🏙️ Urbano</button>
     </div>
 
-    <div class="card">
-      <h2>2. Solicitar Viaje</h2>
-      <div class="row">
-        <div>
-          <label>Modalidad</label>
-          <select id="modalidad" onchange="calcularTarifa()">
-            <option value="urbano">Urbano</option>
-            <option value="ruta">Ruta / Compartido</option>
-          </select>
-        </div>
-        <div>
-          <label>Distancia estimada (km)</label>
-          <input id="distancia_km" type="number" step="0.1" min="0.5" value="5" oninput="calcularTarifa()" />
-        </div>
+    <div class="search-box">
+      <div class="field-group">
+        <label class="field-label">Origen</label>
+        <input class="field-input" id="searchOrigen" placeholder="Ciudad o dirección de salida" />
       </div>
+      <div class="field-group">
+        <label class="field-label">Destino</label>
+        <input class="field-input" id="searchDestino" placeholder="Ciudad o dirección de llegada" />
+      </div>
+      <div class="chips-row">
+        <button class="chip active" onclick="selectFilter(this, 'todos')">Todos</button>
+        <button class="chip" onclick="selectFilter(this, 'Auto')">🚗 Auto</button>
+        <button class="chip" onclick="selectFilter(this, 'Moto')">🏍️ Moto</button>
+      </div>
+      <button class="btn-primary" onclick="cargarViajes()">Buscar viajes</button>
+    </div>
+  </header>
+
+  <!-- VISTA 1: BUSCAR / PRÓXIMOS A SALIR -->
+  <main class="container view active" id="view-buscar">
+    <div class="section-header">
+      <h2 class="section-title">Próximos a salir</h2>
+      <span style="font-size:12px; color:#46A0D8; font-weight:700;" onclick="cargarViajes()">Actualizar</span>
+    </div>
+    <div id="listaViajes">
+      <div class="trip-card">Cargando viajes desde Supabase...</div>
+    </div>
+  </main>
+
+  <!-- VISTA 2: PEDIR / PUBLICAR VIAJE -->
+  <main class="container view" id="view-pedir">
+    <div class="section-header">
+      <h2 class="section-title">Solicitar o Publicar Viaje</h2>
+    </div>
+    <div class="white-card">
+      <label>Modalidad</label>
+      <select id="tripModalidad" onchange="calcularTarifa()">
+        <option value="urbano">Urbano ($2.000 base + $650/km)</option>
+        <option value="ruta">Larga distancia / Ruta (+20% base)</option>
+      </select>
+
+      <label>Distancia estimada (km)</label>
+      <input type="number" id="tripKm" value="10" min="1" oninput="calcularTarifa()" />
 
       <label>Origen</label>
-      <input id="origen_texto" placeholder="Ej. Plaza Independencia, Tucumán" />
+      <input type="text" id="tripOrigen" placeholder="Ej. Brígido Terán 299" />
 
       <label>Destino</label>
-      <input id="destino_texto" placeholder="Ej. Yerba Buena / Ruta 306" />
+      <input type="text" id="tripDestino" placeholder="Ej. San Fernando del Valle de Catamarca" />
 
-      <div class="resumen" id="resumen_tarifa"></div>
+      <div class="fare-summary" id="resumenTarifa">
+        Chofer recibe (100% viaje): <strong>$8.500</strong><br/>
+        Cargo plataforma VIXI: <strong>$1.050</strong><br/>
+        Total pasajero: <strong>$9.550</strong>
+      </div>
 
-      <button onclick="crearViaje()">Publicar viaje</button>
-      <div id="viaje_msg" class="msg"></div>
+      <button class="btn-primary" onclick="publicarViaje()">Publicar viaje ahora</button>
+      <div class="status-msg" id="msgViaje"></div>
     </div>
+  </main>
 
-    <div class="card">
-      <h2>3. Viajes activos</h2>
-      <button onclick="cargarViajes()" style="margin-top:0; margin-bottom:8px;">Actualizar lista</button>
-      <div id="lista_viajes">Cargando...</div>
+  <!-- VISTA 3: PERFIL Y VALIDACIÓN DOCUMENTAL -->
+  <main class="container view" id="view-perfil">
+    <div class="section-header">
+      <h2 class="section-title">Perfil y Validación DNI</h2>
     </div>
-  </div>
+    <div class="white-card">
+      <label>Nombre completo</label>
+      <input type="text" id="perfNombre" placeholder="Ej. Juan Pérez" />
+
+      <label>Teléfono</label>
+      <input type="tel" id="perfTelefono" placeholder="Ej. 3815000000" />
+
+      <label>Rol en VIXI</label>
+      <select id="perfRol">
+        <option value="pasajero">Pasajero</option>
+        <option value="chofer">Chofer</option>
+      </select>
+
+      <label>Vehículo</label>
+      <select id="perfVehiculo">
+        <option value="Auto">Auto</option>
+        <option value="Moto">Moto</option>
+      </select>
+
+      <label>Enlace o código de respaldo DNI (obligatorio)</label>
+      <input type="text" id="perfDni" placeholder="Link o código de verificación DNI" />
+
+      <label style="display:flex; align-items:center; gap:8px; font-weight:500; margin-bottom:14px;">
+        <input type="checkbox" id="perfTerminos" style="width:auto; margin:0;" />
+        Acepto los términos, el reglamento interno y el deslinde de responsabilidad de Vixi.
+      </label>
+
+      <button class="btn-primary" onclick="guardarPerfil()">Guardar perfil</button>
+      <div class="status-msg" id="msgPerfil"></div>
+    </div>
+  </main>
+
+  <!-- BARRA DE NAVEGACIÓN INFERIOR -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('buscar', this)">
+      <span class="nav-icon-wrap">🔍</span>
+      <span>Buscar</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('pedir', this)">
+      <span class="nav-icon-wrap">🚘</span>
+      <span>Publicar</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('pedir', this)">
+      <span class="nav-icon-wrap">✋</span>
+      <span>Pedir</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('buscar', this)">
+      <span class="nav-icon-wrap">🎫</span>
+      <span>Mis viajes</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('perfil', this)">
+      <span class="nav-icon-wrap">👤</span>
+      <span>Perfil</span>
+    </button>
+  </nav>
 
   <script>
-    const SUPABASE_URL = "https://tfgpbrqmvhfasjqufkwc.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
-    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    // PEGÁ ACÁ TU URL Y ANON KEY DE SUPABASE
+    const SUPABASE_URL = "TU_SUPABASE_URL";
+    const SUPABASE_ANON_KEY = "TU_SUPABASE_ANON_KEY";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    let perfilActualId = null;
-    let tarifas = { bajada_bandera: 2000, precio_km: 650, comision_plataforma: 1050 };
+    let modoActual = "ruta";
+    let filtroVehiculo = "todos";
 
-    function toggleChofer() {
-      const esChofer = document.getElementById("rol").value === "chofer";
-      document.getElementById("chofer_docs").style.display = esChofer ? "block" : "none";
+    function switchTab(tab, el) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + tab).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      if (el) el.classList.add("active");
+    }
+
+    function setMode(mode) {
+      modoActual = mode;
+      document.getElementById("btnModeRuta").classList.toggle("active", mode === "ruta");
+      document.getElementById("btnModeUrbano").classList.toggle("active", mode === "urbano");
+      document.getElementById("tripModalidad").value = mode;
+      calcularTarifa();
+      cargarViajes();
+    }
+
+    function selectFilter(btn, tipo) {
+      filtroVehiculo = tipo;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      cargarViajes();
     }
 
     function calcularTarifa() {
-      const modalidad = document.getElementById("modalidad").value;
-      const km = parseFloat(document.getElementById("distancia_km").value) || 0;
-      const base = modalidad === "urbano" ? Number(tarifas.bajada_bandera) : Number(tarifas.bajada_bandera) * 1.2;
-      const montoChofer = Math.round(base + (km * Number(tarifas.precio_km)));
-      const cargoPlataforma = Number(tarifas.comision_plataforma);
-      const totalPasajero = montoChofer + cargoPlataforma;
-
-      document.getElementById("resumen_tarifa").innerHTML = `
-        <div>Chofer recibe (100% viaje): <strong>$${montoChofer.toLocaleString("es-AR")}</strong></div>
-        <div>Cargo plataforma: <strong>$${cargoPlataforma.toLocaleString("es-AR")}</strong></div>
-        <div>Total pasajero: <strong>$${totalPasajero.toLocaleString("es-AR")}</strong></div>
+      const mod = document.getElementById("tripModalidad").value;
+      const km = Math.max(1, Number(document.getElementById("tripKm").value) || 0);
+      const base = mod === "ruta" ? 2000 * 1.2 : 2000;
+      const chofer = Math.round(base + km * 650);
+      const plataforma = 1050;
+      const total = chofer + plataforma;
+      document.getElementById("resumenTarifa").innerHTML = `
+        Chofer recibe (100% viaje): <strong>$${chofer.toLocaleString("es-AR")}</strong><br/>
+        Cargo plataforma VIXI: <strong>$${plataforma.toLocaleString("es-AR")}</strong><br/>
+        Total pasajero: <strong>$${total.toLocaleString("es-AR")}</strong>
       `;
-      return { km, montoChofer, cargoPlataforma, totalPasajero };
-    }
-
-    async function cargarTarifas() {
-      const { data } = await sb.from("config_tarifas").select("*").eq("id", 1).single();
-      if (data) tarifas = data;
-      calcularTarifa();
+      return { mod, km, chofer, plataforma, total };
     }
 
     async function guardarPerfil() {
-      const nombre = document.getElementById("nombre").value.trim();
-      const telefono = document.getElementById("telefono").value.trim();
-      const rol = document.getElementById("rol").value;
-      const tipo_vehiculo = document.getElementById("tipo_vehiculo").value;
-      const dni_url = document.getElementById("dni_url").value.trim();
-      const acepto = document.getElementById("acepto_terminos").checked;
-      const msg = document.getElementById("perfil_msg");
+      const nombre = document.getElementById("perfNombre").value.trim();
+      const telefono = document.getElementById("perfTelefono").value.trim();
+      const rol = document.getElementById("perfRol").value;
+      const vehiculo = document.getElementById("perfVehiculo").value;
+      const dni_url = document.getElementById("perfDni").value.trim();
+      const acepto = document.getElementById("perfTerminos").checked;
+      const msg = document.getElementById("msgPerfil");
 
       if (!nombre || !telefono || !dni_url || !acepto) {
         msg.textContent = "Completá nombre, teléfono, DNI y aceptá los términos.";
         return;
       }
-
-      const payload = {
-        nombre,
-        telefono,
-        rol,
-        tipo_vehiculo,
-        dni_url,
-        licencia_url: document.getElementById("licencia_url").value.trim() || null,
-        cedula_url: document.getElementById("cedula_url").value.trim() || null,
-        seguro_url: document.getElementById("seguro_url").value.trim() || null,
-        patente: document.getElementById("patente").value.trim() || null,
-        modelo_vehiculo: document.getElementById("modelo_vehiculo").value.trim() || null,
-        acepto_terminos: true,
-        fecha_aceptacion: new Date().toISOString(),
-        estado_verificacion: "pendiente"
-      };
-
-      const { data, error } = await sb
-        .from("perfiles")
-        .upsert(payload, { onConflict: "telefono" })
-        .select()
-        .single();
-
-      if (error) {
-        msg.textContent = "Error: " + error.message;
-        return;
-      }
-      perfilActualId = data.id;
-      msg.textContent = "Perfil guardado (" + data.nombre + ").";
+      const { error } = await db.from("perfiles").insert([{ nombre, telefono, rol, vehiculo, dni_url, acepto_terminos: true }]);
+      msg.textContent = error ? "Error: " + error.message : "Perfil guardado correctamente en Supabase.";
     }
 
-    async function crearViaje() {
-      const origen_texto = document.getElementById("origen_texto").value.trim();
-      const destino_texto = document.getElementById("destino_texto").value.trim();
-      const modalidad = document.getElementById("modalidad").value;
-      const vehiculo_solicitado = document.getElementById("tipo_vehiculo").value;
-      const msg = document.getElementById("viaje_msg");
-      const calc = calcularTarifa();
-
-      if (!origen_texto || !destino_texto) {
-        msg.textContent = "Indicá origen y destino.";
+    async function publicarViaje() {
+      const origen = document.getElementById("tripOrigen").value.trim();
+      const destino = document.getElementById("tripDestino").value.trim();
+      const msg = document.getElementById("msgViaje");
+      if (!origen || !destino) {
+        msg.textContent = "Completá origen y destino.";
         return;
       }
-
-      const { error } = await sb.from("viajes").insert({
-        modalidad,
-        vehiculo_solicitado,
-        pasajero_id: perfilActualId,
-        origen_texto,
-        destino_texto,
-        distancia_km: calc.km,
-        monto_chofer: calc.montoChofer,
-        cargo_plataforma: calc.cargoPlataforma,
-        total_pasajero: calc.totalPasajero,
+      const t = calcularTarifa();
+      const { error } = await db.from("viajes").insert([{
+        modalidad: t.mod,
+        distancia_km: t.km,
+        origen,
+        destino,
+        monto_chofer: t.chofer,
+        cargo_plataforma: t.plataforma,
+        total_pasajero: t.total,
         estado: "buscando"
-      });
-
+      }]);
       if (error) {
-        msg.textContent = "Error al publicar: " + error.message;
-        return;
+        msg.textContent = "Error: " + error.message;
+      } else {
+        msg.textContent = "Viaje publicado en Supabase.";
+        cargarViajes();
       }
-      msg.textContent = "Viaje publicado en Supabase.";
-      cargarViajes();
     }
 
     async function cargarViajes() {
-      const cont = document.getElementById("lista_viajes");
-      const { data, error } = await sb
-        .from("viajes")
-        .select("*")
-        .order("creado_en", { ascending: false })
-        .limit(10);
+      const cont = document.getElementById("listaViajes");
+      const qOrigen = document.getElementById("searchOrigen").value.trim().toLowerCase();
+      const qDestino = document.getElementById("searchDestino").value.trim().toLowerCase();
 
+      const { data, error } = await db.from("viajes").select("*").order("id", { ascending: false }).limit(20);
       if (error) {
-        cont.innerHTML = "<p>No se pudieron cargar viajes: " + error.message + "</p>";
+        cont.innerHTML = `<div class="trip-card">Error cargando viajes: ${error.message}</div>`;
         return;
       }
-      if (!data || data.length === 0) {
-        cont.innerHTML = "<p>Todavía no hay viajes cargados.</p>";
+      const filtrados = (data || []).filter(v => {
+        const okOrigen = !qOrigen || (v.origen || "").toLowerCase().includes(qOrigen);
+        const okDestino = !qDestino || (v.destino || "").toLowerCase().includes(qDestino);
+        return okOrigen && okDestino;
+      });
+
+      if (!filtrados.length) {
+        cont.innerHTML = `<div class="trip-card">No hay viajes cargados todavía para esa búsqueda.</div>`;
         return;
       }
-      cont.innerHTML = data.map(v => `
-        <div class="viaje-item">
-          <div><strong>${v.origen_texto}</strong> → <strong>${v.destino_texto}</strong></div>
-          <div>${v.modalidad.toUpperCase()} · ${v.distancia_km} km · Total: <strong>$${Number(v.total_pasajero).toLocaleString("es-AR")}</strong></div>
-          <div style="color:#94a3b8;">Chofer: $${Number(v.monto_chofer).toLocaleString("es-AR")} · Plataforma: $${Number(v.cargo_plataforma).toLocaleString("es-AR")} · Estado: ${v.estado}</div>
+
+      cont.innerHTML = filtrados.map(v => `
+        <div class="trip-card">
+          <div class="trip-top">
+            <span class="badge-tag">${v.modalidad === "ruta" ? "🛣️ Larga distancia" : "🏙️ Urbano"} · ${v.distancia_km} km</span>
+            <span class="price-pill">$${Number(v.total_pasajero).toLocaleString("es-AR")}</span>
+          </div>
+          <div class="route-line"><span class="dot-solid"></span><span>${v.origen}</span></div>
+          <div class="route-line"><span class="dot-ring"></span><span>${v.destino}</span></div>
+          <div class="trip-meta">
+            <span>Chofer 100%: $${Number(v.monto_chofer).toLocaleString("es-AR")}</span>
+            <span>Plataforma: $${Number(v.cargo_plataforma).toLocaleString("es-AR")} · ${v.estado}</span>
+          </div>
         </div>
       `).join("");
     }
 
-    cargarTarifas();
+    calcularTarifa();
     cargarViajes();
   </script>
 </body>
