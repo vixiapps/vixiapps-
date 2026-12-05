@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#101242" />
-  <title>VIXI · Viajes Compartidos</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23101242'/%3E%3Cpath d='M256 76c-96 0-174 75-174 168 0 112 174 202 174 202s174-90 174-202c0-93-78-168-174-168z' fill='%2346A0D8'/%3E%3Cpath d='M186 196l22-46h96l22 46h14c14 0 26 12 26 26v40c0 12-8 22-19 25v19c0 11-9 20-20 20h-12c-11 0-20-9-20-20v-18h-78v18c0 11-9 20-20 20h-12c-11 0-20-9-20-20v-19c-11-3-19-13-19-25v-40c0-14 12-26 26-26h14z' fill='%23101242'/%3E%3C/svg%3E" />
+  <title>VIXI · Urbano y Ruta</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -19,407 +21,407 @@
       --bg-page: #F4F6FA;
       --text-main: #101242;
       --text-muted: #64748B;
+      --green: #16A34A;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg-page); color: var(--text-main); padding-bottom: 84px; }
+    body { background: var(--bg-page); color: var(--text-main); padding-bottom: 88px; }
 
-    /* HEADER ADVISORS NAVY */
+    /* HEADER ADVISORS */
     .top-header {
-      background: var(--navy);
-      color: var(--white);
-      padding: 18px 16px 26px;
-      border-bottom-left-radius: 26px;
-      border-bottom-right-radius: 26px;
+      background: var(--navy); color: var(--white);
+      padding: 16px 16px 22px; border-bottom-left-radius: 26px; border-bottom-right-radius: 26px;
     }
-    .brand-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
+    .brand-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .brand-left { display: flex; align-items: center; gap: 10px; }
-    .brand-title { font-size: 24px; font-weight: 800; letter-spacing: 0.5px; color: var(--white); }
-    .brand-sub { font-size: 12px; color: #CBD5E1; margin-top: -2px; }
+    .brand-title { font-size: 24px; font-weight: 800; letter-spacing: 0.5px; }
+    .brand-sub { font-size: 11px; color: #CBD5E1; }
     .badge-promo {
-      background: rgba(70, 160, 216, 0.18);
-      border: 1px solid var(--sky);
-      color: var(--white);
-      padding: 7px 11px;
-      border-radius: 14px;
-      font-size: 11px;
-      font-weight: 600;
-      text-align: right;
-      line-height: 1.25;
+      background: rgba(70, 160, 216, 0.18); border: 1px solid var(--sky);
+      color: var(--white); padding: 6px 10px; border-radius: 14px; font-size: 11px; font-weight: 600; text-align: right;
     }
-    .badge-promo span { color: var(--sky); font-weight: 700; display: block; }
+    .badge-promo span { color: var(--sky); font-weight: 800; display: block; }
 
-    /* TABS MODALIDAD */
+    /* SELECTOR URBANO / RUTA */
     .mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: rgba(255, 255, 255, 0.12);
-      border-radius: 999px;
-      padding: 4px;
-      margin-bottom: 14px;
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: rgba(255,255,255,0.12); border-radius: 999px; padding: 4px; margin-bottom: 14px;
     }
     .mode-btn {
-      border: none;
-      background: transparent;
-      color: #CBD5E1;
-      padding: 10px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      transition: 0.2s;
+      border: none; background: transparent; color: #CBD5E1;
+      padding: 10px; border-radius: 999px; font-weight: 800; font-size: 15px; cursor: pointer; transition: 0.2s;
     }
-    .mode-btn.active {
-      background: var(--sky);
-      color: var(--navy);
-    }
+    .mode-btn.active { background: var(--sky); color: var(--navy); }
 
-    /* CAJA BUSCADOR */
+    /* BUSCADOR */
     .search-box {
-      background: var(--navy-card);
-      border: 1px solid rgba(70, 160, 216, 0.25);
-      border-radius: 20px;
-      padding: 16px;
+      background: var(--navy-card); border: 1px solid rgba(70, 160, 216, 0.28);
+      border-radius: 20px; padding: 14px;
     }
-    .field-group { margin-bottom: 11px; }
-    .field-label { display: block; font-size: 12px; color: #CBD5E1; margin-bottom: 5px; font-weight: 600; }
+    .field-group { margin-bottom: 10px; }
+    .field-label { display: block; font-size: 12px; color: #CBD5E1; margin-bottom: 4px; font-weight: 600; }
     .field-input {
-      width: 100%;
-      background: var(--navy-input);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: var(--white);
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 14px;
-      outline: none;
+      width: 100%; background: var(--navy-input); border: 1px solid rgba(255,255,255,0.14);
+      color: var(--white); padding: 11px 13px; border-radius: 12px; font-size: 14px;
     }
-    .field-input::placeholder { color: #94A3B8; }
-
-    .chips-row { display: flex; gap: 8px; margin: 12px 0 14px; }
+    .chips-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 12px; }
     .chip {
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: transparent;
-      color: var(--white);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.28); background: transparent; color: var(--white);
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .chip.active {
-      background: var(--sky);
-      border-color: var(--sky);
-      color: var(--navy);
-    }
-
+    .chip.active { background: var(--sky); border-color: var(--sky); color: var(--navy); }
     .btn-primary {
-      width: 100%;
-      background: var(--sky);
-      color: var(--navy);
-      border: none;
-      padding: 14px;
-      border-radius: 14px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
+      width: 100%; background: var(--sky); color: var(--navy); border: none;
+      padding: 13px; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+    .btn-secondary {
+      width: 100%; background: var(--navy); color: var(--white); border: none;
+      padding: 11px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 8px;
     }
 
-    /* CONTENIDO SECCIONES */
-    .container { padding: 18px 16px; }
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
+    /* CONTENIDO Y MAPA */
+    .container { padding: 16px; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .section-title { font-size: 17px; font-weight: 800; color: var(--navy); }
+    .map-card {
+      background: var(--white); border: 1px solid var(--gray-border); border-radius: 18px;
+      padding: 10px; margin-bottom: 14px;
     }
-    .section-title { font-size: 18px; font-weight: 800; color: var(--navy); }
+    #mapaVixi { height: 220px; width: 100%; border-radius: 12px; overflow: hidden; }
+    .map-controls { display: flex; gap: 8px; margin-top: 8px; }
+    .btn-mini {
+      flex: 1; background: var(--sky-light); color: var(--navy); border: 1px solid var(--sky);
+      padding: 8px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
 
+    /* TARJETAS DE VIAJES */
     .trip-card {
-      background: var(--white);
-      border: 1px solid var(--gray-border);
-      border-radius: 18px;
-      padding: 15px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(16, 18, 66, 0.04);
+      background: var(--white); border: 1px solid var(--gray-border);
+      border-radius: 18px; padding: 14px; margin-bottom: 12px;
     }
-    .trip-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
+    .trip-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .badge-tag {
-      background: var(--sky-light);
-      color: var(--navy);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
-      text-transform: uppercase;
+      background: var(--sky-light); color: var(--navy);
+      font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
     }
-    .price-pill {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--navy);
-    }
-    .route-line { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 14px; font-weight: 600; }
+    .price-pill { font-size: 16px; font-weight: 800; color: var(--navy); }
+    .route-line { display: flex; align-items: center; gap: 9px; margin: 5px 0; font-size: 14px; font-weight: 600; }
     .dot-solid { width: 10px; height: 10px; border-radius: 50%; background: var(--sky); flex-shrink: 0; }
     .dot-ring { width: 10px; height: 10px; border-radius: 50%; border: 2.5px solid var(--navy); flex-shrink: 0; }
+    .stops-box {
+      background: #F8FAFC; border-left: 3px solid var(--sky); padding: 8px 10px;
+      margin: 8px 0; border-radius: 8px; font-size: 12px; color: var(--text-main);
+    }
     .trip-meta {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid #F1F5F9;
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--text-muted);
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid #F1F5F9;
+      display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted);
     }
 
-    /* FORMULARIOS BLANCOS PARA PEDIR / PUBLICAR / PERFIL */
+    /* FORMULARIOS */
     .white-card {
-      background: var(--white);
-      border: 1px solid var(--gray-border);
-      border-radius: 20px;
-      padding: 16px;
-      margin-bottom: 14px;
+      background: var(--white); border: 1px solid var(--gray-border);
+      border-radius: 20px; padding: 16px; margin-bottom: 14px;
     }
     .white-card label { display: block; font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 5px; }
     .white-card input, .white-card select {
-      width: 100%;
-      padding: 11px 13px;
-      border: 1px solid #CBD5E1;
-      border-radius: 12px;
-      margin-bottom: 12px;
-      font-size: 14px;
-      color: var(--navy);
-      background: #F8FAFC;
+      width: 100%; padding: 11px 12px; border: 1px solid #CBD5E1;
+      border-radius: 12px; margin-bottom: 11px; font-size: 14px; background: #F8FAFC;
     }
+    .stop-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin-bottom: 8px; }
     .fare-summary {
-      background: var(--sky-light);
-      border: 1px solid var(--sky);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 14px;
-      font-size: 13px;
-      line-height: 1.5;
+      background: var(--sky-light); border: 1px solid var(--sky);
+      border-radius: 14px; padding: 12px; margin-bottom: 12px; font-size: 13px; line-height: 1.5;
     }
-    .fare-summary strong { color: var(--navy); }
+
+    /* BANNER SONIDO ALERTA */
+    .alert-banner {
+      display: none; background: var(--navy); color: var(--white); border: 2px solid var(--sky);
+      border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; font-size: 13px; font-weight: 700;
+    }
 
     /* BARRA INFERIOR */
     .bottom-nav {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      background: var(--white);
-      border-top: 1px solid var(--gray-border);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 8px 4px 10px;
-      z-index: 50;
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--white);
+      border-top: 1px solid var(--gray-border); display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px 10px; z-index: 50;
     }
     .nav-item {
-      border: none;
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      cursor: pointer;
+      border: none; background: transparent; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: var(--text-muted); cursor: pointer;
     }
     .nav-item.active { color: var(--navy); font-weight: 800; }
-    .nav-icon-wrap {
-      padding: 4px 12px;
-      border-radius: 999px;
-    }
-    .nav-item.active .nav-icon-wrap {
-      background: var(--navy);
-      color: var(--sky);
-    }
-
+    .nav-icon-wrap { padding: 4px 14px; border-radius: 999px; }
+    .nav-item.active .nav-icon-wrap { background: var(--navy); color: var(--sky); }
     .view { display: none; }
     .view.active { display: block; }
-    .status-msg { font-size: 13px; font-weight: 700; color: var(--sky); margin-top: 8px; text-align: center; }
+    .status-msg { font-size: 13px; font-weight: 700; color: var(--navy); margin-top: 8px; text-align: center; }
   </style>
 </head>
 <body>
 
-  <!-- ENCABEZADO AZUL MARINO + LOGO VIXI CON COLORES ADVISORS -->
   <header class="top-header">
     <div class="brand-row">
       <div class="brand-left">
-        <!-- LOGO PIN + AUTO (MISMA FORMA, COLORES ADVISORS) -->
-        <svg width="42" height="42" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg width="42" height="42" viewBox="0 0 512 512" fill="none">
           <rect width="512" height="512" rx="115" fill="#181B54" stroke="#46A0D8" stroke-width="18"/>
           <path d="M256 76C160 76 82 151 82 244C82 356 256 446 256 446C256 446 430 356 430 244C430 151 352 76 256 76Z" fill="#46A0D8"/>
           <path d="M186 196L208 150H304L326 196H340C354 196 366 208 366 222V262C366 274 358 284 347 287V306C347 317 338 326 327 326H315C304 326 295 317 295 306V288H217V306C217 317 208 326 197 326H185C174 326 165 317 165 306V287C154 284 146 274 146 262V222C146 208 158 196 172 196H186Z" fill="#101242"/>
         </svg>
         <div>
           <div class="brand-title">VIXI</div>
-          <div class="brand-sub">Viajes compartidos · 100% chofer</div>
+          <div class="brand-sub">Urbano & Ruta · 100% chofer</div>
         </div>
       </div>
-      <div class="badge-promo">
-        Cargo fijo plataforma
-        <span>$1.050 ARS</span>
-      </div>
+      <div class="badge-promo">Cargo plataforma<span>$1.050 ARS</span></div>
     </div>
 
+    <!-- BOTONES: URBANO Y RUTA -->
     <div class="mode-switch">
-      <button class="mode-btn active" id="btnModeRuta" onclick="setMode('ruta')">🛣️ Larga distancia</button>
-      <button class="mode-btn" id="btnModeUrbano" onclick="setMode('urbano')">🏙️ Urbano</button>
+      <button type="button" class="mode-btn active" id="btnModeUrbano" onclick="setMode('urbano')">🏙️ Urbano</button>
+      <button type="button" class="mode-btn" id="btnModeRuta" onclick="setMode('ruta')">🛣️ Ruta</button>
     </div>
 
     <div class="search-box">
       <div class="field-group">
-        <label class="field-label">Origen</label>
-        <input class="field-input" id="searchOrigen" placeholder="Ciudad o dirección de salida" />
+        <label class="field-label" id="lblSearchOrigen">Origen (Punto de partida)</label>
+        <input class="field-input" id="searchOrigen" placeholder="Ej. San Miguel de Tucumán" />
       </div>
       <div class="field-group">
-        <label class="field-label">Destino</label>
-        <input class="field-input" id="searchDestino" placeholder="Ciudad o dirección de llegada" />
+        <label class="field-label" id="lblSearchDestino">Destino (Punto de llegada / Terminal)</label>
+        <input class="field-input" id="searchDestino" placeholder="Ej. Santiago del Estero / Salta" />
       </div>
-      <div class="chips-row">
-        <button class="chip active" onclick="selectFilter(this, 'todos')">Todos</button>
-        <button class="chip" onclick="selectFilter(this, 'Auto')">🚗 Auto</button>
-        <button class="chip" onclick="selectFilter(this, 'Moto')">🏍️ Moto</button>
-      </div>
-      <button class="btn-primary" onclick="cargarViajes()">Buscar viajes</button>
+      <!-- FILTRO VEHÍCULOS DINÁMICO (URBANO: AUTO/MOTO | RUTA: AUTO/CAMIONETA/COMBI/COLECTIVO) -->
+      <div class="chips-row" id="vehicleChips"></div>
+      <button type="button" class="btn-primary" onclick="tocarMelodia('solicitud'); cargarViajes();">Buscar en VIXI</button>
     </div>
   </header>
 
-  <!-- VISTA 1: BUSCAR / PRÓXIMOS A SALIR -->
+  <!-- VISTA 1: MAPA EN VIVO + VIAJES -->
   <main class="container view active" id="view-buscar">
+    <div class="alert-banner" id="alertBanner"></div>
+
+    <div class="map-card">
+      <div id="mapaVixi"></div>
+      <div class="map-controls">
+        <button type="button" class="btn-mini" onclick="centrarMiUbicacion()">📍 Mi ubicación en vivo</button>
+        <button type="button" class="btn-mini" onclick="simularLlegada()">🔔 Probar sonido llegada</button>
+      </div>
+    </div>
+
     <div class="section-header">
-      <h2 class="section-title">Próximos a salir</h2>
-      <span style="font-size:12px; color:#46A0D8; font-weight:700;" onclick="cargarViajes()">Actualizar</span>
+      <h2 class="section-title" id="tituloListado">Solicitudes y viajes Urbano</h2>
+      <span style="font-size:12px; color:#46A0D8; font-weight:700; cursor:pointer;" onclick="cargarViajes()">Actualizar</span>
     </div>
-    <div id="listaViajes">
-      <div class="trip-card">Cargando viajes desde Supabase...</div>
-    </div>
+    <div id="listaViajes"></div>
   </main>
 
-  <!-- VISTA 2: PEDIR / PUBLICAR VIAJE -->
+  <!-- VISTA 2: PEDIR URBANO / PUBLICAR RUTA CON PARADAS -->
   <main class="container view" id="view-pedir">
     <div class="section-header">
-      <h2 class="section-title">Solicitar o Publicar Viaje</h2>
+      <h2 class="section-title" id="tituloFormViaje">Pedir viaje Urbano</h2>
     </div>
-    <div class="white-card">
-      <label>Modalidad</label>
-      <select id="tripModalidad" onchange="calcularTarifa()">
-        <option value="urbano">Urbano ($2.000 base + $650/km)</option>
-        <option value="ruta">Larga distancia / Ruta (+20% base)</option>
+
+    <!-- FORMULARIO URBANO (TIPO UBER) -->
+    <div class="white-card" id="formUrbanoCard">
+      <label>Vehículo Urbano</label>
+      <select id="urbVehiculo" onchange="calcularUrbano()">
+        <option value="Auto">🚗 Auto</option>
+        <option value="Moto">🏍️ Moto</option>
       </select>
 
+      <label>¿Dónde te buscamos? (Origen)</label>
+      <input type="text" id="urbOrigen" placeholder="Ej. Brígido Terán 299" />
+
+      <label>¿A dónde vas? (Destino)</label>
+      <input type="text" id="urbDestino" placeholder="Ej. Yerba Buena / Centro" />
+
       <label>Distancia estimada (km)</label>
-      <input type="number" id="tripKm" value="10" min="1" oninput="calcularTarifa()" />
+      <input type="number" id="urbKm" value="6" min="1" oninput="calcularUrbano()" />
 
-      <label>Origen</label>
-      <input type="text" id="tripOrigen" placeholder="Ej. Brígido Terán 299" />
+      <div class="fare-summary" id="resumenUrbano"></div>
+      <button type="button" class="btn-primary" onclick="publicarUrbano()">Pedir viaje Urbano ahora</button>
+      <div class="status-msg" id="msgUrbano"></div>
+    </div>
 
-      <label>Destino</label>
-      <input type="text" id="tripDestino" placeholder="Ej. San Fernando del Valle de Catamarca" />
+    <!-- FORMULARIO RUTA (POR ASIENTO, TERMINAL Y PARADAS INTERMEDIAS) -->
+    <div class="white-card" id="formRutaCard" style="display:none;">
+      <label>Vehículo para Ruta (Sin motos)</label>
+      <select id="rutaVehiculo">
+        <option value="Auto">🚗 Auto (4 asientos)</option>
+        <option value="Camioneta">🚙 Camioneta</option>
+        <option value="Combi">🚐 Combi</option>
+        <option value="Colectivo">🚌 Colectivo / Micro</option>
+      </select>
 
-      <div class="fare-summary" id="resumenTarifa">
-        Chofer recibe (100% viaje): <strong>$8.500</strong><br/>
-        Cargo plataforma VIXI: <strong>$1.050</strong><br/>
-        Total pasajero: <strong>$9.550</strong>
+      <label>Salida / Terminal Origen</label>
+      <input type="text" id="rutaOrigen" placeholder="Ej. Terminal / Plaza Independencia, Tucumán" />
+
+      <label>Llegada / Punto de encuentro Destino</label>
+      <input type="text" id="rutaDestino" placeholder="Ej. Terminal / Punto X en Santiago del Estero" />
+
+      <label>Asientos disponibles</label>
+      <input type="number" id="rutaAsientos" value="4" min="1" max="60" />
+
+      <label>Precio boleto tramo completo (por asiento $ ARS)</label>
+      <input type="number" id="rutaPrecioCompleto" value="12000" min="500" oninput="actualizarResumenRuta()" />
+
+      <label>Paradas intermedias y precio dividido (opcional)</label>
+      <div id="contenedorParadas">
+        <div class="stop-row">
+          <input type="text" class="parada-nombre" placeholder="Ej. Termas / Santa Rosa de Leales" />
+          <input type="number" class="parada-precio" placeholder="$ Boleto" />
+        </div>
       </div>
+      <button type="button" class="btn-mini" style="width:100%; margin-bottom:12px;" onclick="agregarFilaParada()">+ Agregar otra parada intermedia</button>
 
-      <button class="btn-primary" onclick="publicarViaje()">Publicar viaje ahora</button>
-      <div class="status-msg" id="msgViaje"></div>
+      <div class="fare-summary" id="resumenRuta"></div>
+      <button type="button" class="btn-primary" onclick="publicarRuta()">Publicar viaje en Ruta</button>
+      <div class="status-msg" id="msgRuta"></div>
     </div>
   </main>
 
-  <!-- VISTA 3: PERFIL Y VALIDACIÓN DOCUMENTAL -->
+  <!-- VISTA 3: PERFIL Y VALIDACIÓN DNI -->
   <main class="container view" id="view-perfil">
-    <div class="section-header">
-      <h2 class="section-title">Perfil y Validación DNI</h2>
-    </div>
+    <div class="section-header"><h2 class="section-title">Perfil y Validación DNI</h2></div>
     <div class="white-card">
       <label>Nombre completo</label>
-      <input type="text" id="perfNombre" placeholder="Ej. Juan Pérez" />
-
+      <input type="text" id="perfNombre" placeholder="Ej. Norberto Villarreal" />
       <label>Teléfono</label>
       <input type="tel" id="perfTelefono" placeholder="Ej. 3815000000" />
-
-      <label>Rol en VIXI</label>
+      <label>Rol</label>
       <select id="perfRol">
         <option value="pasajero">Pasajero</option>
         <option value="chofer">Chofer</option>
       </select>
-
-      <label>Vehículo</label>
+      <label>Vehículo principal</label>
       <select id="perfVehiculo">
         <option value="Auto">Auto</option>
-        <option value="Moto">Moto</option>
+        <option value="Moto">Moto (solo Urbano)</option>
+        <option value="Camioneta">Camioneta</option>
+        <option value="Combi">Combi</option>
+        <option value="Colectivo">Colectivo</option>
       </select>
-
       <label>Enlace o código de respaldo DNI (obligatorio)</label>
       <input type="text" id="perfDni" placeholder="Link o código de verificación DNI" />
-
       <label style="display:flex; align-items:center; gap:8px; font-weight:500; margin-bottom:14px;">
         <input type="checkbox" id="perfTerminos" style="width:auto; margin:0;" />
         Acepto los términos, el reglamento interno y el deslinde de responsabilidad de Vixi.
       </label>
-
-      <button class="btn-primary" onclick="guardarPerfil()">Guardar perfil</button>
+      <button type="button" class="btn-primary" onclick="guardarPerfil()">Guardar perfil</button>
       <div class="status-msg" id="msgPerfil"></div>
     </div>
   </main>
 
-  <!-- BARRA DE NAVEGACIÓN INFERIOR -->
+  <!-- BARRA INFERIOR -->
   <nav class="bottom-nav">
-    <button class="nav-item active" onclick="switchTab('buscar', this)">
-      <span class="nav-icon-wrap">🔍</span>
-      <span>Buscar</span>
-    </button>
-    <button class="nav-item" onclick="switchTab('pedir', this)">
-      <span class="nav-icon-wrap">🚘</span>
-      <span>Publicar</span>
-    </button>
-    <button class="nav-item" onclick="switchTab('pedir', this)">
-      <span class="nav-icon-wrap">✋</span>
-      <span>Pedir</span>
-    </button>
-    <button class="nav-item" onclick="switchTab('buscar', this)">
-      <span class="nav-icon-wrap">🎫</span>
-      <span>Mis viajes</span>
-    </button>
-    <button class="nav-item" onclick="switchTab('perfil', this)">
-      <span class="nav-icon-wrap">👤</span>
-      <span>Perfil</span>
-    </button>
+    <button type="button" class="nav-item active" onclick="switchTab('buscar', this)"><span class="nav-icon-wrap">🗺️</span><span>Mapa / Viajes</span></button>
+    <button type="button" class="nav-item" onclick="switchTab('pedir', this)"><span class="nav-icon-wrap">🚘</span><span id="navPedirLabel">Pedir Urbano</span></button>
+    <button type="button" class="nav-item" onclick="setMode('ruta'); switchTab('pedir', document.querySelectorAll('.nav-item')[1]);"><span class="nav-icon-wrap">🛣️</span><span>Publicar Ruta</span></button>
+    <button type="button" class="nav-item" onclick="switchTab('perfil', this)"><span class="nav-icon-wrap">👤</span><span>Perfil</span></button>
   </nav>
 
   <script>
     // PEGÁ ACÁ TU URL Y ANON KEY DE SUPABASE
-    const SUPABASE_URL = "TU_SUPABASE_URL";
-    const SUPABASE_ANON_KEY = "TU_SUPABASE_ANON_KEY";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const SUPABASE_URL = "https://tfgpbrqmvhfasjqufkwc.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
+    const tieneClaves = !SUPABASE_URL.includes("TU_SUPABASE") && !SUPABASE_ANON_KEY.includes("TU_SUPABASE");
+    const db = tieneClaves ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-    let modoActual = "ruta";
+    let modoActual = "urbano";
     let filtroVehiculo = "todos";
+    let mapa, marcadorChofer, marcadorDestino;
+
+    // MELODÍAS DE ALERTA (SOLICITUD DE VIAJE Y LLEGADA DE VEHÍCULO)
+    function tocarMelodia(tipo) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notas = tipo === "llegada" ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25];
+        notas.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.14);
+          osc.stop(ctx.currentTime + i * 0.14 + 0.26);
+        });
+      } catch (e) {}
+    }
+
+    function mostrarAviso(texto, tipoSonido) {
+      tocarMelodia(tipoSonido);
+      const banner = document.getElementById("alertBanner");
+      banner.textContent = texto;
+      banner.style.display = "block";
+      setTimeout(() => { banner.style.display = "none"; }, 6000);
+    }
+
+    function iniciarMapa() {
+      if (mapa || !window.L) return;
+      mapa = L.map("mapaVixi").setView([-26.8241, -65.2226], 12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(mapa);
+      marcadorChofer = L.marker([-26.8241, -65.2226]).addTo(mapa).bindPopup("🚘 Vehículo VIXI en vivo").openPopup();
+    }
+
+    function centrarMiUbicacion() {
+      if (!navigator.geolocation || !mapa) return;
+      navigator.geolocation.getCurrentPosition(pos => {
+        const { latitude, longitude } = pos.coords;
+        mapa.setView([latitude, longitude], 14);
+        if (marcadorChofer) marcadorChofer.setLatLng([latitude, longitude]).bindPopup("📍 Tu ubicación actual en vivo").openPopup();
+      });
+    }
+
+    function simularLlegada() {
+      mostrarAviso("🔔 ¡Tu vehículo VIXI llegó al punto de encuentro!", "llegada");
+    }
 
     function switchTab(tab, el) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.getElementById("view-" + tab).classList.add("active");
       document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
       if (el) el.classList.add("active");
+      if (tab === "buscar" && mapa) setTimeout(() => mapa.invalidateSize(), 150);
+    }
+
+    function renderChipsVehiculos() {
+      const cont = document.getElementById("vehicleChips");
+      const opciones = modoActual === "urbano"
+        ? [{ id: "todos", label: "Todos" }, { id: "Auto", label: "🚗 Auto" }, { id: "Moto", label: "🏍️ Moto" }]
+        : [{ id: "todos", label: "Todos" }, { id: "Auto", label: "🚗 Auto" }, { id: "Camioneta", label: "🚙 Camioneta" }, { id: "Combi", label: "🚐 Combi" }, { id: "Colectivo", label: "🚌 Colectivo" }];
+      filtroVehiculo = "todos";
+      cont.innerHTML = opciones.map((o, idx) =>
+        `<button type="button" class="chip ${idx === 0 ? "active" : ""}" onclick="selectFilter(this, '${o.id}')">${o.label}</button>`
+      ).join("");
     }
 
     function setMode(mode) {
       modoActual = mode;
-      document.getElementById("btnModeRuta").classList.toggle("active", mode === "ruta");
       document.getElementById("btnModeUrbano").classList.toggle("active", mode === "urbano");
-      document.getElementById("tripModalidad").value = mode;
-      calcularTarifa();
+      document.getElementById("btnModeRuta").classList.toggle("active", mode === "ruta");
+
+      const esUrbano = mode === "urbano";
+      document.getElementById("tituloListado").textContent = esUrbano ? "Solicitudes y viajes Urbano" : "Viajes en Ruta (Ida / Vuelta y Paradas)";
+      document.getElementById("tituloFormViaje").textContent = esUrbano ? "Pedir viaje Urbano" : "Publicar viaje en Ruta";
+      document.getElementById("navPedirLabel").textContent = esUrbano ? "Pedir Urbano" : "Publicar Ruta";
+      document.getElementById("formUrbanoCard").style.display = esUrbano ? "block" : "none";
+      document.getElementById("formRutaCard").style.display = esUrbano ? "none" : "block";
+
+      if (mapa) {
+        if (esUrbano) {
+          mapa.setView([-26.8241, -65.2226], 13);
+          if (marcadorDestino) { mapa.removeLayer(marcadorDestino); marcadorDestino = null; }
+        } else {
+          // Vista corredor Tucumán - Termas - Santiago del Estero
+          mapa.setView([-27.30, -64.75], 8);
+          marcadorChofer.setLatLng([-26.8241, -65.2226]).bindPopup("🚘 Vehículo saliendo de Tucumán").openPopup();
+          marcadorDestino = L.marker([-27.7834, -64.2642]).addTo(mapa).bindPopup("📍 Punto de encuentro / Terminal Santiago del Estero");
+        }
+      }
+
+      renderChipsVehiculos();
       cargarViajes();
     }
 
@@ -430,19 +432,89 @@
       cargarViajes();
     }
 
-    function calcularTarifa() {
-      const mod = document.getElementById("tripModalidad").value;
-      const km = Math.max(1, Number(document.getElementById("tripKm").value) || 0);
-      const base = mod === "ruta" ? 2000 * 1.2 : 2000;
-      const chofer = Math.round(base + km * 650);
+    function calcularUrbano() {
+      const km = Math.max(1, Number(document.getElementById("urbKm").value) || 1);
+      const veh = document.getElementById("urbVehiculo").value;
+      const base = veh === "Moto" ? 1400 : 2000;
+      const porKm = veh === "Moto" ? 450 : 650;
+      const chofer = Math.round(base + km * porKm);
       const plataforma = 1050;
       const total = chofer + plataforma;
-      document.getElementById("resumenTarifa").innerHTML = `
-        Chofer recibe (100% viaje): <strong>$${chofer.toLocaleString("es-AR")}</strong><br/>
-        Cargo plataforma VIXI: <strong>$${plataforma.toLocaleString("es-AR")}</strong><br/>
-        Total pasajero: <strong>$${total.toLocaleString("es-AR")}</strong>
-      `;
-      return { mod, km, chofer, plataforma, total };
+      document.getElementById("resumenUrbano").innerHTML =
+        `Modalidad: <strong>Urbano (${veh})</strong> · ${km} km<br/>` +
+        `Chofer recibe (100% viaje): <strong>$${chofer.toLocaleString("es-AR")}</strong><br/>` +
+        `Cargo plataforma VIXI: <strong>$${plataforma.toLocaleString("es-AR")}</strong><br/>` +
+        `Total pasajero: <strong>$${total.toLocaleString("es-AR")}</strong>`;
+      return { veh, km, chofer, plataforma, total };
+    }
+
+    function agregarFilaParada() {
+      const div = document.createElement("div");
+      div.className = "stop-row";
+      div.innerHTML = `<input type="text" class="parada-nombre" placeholder="Ej. Metán / Trancas" /><input type="number" class="parada-precio" placeholder="$ Boleto" />`;
+      document.getElementById("contenedorParadas").appendChild(div);
+    }
+
+    function obtenerParadas() {
+      const nombres = document.querySelectorAll(".parada-nombre");
+      const precios = document.querySelectorAll(".parada-precio");
+      const lista = [];
+      nombres.forEach((inp, i) => {
+        const nom = inp.value.trim();
+        const pre = Number(precios[i].value);
+        if (nom && pre > 0) lista.push({ parada: nom, precio: pre });
+      });
+      return lista;
+    }
+
+    function actualizarResumenRuta() {
+      const precio = Math.max(500, Number(document.getElementById("rutaPrecioCompleto").value) || 0);
+      const plataforma = 1050;
+      document.getElementById("resumenRuta").innerHTML =
+        `Valor boleto completo (chofer 100%): <strong>$${precio.toLocaleString("es-AR")}</strong><br/>` +
+        `Cargo fijo plataforma por reserva: <strong>$${plataforma.toLocaleString("es-AR")}</strong><br/>` +
+        `Total pasajero por asiento: <strong>$${(precio + plataforma).toLocaleString("es-AR")}</strong>`;
+    }
+
+    async function publicarUrbano() {
+      const origen = document.getElementById("urbOrigen").value.trim();
+      const destino = document.getElementById("urbDestino").value.trim();
+      const msg = document.getElementById("msgUrbano");
+      if (!origen || !destino) { msg.textContent = "Completá origen y destino."; return; }
+      const t = calcularUrbano();
+      mostrarAviso(`🔔 Nueva solicitud Urbano (${t.veh}): ${origen} → ${destino} ($${t.total.toLocaleString("es-AR")})`, "solicitud");
+      if (!db) { msg.textContent = "Solicitud generada (conectá claves de Supabase para guardar en nube)."; return; }
+      const { error } = await db.from("viajes").insert([{
+        modalidad: "urbano", vehiculo: t.veh, distancia_km: t.km, origen, destino,
+        monto_chofer: t.chofer, cargo_plataforma: t.plataforma, total_pasajero: t.total, estado: "buscando"
+      }]);
+      msg.textContent = error ? "Error: " + error.message : "Solicitud Urbano publicada en vivo.";
+      if (!error) cargarViajes();
+    }
+
+    async function publicarRuta() {
+      const vehiculo = document.getElementById("rutaVehiculo").value;
+      const origen = document.getElementById("rutaOrigen").value.trim();
+      const destino = document.getElementById("rutaDestino").value.trim();
+      const asientos = Number(document.getElementById("rutaAsientos").value) || 1;
+      const precio = Number(document.getElementById("rutaPrecioCompleto").value) || 0;
+      const paradas = obtenerParadas();
+      const msg = document.getElementById("msgRuta");
+      if (!origen || !destino || precio <= 0) { msg.textContent = "Completá salida, terminal destino y precio del boleto."; return; }
+
+      const detalleParadas = paradas.length
+        ? " | Paradas: " + paradas.map(p => `${p.parada} ($${p.precio.toLocaleString("es-AR")})`).join(" · ")
+        : "";
+      const destinoConParadas = `${destino} [${asientos} asientos${detalleParadas}]`;
+
+      mostrarAviso(`🛣️ Viaje en Ruta publicado (${vehiculo}): ${origen} → ${destino}`, "solicitud");
+      if (!db) { msg.textContent = "Viaje en Ruta armado (conectá Supabase para guardar)."; return; }
+      const { error } = await db.from("viajes").insert([{
+        modalidad: "ruta", vehiculo, distancia_km: 150, origen, destino: destinoConParadas,
+        monto_chofer: precio, cargo_plataforma: 1050, total_pasajero: precio + 1050, estado: "en_ruta"
+      }]);
+      msg.textContent = error ? "Error: " + error.message : "Viaje en Ruta y paradas publicados en Supabase.";
+      if (!error) cargarViajes();
     }
 
     async function guardarPerfil() {
@@ -453,80 +525,61 @@
       const dni_url = document.getElementById("perfDni").value.trim();
       const acepto = document.getElementById("perfTerminos").checked;
       const msg = document.getElementById("msgPerfil");
-
-      if (!nombre || !telefono || !dni_url || !acepto) {
-        msg.textContent = "Completá nombre, teléfono, DNI y aceptá los términos.";
-        return;
-      }
+      if (!nombre || !telefono || !dni_url || !acepto) { msg.textContent = "Completá todos los datos y aceptá los términos."; return; }
+      if (!db) { msg.textContent = "Falta configurar claves de Supabase."; return; }
       const { error } = await db.from("perfiles").insert([{ nombre, telefono, rol, vehiculo, dni_url, acepto_terminos: true }]);
-      msg.textContent = error ? "Error: " + error.message : "Perfil guardado correctamente en Supabase.";
-    }
-
-    async function publicarViaje() {
-      const origen = document.getElementById("tripOrigen").value.trim();
-      const destino = document.getElementById("tripDestino").value.trim();
-      const msg = document.getElementById("msgViaje");
-      if (!origen || !destino) {
-        msg.textContent = "Completá origen y destino.";
-        return;
-      }
-      const t = calcularTarifa();
-      const { error } = await db.from("viajes").insert([{
-        modalidad: t.mod,
-        distancia_km: t.km,
-        origen,
-        destino,
-        monto_chofer: t.chofer,
-        cargo_plataforma: t.plataforma,
-        total_pasajero: t.total,
-        estado: "buscando"
-      }]);
-      if (error) {
-        msg.textContent = "Error: " + error.message;
-      } else {
-        msg.textContent = "Viaje publicado en Supabase.";
-        cargarViajes();
-      }
+      msg.textContent = error ? "Error: " + error.message : "Perfil guardado correctamente.";
     }
 
     async function cargarViajes() {
       const cont = document.getElementById("listaViajes");
-      const qOrigen = document.getElementById("searchOrigen").value.trim().toLowerCase();
-      const qDestino = document.getElementById("searchDestino").value.trim().toLowerCase();
+      const qOri = document.getElementById("searchOrigen").value.trim().toLowerCase();
+      const qDes = document.getElementById("searchDestino").value.trim().toLowerCase();
 
-      const { data, error } = await db.from("viajes").select("*").order("id", { ascending: false }).limit(20);
-      if (error) {
-        cont.innerHTML = `<div class="trip-card">Error cargando viajes: ${error.message}</div>`;
+      if (!db) {
+        cont.innerHTML = `<div class="trip-card">Vista previa activa en modo <strong>${modoActual.toUpperCase()}</strong>. Pegá tus claves de Supabase para sincronizar viajes reales.</div>`;
         return;
       }
+
+      const { data, error } = await db.from("viajes").select("*").order("id", { ascending: false }).limit(25);
+      if (error) { cont.innerHTML = `<div class="trip-card">Error: ${error.message}</div>`; return; }
+
       const filtrados = (data || []).filter(v => {
-        const okOrigen = !qOrigen || (v.origen || "").toLowerCase().includes(qOrigen);
-        const okDestino = !qDestino || (v.destino || "").toLowerCase().includes(qDestino);
-        return okOrigen && okDestino;
+        const mod = v.modalidad || "urbano";
+        if (mod !== modoActual) return false;
+        if (modoActual === "ruta" && v.vehiculo === "Moto") return false;
+        if (filtroVehiculo !== "todos" && v.vehiculo && v.vehiculo !== filtroVehiculo) return false;
+        const okOri = !qOri || (v.origen || "").toLowerCase().includes(qOri);
+        const okDes = !qDes || (v.destino || "").toLowerCase().includes(qDes);
+        return okOri && okDes;
       });
 
       if (!filtrados.length) {
-        cont.innerHTML = `<div class="trip-card">No hay viajes cargados todavía para esa búsqueda.</div>`;
+        cont.innerHTML = `<div class="trip-card">No hay viajes publicados en <strong>${modoActual === "urbano" ? "Urbano" : "Ruta"}</strong> para este filtro.</div>`;
         return;
       }
 
       cont.innerHTML = filtrados.map(v => `
         <div class="trip-card">
           <div class="trip-top">
-            <span class="badge-tag">${v.modalidad === "ruta" ? "🛣️ Larga distancia" : "🏙️ Urbano"} · ${v.distancia_km} km</span>
+            <span class="badge-tag">${v.modalidad === "ruta" ? "🛣️ RUTA" : "🏙️ URBANO"} · ${v.vehiculo || "Auto"}</span>
             <span class="price-pill">$${Number(v.total_pasajero).toLocaleString("es-AR")}</span>
           </div>
           <div class="route-line"><span class="dot-solid"></span><span>${v.origen}</span></div>
           <div class="route-line"><span class="dot-ring"></span><span>${v.destino}</span></div>
           <div class="trip-meta">
             <span>Chofer 100%: $${Number(v.monto_chofer).toLocaleString("es-AR")}</span>
-            <span>Plataforma: $${Number(v.cargo_plataforma).toLocaleString("es-AR")} · ${v.estado}</span>
+            <button type="button" class="btn-mini" style="flex:none; padding:5px 10px;" onclick="mostrarAviso('📍 Mostrando trayecto en mapa: ${v.origen}', 'llegada')">Ver en mapa</button>
           </div>
         </div>
       `).join("");
     }
 
-    calcularTarifa();
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+    iniciarMapa();
+    renderChipsVehiculos();
+    calcularUrbano();
+    actualizarResumenRuta();
     cargarViajes();
   </script>
 </body>
