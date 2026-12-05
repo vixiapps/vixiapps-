@@ -162,7 +162,7 @@
     function recalcularTarifa(km) {
       const base = vehiculo === "auto" ? 1800 : 1100;
       const porKm = vehiculo === "auto" ? 720 : 450;
-      const cargo = 1050;
+      const cargo = 500;
       const montoChofer = Math.round(base + km * porKm);
       const total = montoChofer + cargo;
 
