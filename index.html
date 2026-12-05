@@ -324,6 +324,76 @@
     }
 
     if (viajeActualId) iniciarSeguimiento();
-  </script>
+ const vixiChatModoEl = document.getElementById("vixiChatModo");
+const vixiChatDestWrapEl = document.getElementById("vixiChatDestinoWrap");
+let vixiUltimoId = null;
+
+function vixiBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    osc.frequency.value = 740;
+    osc.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.12);
+  } catch (e) {}
+}
+
+vixiChatModoEl.addEventListener("change", () => {
+  vixiChatDestWrapEl.style.display = vixiChatModoEl.value === "ruta" ? "block" : "none";
+});
+
+function vixiViajeActualId() {
+  return localStorage.getItem("vixi_viaje_id") || "viaje_demo";
+}
+
+async function vixiEnviarMensaje() {
+  const input = document.getElementById("vixiChatInput");
+  const texto = (input.value || "").trim();
+  if (!texto || typeof sb === "undefined") return;
+  const modalidad = vixiChatModoEl.value;
+  const dest = modalidad === "ruta"
+    ? ((document.getElementById("vixiChatDestino").value || "").trim() || "grupal")
+    : "chofer";
+
+  const { error } = await sb.from("mensajes_viaje").insert([{
+    viaje_id: vixiViajeActualId(),
+    modalidad,
+    remitente_rol: "pasajero",
+    remitente_nombre: "Pasajero",
+    destinatario_id: dest,
+    mensaje: texto
+  }]);
+  if (!error) input.value = "";
+  await vixiCargarMensajes(false);
+}
+
+async function vixiCargarMensajes(conSonido = true) {
+  if (typeof sb === "undefined") return;
+  const box = document.getElementById("vixiChatMensajes");
+  const { data } = await sb
+    .from("mensajes_viaje")
+    .select("*")
+    .eq("viaje_id", vixiViajeActualId())
+    .order("creado_en", { ascending: true })
+    .limit(40);
+  if (!data) return;
+
+  if (data.length > 0) {
+    const ultimo = data[data.length - 1].id;
+    if (conSonido && vixiUltimoId && ultimo !== vixiUltimoId && data[data.length - 1].remitente_rol !== "pasajero") {
+      vixiBeep();
+    }
+    vixiUltimoId = ultimo;
+  }
+
+  box.innerHTML = data.map(m =>
+    `<div style="margin-bottom:6px;"><b>${m.remitente_nombre || m.remitente_rol}</b> <span style="color:#64748b;font-size:11px;">[${m.modalidad} → ${m.destinatario_id}]</span>: ${m.mensaje}</div>`
+  ).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+setInterval(() => vixiCargarMensajes(true), 2500);
+vixiCargarMensajes(false); </script>
 </body>
 </html>
