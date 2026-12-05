@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vixi — Viajes Urbanos y Ruta</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --accent: #00d084;
+      --accent-dark: #009e63;
+      --text: #f3f6fa;
+      --muted: #94a3b8;
+      --border: #243044;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .app { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    h1, h2, h3 { margin: 0 0 10px 0; }
+    p { margin: 0 0 10px 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-top: 10px; margin-bottom: 4px; }
+    input, select, button {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #0d131d; color: var(--text); font-size: 14px;
+    }
+    button {
+      background: var(--accent); color: #06110c; font-weight: 700;
+      border: none; margin-top: 14px; cursor: pointer;
+    }
+    button:hover { background: var(--accent-dark); color: #fff; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .check { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+    .check input { width: auto; margin-top: 2px; }
+    .resumen { background: #0d131d; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 14px; }
+    .viaje-item { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; font-size: 13px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(0,208,132,0.15); color: var(--accent); font-size: 12px; font-weight: 600; }
+    .msg { font-size: 13px; margin-top: 8px; color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <span class="badge">VIXI PWA</span>
+      <h1>Viajes Urbanos y Ruta Compartida</h1>
+      <p>100% de la tarifa del viaje va para el chofer. Cargo fijo de plataforma: <strong>$1.050 ARS</strong>.</p>
+      <p style="font-size:12px;"><strong>Aviso y reglamento:</strong> Vixi conecta usuarios de forma directa y autónoma. Cada usuario declara la veracidad de su identidad y documentación y acepta el reglamento interno de uso y convivencia.</p>
+    </div>
+
+    <div class="card">
+      <h2>1. Perfil y Validación Documental</h2>
+      <label>Nombre completo</label>
+      <input id="nombre" placeholder="Ej. Juan Pérez" />
+
+      <label>Teléfono</label>
+      <input id="telefono" placeholder="Ej. 3815000000" />
+
+      <div class="row">
+        <div>
+          <label>Rol</label>
+          <select id="rol" onchange="toggleChofer()">
+            <option value="pasajero">Pasajero</option>
+            <option value="chofer">Chofer</option>
+          </select>
+        </div>
+        <div>
+          <label>Vehículo</label>
+          <select id="tipo_vehiculo">
+            <option value="auto">Auto</option>
+            <option value="moto">Moto</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Enlace / referencia foto DNI (obligatorio)</label>
+      <input id="dni_url" placeholder="Link o código de respaldo de DNI" />
+
+      <div id="chofer_docs" style="display:none;">
+        <label>Licencia de conducir</label>
+        <input id="licencia_url" placeholder="Link o código de licencia" />
+
+        <label>Cédula del vehículo</label>
+        <input id="cedula_url" placeholder="Link o código de cédula" />
+
+        <label>Seguro vigente</label>
+        <input id="seguro_url" placeholder="Link o código de póliza/seguro" />
+
+        <div class="row">
+          <div>
+            <label>Patente</label>
+            <input id="patente" placeholder="AB123CD" />
+          </div>
+          <div>
+            <label>Modelo</label>
+            <input id="modelo_vehiculo" placeholder="Ej. Cronos / Wave" />
+          </div>
+        </div>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" id="acepto_terminos" />
+        <span>Acepto los términos, el reglamento de la plataforma y el deslinde de responsabilidad de Vixi.</span>
+      </label>
+
+      <button onclick="guardarPerfil()">Guardar perfil</button>
+      <div id="perfil_msg" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Solicitar Viaje</h2>
+      <div class="row">
+        <div>
+          <label>Modalidad</label>
+          <select id="modalidad" onchange="calcularTarifa()">
+            <option value="urbano">Urbano</option>
+            <option value="ruta">Ruta / Compartido</option>
+          </select>
+        </div>
+        <div>
+          <label>Distancia estimada (km)</label>
+          <input id="distancia_km" type="number" step="0.1" min="0.5" value="5" oninput="calcularTarifa()" />
+        </div>
+      </div>
+
+      <label>Origen</label>
+      <input id="origen_texto" placeholder="Ej. Plaza Independencia, Tucumán" />
+
+      <label>Destino</label>
+      <input id="destino_texto" placeholder="Ej. Yerba Buena / Ruta 306" />
+
+      <div class="resumen" id="resumen_tarifa"></div>
+
+      <button onclick="crearViaje()">Publicar viaje</button>
+      <div id="viaje_msg" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. Viajes activos</h2>
+      <button onclick="cargarViajes()" style="margin-top:0; margin-bottom:8px;">Actualizar lista</button>
+      <div id="lista_viajes">Cargando...</div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://tfgpbrqmvhfasjqufkwc.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let perfilActualId = null;
+    let tarifas = { bajada_bandera: 2000, precio_km: 650, comision_plataforma: 1050 };
+
+    function toggleChofer() {
+      const esChofer = document.getElementById("rol").value === "chofer";
+      document.getElementById("chofer_docs").style.display = esChofer ? "block" : "none";
+    }
+
+    function calcularTarifa() {
+      const modalidad = document.getElementById("modalidad").value;
+      const km = parseFloat(document.getElementById("distancia_km").value) || 0;
+      const base = modalidad === "urbano" ? Number(tarifas.bajada_bandera) : Number(tarifas.bajada_bandera) * 1.2;
+      const montoChofer = Math.round(base + (km * Number(tarifas.precio_km)));
+      const cargoPlataforma = Number(tarifas.comision_plataforma);
+      const totalPasajero = montoChofer + cargoPlataforma;
+
+      document.getElementById("resumen_tarifa").innerHTML = `
+        <div>Chofer recibe (100% viaje): <strong>$${montoChofer.toLocaleString("es-AR")}</strong></div>
+        <div>Cargo plataforma: <strong>$${cargoPlataforma.toLocaleString("es-AR")}</strong></div>
+        <div>Total pasajero: <strong>$${totalPasajero.toLocaleString("es-AR")}</strong></div>
+      `;
+      return { km, montoChofer, cargoPlataforma, totalPasajero };
+    }
+
+    async function cargarTarifas() {
+      const { data } = await sb.from("config_tarifas").select("*").eq("id", 1).single();
+      if (data) tarifas = data;
+      calcularTarifa();
+    }
+
+    async function guardarPerfil() {
+      const nombre = document.getElementById("nombre").value.trim();
+      const telefono = document.getElementById("telefono").value.trim();
+      const rol = document.getElementById("rol").value;
+      const tipo_vehiculo = document.getElementById("tipo_vehiculo").value;
+      const dni_url = document.getElementById("dni_url").value.trim();
+      const acepto = document.getElementById("acepto_terminos").checked;
+      const msg = document.getElementById("perfil_msg");
+
+      if (!nombre || !telefono || !dni_url || !acepto) {
+        msg.textContent = "Completá nombre, teléfono, DNI y aceptá los términos.";
+        return;
+      }
+
+      const payload = {
+        nombre,
+        telefono,
+        rol,
+        tipo_vehiculo,
+        dni_url,
+        licencia_url: document.getElementById("licencia_url").value.trim() || null,
+        cedula_url: document.getElementById("cedula_url").value.trim() || null,
+        seguro_url: document.getElementById("seguro_url").value.trim() || null,
+        patente: document.getElementById("patente").value.trim() || null,
+        modelo_vehiculo: document.getElementById("modelo_vehiculo").value.trim() || null,
+        acepto_terminos: true,
+        fecha_aceptacion: new Date().toISOString(),
+        estado_verificacion: "pendiente"
+      };
+
+      const { data, error } = await sb
+        .from("perfiles")
+        .upsert(payload, { onConflict: "telefono" })
+        .select()
+        .single();
+
+      if (error) {
+        msg.textContent = "Error: " + error.message;
+        return;
+      }
+      perfilActualId = data.id;
+      msg.textContent = "Perfil guardado (" + data.nombre + ").";
+    }
+
+    async function crearViaje() {
+      const origen_texto = document.getElementById("origen_texto").value.trim();
+      const destino_texto = document.getElementById("destino_texto").value.trim();
+      const modalidad = document.getElementById("modalidad").value;
+      const vehiculo_solicitado = document.getElementById("tipo_vehiculo").value;
+      const msg = document.getElementById("viaje_msg");
+      const calc = calcularTarifa();
+
+      if (!origen_texto || !destino_texto) {
+        msg.textContent = "Indicá origen y destino.";
+        return;
+      }
+
+      const { error } = await sb.from("viajes").insert({
+        modalidad,
+        vehiculo_solicitado,
+        pasajero_id: perfilActualId,
+        origen_texto,
+        destino_texto,
+        distancia_km: calc.km,
+        monto_chofer: calc.montoChofer,
+        cargo_plataforma: calc.cargoPlataforma,
+        total_pasajero: calc.totalPasajero,
+        estado: "buscando"
+      });
+
+      if (error) {
+        msg.textContent = "Error al publicar: " + error.message;
+        return;
+      }
+      msg.textContent = "Viaje publicado en Supabase.";
+      cargarViajes();
+    }
+
+    async function cargarViajes() {
+      const cont = document.getElementById("lista_viajes");
+      const { data, error } = await sb
+        .from("viajes")
+        .select("*")
+        .order("creado_en", { ascending: false })
+        .limit(10);
+
+      if (error) {
+        cont.innerHTML = "<p>No se pudieron cargar viajes: " + error.message + "</p>";
+        return;
+      }
+      if (!data || data.length === 0) {
+        cont.innerHTML = "<p>Todavía no hay viajes cargados.</p>";
+        return;
+      }
+      cont.innerHTML = data.map(v => `
+        <div class="viaje-item">
+          <div><strong>${v.origen_texto}</strong> → <strong>${v.destino_texto}</strong></div>
+          <div>${v.modalidad.toUpperCase()} · ${v.distancia_km} km · Total: <strong>$${Number(v.total_pasajero).toLocaleString("es-AR")}</strong></div>
+          <div style="color:#94a3b8;">Chofer: $${Number(v.monto_chofer).toLocaleString("es-AR")} · Plataforma: $${Number(v.cargo_plataforma).toLocaleString("es-AR")} · Estado: ${v.estado}</div>
+        </div>
+      `).join("");
+    }
+
+    cargarTarifas();
+    cargarViajes();
+  </script>
+</body>
+</html>
