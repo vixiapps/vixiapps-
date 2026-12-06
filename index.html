@@ -280,6 +280,7 @@
             document.getElementById("subEstado").innerText = "Yendo hacia " + v.destino_texto;
             document.getElementById("btnCancelar").style.display = "none";
             document.getElementById("relojEspera").style.display = "none";
+            const avisoPen = document.getElementById("avisoPenalidad"); if (avisoPen) avisoPen.style.display = (v.estado === "aceptado" || v.estado === "en_puerta") ? "block" : "none";
           } else if (v.estado === "completado" || v.estado === "cancelado") {
             clearInterval(pollingInterval);
             localStorage.removeItem("vixi_viaje_id");
