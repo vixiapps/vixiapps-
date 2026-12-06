@@ -16,10 +16,1430 @@
     .header h1 { font-size: 21px; font-weight: 900; letter-spacing: 0.3px; }
     .header span { font-size: 12px; opacity: 0.9; display: block; margin-top: 2px; }
     .btn-instalar { background: #22C55E; color: #0F172A; border: none; padding: 8px 12px; border-radius: 10px; font-weight: 800; font-size: 12px; display: none; cursor: pointer; }
-    .descarga-bar { background: #fff; margin: 12px 14px 0; padding: 11px 14px; border-radius: 16px; border: 1px solid #E2E8F0; box-shadow: 0 3px 10px rgba(16,23,66,0.04); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .descarga-bar { background: #fff; margin: 12px 14px 0; padding: 12px 14px; border-radius: 16px; border: 1.5px solid #CBD5E1; box-shadow: 0 3px 10px rgba(16,23,66,0.05); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .descarga-acciones { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .btn-descarga-app { background: #101242; color: #fff; border: none; padding: 8px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-descarga-app { background: #16A34A; color: #fff; border: none; padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
     .btn-mini { background: #F1F5F9; color: #101742; padding: 8px 12px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 12px; font-weight: 700; cursor: pointer; }
     .qr-compacto-box { display: none; margin: 10px 14px 0; background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; padding: 12px 14px; box-shadow: 0 3px 10px rgba(16,23,66,0.04); align-items: center; justify-content: space-between; gap: 12px; }
     .qr-compacto-box.visible { display: flex; }
-    .qr-img { width: 76px; height: 76
+    .qr-img { width: 82px; height: 82px; border-radius: 10px; border: 1px solid #CBD5E1; background: #fff; padding: 4px; flex-shrink: 0; }
+    .card { background: #fff; margin: 14px; padding: 16px; border-radius: 18px; box-shadow: 0 4px 14px rgba(16,23,66,0.06); border: 1px solid #E2E8F0; }
+    .banner-chofer { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #EFF6FF; border: 1.5px solid #BFDBFE; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .deditos-pills { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+    .dedito-badge { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #fff; border: 1px solid #CBD5E1; color: #101742; }
+    .membresia-box { border-radius: 14px; padding: 12px; margin-bottom: 12px; border: 1.5px solid #CBD5E1; background: #F8FAFC; }
+    .membresia-box.activa { background: #F0FDF4; border-color: #86EFAC; }
+    .membresia-box.bloqueada { background: #FEF2F2; border-color: #FCA5A5; }
+    .datos-pago-box { background: #FFFBEB; border: 1.5px solid #FDE68A; border-radius: 12px; padding: 10px 12px; margin-top: 8px; font-size: 12px; color: #1E293B; line-height: 1.45; }
+    .ruta-pub-box { background: #EEF2FF; border: 1.5px solid #C7D2FE; border-radius: 14px; padding: 12px; margin-top: 12px; }
+    .auxilio-box { background: #FEF2F2; border: 1.5px solid #FECACA; border-radius: 14px; padding: 12px; margin-top: 12px; }
+    .codigos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .cod-btn { padding: 9px 6px; border-radius: 10px; border: 1.5px solid #FCA5A5; background: #fff; color: #991B1B; font-weight: 800; font-size: 11px; cursor: pointer; text-align: center; }
+    .cod-btn.active { background: #DC2626; color: #fff; border-color: #DC2626; }
+    .alerta-compa { background: #fff; border: 1px solid #FCA5A5; border-radius: 10px; padding: 8px 10px; margin-top: 8px; font-size: 12px; color: #7F1D1D; }
+    .familia-box { background: #F0FDF4; border: 1.5px solid #BBF7D0; border-radius: 14px; padding: 12px; margin-top: 12px; }
+    .calif-box, .soporte-box { background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 12px; margin-top: 12px; }
+    label { font-size: 12px; font-weight: 700; color: #64748B; display: block; margin-bottom: 5px; margin-top: 10px; }
+    input, select, textarea { width: 100%; padding: 11px 12px; border: 1.5px solid #CBD5E1; border-radius: 12px; font-size: 14px; outline: none; background: #fff; color: #101742; font-family: inherit; }
+    input:focus, select:focus, textarea:focus { border-color: #2563EB; }
+    .fila-dos { display: flex; gap: 8px; }
+    .fila-dos > div { flex: 1; }
+    .modo-perfil-tabs { display: flex; gap: 8px; margin-top: 8px; }
+    .tab-btn { flex: 1; padding: 10px; border-radius: 12px; border: 1.5px solid #CBD5E1; background: #F8FAFC; color: #101742; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .tab-btn.active { background: #101242; color: #fff; border-color: #101242; }
+    .doc-slot { background: #F8FAFC; border: 1.5px dashed #94A3B8; border-radius: 12px; padding: 10px; margin-top: 8px; }
+    .doc-preview { width: 74px; height: 74px; object-fit: cover; border-radius: 10px; border: 1px solid #CBD5E1; display: none; margin-top: 6px; }
+    .lista-item { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; padding: 8px 10px; margin-top: 6px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pedido { background: #F8FAFC; border: 1.5px solid #93C5FD; border-radius: 14px; padding: 14px; margin-top: 12px; }
+    .pedido h3 { color: #101242; font-size: 15px; margin-bottom: 6px; }
+    .pedido p { font-size: 13px; margin-bottom: 4px; color: #334155; }
+    .ganancia { font-size: 19px; font-weight: 900; color: #15803D; margin: 8px 0; }
+    .pedido-acciones { display: flex; gap: 8px; margin-top: 8px; }
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 10px; }
+    .btn-primary { background: #101242; color: #fff; }
+    .btn-green { background: #16A34A; color: #fff; }
+    .btn-amber { background: #F59E0B; color: #0F172A; }
+    .btn-blue { background: #0284C7; color: #fff; }
+    .btn-red { background: #DC2626; color: #fff; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    #map { height: 240px; border-radius: 14px; margin-top: 12px; z-index: 1; }
+    .timer-box { background: #FEF3C7; color: #78350F; border: 1.5px solid #F59E0B; padding: 11px; border-radius: 12px; text-align: center; font-weight: 800; font-size: 14px; margin-top: 10px; display: none; }
+    .timer-box.cobro { background: #FEE2E2; color: #991B1B; border-color: #EF4444; }
+    .legal-overlay { position: fixed; inset: 0; background: rgba(16, 18, 66, 0.92); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 12px; }
+    .legal-modal { background: #fff; color: #101742; max-width: 600px; width: 100%; max-height: 92vh; border-radius: 20px; padding: 18px; overflow-y: auto; box-shadow: 0 14px 36px rgba(0,0,0,0.35); }
+    .legal-texto { overflow-y: auto; max-height: 140px; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 10px; margin-top: 8px; font-size: 12px; line-height: 1.45; white-space: pre-line; }
+    .check-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; font-size: 12px; font-weight: 700; color: #101742; }
+    .check-row input { width: auto; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div id="docOverlay" class="legal-overlay">
+    <div class="legal-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:16px; color:#101242;">🪪 Habilitación Chofer y Flota · VIXI</strong>
+        <button type="button" class="btn-mini" onclick="cerrarModalDoc()">Cerrar</button>
+      </div>
+      <span style="font-size:12px; color:#64748B; display:block; margin-top:3px;">
+        Sin VTV obligatoria. Documentación a doble faz para Chofer individual o gestión de Flota.
+      </span>
+
+      <div class="modo-perfil-tabs">
+        <button type="button" id="tabChoferInd" class="tab-btn active" onclick="selModoRegistroChofer('individual')">🚗 Chofer Individual</button>
+        <button type="button" id="tabFlotaModo" class="tab-btn" onclick="selModoRegistroChofer('flota')">🏢 Flota (Titular + Unidades)</button>
+      </div>
+
+      <div id="seccionChoferIndividual">
+        <div class="fila-dos" style="margin-top:8px;">
+          <div>
+            <label>Nombre y apellido</label>
+            <input type="text" id="choferNombreInput" placeholder="Ej: Juan Pérez" oninput="guardarDatosBasicosChofer()" />
+          </div>
+          <div>
+            <label>Patente / Dominio</label>
+            <input type="text" id="choferPatenteInput" placeholder="Ej: AB123CD" oninput="guardarDatosBasicosChofer()" />
+          </div>
+        </div>
+
+        <div class="doc-slot">
+          <strong style="font-size:12px;">1. Foto de perfil actual (obligatoria)</strong>
+          <input type="file" accept="image/*" capture="user" onchange="cargarDocChofer('perfil', this)" style="margin-top:6px; padding:7px; font-size:12px;" />
+          <img id="prev_perfil" class="doc-preview" alt="Perfil" />
+          <span id="est_perfil" style="font-size:11px; color:#64748B; display:block; margin-top:4px;">Pendiente</span>
+        </div>
+
+        <div class="doc-slot">
+          <strong style="font-size:12px;">2. Foto de frente del vehículo (obligatoria)</strong>
+          <input type="file" accept="image/*" capture="environment" onchange="cargarDocChofer('frente_vehiculo', this)" style="margin-top:6px; padding:7px; font-size:12px;" />
+          <img id="prev_frente_vehiculo" class="doc-preview" alt="Frente vehículo" />
+          <span id="est_frente_vehiculo" style="font-size:11px; color:#64748B; display:block; margin-top:4px;">Pendiente</span>
+        </div>
+
+        <div class="fila-dos">
+          <div class="doc-slot">
+            <strong style="font-size:12px;">3. DNI / Licencia · Frente</strong>
+            <input type="file" accept="image/*" capture="environment" onchange="cargarDocChofer('lic_frente', this)" style="margin-top:6px; padding:6px; font-size:12px;" />
+            <img id="prev_lic_frente" class="doc-preview" alt="Licencia frente" />
+            <span id="est_lic_frente" style="font-size:11px; color:#64748B; display:block; margin-top:4px;">Pendiente</span>
+          </div>
+          <div class="doc-slot">
+            <strong style="font-size:12px;">4. DNI / Licencia · Dorso</strong>
+            <input type="file" accept="image/*" capture="environment" onchange="cargarDocChofer('lic_dorso', this)" style="margin-top:6px; padding:6px; font-size:12px;" />
+            <img id="prev_lic_dorso" class="doc-preview" alt="Licencia dorso" />
+            <span id="est_lic_dorso" style="font-size:11px; color:#64748B; display:block; margin-top:4px;">Pendiente</span>
+          </div>
+        </div>
+
+        <div class="fila-dos">
+          <div class="doc-slot">
+            <strong style="font-size:12px;">5. Cédula / Título / Registro · Frente</strong>
+            <input type="file" accept="image/*" capture="environment" onchange="cargarDocChofer('doc_veh_frente', this)" style="margin-top:6px; padding:6px; font-size:12px;" />
+            <img id="prev_doc_veh_frente" class="doc-preview" alt="Doc vehículo frente" />
+            <span id="est_doc_veh_frente" style="font-size:11px; color:#64748B; display:block; margin-top:4px;">Pendiente</span>
+          </div>
+          <div class="doc-slot">
+            <strong style="font-size:12px;">6. Cédula / Título / Registro · Dorso</strong>
+            <input type="file" accept="image/*" capture="environment" onchange="cargarDocChofer('doc_veh_dorso', this)" style="margin-top:6px; padding:6px; font-size:12px;" />
+            <img id="prev_doc_veh_dorso" class="doc-preview" alt="Doc vehículo dorso" />
+            <span id="est_doc_veh_dorso" style="font-size:11px; color:#64748B; display:block; margin-top:4px;">Pendiente</span>
+          </div>
+        </div>
+
+        <div class="doc-slot">
+          <strong style="font-size:12px;">7. Seguro de responsabilidad civil vigente (obligatorio)</strong>
+          <input type="file" accept="image/*" capture="environment" onchange="cargarDocChofer('seguro_rc', this)" style="margin-top:6px; padding:7px; font-size:12px;" />
+          <img id="prev_seguro_rc" class="doc-preview" alt="Seguro RC" />
+          <span id="est_seguro_rc" style="font-size:11px; color:#64748B; display:block; margin-top:4px;">Pendiente</span>
+        </div>
+      </div>
+
+      <div id="seccionFlota" style="display:none; margin-top:8px;">
+        <div class="doc-slot">
+          <strong style="font-size:12px; color:#101242;">Titular de la Flota</strong>
+          <input type="text" id="flotaTitularNombre" placeholder="Nombre y apellido del titular" style="margin-top:6px;" oninput="guardarDatosFlota()" />
+          <div class="fila-dos" style="margin-top:6px;">
+            <div>
+              <span style="font-size:11px; font-weight:700; color:#475569;">Foto perfil titular</span>
+              <input type="file" accept="image/*" capture="user" onchange="cargarDocFlota('titular_perfil', this)" style="margin-top:4px; padding:5px; font-size:11px;" />
+              <span id="est_titular_perfil" style="font-size:11px; color:#64748B; display:block;">Pendiente</span>
+            </div>
+            <div>
+              <span style="font-size:11px; font-weight:700; color:#475569;">DNI titular (frente y dorso)</span>
+              <input type="file" accept="image/*" capture="environment" multiple onchange="cargarDocFlota('titular_dni', this)" style="margin-top:4px; padding:5px; font-size:11px;" />
+              <span id="est_titular_dni" style="font-size:11px; color:#64748B; display:block;">Pendiente</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="doc-slot">
+          <strong style="font-size:12px; color:#101242;">Agregar vehículo a la Flota (auto, moto, camioneta, trafic, colectivo)</strong>
+          <div class="fila-dos" style="margin-top:6px;">
+            <input type="text" id="flotaVehTipo" placeholder="Tipo (Ej: Auto / Moto / Trafic)" style="padding:8px; font-size:12px;" />
+            <input type="text" id="flotaVehPatente" placeholder="Patente / Dominio" style="padding:8px; font-size:12px;" />
+          </div>
+          <div style="margin-top:6px;">
+            <span style="font-size:11px; color:#475569;">Foto frente + Cédula/Título + Seguro</span>
+            <input type="file" id="flotaVehDocsInput" accept="image/*" multiple style="margin-top:4px; padding:5px; font-size:11px;" />
+          </div>
+          <button type="button" class="btn-mini" style="margin-top:6px;" onclick="agregarVehiculoFlota()">+ Guardar vehículo en flota</button>
+          <div id="listaVehiculosFlota"></div>
+        </div>
+
+        <div class="doc-slot">
+          <strong style="font-size:12px; color:#101242;">Habilitar choferes de la Flota (cada chofer usa su app y su membresía)</strong>
+          <div class="fila-dos" style="margin-top:6px;">
+            <input type="text" id="flotaChoferNombre" placeholder="Nombre y apellido del chofer" style="padding:8px; font-size:12px;" />
+            <input type="text" id="flotaChoferPatente" placeholder="Patente asignada" style="padding:8px; font-size:12px;" />
+          </div>
+          <div style="margin-top:6px;">
+            <span style="font-size:11px; color:#475569;">Foto perfil + DNI (ambos lados) + Licencia</span>
+            <input type="file" id="flotaChoferDocsInput" accept="image/*" multiple style="margin-top:4px; padding:5px; font-size:11px;" />
+          </div>
+          <button type="button" class="btn-mini" style="margin-top:6px;" onclick="agregarChoferFlota()">+ Habilitar chofer en flota</button>
+          <div id="listaChoferesFlota"></div>
+        </div>
+      </div>
+
+      <label style="margin-top:10px;">Términos y Condiciones Generales de Uso · VIXI</label>
+      <div id="legalTextoChofer" class="legal-texto"></div>
+
+      <label class="check-row">
+        <input type="checkbox" id="chkTerminosChofer" onchange="guardarDatosBasicosChofer()" />
+        <span>Declaro ser mayor de 18 años, que la documentación cargada es real y vigente, que los viajes se cobran directo sin comisión porcentual del viaje y acepto los Términos de VIXI.</span>
+      </label>
+
+      <button type="button" class="btn btn-primary" onclick="guardarHabilitacionChofer()">Guardar habilitación y continuar</button>
+    </div>
+  </div>
+
+  <div class="header">
+    <div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img id="avatarHeaderChofer" src="./logopasajero.jpeg" alt="VIXI Chofer" style="width:42px;height:42px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid #22C55E;" />
+        <div>
+          <h1>VIXI CHOFER</h1>
+          <span id="subtituloChofer">Urbano Auto/Moto · Cadetería · Ruta</span>
+        </div>
+      </div>
+    </div>
+    <button id="btnInstalar" class="btn-instalar">📲 Instalar App</button>
+  </div>
+
+  <div class="descarga-bar">
+    <div>
+      <strong style="font-size:13px; color:#101242; display:block;">📲 Descargar aplicación Chofer</strong>
+      <span id="textoAyudaDescargaChofer" style="font-size:11px; color:#64748B;">Instalá en tu inicio o pasá el QR de teléfono a teléfono.</span>
+    </div>
+    <div class="descarga-acciones">
+      <button type="button" class="btn-descarga-app" onclick="descargarOInstalarAppChofer()">Descargar aplicación</button>
+      <button type="button" class="btn-mini" onclick="toggleQrCompactoChofer()">QR</button>
+    </div>
+  </div>
+
+  <div id="qrCompactoChofer" class="qr-compacto-box">
+    <div>
+      <strong style="font-size:12px; color:#101242; display:block;">QR de teléfono a teléfono · VIXI Chofer</strong>
+      <span style="font-size:11px; color:#64748B; display:block; margin-top:2px;">Escaneá con otro celular para abrir y bajar la aplicación.</span>
+      <button type="button" class="btn-mini" style="margin-top:6px;" onclick="copiarEnlaceAppChofer()">Copiar enlace</button>
+    </div>
+    <img id="imgQrChofer" class="qr-img" alt="QR App Chofer" />
+  </div>
+
+  <div class="card" id="panelPrincipalChofer">
+    <div class="banner-chofer">
+      <div>
+        <strong id="estadoDocsChoferTexto" style="font-size:12px; color:#101242; display:block;">Documentación por completar</strong>
+        <span id="detallePerfilChofer" style="font-size:11px; color:#475569;">Perfil + Vehículo + DNI/Licencia doble faz + Título/Cédula doble faz + RC</span>
+        <div class="deditos-pills">
+          <span class="dedito-badge">👍 <span id="choferDeditosArriba">0</span></span>
+          <span class="dedito-badge">👎 <span id="choferDeditosAbajo">0</span></span>
+        </div>
+      </div>
+      <button type="button" class="btn-mini" onclick="abrirModalDoc()">🪪 Docs / Flota</button>
+    </div>
+
+    <div id="cajaMembresia" class="membresia-box activa">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <strong id="tituloMembresia" style="font-size:13px; color:#14532D;">Membresía VIXI · 30 días gratis activos</strong>
+        <span id="badgeMembresia" style="font-size:11px; font-weight:800; padding:3px 8px; border-radius:999px; background:#DCFCE7; color:#166534;">ACTIVA</span>
+      </div>
+      <p id="detalleMembresia" style="font-size:12px; color:#334155; margin-top:4px; line-height:1.4;">
+        Primeros 30 días gratis desde tu registro. Luego: $100.000 ARS mensuales (vencimiento cada día 10; si vence sin pago confirmado, se bloquea automáticamente).
+      </p>
+
+      <div class="datos-pago-box">
+        <strong>Cómo pagar tu membresía ($100.000 ARS o equivalente):</strong><br/>
+        • <strong>Lemon Cash ($lemontag):</strong> <code>norber2212</code><br/>
+        • <strong>Alias:</strong> <code>njv2026</code> · <strong>CVU:</strong> <code>0000168300000015976372</code><br/>
+        • También podés convertir moneda local a pesos y transferir directo (sin Rapipago). Si el sistema registra pago confirmado, se desbloquea solo; si subís comprobante, queda <em>En revisión</em> hasta verificación.
+      </div>
+
+      <div id="bloquePagoMembresia" style="margin-top:8px;">
+        <div class="fila-dos">
+          <input type="text" id="refPagoMembresia" placeholder="Referencia / Cód. operación" style="padding:8px; font-size:12px;" />
+          <button type="button" class="btn-mini" onclick="validarDesbloqueoAutomaticoMembresia()">🔄 Verificar pago</button>
+        </div>
+        <div style="margin-top:6px;">
+          <input type="file" id="archivoComprobanteMembresia" accept="image/*" style="padding:6px; font-size:12px;" />
+          <button type="button" class="btn-mini" style="margin-top:6px; width:100%;" onclick="subirComprobanteRevision()">📎 Subir comprobante (queda En revisión)</button>
+        </div>
+        <div id="estadoPagoMembresia" style="font-size:11px; font-weight:700; margin-top:6px; color:#1E293B;"></div>
+      </div>
+    </div>
+
+    <div id="panelBuscando">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h2 style="font-size:17px;">Pedidos en vivo (Auto / Moto / Cadete)</h2>
+        <button type="button" class="btn-mini" onclick="tocarAlerta()">🔔 Sonido alerta</button>
+      </div>
+      <div id="listaPedidos" style="margin-top:10px; color:#475569; font-size:14px;">Buscando pedidos en Urbano y Cadetería...</div>
+    </div>
+
+    <div id="panelActivo" style="display:none;">
+      <h2 id="estadoTitulo" style="color:#15803D; font-size:17px;">Viaje asignado</h2>
+      <p id="infoViaje" style="margin-top:8px; font-size:13px; line-height:1.5; color:#1E293B;"></p>
+      <div id="map"></div>
+      <div id="timerEspera" class="timer-box"></div>
+      <div id="accionesViaje"></div>
+    </div>
+
+    <div class="ruta-pub-box">
+      <strong style="font-size:13px; color:#101242; display:block;">🛣️ Larga Distancia / Ruta · Publicar viaje</strong>
+      <span style="font-size:11px; color:#475569; display:block; margin-top:2px;">
+        Cargá salida, destino, paradas intermedias las que quieras (1, 2, 10, 100...), precio del boleto compartido y uso exclusivo del vehículo.
+      </span>
+
+      <div class="fila-dos" style="margin-top:6px;">
+        <div>
+          <label style="margin-top:4px;">Sale desde (Origen)</label>
+          <input type="text" id="rutaSaleDesde" placeholder="Ej: Terminal Tucumán" style="padding:8px; font-size:12px;" />
+        </div>
+        <div>
+          <label style="margin-top:4px;">Va hacia (Destino)</label>
+          <input type="text" id="rutaVaHacia" placeholder="Ej: Córdoba Capital" style="padding:8px; font-size:12px;" />
+        </div>
+      </div>
+
+      <div class="fila-dos">
+        <div>
+          <label style="margin-top:6px;">Precio boleto compartido (ARS)</label>
+          <input type="number" id="rutaPrecioCompartido" min="1" step="100" value="25000" style="padding:8px; font-size:12px;" />
+        </div>
+        <div>
+          <label style="margin-top:6px;">Uso exclusivo vehículo (ARS)</label>
+          <input type="number" id="rutaPrecioExclusivo" min="1" step="100" value="90000" style="padding:8px; font-size:12px;" />
+        </div>
+      </div>
+
+      <label style="margin-top:8px;">Paradas intermedias (agregá todas las que quieras)</label>
+      <div class="fila-dos" style="margin-top:4px;">
+        <input type="text" id="rutaParadaInput" placeholder="Ej: Termas / Frías / Recreo..." style="padding:8px; font-size:12px;" />
+        <button type="button" class="btn-mini" onclick="agregarParadaRuta()">+ Parada</button>
+      </div>
+      <div id="listaParadasRuta"></div>
+
+      <button type="button" class="btn btn-primary" style="padding:10px; font-size:13px;" onclick="publicarViajeRutaChofer()">📣 Publicar viaje de Ruta</button>
+      <div id="estadoPublicacionRuta" style="font-size:11px; font-weight:700; color:#15803D; margin-top:6px;"></div>
+    </div>
+
+    <div class="auxilio-box">
+      <strong style="font-size:13px; color:#991B1B; display:block;">🚨 Auxilio entre Choferes (Solo visible para choferes)</strong>
+      <span style="font-size:11px; color:#7F1D1D; display:block; margin-top:2px;">
+        Enviá alerta a compañeros cercanos por peligro, vehículo quedado con pasajeros o falla mecánica. Los pasajeros no ven esto.
+      </span>
+      <div class="codigos-grid">
+        <button type="button" id="btnCodPeligro" class="cod-btn active" onclick="selCodigoAuxilio('SOS-PELIGRO')">🚨 SOS-PELIGRO</button>
+        <button type="button" id="btnCodRelevo" class="cod-btn" onclick="selCodigoAuxilio('FALLA-RELEVO')">🚕 FALLA-RELEVO</button>
+        <button type="button" id="btnCodMecanico" class="cod-btn" onclick="selCodigoAuxilio('AUXILIO-MECANICO')">🔧 AUXILIO-MECANICO</button>
+      </div>
+      <input type="text" id="detalleAuxilioChofer" placeholder="Detalle breve (Ej: con pasajeros en Av. Roca / pinchadura)..." style="margin-top:8px; padding:9px; font-size:12px;" />
+      <div class="fila-dos" style="margin-top:6px;">
+        <button type="button" class="btn btn-red" style="margin-top:0; padding:10px; font-size:13px;" onclick="enviarAlertaAuxilioChoferes()">📣 Emitir código a choferes</button>
+        <button type="button" class="btn-mini" onclick="cargarAlertasAuxilioChoferes()">🔄 Ver alertas</button>
+      </div>
+      <div id="estadoAuxilioChofer" style="font-size:11px; font-weight:700; color:#991B1B; margin-top:6px;"></div>
+      <div id="listaAlertasAuxilio"></div>
+    </div>
+
+    <div class="familia-box">
+      <strong style="font-size:13px; color:#14532D; display:block;">👨‍👩‍👧 Compartir viaje / estado con familiar o confianza (Chofer)</strong>
+      <span style="font-size:11px; color:#166534; display:block; margin-top:2px;">
+        Exclusivo para choferes ante emergencia médica, peligro o falla del vehículo.
+      </span>
+      <div class="fila-dos" style="margin-top:8px;">
+        <input type="text" id="famNombreChofer" placeholder="Familiar / Contacto" style="padding:8px; font-size:12px;" oninput="guardarFamiliaChofer()" />
+        <input type="tel" id="famTelChofer" placeholder="WhatsApp / Teléfono" style="padding:8px; font-size:12px;" oninput="guardarFamiliaChofer()" />
+      </div>
+      <button type="button" class="btn btn-green" style="padding:10px; font-size:13px;" onclick="compartirEstadoFamiliaChofer()">📲 Compartir mi ubicación y estado a familiar</button>
+    </div>
+
+    <div class="calif-box">
+      <strong style="font-size:13px; color:#101242; display:block;">👍👎 Calificar cliente / pasajero (Viaje, Cadetería y Ruta)</strong>
+      <span style="font-size:11px; color:#475569; display:block; margin-top:2px;">
+        Suma deditos al perfil y guarda reseña breve privada para revisión de administración.
+      </span>
+      <div class="fila-dos" style="margin-top:8px;">
+        <button type="button" id="btnDedoChoferArriba" class="tab-btn active" onclick="selDedoCliente('arriba')">👍 Dedito arriba</button>
+        <button type="button" id="btnDedoChoferAbajo" class="tab-btn" onclick="selDedoCliente('abajo')">👎 Dedito abajo</button>
+      </div>
+      <label for="resenaClienteChofer" style="margin-top:8px;">Reseña / queja breve (obligatoria si ponés dedito abajo)</label>
+      <textarea id="resenaClienteChofer" rows="2" maxlength="200" placeholder="Motivo breve de la calificación (sin insultos)..." style="padding:9px; font-size:12px;"></textarea>
+      <button type="button" class="btn-mini" style="margin-top:8px; width:100%;" onclick="enviarCalificacionCliente()">Guardar calificación del cliente</button>
+      <div id="estadoCalifCliente" style="font-size:11px; color:#15803D; margin-top:6px;"></div>
+    </div>
+
+    <div class="soporte-box">
+      <strong style="font-size:13px; color:#101242; display:block;">🛟 Soporte VIXI</strong>
+      <span style="font-size:11px; color:#475569; display:block; margin-top:2px;">
+        Correo oficial: <strong>vixiapps@gmail.com</strong> (sin atención telefónica; escribí acá y va al chat de VIXI para responderte a la brevedad).
+      </span>
+      <textarea id="textoSoporteChofer" rows="2" maxlength="300" placeholder="Escribí tu consulta para soporte..." style="margin-top:8px; padding:9px; font-size:12px;"></textarea>
+      <button type="button" class="btn-mini" style="margin-top:8px; width:100%;" onclick="enviarSoporteChofer()">📩 Enviar consulta a Soporte VIXI</button>
+      <div id="estadoSoporteChofer" style="font-size:11px; color:#15803D; margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <div id="vixiChatBox" style="max-width:520px;margin:14px auto;padding:12px;border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;font-family:system-ui,sans-serif;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="color:#0f294a;font-size:14px;">Mensajero VIXI</strong>
+      <select id="vixiChatModo" style="width:auto;padding:4px 8px;border-radius:8px;border:1px solid #94a3b8;font-size:12px;">
+        <option value="urbano">Urbano (1 a 1)</option>
+        <option value="ruta">Ruta (Grupo / Puntual)</option>
+      </select>
+    </div>
+    <div id="vixiChatDestinoWrap" style="display:none;margin-bottom:8px;">
+      <input id="vixiChatDestino" type="text" placeholder="Destino: 'grupal' o ID/nombre puntual" value="grupal" style="width:100%;box-sizing:border-box;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;" />
+    </div>
+    <div id="vixiChatMensajes" style="height:150px;overflow-y:auto;padding:8px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;margin-bottom:8px;font-size:13px;"></div>
+    <div style="display:flex;gap:6px;">
+      <input id="vixiChatInput" type="text" placeholder="Escribí un mensaje..." style="flex:1;padding:8px;border-radius:8px;border:1px solid #94a3b8;font-size:13px;" />
+      <button type="button" onclick="vixiEnviarMensaje()" style="padding:8px 14px;border:none;border-radius:8px;background:#0f294a;color:#fff;font-weight:600;cursor:pointer;">Enviar</button>
+    </div>
+  </div>
+
+  <script>
+    const CORREO_SOPORTE_VIXI = "vixiapps@gmail.com";
+    const LEMON_TAG_VIXI = "norber2212";
+    const ALIAS_VIXI = "njv2026";
+    const CVU_VIXI = "0000168300000015976372";
+    const CUOTA_MEMBRESIA_ARS = 100000;
+
+    const TERMINOS_CHOFER_VIXI = `TÉRMINOS Y CONDICIONES PARA CONDUCTORES Y FLOTAS – PLATAFORMA VIXI
+
+1. Intermediación Tecnológica y Cobro Directo
+VIXI es una herramienta tecnológica de intermediación que conecta Conductores y Pasajeros/remitentes. Los viajes, cadetería y rutas se abonan directamente entre las partes sin comisión porcentual sobre cada viaje.
+
+2. Membresía Mensual y Período Inicial de 30 Días Gratis
+Cada cuenta/aplicación de Chofer o Flota cuenta con 30 días gratis desde su primer registro/ingreso. Finalizado ese período, la membresía mensual es de $100.000 ARS (o su equivalente acordado) con vencimiento cada día 10 de cada mes. Ante falta de pago confirmado luego del vencimiento, la plataforma bloquea automáticamente la toma de nuevos pedidos y se desbloquea al confirmarse el pago.
+
+3. Documentación y Flotas
+El Chofer o titular de Flota declara que su identidad, DNI/licencia a doble faz, documento del vehículo (cédula, título o registro a doble faz) y seguro de responsabilidad civil son reales y vigentes. En Flota, cada vehículo se identifica por patente/dominio y cada chofer habilitado opera con su propia aplicación y membresía.
+
+4. Auxilio entre Choferes y Seguridad
+Los códigos de auxilio entre choferes (SOS-PELIGRO, FALLA-RELEVO, AUXILIO-MECANICO) y el compartir a familiar/contacto de confianza son exclusivos del entorno de conductores para asistencia y seguridad mutua.
+
+5. Soporte y Calificaciones
+El soporte oficial se canaliza por el chat interno de VIXI y ${CORREO_SOPORTE_VIXI} (sin atención telefónica). Las calificaciones de dedito arriba/abajo y reseñas se registran para control de convivencia y seguridad.`;
+
+    const SUPABASE_URL = "https://tfgpbrqmvhfasjqufkwc.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRmZ3BicnFtdmhmYXNqcXVma3djIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NDA2MjYsImV4cCI6MjExMjAxNjYyNn0.U5cGUhj60o1jk-I66n9eFq8jPJhOP07QXWrugc97uKs";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const KEY_CHOFER_INICIO = "vixi_chofer_inicio_ts_v1";
+    const KEY_CHOFER_DESBLOQUEO_HASTA = "vixi_chofer_desbloqueo_hasta_v1";
+    const KEY_CHOFER_DOCS = "vixi_chofer_docs_v1";
+    const KEY_CHOFER_FLOTA = "vixi_chofer_flota_v1";
+    const KEY_CHOFER_DEDITOS = "vixi_chofer_deditos_v1";
+
+    if (!localStorage.getItem(KEY_CHOFER_INICIO)) {
+      localStorage.setItem(KEY_CHOFER_INICIO, String(Date.now()));
+    }
+
+    let docsChofer = {};
+    try { docsChofer = JSON.parse(localStorage.getItem(KEY_CHOFER_DOCS) || "{}"); } catch (e) {}
+
+    let datosFlota = { titularNombre: "", vehiculos: [], choferes: [], titularPerfilOk: false, titularDniOk: false };
+    try {
+      const parsedF = JSON.parse(localStorage.getItem(KEY_CHOFER_FLOTA) || "null");
+      if (parsedF) datosFlota = { ...datosFlota, ...parsedF };
+    } catch (e) {}
+
+    let modoRegistroChofer = "individual";
+    let codigoAuxilioSel = "SOS-PELIGRO";
+    let dedoClienteSel = "arriba";
+    let paradasRutaChofer = [];
+    let pedidosRechazados = new Set();
+    let viajeActivoId = localStorage.getItem("vixi_chofer_viaje") || null;
+    let viajeActivoData = null;
+    let conocidos = new Set();
+    let gpsWatchId = null;
+    let ultimoLatChofer = null;
+    let ultimoLngChofer = null;
+    let map, markerAuto, markerPasajero, lineaProyeccion;
+
+    function obtenerEnlaceAppChofer() {
+      return `${window.location.origin}${window.location.pathname}`;
+    }
+
+    function prepararQrChofer() {
+      const img = document.getElementById("imgQrChofer");
+      if (!img) return;
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(obtenerEnlaceAppChofer())}`;
+    }
+
+    function toggleQrCompactoChofer() {
+      prepararQrChofer();
+      const box = document.getElementById("qrCompactoChofer");
+      if (box) box.classList.toggle("visible");
+    }
+
+    async function copiarEnlaceAppChofer() {
+      const link = obtenerEnlaceAppChofer();
+      try {
+        await navigator.clipboard.writeText(link);
+        alert("Enlace de VIXI Chofer copiado: " + link);
+      } catch (e) {
+        prompt("Copiá el enlace de VIXI Chofer:", link);
+      }
+    }
+
+    let deferredPrompt;
+    async function descargarOInstalarAppChofer() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        document.getElementById("btnInstalar").style.display = "none";
+        return;
+      }
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "VIXI · Chofer",
+            text: "Descargá / abrí VIXI Chofer",
+            url: obtenerEnlaceAppChofer()
+          });
+          return;
+        } catch (e) {}
+      }
+      const ay = document.getElementById("textoAyudaDescargaChofer");
+      if (ay) ay.textContent = "En el menú del navegador (⋮ o compartir) tocá 'Agregar a pantalla principal' / 'Instalar app'.";
+      toggleQrCompactoChofer();
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("btnInstalar").style.display = "block";
+    });
+    document.getElementById("btnInstalar").addEventListener("click", () => descargarOInstalarAppChofer());
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    function tocarAlerta() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(780, ctx.currentTime);
+        osc.frequency.setValueAtTime(1080, ctx.currentTime + 0.16);
+        osc.frequency.setValueAtTime(1320, ctx.currentTime + 0.32);
+        gain.gain.setValueAtTime(0.42, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.58);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.58);
+      } catch (e) {}
+    }
+
+    function tieneMembresiaActiva() {
+      const ahora = Date.now();
+      const inicioMs = Number(localStorage.getItem(KEY_CHOFER_INICIO) || ahora);
+      const diasDesdeRegistro = (ahora - inicioMs) / (1000 * 60 * 60 * 24);
+      const dentroDe30DiasGratis = diasDesdeRegistro <= 30;
+
+      const desbloqueoHastaMs = Number(localStorage.getItem(KEY_CHOFER_DESBLOQUEO_HASTA) || 0);
+      if (desbloqueoHastaMs > ahora) {
+        return { activa: true, motivo: "desbloqueo_confirmado", diasRestantesPrueba: Math.max(0, Math.ceil(30 - diasDesdeRegistro)) };
+      }
+
+      if (dentroDe30DiasGratis) {
+        return { activa: true, motivo: "prueba_30_dias", diasRestantesPrueba: Math.max(0, Math.ceil(30 - diasDesdeRegistro)) };
+      }
+
+      const hoy = new Date(ahora);
+      const diaMes = hoy.getDate();
+      const mesActualKey = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}`;
+      const pagoConfirmadoMes = localStorage.getItem("vixi_pago_mes_confirmado") || "";
+
+      if (pagoConfirmadoMes === mesActualKey) {
+        return { activa: true, motivo: "mensual_pagado", diasRestantesPrueba: 0 };
+      }
+
+      if (diaMes < 10 && diasDesdeRegistro <= 40) {
+        return { activa: true, motivo: "ventana_hasta_dia_10", diasRestantesPrueba: 0 };
+      }
+
+      return { activa: false, motivo: "vencida_dia_10", diasRestantesPrueba: 0 };
+    }
+
+    function refrescarMembresiaUI() {
+      const st = tieneMembresiaActiva();
+      const box = document.getElementById("cajaMembresia");
+      const tit = document.getElementById("tituloMembresia");
+      const badge = document.getElementById("badgeMembresia");
+      const det = document.getElementById("detalleMembresia");
+
+      if (!box || !tit || !badge || !det) return;
+      if (st.activa) {
+        box.classList.remove("bloqueada");
+        box.classList.add("activa");
+        badge.style.background = "#DCFCE7";
+        badge.style.color = "#166534";
+        badge.textContent = "ACTIVA";
+        if (st.motivo === "prueba_30_dias") {
+          tit.textContent = `Membresía VIXI · Prueba gratis (${st.diasRestantesPrueba} días restantes)`;
+          det.textContent = `Tenés 30 días gratis desde tu inscripción. Luego la membresía es de $${CUOTA_MEMBRESIA_ARS.toLocaleString("es-AR")} ARS/mes con vencimiento los días 10.`;
+        } else {
+          tit.textContent = "Membresía VIXI al día · Sin comisión por viaje";
+          det.textContent = `Tu cuenta está habilitada para tomar viajes, cadetería y ruta. Próximo corte mensual: día 10 ($${CUOTA_MEMBRESIA_ARS.toLocaleString("es-AR")} ARS).`;
+        }
+      } else {
+        box.classList.remove("activa");
+        box.classList.add("bloqueada");
+        badge.style.background = "#FEE2E2";
+        badge.style.color = "#991B1B";
+        badge.textContent = "BLOQUEADA";
+        tit.textContent = "Membresía vencida (corte día 10) · Cuenta bloqueada";
+        det.textContent = `Completados los 30 días iniciales o superado el día 10 sin pago confirmado, se bloquea la toma de pedidos hasta regularizar los $${CUOTA_MEMBRESIA_ARS.toLocaleString("es-AR")} ARS.`;
+      }
+    }
+
+    async function validarDesbloqueoAutomaticoMembresia() {
+      const ref = (document.getElementById("refPagoMembresia")?.value || "").trim();
+      const estEl = document.getElementById("estadoPagoMembresia");
+      const nombreChofer = (document.getElementById("choferNombreInput")?.value || "").trim() || "chofer_sin_nombre";
+
+      let confirmadoEnDb = false;
+      try {
+        const { data } = await sb
+          .from("membresias_chofer")
+          .select("*")
+          .eq("estado", "aprobado")
+          .limit(20);
+
+        if (Array.isArray(data) && data.length) {
+          confirmadoEnDb = data.some(row =>
+            (ref && String(row.referencia || "").trim().toLowerCase() === ref.toLowerCase()) ||
+            (nombreChofer && String(row.chofer_nombre || "").trim().toLowerCase() === nombreChofer.toLowerCase())
+          );
+        }
+      } catch (e) {}
+
+      if (confirmadoEnDb) {
+        const hoy = new Date();
+        const mesKey = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}`;
+        localStorage.setItem("vixi_pago_mes_confirmado", mesKey);
+        localStorage.setItem(KEY_CHOFER_DESBLOQUEO_HASTA, String(Date.now() + 30 * 24 * 60 * 60 * 1000));
+        if (estEl) {
+          estEl.style.color = "#15803D";
+          estEl.textContent = "✅ Pago confirmado automáticamente. Membresía desbloqueada.";
+        }
+        refrescarMembresiaUI();
+        cargarPedidos();
+      } else if (estEl) {
+        estEl.style.color = "#991B1B";
+        estEl.textContent = "Aún no figura un pago aprobado para esa referencia/cuenta. Si ya pagaste, podés subir el comprobante para revisión.";
+      }
+    }
+
+    async function subirComprobanteRevision() {
+      const inp = document.getElementById("archivoComprobanteMembresia");
+      const ref = (document.getElementById("refPagoMembresia")?.value || "").trim();
+      const estEl = document.getElementById("estadoPagoMembresia");
+      const file = inp?.files?.[0];
+
+      if (!file && !ref) {
+        return alert("Seleccioná una imagen de comprobante o ingresá la referencia de pago.");
+      }
+
+      try {
+        await sb.from("mensajes_viaje").insert([{
+          viaje_id: "membresia_chofer",
+          modalidad: "urbano",
+          remitente_rol: "chofer_membresia",
+          remitente_nombre: document.getElementById("choferNombreInput")?.value.trim() || "Chofer",
+          destinatario_id: "admin",
+          mensaje: `[COMPROBANTE EN REVISION · Lemon ${LEMON_TAG_VIXI} / Alias ${ALIAS_VIXI}] Ref: ${ref || "sin_ref"} · Archivo: ${file ? file.name : "sin_archivo"}`
+        }]);
+      } catch (e) {}
+
+      if (estEl) {
+        estEl.style.color = "#92400E";
+        estEl.textContent = "⏳ Comprobante enviado: estado EN REVISIÓN (no desbloquea automáticamente hasta verificación).";
+      }
+    }
+
+    function selModoRegistroChofer(modo) {
+      modoRegistroChofer = modo === "flota" ? "flota" : "individual";
+      document.getElementById("tabChoferInd")?.classList.toggle("active", modoRegistroChofer === "individual");
+      document.getElementById("tabFlotaModo")?.classList.toggle("active", modoRegistroChofer === "flota");
+      document.getElementById("seccionChoferIndividual").style.display = modoRegistroChofer === "individual" ? "block" : "none";
+      document.getElementById("seccionFlota").style.display = modoRegistroChofer === "flota" ? "block" : "none";
+    }
+
+    function comprimirImg(file, maxSize = 720, quality = 0.7) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+            else if (h >= w && h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+            const canvas = document.createElement("canvas");
+            canvas.width = w; canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function cargarDocChofer(clave, inputEl) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      try {
+        const b64 = await comprimirImg(file, 760, 0.7);
+        docsChofer[clave] = b64;
+        try { localStorage.setItem(KEY_CHOFER_DOCS, JSON.stringify(docsChofer)); } catch (e) {}
+        refrescarDocsUI();
+      } catch (e) {
+        alert("No se pudo cargar la imagen.");
+      }
+    }
+
+    function guardarDatosBasicosChofer() {
+      localStorage.setItem("vixi_chofer_nombre", (document.getElementById("choferNombreInput")?.value || "").trim());
+      localStorage.setItem("vixi_chofer_patente", (document.getElementById("choferPatenteInput")?.value || "").trim().toUpperCase());
+      localStorage.setItem("vixi_chofer_acepto_legal", document.getElementById("chkTerminosChofer")?.checked ? "1" : "0");
+      refrescarDocsUI();
+    }
+
+    function guardarDatosFlota() {
+      datosFlota.titularNombre = (document.getElementById("flotaTitularNombre")?.value || "").trim();
+      try { localStorage.setItem(KEY_CHOFER_FLOTA, JSON.stringify(datosFlota)); } catch (e) {}
+      refrescarDocsUI();
+    }
+
+    function cargarDocFlota(campo, inputEl) {
+      if (!inputEl?.files?.length) return;
+      if (campo === "titular_perfil") datosFlota.titularPerfilOk = true;
+      if (campo === "titular_dni") datosFlota.titularDniOk = true;
+      guardarDatosFlota();
+    }
+
+    function agregarVehiculoFlota() {
+      const tipo = (document.getElementById("flotaVehTipo")?.value || "").trim() || "Vehículo";
+      const patente = (document.getElementById("flotaVehPatente")?.value || "").trim().toUpperCase();
+      const files = document.getElementById("flotaVehDocsInput")?.files;
+      if (!patente) return alert("Ingresá la patente/dominio del vehículo.");
+      datosFlota.vehiculos.push({
+        id: "veh_" + Date.now(),
+        tipo,
+        patente,
+        docsCount: files ? files.length : 0
+      });
+      document.getElementById("flotaVehPatente").value = "";
+      if (document.getElementById("flotaVehDocsInput")) document.getElementById("flotaVehDocsInput").value = "";
+      guardarDatosFlota();
+    }
+
+    function eliminarVehiculoFlota(id) {
+      datosFlota.vehiculos = datosFlota.vehiculos.filter(v => v.id !== id);
+      guardarDatosFlota();
+    }
+
+    function agregarChoferFlota() {
+      const nombre = (document.getElementById("flotaChoferNombre")?.value || "").trim();
+      const patente = (document.getElementById("flotaChoferPatente")?.value || "").trim().toUpperCase();
+      const files = document.getElementById("flotaChoferDocsInput")?.files;
+      if (!nombre) return alert("Ingresá el nombre del chofer.");
+      datosFlota.choferes.push({
+        id: "ch_" + Date.now(),
+        nombre,
+        patente,
+        docsCount: files ? files.length : 0
+      });
+      document.getElementById("flotaChoferNombre").value = "";
+      document.getElementById("flotaChoferPatente").value = "";
+      if (document.getElementById("flotaChoferDocsInput")) document.getElementById("flotaChoferDocsInput").value = "";
+      guardarDatosFlota();
+    }
+
+    function eliminarChoferFlota(id) {
+      datosFlota.choferes = datosFlota.choferes.filter(c => c.id !== id);
+      guardarDatosFlota();
+    }
+
+    const CLAVES_DOCS_IND = ["perfil", "frente_vehiculo", "lic_frente", "lic_dorso", "doc_veh_frente", "doc_veh_dorso", "seguro_rc"];
+
+    function docsIndividualCompletos() {
+      return CLAVES_DOCS_IND.every(k => Boolean(docsChofer[k]));
+    }
+
+    function flotaCompleta() {
+      return Boolean(datosFlota.titularNombre) && datosFlota.titularPerfilOk && datosFlota.titularDniOk && datosFlota.vehiculos.length > 0;
+    }
+
+    function refrescarDocsUI() {
+      CLAVES_DOCS_IND.forEach(k => {
+        const prev = document.getElementById("prev_" + k);
+        const est = document.getElementById("est_" + k);
+        if (prev && docsChofer[k]) {
+          prev.src = docsChofer[k];
+          prev.style.display = "block";
+        }
+        if (est) {
+          est.textContent = docsChofer[k] ? "✅ Cargado" : "Pendiente";
+          est.style.color = docsChofer[k] ? "#15803D" : "#64748B";
+        }
+      });
+
+      const ep = document.getElementById("est_titular_perfil");
+      const ed = document.getElementById("est_titular_dni");
+      if (ep) { ep.textContent = datosFlota.titularPerfilOk ? "✅ Cargada" : "Pendiente"; ep.style.color = datosFlota.titularPerfilOk ? "#15803D" : "#64748B"; }
+      if (ed) { ed.textContent = datosFlota.titularDniOk ? "✅ Cargado" : "Pendiente"; ed.style.color = datosFlota.titularDniOk ? "#15803D" : "#64748B"; }
+
+      const lv = document.getElementById("listaVehiculosFlota");
+      if (lv) {
+        lv.innerHTML = datosFlota.vehiculos.map(v => `
+          <div class="lista-item">
+            <span>🚗 <strong>${v.patente}</strong> · ${v.tipo} (${v.docsCount} adj.)</span>
+            <button type="button" class="btn-mini" onclick="eliminarVehiculoFlota('${v.id}')">Quitar</button>
+          </div>
+        `).join("");
+      }
+
+      const lc = document.getElementById("listaChoferesFlota");
+      if (lc) {
+        lc.innerHTML = datosFlota.choferes.map(c => `
+          <div class="lista-item">
+            <span>🪪 <strong>${c.nombre}</strong> ${c.patente ? `· Patente ${c.patente}` : ""} (${c.docsCount} adj.)</span>
+            <button type="button" class="btn-mini" onclick="eliminarChoferFlota('${c.id}')">Quitar</button>
+          </div>
+        `).join("");
+      }
+
+      const av = document.getElementById("avatarHeaderChofer");
+      if (av && docsChofer.perfil) av.src = docsChofer.perfil;
+
+      const nom = localStorage.getItem("vixi_chofer_nombre") || "";
+      const pat = localStorage.getItem("vixi_chofer_patente") || "";
+      const legalOk = localStorage.getItem("vixi_chofer_acepto_legal") === "1";
+      const okInd = docsIndividualCompletos() && legalOk;
+      const okFlota = flotaCompleta() && legalOk;
+
+      const txtEst = document.getElementById("estadoDocsChoferTexto");
+      const detPer = document.getElementById("detallePerfilChofer");
+
+      if (txtEst) {
+        if (okFlota) {
+          txtEst.textContent = `Flota habilitada (${datosFlota.vehiculos.length} unidad(es))`;
+          txtEst.style.color = "#15803D";
+        } else if (okInd) {
+          txtEst.textContent = `Chofer verificado${pat ? ` · ${pat}` : ""}`;
+          txtEst.style.color = "#15803D";
+        } else {
+          txtEst.textContent = "Documentación y términos pendientes";
+          txtEst.style.color = "#B91C1C";
+        }
+      }
+      if (detPer) {
+        detPer.textContent = nom
+          ? `${nom}${pat ? ` · ${pat}` : ""} · Sin VTV`
+          : "Perfil + Frente vehículo + DNI/Licencia doble faz + Título/Cédula doble faz + RC";
+      }
+    }
+
+    function abrirModalDoc() {
+      const boxLegal = document.getElementById("legalTextoChofer");
+      if (boxLegal) boxLegal.textContent = TERMINOS_CHOFER_VIXI;
+
+      const inpN = document.getElementById("choferNombreInput");
+      const inpP = document.getElementById("choferPatenteInput");
+      const chk = document.getElementById("chkTerminosChofer");
+      const fTit = document.getElementById("flotaTitularNombre");
+
+      if (inpN) inpN.value = localStorage.getItem("vixi_chofer_nombre") || "";
+      if (inpP) inpP.value = localStorage.getItem("vixi_chofer_patente") || "";
+      if (chk) chk.checked = localStorage.getItem("vixi_chofer_acepto_legal") === "1";
+      if (fTit) fTit.value = datosFlota.titularNombre || "";
+
+      refrescarDocsUI();
+      document.getElementById("docOverlay").style.display = "flex";
+    }
+
+    function cerrarModalDoc() {
+      document.getElementById("docOverlay").style.display = "none";
+    }
+
+    function guardarHabilitacionChofer() {
+      guardarDatosBasicosChofer();
+      guardarDatosFlota();
+      const legalOk = document.getElementById("chkTerminosChofer")?.checked;
+      if (!legalOk) return alert("Tenés que aceptar los Términos y Condiciones para continuar.");
+
+      if (modoRegistroChofer === "flota") {
+        if (!flotaCompleta()) {
+          return alert("Para Flota completá el nombre del titular, su foto de perfil, su DNI y al menos un vehículo con patente.");
+        }
+      } else {
+        if (!docsIndividualCompletos()) {
+          return alert("Completá foto de perfil, frente del vehículo, DNI/licencia (frente y dorso), cédula/título/registro (frente y dorso) y seguro de responsabilidad civil.");
+        }
+      }
+
+      cerrarModalDoc();
+      cargarPedidos();
+    }
+
+    function renderParadasRutaChofer() {
+      const cont = document.getElementById("listaParadasRuta");
+      if (!cont) return;
+      cont.innerHTML = paradasRutaChofer.map((p, idx) => `
+        <div class="lista-item">
+          <span>📍 Parada ${idx + 1}: <strong>${p}</strong></span>
+          <button type="button" class="btn-mini" onclick="quitarParadaRuta(${idx})">Quitar</button>
+        </div>
+      `).join("");
+    }
+
+    function agregarParadaRuta() {
+      const inp = document.getElementById("rutaParadaInput");
+      const val = (inp?.value || "").trim();
+      if (!val) return alert("Escribí una parada intermedia.");
+      paradasRutaChofer.push(val);
+      if (inp) inp.value = "";
+      renderParadasRutaChofer();
+    }
+
+    function quitarParadaRuta(idx) {
+      paradasRutaChofer.splice(idx, 1);
+      renderParadasRutaChofer();
+    }
+
+    async function publicarViajeRutaChofer() {
+      if (!tieneMembresiaActiva().activa) {
+        return alert("Tu membresía está bloqueada hasta confirmar el pago.");
+      }
+      const sale = (document.getElementById("rutaSaleDesde")?.value || "").trim();
+      const hacia = (document.getElementById("rutaVaHacia")?.value || "").trim();
+      const boleto = Number(document.getElementById("rutaPrecioCompartido")?.value || 0);
+      const exclusivo = Number(document.getElementById("rutaPrecioExclusivo")?.value || 0);
+      const stEl = document.getElementById("estadoPublicacionRuta");
+
+      if (!sale || !hacia) return alert("Completá de dónde sale y a dónde va el viaje de ruta.");
+      if (boleto <= 0 || exclusivo <= 0) return alert("Indicá el precio del boleto compartido y el precio de uso exclusivo del vehículo.");
+
+      const textoParadas = paradasRutaChofer.length ? ` · Paradas: ${paradasRutaChofer.join(" -> ")}` : "";
+      const payload = {
+        modalidad: "ruta",
+        tipo_servicio: "ruta",
+        vehiculo_solicitado: "auto",
+        origen_texto: sale,
+        destino_texto: `${hacia}${textoParadas}`,
+        precio_boleto: boleto,
+        precio_exclusivo: exclusivo,
+        paradas_intermedias: paradasRutaChofer,
+        monto_chofer: boleto,
+        cargo_plataforma: 0,
+        total_pasajero: boleto,
+        estado: "buscando"
+      };
+
+      let res = await sb.from("viajes").insert([payload]).select().single();
+      if (res.error && /column/i.test(res.error.message || "")) {
+        res = await sb.from("viajes").insert([{
+          modalidad: "ruta",
+          vehiculo_solicitado: "auto",
+          origen_texto: sale,
+          destino_texto: `${hacia} [Boleto $${boleto.toLocaleString("es-AR")} · Exclusivo $${exclusivo.toLocaleString("es-AR")}${textoParadas}]`,
+          monto_chofer: boleto,
+          cargo_plataforma: 0,
+          total_pasajero: boleto,
+          estado: "buscando"
+        }]).select().single();
+      }
+
+      if (res.error) return alert("No se pudo publicar la ruta: " + res.error.message);
+
+      if (stEl) {
+        stEl.textContent = `✅ Ruta publicada: ${sale} → ${hacia} (${paradasRutaChofer.length} parada(s)) · Boleto $${boleto.toLocaleString("es-AR")} / Exclusivo $${exclusivo.toLocaleString("es-AR")}.`;
+      }
+      paradasRutaChofer = [];
+      renderParadasRutaChofer();
+    }
+
+    function selCodigoAuxilio(cod) {
+      codigoAuxilioSel = cod;
+      document.getElementById("btnCodPeligro")?.classList.toggle("active", cod === "SOS-PELIGRO");
+      document.getElementById("btnCodRelevo")?.classList.toggle("active", cod === "FALLA-RELEVO");
+      document.getElementById("btnCodMecanico")?.classList.toggle("active", cod === "AUXILIO-MECANICO");
+    }
+
+    async function enviarAlertaAuxilioChoferes() {
+      const det = (document.getElementById("detalleAuxilioChofer")?.value || "").trim();
+      const nom = localStorage.getItem("vixi_chofer_nombre") || "Chofer VIXI";
+      const pat = localStorage.getItem("vixi_chofer_patente") || "";
+      const estEl = document.getElementById("estadoAuxilioChofer");
+
+      const payload = {
+        codigo: codigoAuxilioSel,
+        chofer_nombre: nom,
+        patente: pat,
+        detalle: det || "Solicita asistencia a choferes cercanos",
+        lat: ultimoLatChofer,
+        lng: ultimoLngChofer,
+        solo_choferes: true
+      };
+
+      try { await sb.from("auxilio_choferes").insert([payload]); } catch (e) {}
+
+      try {
+        await sb.from("mensajes_viaje").insert([{
+          viaje_id: "auxilio_red_choferes",
+          modalidad: "urbano",
+          remitente_rol: "chofer_auxilio",
+          remitente_nombre: `${nom}${pat ? ` (${pat})` : ""}`,
+          destinatario_id: "choferes_red",
+          mensaje: `[${codigoAuxilioSel}] ${payload.detalle}${ultimoLatChofer ? ` · GPS: ${ultimoLatChofer.toFixed(4)}, ${ultimoLngChofer.toFixed(4)}` : ""}`
+        }]);
+      } catch (e) {}
+
+      tocarAlerta();
+      if (document.getElementById("detalleAuxilioChofer")) document.getElementById("detalleAuxilioChofer").value = "";
+      if (estEl) estEl.textContent = `🚨 Alerta ${codigoAuxilioSel} emitida para choferes cercanos.`;
+      await cargarAlertasAuxilioChoferes();
+    }
+
+    async function cargarAlertasAuxilioChoferes() {
+      const cont = document.getElementById("listaAlertasAuxilio");
+      if (!cont) return;
+      const { data } = await sb
+        .from("mensajes_viaje")
+        .select("*")
+        .eq("destinatario_id", "choferes_red")
+        .order("creado_en", { ascending: false })
+        .limit(5);
+
+      if (!data || !data.length) {
+        cont.innerHTML = "";
+        return;
+      }
+      cont.innerHTML = data.map(m => `
+        <div class="alerta-compa">
+          <strong>${m.remitente_nombre || "Compañero"}:</strong> ${m.mensaje}
+        </div>
+      `).join("");
+    }
+
+    (function cargarFamiliaChofer() {
+      const fn = document.getElementById("famNombreChofer");
+      const ft = document.getElementById("famTelChofer");
+      if (fn) fn.value = localStorage.getItem("vixi_chofer_fam_nom") || "";
+      if (ft) ft.value = localStorage.getItem("vixi_chofer_fam_tel") || "";
+    })();
+
+    function guardarFamiliaChofer() {
+      localStorage.setItem("vixi_chofer_fam_nom", (document.getElementById("famNombreChofer")?.value || "").trim());
+      localStorage.setItem("vixi_chofer_fam_tel", (document.getElementById("famTelChofer")?.value || "").trim());
+    }
+
+    function compartirEstadoFamiliaChofer() {
+      guardarFamiliaChofer();
+      const nomFam = localStorage.getItem("vixi_chofer_fam_nom") || "";
+      const telFam = (localStorage.getItem("vixi_chofer_fam_tel") || "").replace(/\D/g, "");
+      const nomChofer = localStorage.getItem("vixi_chofer_nombre") || "Chofer VIXI";
+      const pat = localStorage.getItem("vixi_chofer_patente") || "";
+      const gps = (ultimoLatChofer && ultimoLngChofer)
+        ? `\n📍 Ubicación GPS: https://maps.google.com/?q=${ultimoLatChofer},${ultimoLngChofer}`
+        : "";
+      const msg = `${nomFam ? `Hola ${nomFam}, soy ${nomChofer}` : `Soy ${nomChofer}`}${pat ? ` (patente ${pat})` : ""} en *VIXI Chofer*. Te comparto mi estado y ubicación.${gps}`;
+
+      if (telFam.length >= 8) {
+        window.open(`https://wa.me/${telFam}?text=${encodeURIComponent(msg)}`, "_blank");
+      } else {
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+      }
+    }
+
+    function cargarDeditosChofer() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEY_CHOFER_DEDITOS) || '{"arriba":0,"abajo":0}');
+        const elA = document.getElementById("choferDeditosArriba");
+        const elB = document.getElementById("choferDeditosAbajo");
+        if (elA) elA.textContent = (Number(raw.arriba) || 0).toLocaleString("es-AR");
+        if (elB) elB.textContent = (Number(raw.abajo) || 0).toLocaleString("es-AR");
+      } catch (e) {}
+    }
+
+    function selDedoCliente(tipo) {
+      dedoClienteSel = tipo === "abajo" ? "abajo" : "arriba";
+      document.getElementById("btnDedoChoferArriba")?.classList.toggle("active", dedoClienteSel === "arriba");
+      document.getElementById("btnDedoChoferAbajo")?.classList.toggle("active", dedoClienteSel === "abajo");
+    }
+
+    function limpiarResena(txt) {
+      return String(txt || "")
+        .replace(/[\r\n]+/g, " ")
+        .replace(/\b(puto|puta|mierda|boludo|pelotudo|forro|concha|idiota|imbecil|estupido)\b/gi, "***")
+        .trim()
+        .slice(0, 200);
+    }
+
+    async function enviarCalificacionCliente() {
+      const raw = (document.getElementById("resenaClienteChofer")?.value || "").trim();
+      const resena = limpiarResena(raw);
+      const stEl = document.getElementById("estadoCalifCliente");
+
+      if (dedoClienteSel === "abajo" && !resena) {
+        return alert("Si ponés dedito abajo al cliente/pasajero, escribí el motivo breve.");
+      }
+
+      const modalidad = viajeActivoData?.tipo_servicio || viajeActivoData?.modalidad || "viaje";
+      try {
+        await sb.from("calificaciones_vixi").insert([{
+          viaje_id: viajeActivoId || "sin_viaje_activo",
+          modalidad,
+          dedo: dedoClienteSel,
+          resena_privada: resena || null,
+          visible_publico: false,
+          origen_rol: "chofer"
+        }]);
+      } catch (e) {}
+
+      try {
+        await sb.from("mensajes_viaje").insert([{
+          viaje_id: vixiViajeActualId(),
+          modalidad: modalidad === "ruta" ? "ruta" : "urbano",
+          remitente_rol: "sistema_calif_cliente",
+          remitente_nombre: "Control VIXI",
+          destinatario_id: "admin",
+          mensaje: `[CALIF-CLIENTE-${dedoClienteSel.toUpperCase()} · ${modalidad}] ${resena || "Sin reseña"}`
+        }]);
+      } catch (e) {}
+
+      if (document.getElementById("resenaClienteChofer")) document.getElementById("resenaClienteChofer").value = "";
+      if (stEl) {
+        stEl.textContent = dedoClienteSel === "arriba"
+          ? "✅ Dedito arriba registrado para control."
+          : "✅ Dedito abajo y reseña enviados a revisión de administración.";
+      }
+    }
+
+    async function enviarSoporteChofer() {
+      const inp = document.getElementById("textoSoporteChofer");
+      const stEl = document.getElementById("estadoSoporteChofer");
+      const txt = limpiarResena(inp?.value || "");
+      if (!txt) return alert("Escribí tu consulta para soporte.");
+
+      await sb.from("mensajes_viaje").insert([{
+        viaje_id: vixiViajeActualId(),
+        modalidad: "urbano",
+        remitente_rol: "soporte_chofer",
+        remitente_nombre: localStorage.getItem("vixi_chofer_nombre") || "Chofer",
+        destinatario_id: CORREO_SOPORTE_VIXI,
+        mensaje: `[SOPORTE ${CORREO_SOPORTE_VIXI}] ${txt}`
+      }]);
+
+      if (inp) inp.value = "";
+      if (stEl) stEl.textContent = `✅ Consulta enviada al chat de VIXI (${CORREO_SOPORTE_VIXI}).`;
+      await vixiCargarMensajes(false);
+    }
+
+    function rechazarPedido(id) {
+      pedidosRechazados.add(id);
+      cargarPedidos();
+    }
+
+    async function cargarPedidos() {
+      refrescarMembresiaUI();
+      if (viajeActivoId) return gestionarViajeActivo();
+
+      const cont = document.getElementById("listaPedidos");
+      const mem = tieneMembresiaActiva();
+      if (!mem.activa) {
+        if (cont) {
+          cont.innerHTML = `<p style="color:#991B1B; font-weight:700;">🔒 Membresía vencida. Regularizá tu pago de $${CUOTA_MEMBRESIA_ARS.toLocaleString("es-AR")} ARS arriba para volver a tomar pedidos.</p>`;
+        }
+        return;
+      }
+
+      const { data } = await sb.from("viajes")
+        .select("*")
+        .eq("estado", "buscando")
+        .order("creado_en", { ascending: false });
+
+      if (!cont) return;
+      const visibles = (data || []).filter(v => !pedidosRechazados.has(v.id));
+
+      if (!visibles.length) {
+        cont.innerHTML = "No hay pedidos pendientes en este momento.";
+        return;
+      }
+
+      let nuevo = false;
+      cont.innerHTML = visibles.map(v => {
+        if (!conocidos.has(v.id)) { conocidos.add(v.id); nuevo = true; }
+        const esCad = v.tipo_servicio === "cadeteria";
+        const tipoLabel = esCad
+          ? (v.vehiculo_solicitado === "moto" ? "📦 CADETERÍA MOTO" : "📦 CADETERÍA AUTO")
+          : (v.vehiculo_solicitado === "moto" ? "🏍️ URBANO MOTO" : "🚗 URBANO AUTO");
+        const mon = v.moneda || "ARS";
+        const medio = v.metodo_pago || "efectivo";
+        return `
+          <div class="pedido">
+            <h3>${tipoLabel} · ${v.distancia_km || 0} km</h3>
+            <p><strong>Buscar en:</strong> ${v.origen_texto}</p>
+            <p><strong>Destino:</strong> ${v.destino_texto}</p>
+            <p><strong>Cobro directo:</strong> ${medio} · Sin comisión porcentual</p>
+            <div class="ganancia">A cobrar directo: $${Number(v.monto_chofer || v.total_pasajero || 0).toLocaleString("es-AR")} ${mon}</div>
+            <div class="pedido-acciones">
+              <button type="button" class="btn btn-green" style="margin-top:0;" onclick="aceptarViaje('${v.id}')">✅ Aceptar</button>
+              <button type="button" class="btn btn-red" style="margin-top:0;" onclick="rechazarPedido('${v.id}')">❌ No</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      if (nuevo) tocarAlerta();
+    }
+
+    async function aceptarViaje(id) {
+      if (!tieneMembresiaActiva().activa) {
+        return alert("Tu membresía está bloqueada hasta confirmar el pago.");
+      }
+      const { error } = await sb.from("viajes").update({ estado: "aceptado" }).eq("id", id).eq("estado", "buscando");
+      if (error) return alert("No se pudo aceptar: " + error.message);
+      viajeActivoId = id;
+      localStorage.setItem("vixi_chofer_viaje", id);
+      iniciarEnvioGPS();
+      gestionarViajeActivo();
+    }
+
+    function actualizarProyeccionMapa(v) {
+      if (!map || !v || !v.origen_lat || !v.origen_lng) return;
+      const destObj = [Number(v.origen_lat), Number(v.origen_lng)];
+
+      if (!markerPasajero) {
+        markerPasajero = L.marker(destObj).addTo(map).bindPopup("Buscar aquí: " + (v.origen_texto || "Pasajero/Envío")).openPopup();
+      } else {
+        markerPasajero.setLatLng(destObj);
+      }
+
+      if (ultimoLatChofer != null && ultimoLngChofer != null) {
+        const origenChofer = [Number(ultimoLatChofer), Number(ultimoLngChofer)];
+        const iconChofer = L.divIcon({ html: "🚗", className: "", iconSize: [28, 28] });
+        if (!markerAuto) {
+          markerAuto = L.marker(origenChofer, { icon: iconChofer }).addTo(map).bindPopup("Tu vehículo");
+        } else {
+          markerAuto.setLatLng(origenChofer);
+        }
+
+        const puntosLinea = [origenChofer, destObj];
+        if (!lineaProyeccion) {
+          lineaProyeccion = L.polyline(puntosLinea, { color: "#2563EB", weight: 4, dashArray: "8, 8" }).addTo(map);
+        } else {
+          lineaProyeccion.setLatLngs(puntosLinea);
+        }
+        map.fitBounds(lineaProyeccion.getBounds(), { padding: [28, 28] });
+      } else {
+        map.setView(destObj, 15);
+      }
+    }
+
+    function iniciarEnvioGPS() {
+      if (!navigator.geolocation || gpsWatchId) return;
+      gpsWatchId = navigator.geolocation.watchPosition(async (pos) => {
+        ultimoLatChofer = pos.coords.latitude;
+        ultimoLngChofer = pos.coords.longitude;
+        if (viajeActivoData) actualizarProyeccionMapa(viajeActivoData);
+        if (!viajeActivoId) return;
+        await sb.from("viajes").update({ chofer_lat: ultimoLatChofer, chofer_lng: ultimoLngChofer }).eq("id", viajeActivoId);
+      }, () => {}, { enableHighAccuracy: true, maximumAge: 3000 });
+    }
+
+    async function gestionarViajeActivo() {
+      document.getElementById("panelBuscando").style.display = "none";
+      document.getElementById("panelActivo").style.display = "block";
+      iniciarEnvioGPS();
+
+      const { data: v } = await sb.from("viajes").select("*").eq("id", viajeActivoId).single();
+      if (!v || v.estado === "completado" || v.estado === "cancelado") {
+        localStorage.removeItem("vixi_chofer_viaje");
+        viajeActivoId = null;
+        viajeActivoData = null;
+        location.reload();
+        return;
+      }
+      viajeActivoData = v;
+
+      if (!map && v.origen_lat && v.origen_lng) {
+        map = L.map("map").setView([v.origen_lat, v.origen_lng], 15);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+      }
+      actualizarProyeccionMapa(v);
+
+      const esperaActual = Number(v.costo_espera || 0);
+      const totalCobrar = Number(v.total_pasajero || v.monto_chofer || 0) + esperaActual;
+      const mon = v.moneda || "ARS";
+
+      document.getElementById("infoViaje").innerHTML = `
+        <strong>Buscar en:</strong> ${v.origen_texto}<br>
+        <strong>Destino:</strong> ${v.destino_texto}<br>
+        <strong>Distancia:</strong> ${v.distancia_km || 0} km<br>
+        <strong>Cobro directo:</strong> $${totalCobrar.toLocaleString("es-AR")} ${mon} (${v.metodo_pago || "efectivo"})
+      `;
+
+      const acciones = document.getElementById("accionesViaje");
+      const timerEl = document.getElementById("timerEspera");
+
+      if (v.estado === "aceptado") {
+        document.getElementById("estadoTitulo").innerText = "🚗 Yendo a buscar al pasajero / retiro";
+        if (timerEl) timerEl.style.display = "none";
+        acciones.innerHTML = `<button type="button" class="btn btn-amber" onclick="marcarEnPuerta()">🔔 Llegué a la puerta</button>`;
+      } else if (v.estado === "en_puerta") {
+        document.getElementById("estadoTitulo").innerText = "⏳ Esperando en la puerta";
+        if (timerEl) {
+          timerEl.style.display = "block";
+          const segs = v.llegada_puerta_at ? Math.floor((Date.now() - new Date(v.llegada_puerta_at).getTime()) / 1000) : 0;
+          if (segs <= 180) {
+            const rest = 180 - segs;
+            timerEl.classList.remove("cobro");
+            timerEl.innerText = `Gratis: ${Math.floor(rest/60)}:${String(rest%60).padStart(2,"0")}`;
+          } else {
+            timerEl.classList.add("cobro");
+            timerEl.innerText = `Tiempo de espera inicial cumplido`;
+          }
+        }
+        acciones.innerHTML = `<button type="button" class="btn btn-green" onclick="iniciarViaje()">▶️ Iniciar traslado / envío</button>`;
+      } else if (v.estado === "en_curso") {
+        document.getElementById("estadoTitulo").innerText = "🛣️ En curso";
+        if (timerEl) timerEl.style.display = "none";
+        acciones.innerHTML = `<button type="button" class="btn btn-blue" onclick="finalizarViaje()">✅ Finalizar y cobrar $${totalCobrar.toLocaleString("es-AR")} ${mon}</button>`;
+      }
+    }
+
+    async function marcarEnPuerta() {
+      await sb.from("viajes").update({
+        estado: "en_puerta",
+        llegada_puerta_at: new Date().toISOString(),
+        costo_espera: 0
+      }).eq("id", viajeActivoId);
+      gestionarViajeActivo();
+    }
+
+    async function iniciarViaje() {
+      await sb.from("viajes").update({ estado: "en_curso" }).eq("id", viajeActivoId);
+      gestionarViajeActivo();
+    }
+
+    async function finalizarViaje() {
+      await sb.from("viajes").update({ estado: "completado", liberado_entrega: true }).eq("id", viajeActivoId);
+      localStorage.removeItem("vixi_chofer_viaje");
+      viajeActivoId = null;
+      viajeActivoData = null;
+      location.reload();
+    }
+
+    const vixiChatModoEl = document.getElementById("vixiChatModo");
+    const vixiChatDestWrapEl = document.getElementById("vixiChatDestinoWrap");
+    let vixiUltimoId = null;
+
+    function vixiBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.frequency.value = 880;
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.12);
+      } catch (e) {}
+    }
+
+    if (vixiChatModoEl && vixiChatDestWrapEl) {
+      vixiChatModoEl.addEventListener("change", () => {
+        vixiChatDestWrapEl.style.display = vixiChatModoEl.value === "ruta" ? "block" : "none";
+      });
+    }
+
+    function vixiViajeActualId() {
+      return (typeof viajeActivoId !== "undefined" && viajeActivoId) || localStorage.getItem("vixi_chofer_viaje") || localStorage.getItem("vixi_viaje_id") || "viaje_demo";
+    }
+
+    async function vixiEnviarMensaje() {
+      const input = document.getElementById("vixiChatInput");
+      const texto = (input && input.value || "").trim();
+      if (!texto || typeof sb === "undefined") return;
+      const modalidad = vixiChatModoEl ? vixiChatModoEl.value : "urbano";
+      const dest = modalidad === "ruta"
+        ? (((document.getElementById("vixiChatDestino") && document.getElementById("vixiChatDestino").value) || "").trim() || "grupal")
+        : "pasajero";
+
+      const { error } = await sb.from("mensajes_viaje").insert([{
+        viaje_id: vixiViajeActualId(),
+        modalidad,
+        remitente_rol: "chofer",
+        remitente_nombre: localStorage.getItem("vixi_chofer_nombre") || "Chofer",
+        destinatario_id: dest,
+        mensaje: texto
+      }]);
+      if (!error) input.value = "";
+      await vixiCargarMensajes(false);
+    }
+
+    async function vixiCargarMensajes(conSonido = true) {
+      if (typeof sb === "undefined") return;
+      const box = document.getElementById("vixiChatMensajes");
+      if (!box) return;
+      const { data } = await sb
+        .from("mensajes_viaje")
+        .select("*")
+        .eq("viaje_id", vixiViajeActualId())
+        .order("creado_en", { ascending: true })
+        .limit(40);
+      if (!data) return;
+
+      if (data.length > 0) {
+        const ultimo = data[data.length - 1].id;
+        if (conSonido && vixiUltimoId && ultimo !== vixiUltimoId && data[data.length - 1].remitente_rol !== "chofer") {
+          vixiBeep();
+        }
+        vixiUltimoId = ultimo;
+      }
+
+      box.innerHTML = data.map(m =>
+        `<div style="margin-bottom:6px;"><b>${m.remitente_nombre || m.remitente_rol}</b> <span style="color:#64748b;font-size:11px;">[${m.modalidad} → ${m.destinatario_id}]</span>: ${m.mensaje}</div>`
+      ).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    cargarDeditosChofer();
+    refrescarDocsUI();
+    refrescarMembresiaUI();
+    renderParadasRutaChofer();
+    cargarAlertasAuxilioChoferes();
+    setInterval(cargarPedidos, 2500);
+    setInterval(() => vixiCargarMensajes(true), 2500);
+    cargarPedidos();
+    vixiCargarMensajes(false);
+  </script>
+</body>
+</html>
