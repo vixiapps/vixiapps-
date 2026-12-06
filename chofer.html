@@ -16,8 +16,8 @@
     .header h1 { font-size: 21px; font-weight: 900; letter-spacing: 0.3px; }
     .header span { font-size: 12px; opacity: 0.9; display: block; margin-top: 2px; }
     .btn-instalar { background: #22C55E; color: #0F172A; border: none; padding: 8px 12px; border-radius: 10px; font-weight: 800; font-size: 12px; display: none; cursor: pointer; }
-    .descarga-bar { background: #fff; margin: 12px 14px 0; padding: 12px 14px; border-radius: 16px; border: 1.5px solid #CBD5E1; box-shadow: 0 3px 10px rgba(16,23,66,0.05); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .descarga-acciones { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .descarga-bar { background: #fff; margin: 12px 14px 0; padding: 12px 14px; border-radius: 16px; border: 1.5px solid #CBD5E1; box-shadow: 0 3px 10px rgba(16,23,66,0.05); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .descarga-acciones { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
     .btn-descarga-app { background: #16A34A; color: #fff; border: none; padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
     .btn-mini { background: #F1F5F9; color: #101742; padding: 8px 12px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 12px; font-weight: 700; cursor: pointer; }
     .qr-compacto-box { display: none; margin: 10px 14px 0; background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; padding: 12px 14px; box-shadow: 0 3px 10px rgba(16,23,66,0.04); align-items: center; justify-content: space-between; gap: 12px; }
@@ -269,10 +269,15 @@
       </p>
 
       <div class="datos-pago-box">
-        <strong>Cómo pagar tu membresía ($100.000 ARS o equivalente):</strong><br/>
+        <strong>Dónde depositar / pagar ($100.000 ARS o equivalente):</strong><br/>
         • <strong>Lemon Cash ($lemontag):</strong> <code>norber2212</code><br/>
         • <strong>Alias:</strong> <code>njv2026</code> · <strong>CVU:</strong> <code>0000168300000015976372</code><br/>
         • También podés convertir moneda local a pesos y transferir directo (sin Rapipago). Si el sistema registra pago confirmado, se desbloquea solo; si subís comprobante, queda <em>En revisión</em> hasta verificación.
+        <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-descarga-app" style="flex:1;" onclick="abrirPortalPagoVixi()">💸 Ir a pagar / Abrir pago</button>
+          <button type="button" class="btn-mini" onclick="copiarDatosPagoVixi()">📋 Copiar datos</button>
+        </div>
+        <div id="estadoPagoDirectoVixi" style="font-size:11px; font-weight:700; color:#15803D; margin-top:6px;"></div>
       </div>
 
       <div id="bloquePagoMembresia" style="margin-top:8px;">
@@ -424,6 +429,7 @@
     const ALIAS_VIXI = "njv2026";
     const CVU_VIXI = "0000168300000015976372";
     const CUOTA_MEMBRESIA_ARS = 100000;
+    const URL_PAGO_VIXI = "https://vixiapps.vercel.app/chofer.html#pago";
 
     const LOGO_VOLANTE_CHOFER_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
@@ -568,6 +574,25 @@ El soporte oficial se canaliza por el chat interno de VIXI y ${CORREO_SOPORTE_VI
         alert("Enlace de VIXI Chofer copiado: " + link);
       } catch (e) {
         prompt("Copiá el enlace de VIXI Chofer:", link);
+      }
+    }
+
+    function abrirPortalPagoVixi() {
+      const st = document.getElementById("estadoPagoDirectoVixi");
+      if (st) {
+        st.textContent = `Abriendo acceso de pago · Lemon: ${LEMON_TAG_VIXI} | Alias: ${ALIAS_VIXI} | CVU: ${CVU_VIXI}`;
+      }
+      window.open(URL_PAGO_VIXI, "_blank", "noopener,noreferrer");
+    }
+
+    async function copiarDatosPagoVixi() {
+      const texto = `Lemon Cash: ${LEMON_TAG_VIXI} | Alias: ${ALIAS_VIXI} | CVU: ${CVU_VIXI}`;
+      const st = document.getElementById("estadoPagoDirectoVixi");
+      try {
+        await navigator.clipboard.writeText(texto);
+        if (st) st.textContent = "✅ Datos de pago copiados al portapapeles.";
+      } catch (e) {
+        prompt("Copiá los datos de pago:", texto);
       }
     }
 
@@ -908,7 +933,7 @@ El soporte oficial se canaliza por el chat interno de VIXI y ${CORREO_SOPORTE_VI
       if (detPer) {
         detPer.textContent = nom
           ? `${nom}${pat ? ` · ${pat}` : ""} · Sin VTV`
-          : "Perfil + Frente vehículo + DNI/Licencia doble faz + Título/Cédula doble faz + RC";
+          : "Perfil + Vehículo + DNI/Licencia doble faz + Título/Cédula doble faz + RC";
       }
     }
 
