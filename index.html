@@ -444,14 +444,18 @@ function renderDestinosExtra() {
 }
 
 function confirmarNuevoDestino() {
-  const input = document.getElementById("nuevoDestinoInput") || document.querySelector("#nuevoDestinoBox input");
-  const val = input ? input.value.trim() : "";
+  const input = document.getElementById("inputNuevoDestino");
+  if (!input) return;
+  const val = input.value.trim();
   if (!val) return;
-  window.destinosExtra = Array.isArray(window.destinosExtra) ? window.destinosExtra : [];
+  window.destinosExtra = window.destinosExtra || [];
   window.destinosExtra.push(val);
-  if (typeof renderDestinosExtra === "function") { try { renderDestinosExtra(); } catch (e) {} }
+  try { renderDestinosExtra(); } catch (e) {}
   const box = document.getElementById("nuevoDestinoBox");
-  if (box) box.style.display = "block";
+  if (box) box.style.setProperty("display", "block", "important");
+  input.value = "";
+  if (typeof calcularRuta === "function") calcularRuta();
+}
   if (typeof calcularRuta === "function") { try { calcularRuta(); } catch (e) {} }
 }
 vixiCargarMensajes(false); </script><div id="vixiChatBox" style="max-width:520px;margin:14px auto;padding:12px;border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;font-family:system-ui,sans-serif;">
