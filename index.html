@@ -444,14 +444,16 @@ function renderDestinosExtra() {
 }
 
 function confirmarNuevoDestino() {
-  const input = document.getElementById("inputNuevoDestino");
-  if (!input) return;
-  const val = input.value.trim();
+  const input = document.getElementById("nuevoDestinoInput") || document.querySelector("#nuevoDestinoBox input");
+  const val = input ? input.value.trim() : "";
   if (!val) return;
-  window.destinosExtra = window.destinosExtra || [];
+  window.destinosExtra = Array.isArray(window.destinosExtra) ? window.destinosExtra : [];
   window.destinosExtra.push(val);
-  try { renderDestinosExtra(); } catch (e) {}
+  if (typeof renderDestinosExtra === "function") { try { renderDestinosExtra(); } catch (e) {} }
   const box = document.getElementById("nuevoDestinoBox");
+  if (box) box.style.display = "block";
+  if (typeof calcularRuta === "function") { try { calcularRuta(); } catch (e) {} }
+}
   if (box) box.style.setProperty("display", "block", "important");
   input.value = "";
   if (typeof calcularRuta === "function") calcularRuta();
