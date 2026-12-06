@@ -398,8 +398,22 @@ async function vixiCargarMensajes(conSonido = true) {
     `<div style="margin-bottom:6px;"><b>${m.remitente_nombre || m.remitente_rol}</b> <span style="color:#64748b;font-size:11px;">[${m.modalidad} → ${m.destinatario_id}]</span>: ${m.mensaje}</div>`
   ).join("");
   box.scrollTop = box.scrollHeight;
-}
 
+let tipoServicioActual = 'viaje';
+
+function selServicio(tipo) {
+  tipoServicioActual = tipo;
+  const bViaje = document.getElementById('btnServViaje');
+  const bCad = document.getElementById('btnServCadeteria');
+  const btnPedir = document.getElementById('btnPedir');
+  if (bViaje) bViaje.classList.toggle('active', tipo === 'viaje');
+  if (bCad) bCad.classList.toggle('active', tipo === 'cadeteria');
+  if (btnPedir) {
+    btnPedir.textContent = tipo === 'cadeteria'
+      ? 'Pedir Cadetería ahora'
+      : 'Pedir viaje Urbano ahora';
+  }
+}
 setInterval(() => vixiCargarMensajes(true), 2500);
 vixiCargarMensajes(false); </script><div id="vixiChatBox" style="max-width:520px;margin:14px auto;padding:12px;border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;font-family:system-ui,sans-serif;">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
