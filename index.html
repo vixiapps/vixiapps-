@@ -449,7 +449,6 @@ function confirmarNuevoDestino() {
   const val = input.value.trim();
   if (!val) return;
  window.destinosExtra = window.destinosExtra || []; window.destinosExtra.push(val);
-  input.value = "";
   try { renderDestinosExtra(); } catch (e) {}
   toggleNuevoDestino();
 }
