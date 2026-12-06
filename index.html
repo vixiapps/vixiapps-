@@ -425,6 +425,35 @@ function selServicio(tipo) {
   }
 }
 setInterval(() => vixiCargarMensajes(true), 2500);
+    let destinosExtra = [];
+
+function toggleNuevoDestino() {
+  const caja = document.getElementById("cajaNuevoDestino");
+  if (!caja) return;
+  caja.style.display = (caja.style.display === "none" || !caja.style.display) ? "block" : "none";
+}
+
+function renderDestinosExtra() {
+  const ul = document.getElementById("listaDestinosExtra");
+  if (!ul) return;
+  ul.innerHTML = "";
+  destinosExtra.forEach((d, idx) => {
+    const li = document.createElement("li");
+    li.textContent = `Parada ${idx + 1}: ${d}`;
+    ul.appendChild(li);
+  });
+}
+
+function confirmarNuevoDestino() {
+  const input = document.getElementById("inputNuevoDestino");
+  if (!input) return;
+  const val = input.value.trim();
+  if (!val) return;
+  destinosExtra.push(val);
+  input.value = "";
+  renderDestinosExtra();
+  toggleNuevoDestino();
+}
 vixiCargarMensajes(false); </script><div id="vixiChatBox" style="max-width:520px;margin:14px auto;padding:12px;border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;font-family:system-ui,sans-serif;">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
     <strong style="color:#0f294a;font-size:14px;">Mensajero VIXI</strong>
