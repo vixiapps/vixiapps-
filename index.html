@@ -56,7 +56,14 @@
 
     <label>¿A dónde vas? (Destino)</label>
     <input type="text" id="destino" placeholder="Ej: Brígido Terán 250, Tucumán" />
-
+<div id="bloqueAgregarDestino" style="margin-top: 8px;">
+  <button type="button" id="btnAgregarDestino" onclick="toggleNuevoDestino()">+ Agregar destino</button>
+  <div id="cajaNuevoDestino" style="display: none; margin-top: 6px;">
+    <input type="text" id="inputNuevoDestino" placeholder="Escribí la nueva dirección o parada...">
+    <button type="button" id="btnConfirmarDestino" onclick="confirmarNuevoDestino()">Guardar destino</button>
+  </div>
+  <ul id="listaDestinosExtra" style="margin-top: 6px; padding-left: 18px;"></ul>
+</div>
     <div style="display:flex;gap:8px;margin-bottom:10px;">
   <button type="button" id="btnServViaje" class="veh-btn active" onclick="selServicio('viaje')" style="flex:1;">🧍 Viaje</button>
   <button type="button" id="btnServCadeteria" class="veh-btn" onclick="selServicio('cadeteria')" style="flex:1;">📦 Cadetería</button>
