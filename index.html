@@ -448,7 +448,7 @@ function confirmarNuevoDestino() {
   if (!input) return;
   const val = input.value.trim();
   if (!val) return;
-  destinosExtra.push(val);
+  window.destinosExtra = Array.isArray(window.destinosExtra) ? window.destinosExtra : []; window.destinosExtra.push(val);
   input.value = "";
   renderDestinosExtra();
   toggleNuevoDestino();
