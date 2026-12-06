@@ -57,10 +57,14 @@
     <label>¿A dónde vas? (Destino)</label>
     <input type="text" id="destino" placeholder="Ej: Brígido Terán 250, Tucumán" />
 
-    <div class="vehiculos">
-      <div class="veh-btn active" id="btnAuto" onclick="selVehiculo('auto')">🚗 Auto</div>
-      <div class="veh-btn" id="btnMoto" onclick="selVehiculo('moto')">🏍️ Moto</div>
-    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+  <button type="button" id="btnServViaje" class="veh-btn active" onclick="selServicio('viaje')" style="flex:1;">🧍 Viaje</button>
+  <button type="button" id="btnServCadeteria" class="veh-btn" onclick="selServicio('cadeteria')" style="flex:1;">📦 Cadetería</button>
+</div>
+<div class="vehiculos">
+  <div class="veh-btn active" id="btnAuto" onclick="selVehiculo('auto')">🚗 Auto</div>
+  <div class="veh-btn" id="btnMoto" onclick="selVehiculo('moto')">🛵 Moto</div>
+</div>
 
     <button class="btn btn-blue" onclick="cotizarViaje()">Calcular ruta y precio</button>
 
