@@ -450,7 +450,7 @@ function confirmarNuevoDestino() {
   if (!val) return;
   window.destinosExtra = Array.isArray(window.destinosExtra) ? window.destinosExtra : []; window.destinosExtra.push(val);
   input.value = "";
-  renderDestinosExtra();
+  try { renderDestinosExtra(); } catch (e) {}
   toggleNuevoDestino();
 }
 vixiCargarMensajes(false); </script><div id="vixiChatBox" style="max-width:520px;margin:14px auto;padding:12px;border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;font-family:system-ui,sans-serif;">
