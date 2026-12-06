@@ -214,7 +214,7 @@
   <div class="header">
     <div>
       <div style="display:flex; align-items:center; gap:10px;">
-        <img id="avatarHeaderChofer" src="./logopasajero.jpeg" alt="VIXI Chofer" style="width:42px;height:42px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid #22C55E;" />
+        <img id="logoChoferHeader" src="./logochofer.jpeg" alt="Logo VIXI Chofer" style="width:48px;height:48px;border-radius:50%;object-fit:cover;background:#0F2447;border:2px solid #38BDF8;flex-shrink:0;" />
         <div>
           <h1>VIXI CHOFER</h1>
           <span id="subtituloChofer">Urbano Auto/Moto · Cadetería · Ruta</span>
@@ -227,11 +227,13 @@
   <div class="descarga-bar">
     <div>
       <strong style="font-size:13px; color:#101242; display:block;">📲 Descargar aplicación Chofer</strong>
-      <span id="textoAyudaDescargaChofer" style="font-size:11px; color:#64748B;">Instalá en tu inicio o pasá el QR de teléfono a teléfono.</span>
+      <span id="textoAyudaDescargaChofer" style="font-size:11px; color:#64748B;">Instalá en tu inicio, pasá el QR de teléfono a teléfono o actualizá el logo.</span>
     </div>
     <div class="descarga-acciones">
       <button type="button" class="btn-descarga-app" onclick="descargarOInstalarAppChofer()">Descargar aplicación</button>
       <button type="button" class="btn-mini" onclick="toggleQrCompactoChofer()">QR</button>
+      <button type="button" class="btn-mini" onclick="document.getElementById('inputLogoChofer').click()">Logo</button>
+      <input type="file" id="inputLogoChofer" accept="image/*" style="display:none;" onchange="cargarLogoChofer(this)" />
     </div>
   </div>
 
@@ -423,6 +425,22 @@
     const CVU_VIXI = "0000168300000015976372";
     const CUOTA_MEMBRESIA_ARS = 100000;
 
+    const LOGO_VOLANTE_CHOFER_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+        <rect width="240" height="240" rx="120" fill="#0F2342"/>
+        <circle cx="120" cy="120" r="102" fill="#FFFFFF" stroke="#B8BEC6" stroke-width="6"/>
+        <g transform="translate(82, 24)" fill="none" stroke="#36A9E1" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="38" cy="38" r="32"/>
+          <circle cx="38" cy="38" r="7.5"/>
+          <path d="M12 31 C28 27, 48 27, 64 31"/>
+          <path d="M22 39 C22 52, 27 59, 32 62 C34 49, 29 43, 22 39 Z"/>
+          <path d="M54 39 C54 52, 49 59, 44 62 C42 49, 47 43, 54 39 Z"/>
+        </g>
+        <text x="120" y="148" text-anchor="middle" font-family="Arial Black, Segoe UI, Roboto, sans-serif" font-weight="900" font-size="52" fill="#36A9E1" letter-spacing="1">VIXI</text>
+        <text x="120" y="182" text-anchor="middle" font-family="Arial, Segoe UI, Roboto, sans-serif" font-weight="800" font-size="25" fill="#2E3A4B" letter-spacing="1.5">CHOFER</text>
+      </svg>
+    `);
+
     const TERMINOS_CHOFER_VIXI = `TÉRMINOS Y CONDICIONES PARA CONDUCTORES Y FLOTAS – PLATAFORMA VIXI
 
 1. Intermediación Tecnológica y Cobro Directo
@@ -449,6 +467,7 @@ El soporte oficial se canaliza por el chat interno de VIXI y ${CORREO_SOPORTE_VI
     const KEY_CHOFER_DOCS = "vixi_chofer_docs_v1";
     const KEY_CHOFER_FLOTA = "vixi_chofer_flota_v1";
     const KEY_CHOFER_DEDITOS = "vixi_chofer_deditos_v1";
+    const KEY_CHOFER_LOGO = "vixi_chofer_logo_v1";
 
     if (!localStorage.getItem(KEY_CHOFER_INICIO)) {
       localStorage.setItem(KEY_CHOFER_INICIO, String(Date.now()));
@@ -475,6 +494,56 @@ El soporte oficial se canaliza por el chat interno de VIXI y ${CORREO_SOPORTE_VI
     let ultimoLatChofer = null;
     let ultimoLngChofer = null;
     let map, markerAuto, markerPasajero, lineaProyeccion;
+
+    function comprimirImg(file, maxSize = 720, quality = 0.7) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+            else if (h >= w && h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+            const canvas = document.createElement("canvas");
+            canvas.width = w; canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function aplicarLogoChoferGuardado() {
+      const logoGuardado = localStorage.getItem(KEY_CHOFER_LOGO);
+      const imgLogo = document.getElementById("logoChoferHeader");
+      if (!imgLogo) return;
+      imgLogo.style.display = "block";
+      if (logoGuardado) {
+        imgLogo.src = logoGuardado;
+        return;
+      }
+      imgLogo.onerror = function () {
+        this.onerror = null;
+        this.src = LOGO_VOLANTE_CHOFER_SVG;
+      };
+      imgLogo.src = "./logochofer.jpeg";
+    }
+
+    async function cargarLogoChofer(inputEl) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      try {
+        const b64 = await comprimirImg(file, 360, 0.78);
+        localStorage.setItem(KEY_CHOFER_LOGO, b64);
+        aplicarLogoChoferGuardado();
+      } catch (e) {
+        alert("No se pudo cargar el logo del chofer.");
+      }
+    }
 
     function obtenerEnlaceAppChofer() {
       return `${window.location.origin}${window.location.pathname}`;
@@ -690,28 +759,6 @@ El soporte oficial se canaliza por el chat interno de VIXI y ${CORREO_SOPORTE_VI
       document.getElementById("seccionFlota").style.display = modoRegistroChofer === "flota" ? "block" : "none";
     }
 
-    function comprimirImg(file, maxSize = 720, quality = 0.7) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            let w = img.width, h = img.height;
-            if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
-            else if (h >= w && h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
-            const canvas = document.createElement("canvas");
-            canvas.width = w; canvas.height = h;
-            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.onerror = reject;
-          img.src = ev.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
     async function cargarDocChofer(clave, inputEl) {
       const file = inputEl?.files?.[0];
       if (!file) return;
@@ -836,9 +883,6 @@ El soporte oficial se canaliza por el chat interno de VIXI y ${CORREO_SOPORTE_VI
           </div>
         `).join("");
       }
-
-      const av = document.getElementById("avatarHeaderChofer");
-      if (av && docsChofer.perfil) av.src = docsChofer.perfil;
 
       const nom = localStorage.getItem("vixi_chofer_nombre") || "";
       const pat = localStorage.getItem("vixi_chofer_patente") || "";
@@ -1431,6 +1475,7 @@ El soporte oficial se canaliza por el chat interno de VIXI y ${CORREO_SOPORTE_VI
       box.scrollTop = box.scrollHeight;
     }
 
+    aplicarLogoChoferGuardado();
     cargarDeditosChofer();
     refrescarDocsUI();
     refrescarMembresiaUI();
