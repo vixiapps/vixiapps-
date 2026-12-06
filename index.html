@@ -203,22 +203,33 @@
       try {
         const p1 = (origTxt === "Mi ubicación GPS actual" && coordsOrigenManual) ? coordsOrigenManual : await geocodificar(origTxt);
         const p2 = await geocodificar(destTxt);
-
-        const routeRes = await fetch(`https://router.project-osrm.org/route/v1/driving/${p1.lng},${p1.lat};${p2.lng},${p2.lat}?overview=full&geometries=geojson`);
-        const routeData = await routeRes.json();
-        if (!routeData.routes || !routeData.routes.length) throw new Error("No se pudo trazar la ruta");
-
-        const km = Math.max(1, routeData.routes[0].distance / 1000);
-        const coords = routeData.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
-
-        if (origenMarker) map.removeLayer(origenMarker);
-        if (destinoMarker) map.removeLayer(destinoMarker);
-        if (rutaLine) map.removeLayer(rutaLine);
-
-        origenMarker = L.marker([p1.lat, p1.lng]).addTo(map).bindPopup("Origen");
-        destinoMarker = L.marker([p2.lat, p2.lng]).addTo(map).bindPopup("Destino");
-        rutaLine = L.polyline(coords, { color: "#101242", weight: 5 }).addTo(map);
-        map.fitBounds(rutaLine.getBounds(), { padding: [30, 30] });
+  const extras = Array.isArray(window.destinosExtra) ? window.destinosExtra.filter(Boolean) : [];
+  const puntos = [p1, p2];
+  for (const dirExtra of extras) {
+    puntos.push(await geocodificar(dirExtra));
+  }
+  const coordsStr = puntos.map(pt => `${pt.lng},${pt.lat}`).join(";");
+  const routeRes = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordsStr}?overview=full&geometries=geojson`);
+  const routeData = await routeRes.json();
+  if (!routeData.routes || !routeData.routes.length) throw new Error("No se pudo trazar la ruta");
+  const km = Math.max(1, routeData.routes[0].distance / 1000);
+  const coords = routeData.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+  if (origenMarker) map.removeLayer(origenMarker);
+  if (destinoMarker) map.removeLayer(destinoMarker);
+  if (window.extraMarkers && Array.isArray(window.extraMarkers)) {
+    window.extraMarkers.forEach(m => map.removeLayer(m));
+  }
+  window.extraMarkers = [];
+  if (rutaLine) map.removeLayer(rutaLine);
+  origenMarker = L.marker([puntos[0].lat, puntos[0].lng]).addTo(map).bindPopup("Origen").openPopup();
+  for (let i = 1; i < puntos.length; i++) {
+    const label = i === 1 ? "Destino" : `Destino ${i}`;
+    const mk = L.marker([puntos[i].lat, puntos[i].lng]).addTo(map).bindPopup(label);
+    if (i === 1) destinoMarker = mk;
+    else window.extraMarkers.push(mk);
+  }
+  rutaLine = L.polyline(coords, { color: "#101242", weight: 5 }).addTo(map);
+  map.fitBounds(rutaLine.getBounds(), { padding: [30, 30] });
 
         cotizacion = { origTxt, destTxt, p1, p2, km };
         recalcularTarifa(km);
