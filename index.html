@@ -409,7 +409,7 @@ async function vixiCargarMensajes(conSonido = true) {
   ).join("");
   box.scrollTop = box.scrollHeight;
 }
-
+ let destinosExtra = [];
 var tipoServicioActual = 'viaje';
 function selServicio(tipo) {
   tipoServicioActual = tipo;
@@ -425,7 +425,6 @@ function selServicio(tipo) {
   }
 }
 setInterval(() => vixiCargarMensajes(true), 2500);
-    let destinosExtra = [];
 
 function toggleNuevoDestino() {
   const caja = document.getElementById("cajaNuevoDestino");
