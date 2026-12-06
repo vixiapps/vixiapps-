@@ -23,6 +23,9 @@
     .vehiculos { display: flex; gap: 10px; margin-top: 12px; }
     .veh-btn { flex: 1; padding: 12px; border: 2px solid #E2E8F0; border-radius: 12px; background: #fff; font-weight: 700; cursor: pointer; text-align: center; }
     .veh-btn.active { border-color: #101242; background: #EEF2FF; }
+    .cant-rapida { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .cant-chip { padding: 6px 10px; border-radius: 999px; border: 1.5px solid #CBD5E1; background: #F8FAFC; color: #101742; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .cant-chip.active { background: #101242; color: #fff; border-color: #101242; }
     .btn { width: 100%; padding: 14px; border: none; border-radius: 14px; font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 12px; }
     .btn-primary { background: #101242; color: #fff; }
     .btn-blue { background: #38BDF8; color: #0F172A; }
@@ -41,9 +44,9 @@
   <div class="header">
     <div>
       <div style="display:flex;align-items:center;justify-content:center;gap:10px;">
-  <img src="./logopasajero.jpeg" alt="VIXI Pasajero" style="width:44px;height:44px;border-radius:50%;object-fit:cover;background:#fff;" />
-  <h1 style="margin:0;">VIXI</h1>
-</div>
+        <img src="./logopasajero.jpeg" alt="VIXI Pasajero" style="width:44px;height:44px;border-radius:50%;object-fit:cover;background:#fff;" />
+        <h1 style="margin:0;">VIXI</h1>
+      </div>
       <span>Viajes Urbanos · Pasajero</span>
     </div>
     <button id="btnInstalar" class="btn-instalar">📲 Instalar App</button>
@@ -56,22 +59,36 @@
 
     <label>¿A dónde vas? (Destino)</label>
     <input type="text" id="destino" placeholder="Ej: Brígido Terán 250, Tucumán" />
-<div id="bloqueAgregarDestino" style="margin-top: 8px;">
-  <button type="button" id="btnAgregarDestino" onclick="toggleNuevoDestino()">+ Agregar destino</button>
-  <div id="cajaNuevoDestino" style="display: none; margin-top: 6px;">
-    <input type="text" id="inputNuevoDestino" placeholder="Escribí la nueva dirección o parada...">
-    <button type="button" id="btnConfirmarDestino" onclick="confirmarNuevoDestino()">Guardar destino</button>
-  </div>
-  <ul id="listaDestinosExtra" style="margin-top: 6px; padding-left: 18px;"></ul>
-</div>
-    <div style="display:flex;gap:8px;margin-bottom:10px;">
-  <button type="button" id="btnServViaje" class="veh-btn active" onclick="selServicio('viaje')" style="flex:1;">🧍 Viaje</button>
-  <button type="button" id="btnServCadeteria" class="veh-btn" onclick="selServicio('cadeteria')" style="flex:1;">📦 Cadetería</button>
-</div>
-<div class="vehiculos">
-  <div class="veh-btn active" id="btnAuto" onclick="selVehiculo('auto')">🚗 Auto</div>
-  <div class="veh-btn" id="btnMoto" onclick="selVehiculo('moto')">🛵 Moto</div>
-</div>
+    <div id="bloqueAgregarDestino" style="margin-top: 8px;">
+      <button type="button" id="btnAgregarDestino" onclick="toggleNuevoDestino()">+ Agregar destino</button>
+      <div id="cajaNuevoDestino" style="display: none; margin-top: 6px;">
+        <input type="text" id="inputNuevoDestino" placeholder="Escribí la nueva dirección o parada...">
+        <button type="button" id="btnConfirmarDestino" onclick="confirmarNuevoDestino()" style="margin-top:6px;">Guardar destino</button>
+      </div>
+      <ul id="listaDestinosExtra" style="margin-top: 6px; padding-left: 18px;"></ul>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:10px;margin-top:10px;">
+      <button type="button" id="btnServViaje" class="veh-btn active" onclick="selServicio('viaje')" style="flex:1;">🧍 Viaje</button>
+      <button type="button" id="btnServCadeteria" class="veh-btn" onclick="selServicio('cadeteria')" style="flex:1;">📦 Cadetería</button>
+    </div>
+
+    <div class="vehiculos">
+      <div class="veh-btn active" id="btnAuto" onclick="selVehiculo('auto')">🚗 Auto</div>
+      <div class="veh-btn" id="btnMoto" onclick="selVehiculo('moto')">🛵 Moto</div>
+    </div>
+
+    <label for="cantidadVehiculos">Cantidad de vehículos / pasajeros (1 o más)</label>
+    <input type="number" id="cantidadVehiculos" min="1" step="1" value="1" oninput="cambiarCantidadManual()" />
+    <div class="cant-rapida" id="chipsCantidad">
+      <button type="button" class="cant-chip active" onclick="selCantidad(1, this)">1</button>
+      <button type="button" class="cant-chip" onclick="selCantidad(2, this)">2</button>
+      <button type="button" class="cant-chip" onclick="selCantidad(3, this)">3</button>
+      <button type="button" class="cant-chip" onclick="selCantidad(5, this)">5</button>
+      <button type="button" class="cant-chip" onclick="selCantidad(10, this)">10</button>
+      <button type="button" class="cant-chip" onclick="selCantidad(100, this)">100</button>
+      <button type="button" class="cant-chip" onclick="selCantidad(1000000, this)">1.000.000</button>
+    </div>
 
     <button class="btn btn-blue" onclick="cotizarViaje()">Calcular ruta y precio</button>
 
@@ -79,8 +96,9 @@
 
     <div class="resumen" id="resumenBox">
       <p><strong>Distancia por mapa:</strong> <span id="lblKm">0</span> km</p>
-      <p><strong>Vehículo:</strong> <span id="lblVeh">Auto</span></p>
-      <p><strong>Chofer recibe (100%):</strong> $<span id="lblChofer">0</span> ARS</p>
+      <p><strong>Servicio:</strong> <span id="lblServicio">Viaje</span></p>
+      <p><strong>Vehículo:</strong> <span id="lblVeh">Auto</span> × <span id="lblCant">1</span></p>
+      <p><strong>Chofer(es) reciben (100%):</strong> $<span id="lblChofer">0</span> ARS</p>
       <p><strong>Cargo plataforma VIXI:</strong> $<span id="lblCargo">500</span> ARS</p>
       <div class="precio-big">Total: $<span id="lblTotal">0</span> ARS</div>
       <button class="btn btn-primary" id="btnPedir" onclick="pedirViaje()">Pedir viaje Urbano ahora</button>
@@ -90,10 +108,29 @@
   <div class="card estado-box" id="estadoCard">
     <h3 id="tituloEstado">Buscando chofer cercano...</h3>
     <p id="subEstado" style="font-size:14px; margin-top:6px; opacity:0.9;">Aguardá un instante, te avisaremos con sonido.</p>
-    <div id="relojEspera" class="reloj-espera"></div><p id="avisoPenalidad" style="font-size:12px; margin-top:8px; color:#FDE68A; display:none;">
-  ⚠️ Cancelar una vez asignado o en camino (auto, moto, viaje o cadetería) tiene una penalidad de $1.000 ARS.
-</p>
+    <div id="relojEspera" class="reloj-espera"></div>
+    <p id="avisoPenalidad" style="font-size:12px; margin-top:8px; color:#FDE68A; display:none;">
+      ⚠️ Cancelar una vez asignado o en camino (auto, moto, viaje o cadetería) tiene una penalidad de $1.000 ARS.
+    </p>
     <button class="btn btn-danger" id="btnCancelar" onclick="cancelarViaje()">Cancelar solicitud</button>
+  </div>
+
+  <div id="vixiChatBox" style="max-width:520px;margin:14px auto;padding:12px;border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;font-family:system-ui,sans-serif;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="color:#0f294a;font-size:14px;">Mensajero VIXI</strong>
+      <select id="vixiChatModo" style="padding:4px 8px;border-radius:8px;border:1px solid #94a3b8;font-size:12px;">
+        <option value="urbano">Urbano (1 a 1)</option>
+        <option value="ruta">Ruta (Grupo / Puntual)</option>
+      </select>
+    </div>
+    <div id="vixiChatDestinoWrap" style="display:none;margin-bottom:8px;">
+      <input id="vixiChatDestino" type="text" placeholder="Destino: 'grupal' o ID/nombre puntual" value="grupal" style="width:100%;box-sizing:border-box;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;" />
+    </div>
+    <div id="vixiChatMensajes" style="height:150px;overflow-y:auto;padding:8px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;margin-bottom:8px;font-size:13px;"></div>
+    <div style="display:flex;gap:6px;">
+      <input id="vixiChatInput" type="text" placeholder="Escribí un mensaje..." style="flex:1;padding:8px;border-radius:8px;border:1px solid #94a3b8;font-size:13px;" />
+      <button type="button" onclick="vixiEnviarMensaje()" style="padding:8px 14px;border:none;border-radius:8px;background:#1d8fe1;color:#fff;font-weight:600;cursor:pointer;">Enviar</button>
+    </div>
   </div>
 
   <script>
@@ -102,14 +139,15 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let vehiculo = "auto";
+    let cantidadVehiculos = 1;
     let viajeActualId = localStorage.getItem("vixi_viaje_id") || null;
     let cotizacion = null;
     let map, origenMarker, destinoMarker, choferMarker, rutaLine;
     let pollingInterval = null;
-    let relojInterval = null;
     let ultimoEstado = "";
+    window.destinosExtra = Array.isArray(window.destinosExtra) ? window.destinosExtra : [];
+    window.extraMarkers = [];
 
-    // PWA Install
     let deferredPrompt;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -127,7 +165,6 @@
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
-    // Mapa inicial Tucumán
     map = L.map("map").setView([-26.8241, -65.2226], 13);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "OSM" }).addTo(map);
 
@@ -146,6 +183,43 @@
         osc.start();
         osc.stop(ctx.currentTime + 0.45);
       } catch (e) {}
+    }
+
+    function obtenerCantidadValida() {
+      const inp = document.getElementById("cantidadVehiculos");
+      const n = parseInt(inp ? inp.value : "1", 10);
+      return (!Number.isFinite(n) || n < 1) ? 1 : n;
+    }
+
+    function actualizarTextoBotonPedir() {
+      const btnPedir = document.getElementById("btnPedir");
+      if (!btnPedir) return;
+      const cant = obtenerCantidadValida();
+      const esCad = tipoServicioActual === "cadeteria";
+      const tipoNom = esCad ? "Cadetería" : "viaje Urbano";
+      if (cant > 1) {
+        btnPedir.textContent = `Pedir ${cant.toLocaleString("es-AR")} (${tipoNom}) ahora`;
+      } else {
+        btnPedir.textContent = esCad ? "Pedir Cadetería ahora" : "Pedir viaje Urbano ahora";
+      }
+    }
+
+    function selCantidad(cant, el) {
+      const val = Math.max(1, parseInt(cant, 10) || 1);
+      cantidadVehiculos = val;
+      const inp = document.getElementById("cantidadVehiculos");
+      if (inp) inp.value = String(val);
+      document.querySelectorAll("#chipsCantidad .cant-chip").forEach(b => b.classList.remove("active"));
+      if (el) el.classList.add("active");
+      actualizarTextoBotonPedir();
+      if (cotizacion) recalcularTarifa(cotizacion.km);
+    }
+
+    function cambiarCantidadManual() {
+      cantidadVehiculos = obtenerCantidadValida();
+      document.querySelectorAll("#chipsCantidad .cant-chip").forEach(b => b.classList.remove("active"));
+      actualizarTextoBotonPedir();
+      if (cotizacion) recalcularTarifa(cotizacion.km);
     }
 
     function selVehiculo(v) {
@@ -176,23 +250,33 @@
     }
 
     function recalcularTarifa(km) {
-      const base = vehiculo === "auto" ? 1800 : 1100;
-      const porKm = vehiculo === "auto" ? 720 : 450;
-      const cargo = 500;
-      const montoChofer = Math.round(base + km * porKm);
+      const cant = obtenerCantidadValida();
+      cantidadVehiculos = cant;
+
+      const baseUnit = vehiculo === "auto" ? 1800 : 1100;
+      const porKmUnit = vehiculo === "auto" ? 720 : 450;
+      const cargoUnit = 500;
+      const choferUnit = Math.round(baseUnit + km * porKmUnit);
+
+      const montoChofer = choferUnit * cant;
+      const cargo = cargoUnit * cant;
       const total = montoChofer + cargo;
 
       cotizacion.km = km;
+      cotizacion.cantidadVehiculos = cant;
       cotizacion.montoChofer = montoChofer;
       cotizacion.cargo = cargo;
       cotizacion.total = total;
 
       document.getElementById("lblKm").innerText = km.toFixed(1);
+      document.getElementById("lblServicio").innerText = tipoServicioActual === "cadeteria" ? "Cadetería" : "Viaje";
       document.getElementById("lblVeh").innerText = vehiculo === "auto" ? "Auto" : "Moto";
+      document.getElementById("lblCant").innerText = cant.toLocaleString("es-AR");
       document.getElementById("lblChofer").innerText = montoChofer.toLocaleString("es-AR");
       document.getElementById("lblCargo").innerText = cargo.toLocaleString("es-AR");
       document.getElementById("lblTotal").innerText = total.toLocaleString("es-AR");
       document.getElementById("resumenBox").style.display = "block";
+      actualizarTextoBotonPedir();
     }
 
     async function cotizarViaje() {
@@ -203,35 +287,50 @@
       try {
         const p1 = (origTxt === "Mi ubicación GPS actual" && coordsOrigenManual) ? coordsOrigenManual : await geocodificar(origTxt);
         const p2 = await geocodificar(destTxt);
-  const extras = Array.isArray(window.destinosExtra) ? window.destinosExtra.filter(Boolean) : [];
-  const puntos = [p1, p2];
-  for (const dirExtra of extras) {
-    puntos.push(await geocodificar(dirExtra));
-  }
-  const coordsStr = puntos.map(pt => `${pt.lng},${pt.lat}`).join(";");
-  const routeRes = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordsStr}?overview=full&geometries=geojson`);
-  const routeData = await routeRes.json();
-  if (!routeData.routes || !routeData.routes.length) throw new Error("No se pudo trazar la ruta");
-  const km = Math.max(1, routeData.routes[0].distance / 1000);
-  const coords = routeData.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
-  if (origenMarker) map.removeLayer(origenMarker);
-  if (destinoMarker) map.removeLayer(destinoMarker);
-  if (window.extraMarkers && Array.isArray(window.extraMarkers)) {
-    window.extraMarkers.forEach(m => map.removeLayer(m));
-  }
-  window.extraMarkers = [];
-  if (rutaLine) map.removeLayer(rutaLine);
-  origenMarker = L.marker([puntos[0].lat, puntos[0].lng]).addTo(map).bindPopup("Origen").openPopup();
-  for (let i = 1; i < puntos.length; i++) {
-    const label = i === 1 ? "Destino" : `Destino ${i}`;
-    const mk = L.marker([puntos[i].lat, puntos[i].lng]).addTo(map).bindPopup(label);
-    if (i === 1) destinoMarker = mk;
-    else window.extraMarkers.push(mk);
-  }
-  rutaLine = L.polyline(coords, { color: "#101242", weight: 5 }).addTo(map);
-  map.fitBounds(rutaLine.getBounds(), { padding: [30, 30] });
+        const extras = Array.isArray(window.destinosExtra) ? window.destinosExtra.filter(Boolean) : [];
+        const puntos = [p1, p2];
+        for (const dirExtra of extras) {
+          puntos.push(await geocodificar(dirExtra));
+        }
 
-        cotizacion = { origTxt, destTxt, p1, p2, km };
+        const coordsStr = puntos.map(pt => `${pt.lng},${pt.lat}`).join(";");
+        const routeRes = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordsStr}?overview=full&geometries=geojson`);
+        const routeData = await routeRes.json();
+        if (!routeData.routes || !routeData.routes.length) throw new Error("No se pudo trazar la ruta");
+
+        const km = Math.max(1, routeData.routes[0].distance / 1000);
+        const coords = routeData.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+
+        if (origenMarker) map.removeLayer(origenMarker);
+        if (destinoMarker) map.removeLayer(destinoMarker);
+        if (Array.isArray(window.extraMarkers)) {
+          window.extraMarkers.forEach(m => map.removeLayer(m));
+        }
+        window.extraMarkers = [];
+        if (rutaLine) map.removeLayer(rutaLine);
+
+        origenMarker = L.marker([puntos[0].lat, puntos[0].lng]).addTo(map).bindPopup("Origen").openPopup();
+        for (let i = 1; i < puntos.length; i++) {
+          const label = i === 1 ? "Destino 1" : `Parada ${i}`;
+          const mk = L.marker([puntos[i].lat, puntos[i].lng]).addTo(map).bindPopup(label);
+          if (i === 1) destinoMarker = mk;
+          else window.extraMarkers.push(mk);
+        }
+
+        rutaLine = L.polyline(coords, { color: "#101242", weight: 5 }).addTo(map);
+        map.fitBounds(rutaLine.getBounds(), { padding: [30, 30] });
+
+        const ultimoPunto = puntos[puntos.length - 1];
+        const destinoFinalTexto = extras.length ? `${destTxt} -> ${extras.join(" -> ")}` : destTxt;
+
+        cotizacion = {
+          origTxt,
+          destTxt: destinoFinalTexto,
+          p1,
+          p2: ultimoPunto,
+          extras,
+          km
+        };
         recalcularTarifa(km);
         tocarSonido("aviso");
       } catch (err) {
@@ -241,13 +340,18 @@
 
     async function pedirViaje() {
       if (!cotizacion) return;
+      const cant = obtenerCantidadValida();
+      recalcularTarifa(cotizacion.km);
+
       const btn = document.getElementById("btnPedir");
       btn.disabled = true;
-      btn.innerText = "Enviando solicitud...";
+      btn.innerText = cant > 1 ? `Enviando ${cant.toLocaleString("es-AR")} solicitudes...` : "Enviando solicitud...";
 
-      const { data, error } = await sb.from("viajes").insert([{
+      const payload = {
         modalidad: "urbano",
+        tipo_servicio: tipoServicioActual,
         vehiculo_solicitado: vehiculo,
+        cantidad_vehiculos: cant,
         origen_texto: cotizacion.origTxt,
         destino_texto: cotizacion.destTxt,
         origen_lat: cotizacion.p1.lat,
@@ -259,14 +363,38 @@
         cargo_plataforma: cotizacion.cargo,
         total_pasajero: cotizacion.total,
         estado: "buscando"
-      }]).select().single();
+      };
+
+      let resInsert = await sb.from("viajes").insert([payload]).select().single();
+
+      // Si la tabla en Supabase no tiene columnas extras como tipo_servicio o cantidad_vehiculos, reintenta con columnas base
+      if (resInsert.error && /column/i.test(resInsert.error.message || "")) {
+        const payloadBase = {
+          modalidad: "urbano",
+          vehiculo_solicitado: vehiculo,
+          origen_texto: cotizacion.origTxt,
+          destino_texto: `${cotizacion.destTxt}${cant > 1 ? ` [${cant} ${vehiculo}(s) · ${tipoServicioActual}]` : ""}`,
+          origen_lat: cotizacion.p1.lat,
+          origen_lng: cotizacion.p1.lng,
+          destino_lat: cotizacion.p2.lat,
+          destino_lng: cotizacion.p2.lng,
+          distancia_km: Number(cotizacion.km.toFixed(2)),
+          monto_chofer: cotizacion.montoChofer,
+          cargo_plataforma: cotizacion.cargo,
+          total_pasajero: cotizacion.total,
+          estado: "buscando"
+        };
+        resInsert = await sb.from("viajes").insert([payloadBase]).select().single();
+      }
 
       btn.disabled = false;
-      btn.innerText = "Pedir viaje Urbano ahora";
+      actualizarTextoBotonPedir();
 
-      if (error) return alert("Error al pedir viaje: " + error.message);
+      if (resInsert.error || !resInsert.data) {
+        return alert("Error al pedir viaje: " + (resInsert.error ? resInsert.error.message : "Sin respuesta"));
+      }
 
-      viajeActualId = data.id;
+      viajeActualId = resInsert.data.id;
       localStorage.setItem("vixi_viaje_id", viajeActualId);
       tocarSonido("aviso");
       iniciarSeguimiento();
@@ -298,16 +426,16 @@
             document.getElementById("subEstado").innerText = "Yendo hacia " + v.destino_texto;
             document.getElementById("btnCancelar").style.display = "none";
             document.getElementById("relojEspera").style.display = "none";
-            const avisoPen = document.getElementById("avisoPenalidad"); if (avisoPen) avisoPen.style.display = (v.estado === "aceptado" || v.estado === "en_puerta") ? "block" : "none";
           } else if (v.estado === "completado" || v.estado === "cancelado") {
             clearInterval(pollingInterval);
             localStorage.removeItem("vixi_viaje_id");
             alert(v.estado === "completado" ? "✅ Viaje finalizado. ¡Gracias por viajar con VIXI!" : "❌ El viaje fue cancelado.");
             location.reload();
           }
+          const avisoPen = document.getElementById("avisoPenalidad");
+          if (avisoPen) avisoPen.style.display = (v.estado === "aceptado" || v.estado === "en_puerta") ? "block" : "none";
         }
 
-        // Actualizar auto en el mapa en tiempo real
         if (v.chofer_lat && v.chofer_lng) {
           const iconAuto = L.divIcon({ html: "🚘", className: "", iconSize: [28, 28] });
           if (!choferMarker) {
@@ -318,7 +446,6 @@
           map.panTo([v.chofer_lat, v.chofer_lng]);
         }
 
-        // Reloj de espera en puerta (3 min gratis + 3 min pagos a $400/min = tope 6 min)
         const relojEl = document.getElementById("relojEspera");
         if (v.estado === "en_puerta" && v.llegada_puerta_at) {
           relojEl.style.display = "block";
@@ -352,134 +479,128 @@
     }
 
     if (viajeActualId) iniciarSeguimiento();
- const vixiChatModoEl = document.getElementById("vixiChatModo");
-const vixiChatDestWrapEl = document.getElementById("vixiChatDestinoWrap");
-let vixiUltimoId = null;
 
-function vixiBeep() {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    osc.frequency.value = 740;
-    osc.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.12);
-  } catch (e) {}
-}
+    const vixiChatModoEl = document.getElementById("vixiChatModo");
+    const vixiChatDestWrapEl = document.getElementById("vixiChatDestinoWrap");
+    let vixiUltimoId = null;
 
-vixiChatModoEl.addEventListener("change", () => {
-  vixiChatDestWrapEl.style.display = vixiChatModoEl.value === "ruta" ? "block" : "none";
-});
-
-function vixiViajeActualId() {
-  return localStorage.getItem("vixi_viaje_id") || "viaje_demo";
-}
-
-async function vixiEnviarMensaje() {
-  const input = document.getElementById("vixiChatInput");
-  const texto = (input.value || "").trim();
-  if (!texto || typeof sb === "undefined") return;
-  const modalidad = vixiChatModoEl.value;
-  const dest = modalidad === "ruta"
-    ? ((document.getElementById("vixiChatDestino").value || "").trim() || "grupal")
-    : "chofer";
-
-  const { error } = await sb.from("mensajes_viaje").insert([{
-    viaje_id: vixiViajeActualId(),
-    modalidad,
-    remitente_rol: "pasajero",
-    remitente_nombre: "Pasajero",
-    destinatario_id: dest,
-    mensaje: texto
-  }]);
-  if (!error) input.value = "";
-  await vixiCargarMensajes(false);
-}
-
-async function vixiCargarMensajes(conSonido = true) {
-  if (typeof sb === "undefined") return;
-  const box = document.getElementById("vixiChatMensajes");
-  const { data } = await sb
-    .from("mensajes_viaje")
-    .select("*")
-    .eq("viaje_id", vixiViajeActualId())
-    .order("creado_en", { ascending: true })
-    .limit(40);
-  if (!data) return;
-
-  if (data.length > 0) {
-    const ultimo = data[data.length - 1].id;
-    if (conSonido && vixiUltimoId && ultimo !== vixiUltimoId && data[data.length - 1].remitente_rol !== "pasajero") {
-      vixiBeep();
+    function vixiBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.frequency.value = 740;
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.12);
+      } catch (e) {}
     }
-    vixiUltimoId = ultimo;
-  }
 
-  box.innerHTML = data.map(m =>
-    `<div style="margin-bottom:6px;"><b>${m.remitente_nombre || m.remitente_rol}</b> <span style="color:#64748b;font-size:11px;">[${m.modalidad} → ${m.destinatario_id}]</span>: ${m.mensaje}</div>`
-  ).join("");
-  box.scrollTop = box.scrollHeight;
-}
- let destinosExtra = [];
-var tipoServicioActual = 'viaje';
-function selServicio(tipo) {
-  tipoServicioActual = tipo;
-  const bViaje = document.getElementById('btnServViaje');
-  const bCad = document.getElementById('btnServCadeteria');
-  const btnPedir = document.getElementById('btnPedir');
-  if (bViaje) bViaje.classList.toggle('active', tipo === 'viaje');
-  if (bCad) bCad.classList.toggle('active', tipo === 'cadeteria');
-  if (btnPedir) {
-    btnPedir.textContent = tipo === 'cadeteria'
-      ? 'Pedir Cadetería ahora'
-      : 'Pedir viaje Urbano ahora';
-  }
-}
-setInterval(() => vixiCargarMensajes(true), 2500);
+    if (vixiChatModoEl && vixiChatDestWrapEl) {
+      vixiChatModoEl.addEventListener("change", () => {
+        vixiChatDestWrapEl.style.display = vixiChatModoEl.value === "ruta" ? "block" : "none";
+      });
+    }
 
-function toggleNuevoDestino() {
-  const caja = document.getElementById("cajaNuevoDestino");
-  if (!caja) return;
-  caja.style.display = (caja.style.display === "none" || !caja.style.display) ? "block" : "none";
-}
+    function vixiViajeActualId() {
+      return localStorage.getItem("vixi_viaje_id") || "viaje_demo";
+    }
 
-function renderDestinosExtra() {
-  const ul = document.getElementById("listaDestinosExtra");
-  if (!ul) return;
-  ul.innerHTML = "";
-  destinosExtra.forEach((d, idx) => {
-    const li = document.createElement("li");
-    li.textContent = `Parada ${idx + 1}: ${d}`;
-    ul.appendChild(li);
-  });
-}
+    async function vixiEnviarMensaje() {
+      const input = document.getElementById("vixiChatInput");
+      const texto = (input.value || "").trim();
+      if (!texto || typeof sb === "undefined") return;
+      const modalidad = vixiChatModoEl ? vixiChatModoEl.value : "urbano";
+      const dest = modalidad === "ruta"
+        ? ((document.getElementById("vixiChatDestino").value || "").trim() || "grupal")
+        : "chofer";
 
-function confirmarNuevoDestino() {
-  const input = document.getElementById("nuevoDestinoInput") || document.querySelector("#nuevoDestinoBox input");
-  const val = input ? input.value.trim() : "";
-  if (!val) return;
-  window.destinosExtra = Array.isArray(window.destinosExtra) ? window.destinosExtra : [];
-  window.destinosExtra.push(val);
-  if (typeof renderDestinosExtra === "function") { try { renderDestinosExtra(); } catch (e) {} }
-  const box = document.getElementById("nuevoDestinoBox");
-  if (box) box.style.display = "block";
- }
-vixiCargarMensajes(false); </script><div id="vixiChatBox" style="max-width:520px;margin:14px auto;padding:12px;border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;font-family:system-ui,sans-serif;">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-    <strong style="color:#0f294a;font-size:14px;">Mensajero VIXI</strong>
-    <select id="vixiChatModo" style="padding:4px 8px;border-radius:8px;border:1px solid #94a3b8;font-size:12px;">
-      <option value="urbano">Urbano (1 a 1)</option>
-      <option value="ruta">Ruta (Grupo / Puntual)</option>
-    </select>
-  </div>
-  <div id="vixiChatDestinoWrap" style="display:none;margin-bottom:8px;">
-    <input id="vixiChatDestino" type="text" placeholder="Destino: 'grupal' o ID/nombre puntual" value="grupal" style="width:100%;box-sizing:border-box;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;" />
-  </div>
-  <div id="vixiChatMensajes" style="height:150px;overflow-y:auto;padding:8px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;margin-bottom:8px;font-size:13px;"></div>
-  <div style="display:flex;gap:6px;">
-    <input id="vixiChatInput" type="text" placeholder="Escribí un mensaje..." style="flex:1;padding:8px;border-radius:8px;border:1px solid #94a3b8;font-size:13px;" />
-    <button type="button" onclick="vixiEnviarMensaje()" style="padding:8px 14px;border:none;border-radius:8px;background:#1d8fe1;color:#fff;font-weight:600;cursor:pointer;">Enviar</button>
-  </div>
-</div>
+      const { error } = await sb.from("mensajes_viaje").insert([{
+        viaje_id: vixiViajeActualId(),
+        modalidad,
+        remitente_rol: "pasajero",
+        remitente_nombre: "Pasajero",
+        destinatario_id: dest,
+        mensaje: texto
+      }]);
+      if (!error) input.value = "";
+      await vixiCargarMensajes(false);
+    }
+
+    async function vixiCargarMensajes(conSonido = true) {
+      if (typeof sb === "undefined") return;
+      const box = document.getElementById("vixiChatMensajes");
+      if (!box) return;
+      const { data } = await sb
+        .from("mensajes_viaje")
+        .select("*")
+        .eq("viaje_id", vixiViajeActualId())
+        .order("creado_en", { ascending: true })
+        .limit(40);
+      if (!data) return;
+
+      if (data.length > 0) {
+        const ultimo = data[data.length - 1].id;
+        if (conSonido && vixiUltimoId && ultimo !== vixiUltimoId && data[data.length - 1].remitente_rol !== "pasajero") {
+          vixiBeep();
+        }
+        vixiUltimoId = ultimo;
+      }
+
+      box.innerHTML = data.map(m =>
+        `<div style="margin-bottom:6px;"><b>${m.remitente_nombre || m.remitente_rol}</b> <span style="color:#64748b;font-size:11px;">[${m.modalidad} → ${m.destinatario_id}]</span>: ${m.mensaje}</div>`
+      ).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    var tipoServicioActual = "viaje";
+    function selServicio(tipo) {
+      tipoServicioActual = tipo;
+      const bViaje = document.getElementById("btnServViaje");
+      const bCad = document.getElementById("btnServCadeteria");
+      if (bViaje) bViaje.classList.toggle("active", tipo === "viaje");
+      if (bCad) bCad.classList.toggle("active", tipo === "cadeteria");
+      actualizarTextoBotonPedir();
+      if (cotizacion) recalcularTarifa(cotizacion.km);
+    }
+
+    setInterval(() => vixiCargarMensajes(true), 2500);
+
+    function toggleNuevoDestino() {
+      const caja = document.getElementById("cajaNuevoDestino");
+      if (!caja) return;
+      caja.style.display = (caja.style.display === "none" || !caja.style.display) ? "block" : "none";
+      if (caja.style.display === "block") {
+        const inp = document.getElementById("inputNuevoDestino");
+        if (inp) inp.focus();
+      }
+    }
+
+    function renderDestinosExtra() {
+      const ul = document.getElementById("listaDestinosExtra");
+      if (!ul) return;
+      ul.innerHTML = "";
+      const lista = Array.isArray(window.destinosExtra) ? window.destinosExtra : [];
+      lista.forEach((d, idx) => {
+        const li = document.createElement("li");
+        li.textContent = `Parada extra ${idx + 1}: ${d}`;
+        ul.appendChild(li);
+      });
+    }
+
+    function confirmarNuevoDestino() {
+      const input = document.getElementById("inputNuevoDestino");
+      const val = input ? input.value.trim() : "";
+      if (!val) return alert("Escribí una dirección para agregar");
+      window.destinosExtra = Array.isArray(window.destinosExtra) ? window.destinosExtra : [];
+      window.destinosExtra.push(val);
+      input.value = "";
+      renderDestinosExtra();
+      const box = document.getElementById("cajaNuevoDestino");
+      if (box) box.style.display = "none";
+      if (cotizacion) cotizarViaje();
+    }
+
+    vixiCargarMensajes(false);
+  </script>
 </body>
 </html>
