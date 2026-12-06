@@ -398,7 +398,7 @@ async function vixiCargarMensajes(conSonido = true) {
     `<div style="margin-bottom:6px;"><b>${m.remitente_nombre || m.remitente_rol}</b> <span style="color:#64748b;font-size:11px;">[${m.modalidad} → ${m.destinatario_id}]</span>: ${m.mensaje}</div>`
   ).join("");
   box.scrollTop = box.scrollHeight;
-
+}
 let tipoServicioActual = 'viaje';
 
 function selServicio(tipo) {
