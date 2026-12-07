@@ -56,7 +56,7 @@
     .comercio-item { background: #fff; border: 1px solid #CBD5E1; border-radius: 12px; padding: 10px; margin-top: 8px; font-size: 12px; }
     .legal-overlay { position: fixed; inset: 0; background: rgba(16, 18, 66, 0.96); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 14px; }
     .legal-modal { background: #fff; color: #101742; max-width: 560px; width: 100%; max-height: 92vh; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; box-shadow: 0 12px 32px rgba(0,0,0,0.4); overflow-y: auto; }
-    .legal-texto { overflow-y: auto; max-height: 150px; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 12px; margin-top: 8px; font-size: 12px; line-height: 1.45; white-space: pre-line; }
+    .legal-texto { overflow-y: auto; min-height: 120px; max-height: 180px; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 12px; margin-top: 8px; font-size: 12px; line-height: 1.45; white-space: pre-line; }
     .foto-slot { background: #F8FAFC; border: 1.5px dashed #94A3B8; border-radius: 12px; padding: 10px; margin-top: 8px; }
     .foto-preview { width: 86px; height: 86px; object-fit: cover; border-radius: 10px; border: 1px solid #CBD5E1; display: none; margin-top: 8px; }
     .legal-check-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: 12px; font-weight: 700; color: #101742; }
@@ -71,21 +71,21 @@
 
       <div class="foto-slot">
         <strong style="font-size:12px; color:#101242; display:block;">1. DNI / Documento — Frente (obligatorio)</strong>
-        <input type="file" id="inputFotoDniFrente" accept="image/*" capture="environment" onchange="onSeleccionarFoto('dni_frente', this)" style="margin-top:6px; padding:8px; font-size:13px;" />
+        <input type="file" id="inputFotoDniFrente" accept="image/*" onchange="onSeleccionarFoto('dni_frente', this)" style="margin-top:6px; padding:8px; font-size:13px;" />
         <img id="previewFotoDniFrente" class="foto-preview" alt="Vista previa DNI frente" />
         <span id="estadoFotoDniFrente" style="font-size:11px; color:#64748B; display:block; margin-top:4px;">Pendiente de foto del frente del DNI</span>
       </div>
 
       <div class="foto-slot">
         <strong style="font-size:12px; color:#101242; display:block;">2. DNI / Documento — Dorso (obligatorio)</strong>
-        <input type="file" id="inputFotoDniDorso" accept="image/*" capture="environment" onchange="onSeleccionarFoto('dni_dorso', this)" style="margin-top:6px; padding:8px; font-size:13px;" />
+        <input type="file" id="inputFotoDniDorso" accept="image/*" onchange="onSeleccionarFoto('dni_dorso', this)" style="margin-top:6px; padding:8px; font-size:13px;" />
         <img id="previewFotoDniDorso" class="foto-preview" alt="Vista previa DNI dorso" />
         <span id="estadoFotoDniDorso" style="font-size:11px; color:#64748B; display:block; margin-top:4px;">Pendiente de foto del dorso del DNI</span>
       </div>
 
       <div class="foto-slot">
         <strong style="font-size:12px; color:#101242; display:block;">3. Foto de perfil / rostro actual (obligatoria)</strong>
-        <input type="file" id="inputFotoPerfil" accept="image/*" capture="user" onchange="onSeleccionarFoto('perfil', this)" style="margin-top:6px; padding:8px; font-size:13px;" />
+        <input type="file" id="inputFotoPerfil" accept="image/*" onchange="onSeleccionarFoto('perfil', this)" style="margin-top:6px; padding:8px; font-size:13px;" />
         <img id="previewFotoPerfil" class="foto-preview" alt="Vista previa perfil" />
         <span id="estadoFotoPerfil" style="font-size:11px; color:#64748B; display:block; margin-top:4px;">Pendiente de foto de perfil</span>
       </div>
@@ -175,7 +175,6 @@
       <button type="button" id="btnServRuta" class="veh-btn" onclick="selServicio('ruta')">👥👥 Viaje compartido</button>
     </div>
 
-    <!-- FLUJO EXCLUSIVO DE VIAJE COMPARTIDO -->
     <div id="bloqueRutaOpciones" class="ruta-box">
       <strong style="font-size:13px; color:#101242; display:block;">👥👥 Viaje compartido · Buscar viajes publicados o pedir a medida</strong>
       <span style="font-size:11px; color:#334155; display:block; margin-top:4px;">
@@ -228,7 +227,6 @@
       </div>
     </div>
 
-    <!-- FLUJO URBANO / CADETERÍA -->
     <div id="bloqueUrbanoCadeteria">
       <label id="lblOrigenUrbano">¿Dónde te buscamos / subís? (Origen)</label>
       <input type="text" id="origen" placeholder="Ej: Dirección o lugar de salida" />
@@ -268,4 +266,714 @@
       <span style="font-size:12px; color:#166534; display:block; margin-top:2px;">Persona de confianza para compartir recorrido, ubicación o encomienda en vivo.</span>
       <div style="display:flex; gap:6px; margin-top:8px;">
         <input type="text" id="contactoConfNombre" placeholder="Nombre (Ej: Mamá / Familiar)" style="flex:1; padding:9px; font-size:13px;" oninput="guardarContactoConfianza()" />
-        <input type="tel" id="contactoConfTel" placeholder="Whats
+        <input type="tel" id="contactoConfTel" placeholder="WhatsApp / Teléfono de confianza" style="flex:1; padding:9px; font-size:13px;" oninput="guardarContactoConfianza()" />
+      </div>
+      <button type="button" class="btn-seguridad" onclick="compartirSeguirViaje()">📲 Compartir "Seguir mi viaje"</button>
+    </div>
+
+    <button type="button" id="btnAccionMapa" class="btn btn-blue" onclick="accionPrincipalMapa()">Calcular ruta y precio</button>
+
+    <div id="map"></div>
+
+    <div class="resumen" id="resumenBox">
+      <p><strong>Distancia por mapa:</strong> <span id="lblKm">0</span> km</p>
+      <p><strong>Servicio:</strong> <span id="lblServicio">Viaje urbano</span></p>
+      <p><strong>Vehículo / Modalidad:</strong> <span id="lblVeh">Auto</span> × <span id="lblCant">1</span></p>
+
+      <label style="margin-top:8px;">¿Cómo arreglás el pago con el chofer?</label>
+      <div class="vehiculos" style="margin-top:4px; margin-bottom:10px;">
+        <button type="button" id="btnPagoEfectivo" class="veh-btn active" onclick="selMetodoPago('efectivo')">💵 Efectivo</button>
+        <button type="button" id="btnPagoTransferencia" class="veh-btn" onclick="selMetodoPago('transferencia')">🏦 Transferencia</button>
+        <button type="button" id="btnPagoDirectoNfc" class="veh-btn" onclick="selMetodoPago('nfc_directo')">📲 NFC / Cobro chofer</button>
+      </div>
+
+      <p><strong>A abonar al chofer (100% directo):</strong> $<span id="lblChofer">0</span> <span class="lbl-moneda-cod">ARS</span></p>
+      <p><strong>Cargo de pasarela / comisión en el viaje:</strong> $0 <span class="lbl-moneda-cod">ARS</span></p>
+      <div class="precio-big">Total del viaje: $<span id="lblTotal">0</span> <span class="lbl-moneda-cod">ARS</span></div>
+
+      <div id="notaMetodoPago" class="nota-pago">
+        💵 Pagás directo al chofer en efectivo sin comisiones porcentuales agregadas.
+      </div>
+
+      <button type="button" class="btn btn-primary" id="btnPedir" onclick="pedirViaje()">Reservar / Pedir Viaje ahora</button>
+    </div>
+
+    <div class="calif-box">
+      <strong style="font-size:13px; color:#101242; display:block;">👍👎 Ranking de deditos y calificación del chofer</strong>
+      <span style="font-size:11px; color:#475569; display:block; margin-top:2px;">
+        Los deditos arriba y abajo ayudan a elegir chofer. Las críticas o reseñas quedan privadas para administración.
+      </span>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button type="button" id="btnDedoArriba" class="veh-btn active" onclick="selDedoCalificacion('arriba')">👍 Dedito arriba</button>
+        <button type="button" id="btnDedoAbajo" class="veh-btn" onclick="selDedoCalificacion('abajo')">👎 Dedito abajo</button>
+      </div>
+      <label for="resenaDedoPasajero" style="margin-top:8px;">Reseña / crítica privada para administración (obligatoria si ponés dedito abajo)</label>
+      <textarea id="resenaDedoPasajero" rows="2" maxlength="200" placeholder="Escribí brevemente tu observación para administración..." style="padding:9px; font-size:13px;"></textarea>
+      <button type="button" class="btn-mini" style="margin-top:8px; width:100%;" onclick="enviarCalificacionChofer()">Enviar calificación del chofer</button>
+      <div id="estadoCalifChofer" style="font-size:11px; color:#15803D; margin-top:6px;"></div>
+    </div>
+
+    <div class="soporte-box">
+      <strong style="font-size:13px; color:#101242; display:block;">🛟 Soporte VIXI</strong>
+      <span style="font-size:11px; color:#475569; display:block; margin-top:2px;">
+        Correo oficial de soporte: <strong>vixiapps@gmail.com</strong> (todo por la aplicación, sin teléfonos a la vista).
+      </span>
+      <textarea id="textoSoportePasajero" rows="2" maxlength="300" placeholder="Escribí tu consulta o reporte para soporte..." style="margin-top:8px; padding:9px; font-size:13px;"></textarea>
+      <button type="button" class="btn-mini" style="margin-top:8px; width:100%;" onclick="enviarConsultaSoporte('pasajero')">📩 Enviar consulta a Soporte VIXI</button>
+      <div id="estadoSoportePasajero" style="font-size:11px; color:#15803D; margin-top:6px;"></div>
+    </div>
+
+    <div class="comercios-box">
+      <strong style="font-size:13px; color:#101242; display:block;">🏪 Comercios adheridos · Productos y direcciones</strong>
+      <span style="font-size:11px; color:#475569; display:block; margin-top:2px;">
+        Espacio reservado para que los comercios muestren sus productos, promos y direcciones desde la app.
+      </span>
+      <div id="listaComerciosPasajero">
+        <div class="comercio-item">
+          <strong>Comercios disponibles en tu zona</strong><br />
+          <span style="color:#64748B;">Los locales habilitados publicarán aquí sus productos, servicios y direcciones.</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:12px;">
+      <button type="button" class="btn-mini" onclick="abrirModalLegal()">📄 Términos y Condiciones de Uso</button>
+    </div>
+  </div>
+
+  <div class="card estado-box" id="estadoCard">
+    <h3 id="tituloEstado">Buscando chofer cercano...</h3>
+    <p id="subEstado" style="font-size:14px; margin-top:6px; opacity:0.9;">Aguardá un instante, te avisaremos con sonido.</p>
+    <p id="infoPagoActivo" style="font-size:12px; margin-top:6px; color:#93C5FD;"></p>
+    <p id="infoRecorridoVivo" style="font-size:12px; margin-top:6px; color:#A7F3D0;"></p>
+
+    <div id="codigoEntregaBox" class="codigo-entrega-box">
+      <strong style="font-size:13px; display:block;">📦 Código de seguridad de entrega (Cadetería)</strong>
+      <span style="font-size:12px; display:block; margin-top:2px;">Dá este código al cadete recién cuando te entregue la mercadería para liberar el viaje:</span>
+      <div id="codigoEntregaValor" style="font-size:22px; font-weight:900; letter-spacing:4px; margin-top:6px;">----</div>
+    </div>
+
+    <div id="relojEspera" class="reloj-espera"></div>
+    <p id="avisoPenalidad" style="font-size:12px; margin-top:8px; color:#FDE68A; display:none;">
+      ⚠️ Si el vehículo está esperando a la hora acordada y el pasajero no se presenta, el chofer puede retirarse del lugar.
+    </p>
+    <button type="button" class="btn-seguridad" onclick="compartirSeguirViaje()" style="margin-top:10px;">🛡️ Enviar "Seguir mi viaje" ahora</button>
+    <button type="button" class="btn btn-danger" id="btnCancelar" onclick="cancelarViaje()">Cancelar solicitud</button>
+  </div>
+
+  <div id="vixiChatBox" style="max-width:520px;margin:14px auto;padding:12px;border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;font-family:system-ui,sans-serif;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="color:#0f294a;font-size:14px;">Mensajero VIXI (sin teléfonos a la vista)</strong>
+      <select id="vixiChatModo" style="width:auto;padding:4px 8px;border-radius:8px;border:1px solid #94a3b8;font-size:12px;">
+        <option value="urbano">Urbano (1 a 1)</option>
+        <option value="ruta">Viaje compartido (Grupo / Puntual)</option>
+      </select>
+    </div>
+    <div id="vixiChatDestinoWrap" style="display:none;margin-bottom:8px;">
+      <input id="vixiChatDestino" type="text" placeholder="Destino: 'grupal' o ID/nombre puntual" value="grupal" style="width:100%;box-sizing:border-box;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;" />
+    </div>
+    <div id="vixiChatMensajes" style="height:150px;overflow-y:auto;padding:8px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;margin-bottom:8px;font-size:13px;"></div>
+    <div style="display:flex;gap:6px;">
+      <input id="vixiChatInput" type="text" placeholder="Escribí un mensaje..." style="flex:1;padding:8px;border-radius:8px;border:1px solid #94a3b8;font-size:13px;" />
+      <button type="button" onclick="vixiEnviarMensaje()" style="padding:8px 14px;border:none;border-radius:8px;background:#1d8fe1;color:#fff;font-weight:600;cursor:pointer;">Enviar</button>
+    </div>
+  </div>
+
+  <script>
+    const CORREO_SOPORTE_VIXI = "vixiapps@gmail.com";
+
+    const TERMINOS_VIXI_GLOBALES = `TÉRMINOS Y CONDICIONES GENERALES DE USO, REGLAMENTO Y EXENCIÓN DE RESPONSABILIDAD – PLATAFORMA VIXI
+
+1. Naturaleza del Servicio e Intermediación Tecnológica
+La plataforma VIXI ("la Plataforma") es una herramienta tecnológica de intermediación cuyo único objeto es conectar de manera independiente a usuarios particulares ("Conductores" y "Pasajeros" / remitentes o destinatarios) para coordinar traslados y envíos en sus modalidades habilitadas:
+a) VIXI Viaje urbano: Traslados punto a punto en automóvil o motovehículo.
+b) VIXI Cadetería: Coordinación de entregas y envíos con código de confirmación de entrega.
+c) VIXI Viaje compartido: Trayectos interurbanos, regionales o de larga distancia publicados por conductores o solicitados por pasajeros.
+
+La Plataforma no es una empresa de transporte público ni privado, no posee flota vehicular propia ni mantiene relación laboral, societaria o de representación con Conductores ni Pasajeros.
+
+2. Capacidad Legal, Identificación Obligatoria y Buena Fe
+El uso de la Plataforma está restringido a personas mayores de 18 años con plena capacidad legal. Es obligatorio para todas las modalidades aportar fotografía del frente y dorso del documento de identidad (DNI o identificación vigente), fotografía de perfil actual y aceptar estos términos.
+
+3. Acuerdos en Moneda Local y Operación por la App
+Los traslados o envíos se coordinan dentro de la aplicación y se abonan directamente en la moneda local acordada, sin exponer teléfonos directos entre las partes.
+
+4. Puntualidad, Espera y Cancelaciones
+Las esperas y cancelaciones deben coordinarse con razonabilidad y buena fe entre las partes. Si el vehículo está esperando a la hora acordada y el pasajero no se presenta, el chofer puede retirarse del lugar.
+
+5. Calificaciones y Privacidad de Reseñas
+Las calificaciones de dedito arriba/abajo ayudan a los usuarios a elegir, mientras que las reseñas o críticas quedan reservadas para control administrativo.
+
+6. Aceptación Expresa
+Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar la casilla de aceptación y utilizar la Plataforma, el usuario declara haber leído y aceptado íntegramente estos Términos y Condiciones.`;
+
+    const KEY_ACEPTACION_LEGAL = "vixi_terminos_aceptados_v1";
+    const KEY_FOTO_DNI_FRENTE = "vixi_foto_dni_frente_data";
+    const KEY_FOTO_DNI_DORSO = "vixi_foto_dni_dorso_data";
+    const KEY_FOTO_PERFIL = "vixi_foto_perfil_data";
+    const KEY_DEDITOS_PASAJERO = "vixi_deditos_pasajero_v1";
+    const KEY_PEDIDOS_MEDIDA = "vixi_pedidos_compartido_medida_v1";
+
+    let fotoDniFrenteData = localStorage.getItem(KEY_FOTO_DNI_FRENTE) || "";
+    let fotoDniDorsoData = localStorage.getItem(KEY_FOTO_DNI_DORSO) || "";
+    let fotoPerfilData = localStorage.getItem(KEY_FOTO_PERFIL) || "";
+    let dedoSeleccionado = "arriba";
+
+    let tipoServicioActual = window.tipoServicioActual || "viaje";
+    let vehiculoActual = window.vehiculoActual || "auto";
+    let cantidadVehiculos = Number(window.cantidadVehiculos || 1);
+    let metodoPagoActual = window.metodoPagoActual || "efectivo";
+    let viajeActualId = localStorage.getItem("vixi_viaje_id") || null;
+    let codigoEntregaActual = localStorage.getItem("vixi_codigo_entrega") || null;
+    let viajeActivoData = null;
+    let pollingInterval = null;
+    let ultimoEstado = null;
+    let choferMarker = null;
+    let rutaPolyline = null;
+    let cotizacion = window.cotizacion || null;
+    window.destinosExtra = Array.isArray(window.destinosExtra) ? window.destinosExtra : [];
+
+    const map = L.map("map").setView([-26.8241, -65.2226], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
+
+    function tocarSonido(tipo = "aviso") {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = tipo === "puerta" ? "triangle" : "sine";
+        osc.frequency.value = tipo === "puerta" ? 880 : 660;
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.16);
+      } catch (e) {}
+    }
+
+    function obtenerMonedaActual() {
+      const sel = document.getElementById("monedaActual");
+      return sel ? sel.value : "ARS";
+    }
+
+    function actualizarEtiquetasMoneda() {
+      const mon = obtenerMonedaActual();
+      document.querySelectorAll(".lbl-moneda-cod").forEach(el => {
+        el.textContent = mon;
+      });
+    }
+
+    function onCambioPaisMoneda() {
+      const pais = document.getElementById("paisActual")?.value || "AR";
+      const monSel = document.getElementById("monedaActual");
+      const extBox = document.getElementById("bloqueTipoCambioExterior");
+      if (monSel && pais === "AR" && !monSel.dataset.manual) {
+        monSel.value = "ARS";
+      }
+      if (extBox) {
+        extBox.style.display = (monSel && monSel.value !== "ARS") ? "block" : "none";
+      }
+      actualizarEtiquetasMoneda();
+      if (cotizacion && tipoServicioActual !== "ruta") cotizarViaje();
+    }
+
+    function identidadesCompletasCargadas() {
+      return Boolean(fotoDniFrenteData && fotoDniDorsoData && fotoPerfilData);
+    }
+
+    function sincronizarEstadoIdentidadUI() {
+      const textoEl = document.getElementById("estadoIdentidadTexto");
+      const avatarEl = document.getElementById("avatarHeaderPasajero");
+      const prevFrente = document.getElementById("previewFotoDniFrente");
+      const prevDorso = document.getElementById("previewFotoDniDorso");
+      const prevPerfil = document.getElementById("previewFotoPerfil");
+      const estFrente = document.getElementById("estadoFotoDniFrente");
+      const estDorso = document.getElementById("estadoFotoDniDorso");
+      const estPerfil = document.getElementById("estadoFotoPerfil");
+      const legalTxt = document.getElementById("legalTextoContenedor");
+
+      if (legalTxt) legalTxt.textContent = TERMINOS_VIXI_GLOBALES;
+
+      if (prevFrente && fotoDniFrenteData) { prevFrente.src = fotoDniFrenteData; prevFrente.style.display = "block"; }
+      if (prevDorso && fotoDniDorsoData) { prevDorso.src = fotoDniDorsoData; prevDorso.style.display = "block"; }
+      if (prevPerfil && fotoPerfilData) { prevPerfil.src = fotoPerfilData; prevPerfil.style.display = "block"; }
+      if (avatarEl && fotoPerfilData) avatarEl.src = fotoPerfilData;
+
+      if (estFrente) estFrente.textContent = fotoDniFrenteData ? "DNI frente cargado" : "Pendiente de foto del frente del DNI";
+      if (estDorso) estDorso.textContent = fotoDniDorsoData ? "DNI dorso cargado" : "Pendiente de foto del dorso del DNI";
+      if (estPerfil) estPerfil.textContent = fotoPerfilData ? "Foto de perfil cargada" : "Pendiente de foto de perfil";
+
+      const aceptado = localStorage.getItem(KEY_ACEPTACION_LEGAL) === "1" && identidadesCompletasCargadas();
+      if (textoEl) {
+        textoEl.textContent = aceptado ? "Identidad verificada" : "Identidad pendiente";
+      }
+      const overlay = document.getElementById("legalOverlay");
+      if (overlay) {
+        overlay.style.display = aceptado ? "none" : "flex";
+      }
+      actualizarBotonAceptarLegal();
+    }
+
+    function abrirModalLegal() {
+      sincronizarEstadoIdentidadUI();
+      const overlay = document.getElementById("legalOverlay");
+      if (overlay) overlay.style.display = "flex";
+    }
+
+    function actualizarBotonAceptarLegal() {
+      const chk = document.getElementById("chkAceptarTerminos");
+      const btn = document.getElementById("btnAceptarTerminos");
+      if (btn) btn.disabled = !(chk && chk.checked && identidadesCompletasCargadas());
+    }
+
+    function comprimirImagenDataUrl(dataUrl, maxDim, calidad, cb) {
+      const img = new Image();
+      img.onload = function() {
+        let w = img.width || maxDim;
+        let h = img.height || maxDim;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        cb(canvas.toDataURL("image/jpeg", calidad));
+      };
+      img.onerror = function() {
+        cb(dataUrl);
+      };
+      img.src = dataUrl;
+    }
+
+    function guardarFotoSegura(keyStorage, dataUrl) {
+      try {
+        localStorage.setItem(keyStorage, dataUrl);
+      } catch (e) {
+        // Si localStorage excede cupo, queda cargada en memoria para continuar
+      }
+    }
+
+    function onSeleccionarFoto(tipo, inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        comprimirImagenDataUrl(ev.target.result, 760, 0.72, function(comprimida) {
+          if (tipo === "dni_frente") {
+            fotoDniFrenteData = comprimida;
+            guardarFotoSegura(KEY_FOTO_DNI_FRENTE, comprimida);
+          } else if (tipo === "dni_dorso") {
+            fotoDniDorsoData = comprimida;
+            guardarFotoSegura(KEY_FOTO_DNI_DORSO, comprimida);
+          } else if (tipo === "perfil") {
+            fotoPerfilData = comprimida;
+            guardarFotoSegura(KEY_FOTO_PERFIL, comprimida);
+          }
+          sincronizarEstadoIdentidadUI();
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function aceptarTerminosLegales() {
+      const chk = document.getElementById("chkAceptarTerminos");
+      if (!identidadesCompletasCargadas()) {
+        alert("Debés cargar DNI frente, DNI dorso y foto de perfil para continuar.");
+        return;
+      }
+      if (!chk || !chk.checked) {
+        alert("Marcá la casilla de aceptación de términos y condiciones.");
+        return;
+      }
+      try {
+        localStorage.setItem(KEY_ACEPTACION_LEGAL, "1");
+      } catch (e) {}
+      const overlay = document.getElementById("legalOverlay");
+      if (overlay) overlay.style.display = "none";
+      const textoEl = document.getElementById("estadoIdentidadTexto");
+      if (textoEl) textoEl.textContent = "Identidad verificada";
+    }
+
+    function selServicio(serv) {
+      tipoServicioActual = serv;
+      window.tipoServicioActual = serv;
+      document.getElementById("btnServViaje")?.classList.toggle("active", serv === "viaje");
+      document.getElementById("btnServCadeteria")?.classList.toggle("active", serv === "cadeteria");
+      document.getElementById("btnServRuta")?.classList.toggle("active", serv === "ruta");
+
+      const esCompartido = serv === "ruta";
+      document.getElementById("bloqueRutaOpciones").style.display = esCompartido ? "block" : "none";
+      document.getElementById("bloqueUrbanoCadeteria").style.display = esCompartido ? "none" : "block";
+
+      const btnMapa = document.getElementById("btnAccionMapa");
+      if (btnMapa) {
+        btnMapa.textContent = esCompartido ? "Ver posición del vehículo y recorrido" : "Calcular ruta y precio";
+      }
+
+      if (esCompartido) {
+        cargarViajesRutaPublicados();
+      } else if (cotizacion) {
+        cotizarViaje();
+      }
+    }
+
+    function selVehiculo(veh) {
+      vehiculoActual = veh;
+      window.vehiculoActual = veh;
+      document.getElementById("btnAuto")?.classList.toggle("active", veh === "auto");
+      document.getElementById("btnMoto")?.classList.toggle("active", veh === "moto");
+      if (cotizacion) cotizarViaje();
+    }
+
+    function selCantidad(cant, el) {
+      cantidadVehiculos = Number(cant) || 1;
+      window.cantidadVehiculos = cantidadVehiculos;
+      const inp = document.getElementById("cantidadVehiculos");
+      if (inp) inp.value = cantidadVehiculos;
+      document.querySelectorAll("#chipsCantidad .cant-chip").forEach(b => b.classList.remove("active"));
+      if (el) el.classList.add("active");
+      if (cotizacion) cotizarViaje();
+    }
+
+    function cambiarCantidadManual() {
+      const inp = document.getElementById("cantidadVehiculos");
+      cantidadVehiculos = Math.max(1, Number(inp?.value || 1));
+      window.cantidadVehiculos = cantidadVehiculos;
+      if (cotizacion) cotizarViaje();
+    }
+
+    function selMetodoPago(mp) {
+      metodoPagoActual = mp;
+      window.metodoPagoActual = mp;
+      document.getElementById("btnPagoEfectivo")?.classList.toggle("active", mp === "efectivo");
+      document.getElementById("btnPagoTransferencia")?.classList.toggle("active", mp === "transferencia");
+      document.getElementById("btnPagoDirectoNfc")?.classList.toggle("active", mp === "nfc_directo");
+      const nota = document.getElementById("notaMetodoPago");
+      if (nota) {
+        if (mp === "transferencia") nota.textContent = "🏦 Pagás directo al chofer por transferencia acordada en la app, sin comisiones porcentuales agregadas.";
+        else if (mp === "nfc_directo") nota.textContent = "📲 Coordinás cobro directo / NFC con el chofer sin comisiones porcentuales agregadas.";
+        else nota.textContent = "💵 Pagás directo al chofer en efectivo sin comisiones porcentuales agregadas.";
+      }
+    }
+
+    function selDedoCalificacion(dedo) {
+      dedoSeleccionado = dedo;
+      document.getElementById("btnDedoArriba")?.classList.toggle("active", dedo === "arriba");
+      document.getElementById("btnDedoAbajo")?.classList.toggle("active", dedo === "abajo");
+    }
+
+    function cargarDeditosPasajero() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEY_DEDITOS_PASAJERO) || "{}");
+        document.getElementById("pasajeroDeditosArriba").textContent = raw.arriba || 0;
+        document.getElementById("pasajeroDeditosAbajo").textContent = raw.abajo || 0;
+      } catch (e) {}
+    }
+
+    function enviarCalificacionChofer() {
+      const resena = (document.getElementById("resenaDedoPasajero")?.value || "").trim();
+      if (dedoSeleccionado === "abajo" && !resena) {
+        alert("Si marcás dedito abajo, escribí una breve observación privada para administración.");
+        return;
+      }
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEY_DEDITOS_PASAJERO) || "{}");
+        if (dedoSeleccionado === "arriba") raw.arriba = (raw.arriba || 0) + 1;
+        else raw.abajo = (raw.abajo || 0) + 1;
+        localStorage.setItem(KEY_DEDITOS_PASAJERO, JSON.stringify(raw));
+      } catch (e) {}
+      document.getElementById("resenaDedoPasajero").value = "";
+      document.getElementById("estadoCalifChofer").textContent = "Calificación registrada (reseña privada para administración).";
+      tocarSonido("aviso");
+    }
+
+    function enviarConsultaSoporte(rol) {
+      const txt = (document.getElementById("textoSoportePasajero")?.value || "").trim();
+      if (!txt) return alert("Escribí tu consulta para soporte.");
+      document.getElementById("textoSoportePasajero").value = "";
+      document.getElementById("estadoSoportePasajero").textContent = "Consulta enviada a Soporte VIXI (" + CORREO_SOPORTE_VIXI + ").";
+      tocarSonido("aviso");
+    }
+
+    function guardarContactoConfianza() {
+      localStorage.setItem("vixi_confianza_nombre", document.getElementById("contactoConfNombre")?.value || "");
+      localStorage.setItem("vixi_confianza_tel", document.getElementById("contactoConfTel")?.value || "");
+    }
+
+    function compartirSeguirViaje() {
+      const nom = (document.getElementById("contactoConfNombre")?.value || "").trim();
+      const msg = "Seguir mi viaje / envío en VIXI" + (nom ? " (aviso a " + nom + ")" : "") + ": " + window.location.href;
+      if (navigator.share) {
+        navigator.share({ title: "VIXI · Seguir mi viaje", text: msg, url: window.location.href }).catch(() => {});
+      } else {
+        alert(msg);
+      }
+    }
+
+    function usarMiUbicacion() {
+      if (!navigator.geolocation) return alert("Tu dispositivo no soporta GPS.");
+      navigator.geolocation.getCurrentPosition(pos => {
+        const lat = pos.coords.latitude.toFixed(5);
+        const lng = pos.coords.longitude.toFixed(5);
+        const inp = document.getElementById("origen");
+        if (inp) inp.value = lat + ", " + lng;
+        map.setView([pos.coords.latitude, pos.coords.longitude], 15);
+      }, () => alert("No se pudo obtener la ubicación GPS."));
+    }
+
+    function toggleNuevoDestino() {
+      const box = document.getElementById("cajaNuevoDestino");
+      if (box) box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    function renderDestinosExtra() {
+      const ul = document.getElementById("listaDestinosExtra");
+      if (!ul) return;
+      ul.innerHTML = "";
+      window.destinosExtra.forEach((d, idx) => {
+        const li = document.createElement("li");
+        li.textContent = d + " ";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "✕";
+        btn.className = "btn-mini";
+        btn.style.padding = "2px 6px";
+        btn.onclick = () => {
+          window.destinosExtra.splice(idx, 1);
+          renderDestinosExtra();
+          if (cotizacion) cotizarViaje();
+        };
+        li.appendChild(btn);
+        ul.appendChild(li);
+      });
+    }
+
+    function confirmarNuevoDestino() {
+      const input = document.getElementById("inputNuevoDestino");
+      const val = input ? input.value.trim() : "";
+      if (!val) return alert("Escribí una dirección para agregar");
+      window.destinosExtra = Array.isArray(window.destinosExtra) ? window.destinosExtra : [];
+      window.destinosExtra.push(val);
+      input.value = "";
+      renderDestinosExtra();
+      const box = document.getElementById("cajaNuevoDestino");
+      if (box) box.style.display = "none";
+      if (cotizacion) cotizarViaje();
+    }
+
+    function dibujarMapaRecorridoCompartido(origenTxt, destinoTxt) {
+      if (rutaPolyline) { map.removeLayer(rutaPolyline); rutaPolyline = null; }
+      if (choferMarker) { map.removeLayer(choferMarker); choferMarker = null; }
+      const p1 = [-26.8241, -65.2226];
+      const p2 = [-27.7834, -64.2642];
+      const pVehiculo = [-27.3037, -64.7434];
+      rutaPolyline = L.polyline([p1, p2], { color: "#101242", weight: 4 }).addTo(map);
+      choferMarker = L.circleMarker(pVehiculo, { radius: 8, color: "#16A34A", fillColor: "#22C55E", fillOpacity: 0.9 })
+        .addTo(map)
+        .bindPopup("Vehículo en ruta (" + (origenTxt || "Origen") + " → " + (destinoTxt || "Destino") + ")")
+        .openPopup();
+      map.fitBounds(L.latLngBounds([p1, p2]), { padding: [24, 24] });
+    }
+
+    function accionPrincipalMapa() {
+      if (tipoServicioActual === "ruta") {
+        const orig = (document.getElementById("rutaFiltroOrigen")?.value || "").trim();
+        const dest = (document.getElementById("rutaFiltroDestino")?.value || "").trim();
+        dibujarMapaRecorridoCompartido(orig, dest);
+        cargarViajesRutaPublicados();
+      } else {
+        cotizarViaje();
+      }
+    }
+
+    function cargarViajesRutaPublicados() {
+      const cont = document.getElementById("listaViajesRutaPublicados");
+      if (!cont) return;
+      const orig = (document.getElementById("rutaFiltroOrigen")?.value || "").trim() || "Tucumán";
+      const dest = (document.getElementById("rutaFiltroDestino")?.value || "").trim() || "Santiago del Estero";
+      const fecha = (document.getElementById("rutaFiltroFecha")?.value || "").trim() || "Hoy / Próxima salida";
+      const mon = obtenerMonedaActual();
+
+      const viajesEjemplo = [
+        { chofer: "Chofer · Salida 08:00", origen: orig, destino: dest, fecha, precio: 20000, lugares: 3 },
+        { chofer: "Chofer · Salida 14:30", origen: orig, destino: dest, fecha, precio: 22000, lugares: 2 }
+      ];
+
+      cont.innerHTML = "";
+      viajesEjemplo.forEach(v => {
+        const div = document.createElement("div");
+        div.className = "viaje-pub-item";
+        div.innerHTML =
+          "<strong>" + v.chofer + "</strong> · " + v.origen + " → " + v.destino + "<br>" +
+          "<span>Fecha: " + v.fecha + " · Lugares: " + v.lugares + " · Tarifa del chofer: <strong>$" + v.precio.toLocaleString("es-AR") + " " + mon + "</strong></span>" +
+          "<div style='display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;'>" +
+          "<button type='button' class='btn-mini' onclick=\"consultarChoferViaje('" + v.chofer.replace(/'/g, "") + "')\">💬 Consultar</button>" +
+          "<button type='button' class='btn-primary' style='width:auto;padding:7px 12px;font-size:12px;margin-top:0;' onclick=\"tomarViajeCompartido('" + v.chofer.replace(/'/g, "") + "', '" + v.origen.replace(/'/g, "") + "', '" + v.destino.replace(/'/g, "") + "', " + v.precio + ")\">Tomar viaje</button>" +
+          "</div>";
+        cont.appendChild(div);
+      });
+    }
+
+    function consultarChoferViaje(choferTxt) {
+      const modoSel = document.getElementById("vixiChatModo");
+      if (modoSel) {
+        modoSel.value = "ruta";
+        modoSel.dispatchEvent(new Event("change"));
+      }
+      const inp = document.getElementById("vixiChatInput");
+      if (inp) {
+        inp.value = "Hola (" + choferTxt + "), ¿de dónde salís, a qué hora y se puede llevar mascota/equipaje?";
+        inp.focus();
+      }
+      document.getElementById("vixiChatBox")?.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function abrirConsultaMensajeroCompartido() {
+      const modoSel = document.getElementById("vixiChatModo");
+      if (modoSel) {
+        modoSel.value = "ruta";
+        modoSel.dispatchEvent(new Event("change"));
+      }
+      document.getElementById("vixiChatInput")?.focus();
+      document.getElementById("vixiChatBox")?.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function tomarViajeCompartido(choferTxt, origenTxt, destinoTxt, precioUnit) {
+      dibujarMapaRecorridoCompartido(origenTxt, destinoTxt);
+      const box = document.getElementById("resumenBox");
+      if (box) {
+        box.style.display = "block";
+        document.getElementById("lblServicio").textContent = "Viaje compartido (" + choferTxt + ")";
+        document.getElementById("lblVeh").textContent = origenTxt + " → " + destinoTxt;
+        document.getElementById("lblCant").textContent = "1 asiento";
+        document.getElementById("lblChofer").textContent = Number(precioUnit || 0).toLocaleString("es-AR");
+        document.getElementById("lblTotal").textContent = Number(precioUnit || 0).toLocaleString("es-AR");
+      }
+      document.getElementById("estadoCard").style.display = "block";
+      document.getElementById("tituloEstado").textContent = "Viaje compartido tomado · " + choferTxt;
+      document.getElementById("subEstado").textContent = origenTxt + " → " + destinoTxt + " · Coordiná salida y retiro por el Mensajero.";
+      document.getElementById("infoRecorridoVivo").textContent = "Vehículo en ruta y recorrido visibles en el mapa.";
+      tocarSonido("aviso");
+    }
+
+    function enviarPedidoViajeMedida() {
+      const orig = (document.getElementById("pedidoMedidaOrigen")?.value || "").trim();
+      const dest = (document.getElementById("pedidoMedidaDestino")?.value || "").trim();
+      const fecha = (document.getElementById("pedidoMedidaFecha")?.value || "").trim();
+      const hora = (document.getElementById("pedidoMedidaHora")?.value || "").trim();
+      const cant = Math.max(1, Number(document.getElementById("pedidoMedidaPasajeros")?.value || 1));
+
+      if (!orig || !dest) {
+        alert("Completá origen y destino para enviar el pedido a los choferes.");
+        return;
+      }
+
+      const pedido = {
+        id: "PED-" + Date.now(),
+        origen: orig,
+        destino: dest,
+        fecha: fecha || "A coordinar",
+        hora: hora || "A coordinar",
+        pasajeros: cant,
+        precioPropuestoPorPasajero: null
+      };
+
+      try {
+        const lista = JSON.parse(localStorage.getItem(KEY_PEDIDOS_MEDIDA) || "[]");
+        lista.unshift(pedido);
+        localStorage.setItem(KEY_PEDIDOS_MEDIDA, JSON.stringify(lista.slice(0, 30)));
+      } catch (e) {}
+
+      dibujarMapaRecorridoCompartido(orig, dest);
+      const st = document.getElementById("estadoPedidoMedida");
+      if (st) {
+        st.textContent = "Pedido enviado a choferes de viaje compartido (" + orig + " → " + dest + ", " + cant + " pasajero/s, sin precio fijado por pasajero).";
+      }
+      tocarSonido("aviso");
+    }
+
+    function cotizarViaje() {
+      const orig = (document.getElementById("origen")?.value || "").trim();
+      const dest = (document.getElementById("destino")?.value || "").trim();
+      if (!orig || !dest) {
+        alert("Completá origen y destino.");
+        return;
+      }
+      const extraCount = Array.isArray(window.destinosExtra) ? window.destinosExtra.length : 0;
+      const km = 8 + extraCount * 3;
+      const baseUnit = vehiculoActual === "moto" ? 1200 + km * 350 : 1800 + km * 550;
+      const total = baseUnit * Math.max(1, cantidadVehiculos);
+      cotizacion = { km, total };
+      window.cotizacion = cotizacion;
+
+      document.getElementById("lblKm").textContent = km;
+      document.getElementById("lblServicio").textContent = tipoServicioActual === "cadeteria" ? "Cadetería" : "Viaje urbano";
+      document.getElementById("lblVeh").textContent = vehiculoActual === "moto" ? "Moto" : "Auto";
+      document.getElementById("lblCant").textContent = cantidadVehiculos;
+      document.getElementById("lblChofer").textContent = total.toLocaleString("es-AR");
+      document.getElementById("lblTotal").textContent = total.toLocaleString("es-AR");
+      document.getElementById("resumenBox").style.display = "block";
+    }
+
+    function pedirViaje() {
+      if (!cotizacion && tipoServicioActual !== "ruta") cotizarViaje();
+      document.getElementById("estadoCard").style.display = "block";
+      document.getElementById("tituloEstado").textContent = "Solicitud registrada en VIXI";
+      document.getElementById("subEstado").textContent = "Seguí el estado y coordiná por el Mensajero de la app.";
+      if (tipoServicioActual === "cadeteria") {
+        codigoEntregaActual = String(Math.floor(1000 + Math.random() * 9000));
+        localStorage.setItem("vixi_codigo_entrega", codigoEntregaActual);
+        document.getElementById("codigoEntregaValor").textContent = codigoEntregaActual;
+        document.getElementById("codigoEntregaBox").style.display = "block";
+      }
+      tocarSonido("aviso");
+    }
+
+    function cancelarViaje() {
+      document.getElementById("estadoCard").style.display = "none";
+      document.getElementById("codigoEntregaBox").style.display = "none";
+      localStorage.removeItem("vixi_viaje_id");
+      localStorage.removeItem("vixi_codigo_entrega");
+    }
+
+    document.getElementById("vixiChatModo")?.addEventListener("change", function() {
+      const wrap = document.getElementById("vixiChatDestinoWrap");
+      if (wrap) wrap.style.display = this.value === "ruta" ? "block" : "none";
+    });
+
+    function vixiEnviarMensaje() {
+      const inp = document.getElementById("vixiChatInput");
+      const box = document.getElementById("vixiChatMensajes");
+      if (!inp || !box) return;
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const p = document.createElement("div");
+      p.style.marginBottom = "6px";
+      p.textContent = "Vos: " + txt;
+      box.appendChild(p);
+      box.scrollTop = box.scrollHeight;
+      inp.value = "";
+    }
+
+    function vixiCargarMensajes() {}
+
+    cargarDeditosPasajero();
+    sincronizarEstadoIdentidadUI();
+    vixiCargarMensajes(false);
+  </script>
+
+  <!-- Redes sociales al pie -->
+  <footer style="max-width:520px;margin:16px auto 24px;padding:14px;border-radius:16px;background:#101242;color:#fff;text-align:center;">
+    <strong style="font-size:14px;display:block;">📲 Seguinos en nuestras redes</strong>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;">
+      <a href="https://www.instagram.com/vixiapps" target="_blank" rel="noopener" style="flex:1;min-width:130px;padding:10px 12px;border-radius:10px;background:#E1306C;color:#fff;text-decoration:none;font-weight:700;font-size:13px;">📸 Instagram</a>
+      <a href="https://www.facebook.com/share/1ACkCe6Sqm/" target="_blank" rel="noopener" style="flex:1;min-width:130px;padding:10px 12px;border-radius:10px;background:#1877F2;color:#fff;text-decoration:none;font-weight:700;font-size:13px;">📘 Facebook</a>
+    </div>
+  </footer>
+</body>
+</html>
