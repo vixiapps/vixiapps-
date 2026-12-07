@@ -48,8 +48,6 @@
     .viaje-pub-item { background: #fff; border: 1px solid #CBD5E1; border-radius: 12px; padding: 10px; margin-top: 8px; font-size: 12px; }
     .codigo-entrega-box { background: #FEF3C7; border: 1.5px solid #F59E0B; color: #78350F; padding: 10px 12px; border-radius: 12px; margin-top: 10px; display: none; }
     .estado-box { background: #101242; color: #fff; padding: 16px; border-radius: 16px; margin-top: 12px; display: none; }
-    .reloj-espera { background: #F59E0B; color: #000; padding: 10px; border-radius: 10px; font-weight: 800; margin-top: 10px; text-align: center; display: none; }
-    .reloj-espera.pago { background: #EF4444; color: #fff; }
     .soporte-box { background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 12px; margin-top: 12px; }
     .calif-box { background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 12px; margin-top: 12px; }
     .comercios-box { background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 12px; margin-top: 14px; }
@@ -249,7 +247,7 @@
         <div class="veh-btn" id="btnMoto" onclick="selVehiculo('moto')">🛵 Moto</div>
       </div>
 
-      <label id="lblCantidadTitulo" for="cantidadVehiculos">Cantidad de vehículos / asientos (1 o más)</label>
+      <label id="lblCantidadTitulo" for="cantidadVehiculos">Cantidad de vehículos / envíos (1 o más)</label>
       <input type="number" id="cantidadVehiculos" min="1" step="1" value="1" oninput="cambiarCantidadManual()" />
       <div class="cant-rapida" id="chipsCantidad">
         <button type="button" class="cant-chip active" onclick="selCantidad(1, this)">1</button>
@@ -279,6 +277,7 @@
       <p><strong>Distancia por mapa:</strong> <span id="lblKm">0</span> km</p>
       <p><strong>Servicio:</strong> <span id="lblServicio">Viaje urbano</span></p>
       <p><strong>Vehículo / Modalidad:</strong> <span id="lblVeh">Auto</span> × <span id="lblCant">1</span></p>
+      <p style="font-size:12px; color:#475569;"><strong>Tarifa única:</strong> Bajada de bandera $1.500 + $600 por km (sin penalidades por espera ni cancelación).</p>
 
       <label style="margin-top:8px;">¿Cómo arreglás el pago con el chofer?</label>
       <div class="vehiculos" style="margin-top:4px; margin-bottom:10px;">
@@ -292,10 +291,10 @@
       <div class="precio-big">Total del viaje: $<span id="lblTotal">0</span> <span class="lbl-moneda-cod">ARS</span></div>
 
       <div id="notaMetodoPago" class="nota-pago">
-        💵 Pagás directo al chofer en efectivo sin comisiones porcentuales agregadas.
+        💵 Pagás directo al chofer en efectivo sin comisiones porcentuales agregadas ni penalidades.
       </div>
 
-      <button type="button" class="btn btn-primary" id="btnPedir" onclick="pedirViaje()">Reservar / Pedir Viaje ahora</button>
+      <button type="button" class="btn btn-primary" id="btnPedir" onclick="pedirViaje()">Pedir</button>
     </div>
 
     <div class="calif-box">
@@ -353,10 +352,6 @@
       <div id="codigoEntregaValor" style="font-size:22px; font-weight:900; letter-spacing:4px; margin-top:6px;">----</div>
     </div>
 
-    <div id="relojEspera" class="reloj-espera"></div>
-    <p id="avisoPenalidad" style="font-size:12px; margin-top:8px; color:#FDE68A; display:none;">
-      ⚠️ Si el vehículo está esperando a la hora acordada y el pasajero no se presenta, el chofer puede retirarse del lugar.
-    </p>
     <button type="button" class="btn-seguridad" onclick="compartirSeguirViaje()" style="margin-top:10px;">🛡️ Enviar "Seguir mi viaje" ahora</button>
     <button type="button" class="btn btn-danger" id="btnCancelar" onclick="cancelarViaje()">Cancelar solicitud</button>
   </div>
@@ -381,6 +376,8 @@
 
   <script>
     const CORREO_SOPORTE_VIXI = "vixiapps@gmail.com";
+    const BAJADA_BANDERA_UNICA = 1500;
+    const PRECIO_POR_KM_UNICO = 600;
 
     const TERMINOS_VIXI_GLOBALES = `TÉRMINOS Y CONDICIONES GENERALES DE USO, REGLAMENTO Y EXENCIÓN DE RESPONSABILIDAD – PLATAFORMA VIXI
 
@@ -396,10 +393,10 @@ La Plataforma no es una empresa de transporte público ni privado, no posee flot
 El uso de la Plataforma está restringido a personas mayores de 18 años con plena capacidad legal. Es obligatorio para todas las modalidades aportar fotografía del frente y dorso del documento de identidad (DNI o identificación vigente), fotografía de perfil actual y aceptar estos términos.
 
 3. Acuerdos en Moneda Local y Operación por la App
-Los traslados o envíos se coordinan dentro de la aplicación y se abonan directamente en la moneda local acordada, sin exponer teléfonos directos entre las partes.
+Los traslados o envíos se coordinan dentro de la aplicación y se abonan directamente en la moneda local acordada, sin exponer teléfonos directos entre las partes. No aplican penalidades por espera ni cancelación gestionadas por la Plataforma.
 
-4. Puntualidad, Espera y Cancelaciones
-Las esperas y cancelaciones deben coordinarse con razonabilidad y buena fe entre las partes. Si el vehículo está esperando a la hora acordada y el pasajero no se presenta, el chofer puede retirarse del lugar.
+4. Puntualidad y Buena Fe
+Las esperas y cancelaciones se coordinan de buena fe entre las partes.
 
 5. Calificaciones y Privacidad de Reseñas
 Las calificaciones de dedito arriba/abajo ayudan a los usuarios a elegir, mientras que las reseñas o críticas quedan reservadas para control administrativo.
@@ -413,6 +410,7 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
     const KEY_FOTO_PERFIL = "vixi_foto_perfil_data";
     const KEY_DEDITOS_PASAJERO = "vixi_deditos_pasajero_v1";
     const KEY_PEDIDOS_MEDIDA = "vixi_pedidos_compartido_medida_v1";
+    const KEY_SOLICITUDES_ACTIVAS = "vixi_solicitudes_activas_v1";
 
     let fotoDniFrenteData = localStorage.getItem(KEY_FOTO_DNI_FRENTE) || "";
     let fotoDniDorsoData = localStorage.getItem(KEY_FOTO_DNI_DORSO) || "";
@@ -421,13 +419,9 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
 
     let tipoServicioActual = window.tipoServicioActual || "viaje";
     let vehiculoActual = window.vehiculoActual || "auto";
-    let cantidadVehiculos = Number(window.cantidadVehiculos || 1);
+    let cantidadVehiculos = Math.max(1, Number(window.cantidadVehiculos || 1));
     let metodoPagoActual = window.metodoPagoActual || "efectivo";
-    let viajeActualId = localStorage.getItem("vixi_viaje_id") || null;
     let codigoEntregaActual = localStorage.getItem("vixi_codigo_entrega") || null;
-    let viajeActivoData = null;
-    let pollingInterval = null;
-    let ultimoEstado = null;
     let choferMarker = null;
     let rutaPolyline = null;
     let cotizacion = window.cotizacion || null;
@@ -444,7 +438,7 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
         osc.frequency.value = tipo === "puerta" ? 880 : 660;
         osc.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.16);
+        osc.stop(ctx.currentTime + 0.18);
       } catch (e) {}
     }
 
@@ -501,13 +495,9 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       if (estPerfil) estPerfil.textContent = fotoPerfilData ? "Foto de perfil cargada" : "Pendiente de foto de perfil";
 
       const aceptado = localStorage.getItem(KEY_ACEPTACION_LEGAL) === "1" && identidadesCompletasCargadas();
-      if (textoEl) {
-        textoEl.textContent = aceptado ? "Identidad verificada" : "Identidad pendiente";
-      }
+      if (textoEl) textoEl.textContent = aceptado ? "Identidad verificada" : "Identidad pendiente";
       const overlay = document.getElementById("legalOverlay");
-      if (overlay) {
-        overlay.style.display = aceptado ? "none" : "flex";
-      }
+      if (overlay) overlay.style.display = aceptado ? "none" : "flex";
       actualizarBotonAceptarLegal();
     }
 
@@ -544,18 +534,12 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
         ctx.drawImage(img, 0, 0, w, h);
         cb(canvas.toDataURL("image/jpeg", calidad));
       };
-      img.onerror = function() {
-        cb(dataUrl);
-      };
+      img.onerror = function() { cb(dataUrl); };
       img.src = dataUrl;
     }
 
     function guardarFotoSegura(keyStorage, dataUrl) {
-      try {
-        localStorage.setItem(keyStorage, dataUrl);
-      } catch (e) {
-        // Si localStorage excede cupo, queda cargada en memoria para continuar
-      }
+      try { localStorage.setItem(keyStorage, dataUrl); } catch (e) {}
     }
 
     function onSeleccionarFoto(tipo, inputEl) {
@@ -590,9 +574,7 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
         alert("Marcá la casilla de aceptación de términos y condiciones.");
         return;
       }
-      try {
-        localStorage.setItem(KEY_ACEPTACION_LEGAL, "1");
-      } catch (e) {}
+      try { localStorage.setItem(KEY_ACEPTACION_LEGAL, "1"); } catch (e) {}
       const overlay = document.getElementById("legalOverlay");
       if (overlay) overlay.style.display = "none";
       const textoEl = document.getElementById("estadoIdentidadTexto");
@@ -631,7 +613,7 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
     }
 
     function selCantidad(cant, el) {
-      cantidadVehiculos = Number(cant) || 1;
+      cantidadVehiculos = Math.max(1, Number(cant) || 1);
       window.cantidadVehiculos = cantidadVehiculos;
       const inp = document.getElementById("cantidadVehiculos");
       if (inp) inp.value = cantidadVehiculos;
@@ -655,9 +637,9 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       document.getElementById("btnPagoDirectoNfc")?.classList.toggle("active", mp === "nfc_directo");
       const nota = document.getElementById("notaMetodoPago");
       if (nota) {
-        if (mp === "transferencia") nota.textContent = "🏦 Pagás directo al chofer por transferencia acordada en la app, sin comisiones porcentuales agregadas.";
-        else if (mp === "nfc_directo") nota.textContent = "📲 Coordinás cobro directo / NFC con el chofer sin comisiones porcentuales agregadas.";
-        else nota.textContent = "💵 Pagás directo al chofer en efectivo sin comisiones porcentuales agregadas.";
+        if (mp === "transferencia") nota.textContent = "🏦 Pagás directo al chofer por transferencia acordada en la app, sin comisiones ni penalidades.";
+        else if (mp === "nfc_directo") nota.textContent = "📲 Coordinás cobro directo / NFC con el chofer sin comisiones ni penalidades.";
+        else nota.textContent = "💵 Pagás directo al chofer en efectivo sin comisiones ni penalidades.";
       }
     }
 
@@ -692,7 +674,7 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       tocarSonido("aviso");
     }
 
-    function enviarConsultaSoporte(rol) {
+    function enviarConsultaSoporte() {
       const txt = (document.getElementById("textoSoportePasajero")?.value || "").trim();
       if (!txt) return alert("Escribí tu consulta para soporte.");
       document.getElementById("textoSoportePasajero").value = "";
@@ -904,17 +886,27 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
         alert("Completá origen y destino.");
         return;
       }
+      const cantNum = Math.max(1, Number(document.getElementById("cantidadVehiculos")?.value || cantidadVehiculos || 1));
+      cantidadVehiculos = cantNum;
+      window.cantidadVehiculos = cantNum;
+
       const extraCount = Array.isArray(window.destinosExtra) ? window.destinosExtra.length : 0;
       const km = 8 + extraCount * 3;
-      const baseUnit = vehiculoActual === "moto" ? 1200 + km * 350 : 1800 + km * 550;
-      const total = baseUnit * Math.max(1, cantidadVehiculos);
-      cotizacion = { km, total };
+      const unitario = BAJADA_BANDERA_UNICA + km * PRECIO_POR_KM_UNICO;
+      const total = unitario * cantNum;
+
+      cotizacion = { km, unitario, total, cantidad: cantNum };
       window.cotizacion = cotizacion;
 
+      const nombreServ = tipoServicioActual === "cadeteria" ? "Cadetería" : "Viaje urbano";
+      const nombreVeh = tipoServicioActual === "cadeteria"
+        ? (vehiculoActual === "moto" ? "Cadete en Moto" : "Cadete en Auto")
+        : (vehiculoActual === "moto" ? "Moto" : "Auto");
+
       document.getElementById("lblKm").textContent = km;
-      document.getElementById("lblServicio").textContent = tipoServicioActual === "cadeteria" ? "Cadetería" : "Viaje urbano";
-      document.getElementById("lblVeh").textContent = vehiculoActual === "moto" ? "Moto" : "Auto";
-      document.getElementById("lblCant").textContent = cantidadVehiculos;
+      document.getElementById("lblServicio").textContent = nombreServ;
+      document.getElementById("lblVeh").textContent = nombreVeh;
+      document.getElementById("lblCant").textContent = cantNum;
       document.getElementById("lblChofer").textContent = total.toLocaleString("es-AR");
       document.getElementById("lblTotal").textContent = total.toLocaleString("es-AR");
       document.getElementById("resumenBox").style.display = "block";
@@ -922,16 +914,51 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
 
     function pedirViaje() {
       if (!cotizacion && tipoServicioActual !== "ruta") cotizarViaje();
+      const cantNum = Math.max(1, Number(document.getElementById("cantidadVehiculos")?.value || cantidadVehiculos || 1));
+      const orig = (document.getElementById("origen")?.value || "").trim();
+      const dest = (document.getElementById("destino")?.value || "").trim();
+
+      let canalDestino = "Viaje urbano · Auto";
+      if (tipoServicioActual === "cadeteria") {
+        canalDestino = vehiculoActual === "moto" ? "Cadetería · Moto" : "Cadetería · Auto";
+      } else {
+        canalDestino = vehiculoActual === "moto" ? "Viaje urbano · Moto" : "Viaje urbano · Auto";
+      }
+
+      const solicitud = {
+        id: "SOL-" + Date.now(),
+        servicio: tipoServicioActual,
+        vehiculo: vehiculoActual,
+        canal: canalDestino,
+        cantidad: cantNum,
+        origen: orig,
+        destino: dest,
+        total: cotizacion ? cotizacion.total : (BAJADA_BANDERA_UNICA + 8 * PRECIO_POR_KM_UNICO) * cantNum,
+        moneda: obtenerMonedaActual(),
+        metodoPago: metodoPagoActual
+      };
+
+      try {
+        const prev = JSON.parse(localStorage.getItem(KEY_SOLICITUDES_ACTIVAS) || "[]");
+        prev.unshift(solicitud);
+        localStorage.setItem(KEY_SOLICITUDES_ACTIVAS, JSON.stringify(prev.slice(0, 30)));
+        localStorage.setItem("vixi_viaje_id", solicitud.id);
+      } catch (e) {}
+
       document.getElementById("estadoCard").style.display = "block";
-      document.getElementById("tituloEstado").textContent = "Solicitud registrada en VIXI";
-      document.getElementById("subEstado").textContent = "Seguí el estado y coordiná por el Mensajero de la app.";
+      document.getElementById("tituloEstado").textContent = "Sonando aviso para " + canalDestino;
+      document.getElementById("subEstado").textContent = orig + " → " + dest + " (" + cantNum + ") · Sin penalidades por espera ni cancelación.";
+      document.getElementById("infoPagoActivo").textContent = "Pago directo al chofer: $" + Number(solicitud.total || 0).toLocaleString("es-AR") + " " + solicitud.moneda + " (" + solicitud.metodoPago + ").";
+
       if (tipoServicioActual === "cadeteria") {
         codigoEntregaActual = String(Math.floor(1000 + Math.random() * 9000));
         localStorage.setItem("vixi_codigo_entrega", codigoEntregaActual);
         document.getElementById("codigoEntregaValor").textContent = codigoEntregaActual;
         document.getElementById("codigoEntregaBox").style.display = "block";
+      } else {
+        document.getElementById("codigoEntregaBox").style.display = "none";
       }
-      tocarSonido("aviso");
+      tocarSonido("puerta");
     }
 
     function cancelarViaje() {
