@@ -184,7 +184,7 @@
     </div>
 
     <div class="region-box">
-      <strong style="font-size:13px; color:#101242; display:block;">🌎 País, idioma y moneda local</strong>
+      <strong style="font-size:13px; color:#101242; display:block;">🌎 Zona, país, idioma y moneda local</strong>
       <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
         <div style="flex:1; min-width:130px;">
           <label style="margin-top:0;">País / Región</label>
@@ -192,11 +192,11 @@
             <option value="AR" selected>🇦🇷 Argentina</option>
             <option value="US">🇺🇸 Estados Unidos (USA)</option>
             <option value="GB">🇬🇧 Reino Unido (UK)</option>
+            <option value="CL">🇨🇱 Chile</option>
             <option value="ES">🇪🇸 España</option>
             <option value="BR">🇧🇷 Brasil</option>
             <option value="RU">🇷🇺 Rusia</option>
             <option value="UA">🇺🇦 Ucrania</option>
-            <option value="CL">🇨🇱 Chile</option>
             <option value="UY">🇺🇾 Uruguay</option>
             <option value="MX">🇲🇽 México</option>
             <option value="CO">🇨🇴 Colombia</option>
@@ -208,17 +208,24 @@
             <option value="OTRO">🌐 Otro país</option>
           </select>
         </div>
+        <div style="flex:1; min-width:140px;">
+          <label style="margin-top:0;" for="zonaCiudadActual">Tu ciudad / zona local</label>
+          <input type="text" id="zonaCiudadActual" value="San Miguel de Tucumán" placeholder="Ej: Tucumán, Buenos Aires, Santiago..." oninput="guardarConfigZona()" style="padding:10px; font-size:13px;" />
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
         <div style="flex:1; min-width:110px;">
           <label style="margin-top:0;">Moneda</label>
           <select id="monedaActual" onchange="onCambioPaisMoneda(false)">
             <option value="ARS" selected>ARS ($)</option>
             <option value="USD">USD ($)</option>
+            <option value="CLP">CLP ($)</option>
             <option value="EUR">EUR (€)</option>
             <option value="GBP">GBP (£)</option>
             <option value="BRL">BRL (R$)</option>
             <option value="RUB">RUB (₽)</option>
             <option value="UAH">UAH (₴)</option>
-            <option value="CLP">CLP ($)</option>
             <option value="UYU">UYU ($U)</option>
             <option value="MXN">MXN ($)</option>
             <option value="COP">COP ($)</option>
@@ -242,13 +249,17 @@
           </select>
         </div>
       </div>
+
+      <label class="legal-check-row" style="margin-top:8px; margin-bottom:0;">
+        <input type="checkbox" id="chkFiltrarSoloMiZona" checked onchange="guardarConfigZona()" />
+        <span>Mostrar y publicar únicamente viajes/pedidos correspondientes a mi ciudad/zona y país (evita mezclar Tucumán, Buenos Aires, Chile u otros países).</span>
+      </label>
+
       <div id="bloqueTipoCambioExterior" style="display:none; margin-top:8px;">
         <label style="margin-top:0;" for="tasaMonedaPorArs">Tipo de cambio de referencia (cuántas unidades de esta moneda equivalen a $1.000 ARS)</label>
         <input type="number" id="tasaMonedaPorArs" step="0.01" min="0.01" value="1" oninput="onCambioPaisMoneda(false)" />
       </div>
-      <span style="font-size:11px; color:#475569; display:block; margin-top:6px;">
-        Al seleccionar país se ajustan idioma y moneda automáticamente; también podés elegir cualquier idioma manualmente. Sin exponer teléfonos directos.
-      </span>
+      <span id="resumenZonaActiva" style="font-size:11px; color:#334155; display:block; margin-top:6px; font-weight:700;"></span>
     </div>
 
     <label style="margin-top:0;">Modalidad de servicio</label>
@@ -569,25 +580,26 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
     const KEY_ALERTAS_MODERACION = "vixi_alertas_moderacion_v1";
     const KEY_REGISTRO_USUARIOS_ADMIN = "vixi_usuarios_moderacion_v1";
     const KEY_IDIOMA_APP = "vixi_idioma_seleccionado_v1";
+    const KEY_ZONA_CONFIG = "vixi_zona_config_v1";
 
     const CONFIG_PAIS_DEFECTO = {
-      AR: { moneda: "ARS", idioma: "es", tasaPorMilArs: 1 },
-      US: { moneda: "USD", idioma: "en", tasaPorMilArs: 1 },
-      GB: { moneda: "GBP", idioma: "en", tasaPorMilArs: 0.8 },
-      ES: { moneda: "EUR", idioma: "es", tasaPorMilArs: 0.92 },
-      BR: { moneda: "BRL", idioma: "pt", tasaPorMilArs: 5.5 },
-      RU: { moneda: "RUB", idioma: "ru", tasaPorMilArs: 95 },
-      UA: { moneda: "UAH", idioma: "uk", tasaPorMilArs: 41 },
-      CL: { moneda: "CLP", idioma: "es", tasaPorMilArs: 950 },
-      UY: { moneda: "UYU", idioma: "es", tasaPorMilArs: 42 },
-      MX: { moneda: "MXN", idioma: "es", tasaPorMilArs: 20 },
-      CO: { moneda: "COP", idioma: "es", tasaPorMilArs: 4200 },
-      PE: { moneda: "PEN", idioma: "es", tasaPorMilArs: 3.75 },
-      FR: { moneda: "EUR", idioma: "fr", tasaPorMilArs: 0.92 },
-      DE: { moneda: "EUR", idioma: "de", tasaPorMilArs: 0.92 },
-      IT: { moneda: "EUR", idioma: "it", tasaPorMilArs: 0.92 },
-      ZA: { moneda: "ZAR", idioma: "en", tasaPorMilArs: 18 },
-      OTRO: { moneda: "USD", idioma: "en", tasaPorMilArs: 1 }
+      AR: { moneda: "ARS", idioma: "es", tasaPorMilArs: 1, zonaDefecto: "San Miguel de Tucumán" },
+      US: { moneda: "USD", idioma: "en", tasaPorMilArs: 1, zonaDefecto: "Miami / United States" },
+      GB: { moneda: "GBP", idioma: "en", tasaPorMilArs: 0.8, zonaDefecto: "London / UK" },
+      CL: { moneda: "CLP", idioma: "es", tasaPorMilArs: 950, zonaDefecto: "Santiago de Chile" },
+      ES: { moneda: "EUR", idioma: "es", tasaPorMilArs: 0.92, zonaDefecto: "Madrid / España" },
+      BR: { moneda: "BRL", idioma: "pt", tasaPorMilArs: 5.5, zonaDefecto: "São Paulo / Brasil" },
+      RU: { moneda: "RUB", idioma: "ru", tasaPorMilArs: 95, zonaDefecto: "Moscú / Rusia" },
+      UA: { moneda: "UAH", idioma: "uk", tasaPorMilArs: 41, zonaDefecto: "Kiev / Ucrania" },
+      UY: { moneda: "UYU", idioma: "es", tasaPorMilArs: 42, zonaDefecto: "Montevideo" },
+      MX: { moneda: "MXN", idioma: "es", tasaPorMilArs: 20, zonaDefecto: "Ciudad de México" },
+      CO: { moneda: "COP", idioma: "es", tasaPorMilArs: 4200, zonaDefecto: "Bogotá" },
+      PE: { moneda: "PEN", idioma: "es", tasaPorMilArs: 3.75, zonaDefecto: "Lima" },
+      FR: { moneda: "EUR", idioma: "fr", tasaPorMilArs: 0.92, zonaDefecto: "París" },
+      DE: { moneda: "EUR", idioma: "de", tasaPorMilArs: 0.92, zonaDefecto: "Berlín" },
+      IT: { moneda: "EUR", idioma: "it", tasaPorMilArs: 0.92, zonaDefecto: "Roma" },
+      ZA: { moneda: "ZAR", idioma: "en", tasaPorMilArs: 18, zonaDefecto: "Johannesburg / Africa" },
+      OTRO: { moneda: "USD", idioma: "en", tasaPorMilArs: 1, zonaDefecto: "Local Zone" }
     };
 
     let fotoDniFrenteData = localStorage.getItem(KEY_FOTO_DNI_FRENTE) || "";
@@ -615,6 +627,53 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
 
     const map = L.map("map").setView([-26.8241, -65.2226], 13);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
+
+    function obtenerZonaActual() {
+      const pais = document.getElementById("paisActual")?.value || "AR";
+      const defecto = CONFIG_PAIS_DEFECTO[pais]?.zonaDefecto || "Local";
+      const inp = (document.getElementById("zonaCiudadActual")?.value || "").trim();
+      return inp || defecto;
+    }
+
+    function soloMiZonaActiva() {
+      return Boolean(document.getElementById("chkFiltrarSoloMiZona")?.checked);
+    }
+
+    function guardarConfigZona() {
+      const pais = document.getElementById("paisActual")?.value || "AR";
+      const zonaCiudad = obtenerZonaActual();
+      const soloZona = soloMiZonaActiva();
+      try {
+        localStorage.setItem(KEY_ZONA_CONFIG, JSON.stringify({ pais, zonaCiudad, soloZona }));
+      } catch (e) {}
+      const lbl = document.getElementById("resumenZonaActiva");
+      if (lbl) {
+        lbl.textContent = soloZona
+          ? ("Filtro activo: solo " + zonaCiudad + " (" + pais + ")")
+          : ("Filtro abierto: viendo todas las zonas (" + zonaCiudad + " · " + pais + ")");
+      }
+      if (tipoServicioActual === "ruta") {
+        cargarViajesRutaPublicados();
+      }
+    }
+
+    function cargarConfigZonaGuardada() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEY_ZONA_CONFIG) || "null");
+        if (raw) {
+          if (raw.pais && document.getElementById("paisActual")) {
+            document.getElementById("paisActual").value = raw.pais;
+          }
+          if (raw.zonaCiudad && document.getElementById("zonaCiudadActual")) {
+            document.getElementById("zonaCiudadActual").value = raw.zonaCiudad;
+          }
+          if (typeof raw.soloZona === "boolean" && document.getElementById("chkFiltrarSoloMiZona")) {
+            document.getElementById("chkFiltrarSoloMiZona").checked = raw.soloZona;
+          }
+        }
+      } catch (e) {}
+      guardarConfigZona();
+    }
 
     function sincronizarSelectsIdioma(lang) {
       ["idiomaHeaderSelect", "idiomaRegionSelect", "idiomaOverlaySelect"].forEach(id => {
@@ -815,17 +874,20 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
       const pais = document.getElementById("paisActual")?.value || "AR";
       const monSel = document.getElementById("monedaActual");
       const tasaInp = document.getElementById("tasaMonedaPorArs");
+      const zonaInp = document.getElementById("zonaCiudadActual");
       const extBox = document.getElementById("bloqueTipoCambioExterior");
 
       if (cambioDePais && CONFIG_PAIS_DEFECTO[pais]) {
         const cfg = CONFIG_PAIS_DEFECTO[pais];
         if (monSel) monSel.value = cfg.moneda;
         if (tasaInp) tasaInp.value = cfg.tasaPorMilArs;
+        if (zonaInp && cfg.zonaDefecto) zonaInp.value = cfg.zonaDefecto;
         if (cfg.idioma) {
           cambiarIdiomaApp(cfg.idioma, true);
         }
       }
 
+      guardarConfigZona();
       if (extBox) {
         extBox.style.display = (monSel && monSel.value !== "ARS") ? "block" : "none";
       }
@@ -1358,8 +1420,9 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
       const coord = parsearCoordenadasDirectas(texto);
       if (coord) return coord;
       const pais = document.getElementById("paisActual")?.value || "AR";
-      const sufijoDefault = pais === "AR" && !texto.toLowerCase().includes("tucum") ? ", Tucumán, Argentina" : "";
-      const consulta = encodeURIComponent(texto + sufijoDefault);
+      const zona = obtenerZonaActual();
+      const sufijoZona = texto.toLowerCase().includes(zona.toLowerCase().split(" ")[0]) ? "" : (", " + zona + (pais === "AR" ? ", Argentina" : ""));
+      const consulta = encodeURIComponent(texto + sufijoZona);
       try {
         const resp = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + consulta, {
           headers: { "Accept": "application/json" }
@@ -1540,23 +1603,39 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
     function cargarViajesRutaPublicados() {
       const cont = document.getElementById("listaViajesRutaPublicados");
       if (!cont) return;
-      const orig = (document.getElementById("rutaFiltroOrigen")?.value || "").trim() || "Tucumán";
-      const dest = (document.getElementById("rutaFiltroDestino")?.value || "").trim() || "Santiago del Estero";
+      const pais = document.getElementById("paisActual")?.value || "AR";
+      const zona = obtenerZonaActual();
+      const orig = (document.getElementById("rutaFiltroOrigen")?.value || "").trim() || zona;
+      const dest = (document.getElementById("rutaFiltroDestino")?.value || "").trim() || (pais === "AR" ? "Santiago del Estero" : "Destino local");
       const fecha = (document.getElementById("rutaFiltroFecha")?.value || "").trim() || "Hoy / Próxima salida";
       const mon = obtenerMonedaActual();
 
       const viajesEjemplo = [
-        { chofer: "Chofer · Salida 08:00", origen: orig, destino: dest, fecha, precioArs: 20000, lugares: 3 },
-        { chofer: "Chofer · Salida 14:30", origen: orig, destino: dest, fecha, precioArs: 22000, lugares: 2 }
+        { chofer: "Chofer · Salida 08:00", pais: "AR", zona: "Tucumán", origen: "Tucumán", destino: "Santiago del Estero", fecha, precioArs: 20000, lugares: 3 },
+        { chofer: "Chofer · Salida 14:30", pais: "AR", zona: "Tucumán", origen: "Tucumán", destino: "Termas de Río Hondo", fecha, precioArs: 22000, lugares: 2 },
+        { chofer: "Chofer · Salida 09:00", pais: "CL", zona: "Santiago de Chile", origen: "Santiago", destino: "Valparaíso", fecha, precioArs: 25000, lugares: 3 },
+        { chofer: "Chofer · Salida 10:00", pais: "US", zona: "Miami", origen: "Miami", destino: "Orlando", fecha, precioArs: 45000, lugares: 4 }
       ];
 
+      let filtrados = viajesEjemplo;
+      if (soloMiZonaActiva()) {
+        filtrados = viajesEjemplo.filter(v =>
+          v.pais === pais ||
+          v.zona.toLowerCase().includes(zona.toLowerCase().split(" ")[0]) ||
+          orig.toLowerCase().includes(v.origen.toLowerCase())
+        );
+        if (filtrados.length === 0) {
+          filtrados = [{ chofer: "Chofer local (" + zona + ")", pais, zona, origen: orig, destino: dest, fecha, precioArs: 20000, lugares: 3 }];
+        }
+      }
+
       cont.innerHTML = "";
-      viajesEjemplo.forEach(v => {
+      filtrados.forEach(v => {
         const precioLocal = convertirMontoDesdeArs(v.precioArs);
         const div = document.createElement("div");
         div.className = "viaje-pub-item";
         div.innerHTML =
-          "<strong>" + v.chofer + "</strong> · " + v.origen + " → " + v.destino + "<br>" +
+          "<strong>" + v.chofer + "</strong> · [" + v.pais + " · " + v.zona + "] " + v.origen + " → " + v.destino + "<br>" +
           "<span>Fecha: " + v.fecha + " · Lugares: " + v.lugares + " · Tarifa del chofer: <strong>$" + formatearMontoLocal(precioLocal) + " " + mon + "</strong></span>" +
           "<div style='display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;'>" +
           "<button type='button' class='btn-mini' onclick=\"consultarChoferViaje('" + v.chofer.replace(/'/g, "") + "')\">💬 Consultar</button>" +
@@ -1637,8 +1716,13 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
         return;
       }
 
+      const pais = document.getElementById("paisActual")?.value || "AR";
+      const zonaCiudad = obtenerZonaActual();
+
       const pedido = {
         id: "PED-" + Date.now(),
+        pais,
+        zonaCiudad,
         origen: orig,
         destino: dest,
         fecha: fecha || "A coordinar",
@@ -1656,7 +1740,7 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
       dibujarMapaRecorridoCompartido(orig, dest);
       const st = document.getElementById("estadoPedidoMedida");
       if (st) {
-        st.textContent = "Pedido enviado a choferes de viaje compartido (" + orig + " → " + dest + ", " + cant + " pasajero/s, sin precio fijado por pasajero).";
+        st.textContent = "Pedido enviado a choferes de " + zonaCiudad + " (" + pais + "): " + orig + " → " + dest + " (" + cant + " pasajero/s).";
       }
       tocarSonido("aviso");
     }
@@ -1748,9 +1832,17 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
       const listaDestinosOrdenados = secDest.map(d => d.texto);
       const tramoTexto = orig + " → " + listaDestinosOrdenados.join(" → ");
       const totalMostrar = cotizacion ? cotizacion.total : convertirMontoDesdeArs((BAJADA_BANDERA_UNICA + 3.3 * PRECIO_POR_KM_UNICO) * cantNum);
+      const pais = document.getElementById("paisActual")?.value || "AR";
+      const zonaCiudad = obtenerZonaActual();
+      const lat = cotizacion?.pOrig?.lat ?? null;
+      const lng = cotizacion?.pOrig?.lng ?? null;
 
       const solicitud = {
         id: "SOL-" + Date.now(),
+        pais,
+        zonaCiudad,
+        lat,
+        lng,
         servicio: tipoServicioActual,
         vehiculo: vehiculoActual,
         canal: canalDestino,
@@ -1779,10 +1871,10 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
 
       const estadoCard = document.getElementById("estadoCard");
       estadoCard.style.display = "block";
-      document.getElementById("tituloEstado").textContent = "Buscando conductor · " + canalDestino;
+      document.getElementById("tituloEstado").textContent = "Buscando conductor en " + zonaCiudad + " (" + pais + ") · " + canalDestino;
       document.getElementById("subEstado").textContent = tramoTexto + " (" + cantNum + ") · Buscando unidades disponibles en tu zona...";
       document.getElementById("infoPagoActivo").textContent = "Pago directo al chofer: $" + formatearMontoLocal(solicitud.total) + " " + solicitud.moneda + " (" + solicitud.metodoPago + ") · Cancelación libre sin costo.";
-      document.getElementById("infoRecorridoVivo").textContent = "Próximo destino activo: " + (listaDestinosOrdenados[0] || dest);
+      document.getElementById("infoRecorridoVivo").textContent = "Zona: " + zonaCiudad + " [" + pais + "] · Próximo destino activo: " + (listaDestinosOrdenados[0] || dest);
 
       document.getElementById("codigoBoletoCompartidoBox").style.display = "none";
       document.getElementById("retornoCadeteriaBox").style.display = "none";
@@ -1837,6 +1929,7 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
     sincronizarSelectsIdioma(idiomaInicial);
     cargarScriptGoogleTranslate();
 
+    cargarConfigZonaGuardada();
     actualizarTextosRedes();
     actualizarUISuspension();
     cargarDeditosPasajero();
