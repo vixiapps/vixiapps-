@@ -34,7 +34,7 @@
     .btn-seguridad { background: #16A34A; color: #fff; padding: 12px; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; width: 100%; margin-top: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-gps { background: #E2E8F0; color: #101742; padding: 8px 12px; border-radius: 10px; border: none; font-size: 12px; font-weight: 700; margin-top: 6px; cursor: pointer; }
     .btn-mini { background: #F1F5F9; color: #101742; padding: 8px 12px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 12px; font-weight: 700; cursor: pointer; }
-    #map { height: 240px; border-radius: 14px; margin-top: 12px; z-index: 1; }
+    #map { height: 250px; border-radius: 14px; margin-top: 12px; z-index: 1; }
     .resumen { background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 14px; margin-top: 12px; display: none; }
     .resumen p { font-size: 14px; margin-bottom: 5px; }
     .precio-big { font-size: 22px; font-weight: 900; color: #101242; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #CBD5E1; }
@@ -423,6 +423,8 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
     let metodoPagoActual = window.metodoPagoActual || "efectivo";
     let codigoEntregaActual = localStorage.getItem("vixi_codigo_entrega") || null;
     let choferMarker = null;
+    let origenMarker = null;
+    let destinoMarker = null;
     let rutaPolyline = null;
     let cotizacion = window.cotizacion || null;
     window.destinosExtra = Array.isArray(window.destinosExtra) ? window.destinosExtra : [];
@@ -748,17 +750,109 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       if (cotizacion) cotizarViaje();
     }
 
-    function dibujarMapaRecorridoCompartido(origenTxt, destinoTxt) {
+    function parsearCoordenadasDirectas(texto) {
+      const m = String(texto || "").trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+      if (!m) return null;
+      const lat = Number(m[1]);
+      const lng = Number(m[2]);
+      if (Number.isFinite(lat) && Number.isFinite(lng)) return { lat, lng };
+      return null;
+    }
+
+    async function geocodificarDireccion(texto) {
+      const coord = parsearCoordenadasDirectas(texto);
+      if (coord) return coord;
+      const consulta = encodeURIComponent(texto + (texto.toLowerCase().includes("tucum") ? "" : ", Tucumán, Argentina"));
+      try {
+        const resp = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + consulta, {
+          headers: { "Accept": "application/json" }
+        });
+        const data = await resp.json();
+        if (Array.isArray(data) && data.length > 0) {
+          return { lat: Number(data[0].lat), lng: Number(data[0].lon) };
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function distanciaHaversineKm(a, b) {
+      const R = 6371;
+      const dLat = ((b.lat - a.lat) * Math.PI) / 180;
+      const dLng = ((b.lng - a.lng) * Math.PI) / 180;
+      const s1 = Math.sin(dLat / 2) ** 2 + Math.cos((a.lat * Math.PI) / 180) * Math.cos((b.lat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(s1), Math.sqrt(1 - s1));
+    }
+
+    async function calcularDistanciaYTramoCalle(pOrigen, pDestino) {
+      try {
+        const url = "https://router.project-osrm.org/route/v1/driving/" +
+          pOrigen.lng + "," + pOrigen.lat + ";" + pDestino.lng + "," + pDestino.lat +
+          "?overview=full&geometries=geojson";
+        const resp = await fetch(url);
+        const data = await resp.json();
+        if (data && Array.isArray(data.routes) && data.routes[0]) {
+          const kmReal = Math.round((data.routes[0].distance / 1000) * 10) / 10;
+          const coords = (data.routes[0].geometry?.coordinates || []).map(c => [c[1], c[0]]);
+          return { km: kmReal, coords };
+        }
+      } catch (e) {}
+      const directoKm = Math.round(distanciaHaversineKm(pOrigen, pDestino) * 10) / 10;
+      return { km: directoKm, coords: [[pOrigen.lat, pOrigen.lng], [pDestino.lat, pDestino.lng]] };
+    }
+
+    function limpiarCapasMapa() {
       if (rutaPolyline) { map.removeLayer(rutaPolyline); rutaPolyline = null; }
+      if (origenMarker) { map.removeLayer(origenMarker); origenMarker = null; }
+      if (destinoMarker) { map.removeLayer(destinoMarker); destinoMarker = null; }
       if (choferMarker) { map.removeLayer(choferMarker); choferMarker = null; }
+    }
+
+    function dibujarTrazoUrbano(pOrigen, pDestino, origTxt, destTxt, modoVehiculo, coordsTramo) {
+      limpiarCapasMapa();
+      const iconoVeh = tipoServicioActual === "cadeteria" ? "📦" : (modoVehiculo === "moto" ? "🛵" : "🚗");
+      origenMarker = L.circleMarker([pOrigen.lat, pOrigen.lng], { radius: 8, color: "#16A34A", fillColor: "#22C55E", fillOpacity: 0.95 })
+        .addTo(map).bindPopup("Origen: " + origTxt);
+      destinoMarker = L.circleMarker([pDestino.lat, pDestino.lng], { radius: 8, color: "#DC2626", fillColor: "#EF4444", fillOpacity: 0.95 })
+        .addTo(map).bindPopup("Destino: " + destTxt);
+
+      const puntos = (Array.isArray(coordsTramo) && coordsTramo.length > 1)
+        ? coordsTramo
+        : [[pOrigen.lat, pOrigen.lng], [pDestino.lat, pDestino.lng]];
+
+      const puntoVeh = puntos[Math.floor(puntos.length / 2)] || [pOrigen.lat, pOrigen.lng];
+      choferMarker = L.marker(puntoVeh, {
+        icon: L.divIcon({
+          className: "",
+          html: "<div style='font-size:22px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.35));'>" + iconoVeh + "</div>",
+          iconSize: [26, 26],
+          iconAnchor: [13, 13]
+        })
+      }).addTo(map).bindPopup("Vehículo asignable (" + origTxt + " → " + destTxt + ")");
+
+      rutaPolyline = L.polyline(puntos, {
+        color: "#101242",
+        weight: 4
+      }).addTo(map);
+
+      map.fitBounds(L.latLngBounds([[pOrigen.lat, pOrigen.lng], [pDestino.lat, pDestino.lng]]), { padding: [28, 28] });
+    }
+
+    function dibujarMapaRecorridoCompartido(origenTxt, destinoTxt) {
+      limpiarCapasMapa();
       const p1 = [-26.8241, -65.2226];
       const p2 = [-27.7834, -64.2642];
       const pVehiculo = [-27.3037, -64.7434];
+      origenMarker = L.circleMarker(p1, { radius: 7, color: "#101242", fillColor: "#38BDF8", fillOpacity: 0.95 }).addTo(map).bindPopup("Salida: " + (origenTxt || "Origen"));
+      destinoMarker = L.circleMarker(p2, { radius: 7, color: "#101242", fillColor: "#F59E0B", fillOpacity: 0.95 }).addTo(map).bindPopup("Llegada: " + (destinoTxt || "Destino"));
       rutaPolyline = L.polyline([p1, p2], { color: "#101242", weight: 4 }).addTo(map);
-      choferMarker = L.circleMarker(pVehiculo, { radius: 8, color: "#16A34A", fillColor: "#22C55E", fillOpacity: 0.9 })
-        .addTo(map)
-        .bindPopup("Vehículo en ruta (" + (origenTxt || "Origen") + " → " + (destinoTxt || "Destino") + ")")
-        .openPopup();
+      choferMarker = L.marker(pVehiculo, {
+        icon: L.divIcon({
+          className: "",
+          html: "<div style='font-size:22px;line-height:1;'>🚐</div>",
+          iconSize: [26, 26],
+          iconAnchor: [13, 13]
+        })
+      }).addTo(map).bindPopup("Vehículo en recorrido (" + (origenTxt || "Origen") + " → " + (destinoTxt || "Destino") + ")").openPopup();
       map.fitBounds(L.latLngBounds([p1, p2]), { padding: [24, 24] });
     }
 
@@ -879,23 +973,34 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       tocarSonido("aviso");
     }
 
-    function cotizarViaje() {
+    async function cotizarViaje() {
       const orig = (document.getElementById("origen")?.value || "").trim();
       const dest = (document.getElementById("destino")?.value || "").trim();
       if (!orig || !dest) {
         alert("Completá origen y destino.");
         return;
       }
+
       const cantNum = Math.max(1, Number(document.getElementById("cantidadVehiculos")?.value || cantidadVehiculos || 1));
       cantidadVehiculos = cantNum;
       window.cantidadVehiculos = cantNum;
 
-      const extraCount = Array.isArray(window.destinosExtra) ? window.destinosExtra.length : 0;
-      const km = 8 + extraCount * 3;
-      const unitario = BAJADA_BANDERA_UNICA + km * PRECIO_POR_KM_UNICO;
+      const pOrig = await geocodificarDireccion(orig);
+      const pDest = await geocodificarDireccion(dest);
+
+      let km = 3.3;
+      let coordsTramo = null;
+      if (pOrig && pDest) {
+        const tramo = await calcularDistanciaYTramoCalle(pOrig, pDest);
+        km = tramo.km;
+        coordsTramo = tramo.coords;
+        dibujarTrazoUrbano(pOrig, pDest, orig, dest, vehiculoActual, coordsTramo);
+      }
+
+      const unitario = Math.round(BAJADA_BANDERA_UNICA + km * PRECIO_POR_KM_UNICO);
       const total = unitario * cantNum;
 
-      cotizacion = { km, unitario, total, cantidad: cantNum };
+      cotizacion = { km, unitario, total, cantidad: cantNum, pOrig, pDest, coordsTramo };
       window.cotizacion = cotizacion;
 
       const nombreServ = tipoServicioActual === "cadeteria" ? "Cadetería" : "Viaje urbano";
@@ -912,8 +1017,8 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       document.getElementById("resumenBox").style.display = "block";
     }
 
-    function pedirViaje() {
-      if (!cotizacion && tipoServicioActual !== "ruta") cotizarViaje();
+    async function pedirViaje() {
+      if (!cotizacion && tipoServicioActual !== "ruta") await cotizarViaje();
       const cantNum = Math.max(1, Number(document.getElementById("cantidadVehiculos")?.value || cantidadVehiculos || 1));
       const orig = (document.getElementById("origen")?.value || "").trim();
       const dest = (document.getElementById("destino")?.value || "").trim();
@@ -933,7 +1038,7 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
         cantidad: cantNum,
         origen: orig,
         destino: dest,
-        total: cotizacion ? cotizacion.total : (BAJADA_BANDERA_UNICA + 8 * PRECIO_POR_KM_UNICO) * cantNum,
+        total: cotizacion ? cotizacion.total : Math.round((BAJADA_BANDERA_UNICA + 3.3 * PRECIO_POR_KM_UNICO) * cantNum),
         moneda: obtenerMonedaActual(),
         metodoPago: metodoPagoActual
       };
@@ -945,10 +1050,15 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
         localStorage.setItem("vixi_viaje_id", solicitud.id);
       } catch (e) {}
 
+      if (cotizacion && cotizacion.pOrig && cotizacion.pDest) {
+        dibujarTrazoUrbano(cotizacion.pOrig, cotizacion.pDest, orig, dest, vehiculoActual, cotizacion.coordsTramo);
+      }
+
       document.getElementById("estadoCard").style.display = "block";
       document.getElementById("tituloEstado").textContent = "Sonando aviso para " + canalDestino;
       document.getElementById("subEstado").textContent = orig + " → " + dest + " (" + cantNum + ") · Sin penalidades por espera ni cancelación.";
       document.getElementById("infoPagoActivo").textContent = "Pago directo al chofer: $" + Number(solicitud.total || 0).toLocaleString("es-AR") + " " + solicitud.moneda + " (" + solicitud.metodoPago + ").";
+      document.getElementById("infoRecorridoVivo").textContent = "Recorrido y vehículo marcados en el mapa.";
 
       if (tipoServicioActual === "cadeteria") {
         codigoEntregaActual = String(Math.floor(1000 + Math.random() * 9000));
