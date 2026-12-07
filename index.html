@@ -11,8 +11,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #F4F6FA; color: #101742; padding-bottom: 36px; }
-    .header { background: #101242; color: #fff; padding: 18px 20px; border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; display: flex; justify-content: space-between; align-items: center; }
+    body { background: #F4F6FA; color: #101742; padding-bottom: 36px; top: 0 !important; }
+    .goog-te-banner-frame.skiptranslate, .goog-te-gadget-icon { display: none !important; }
+    .header { background: #101242; color: #fff; padding: 18px 20px; border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .header h1 { font-size: 22px; font-weight: 800; }
     .header span { font-size: 12px; opacity: 0.85; display: block; }
     .btn-instalar { background: #22C55E; color: #fff; border: none; padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 12px; display: none; cursor: pointer; }
@@ -72,13 +73,32 @@
     .foto-preview { width: 86px; height: 86px; object-fit: cover; border-radius: 10px; border: 1px solid #CBD5E1; display: none; margin-top: 8px; }
     .legal-check-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: 12px; font-weight: 700; color: #101742; }
     .legal-check-row input { width: auto; margin-top: 2px; }
+    .idioma-pill-header { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.35); color: #fff; padding: 6px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; width: auto; }
+    .idioma-pill-header option { color: #101742; background: #fff; }
   </style>
 </head>
 <body>
+  <!-- Contenedor oculto del motor multilingüe -->
+  <div id="google_translate_element" style="display:none;"></div>
+
   <div id="legalOverlay" class="legal-overlay" style="display:flex;">
     <div class="legal-modal">
-      <strong style="font-size:16px; color:#101242;">🪪 Verificación de Identidad y Términos · VIXI</strong>
-      <span style="font-size:12px; color:#64748B; margin-top:2px;">Obligatorio antes de entrar: DNI frente y dorso, foto de perfil y aceptar términos.</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+        <strong style="font-size:15px; color:#101242;">🪪 Verificación de Identidad · VIXI</strong>
+        <select id="idiomaOverlaySelect" onchange="cambiarIdiomaApp(this.value)" style="width:auto; padding:6px 8px; font-size:12px; border-radius:10px;">
+          <option value="es">🌐 Español</option>
+          <option value="en">🇺🇸 English</option>
+          <option value="pt">🇧🇷 Português</option>
+          <option value="ru">🇷🇺 Русский</option>
+          <option value="uk">🇺🇦 Українська</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="it">🇮🇹 Italiano</option>
+          <option value="ar">🇸🇦 العربية</option>
+          <option value="zh-CN">🇨🇳 中文</option>
+        </select>
+      </div>
+      <span style="font-size:12px; color:#64748B;">Obligatorio antes de entrar: DNI/ID frente y dorso, foto de perfil y aceptar términos.</span>
 
       <div class="foto-slot">
         <strong style="font-size:12px; color:#101242; display:block;">1. DNI / Documento — Frente (obligatorio)</strong>
@@ -106,7 +126,7 @@
 
       <label class="legal-check-row" style="margin-top:10px; margin-bottom:0;">
         <input type="checkbox" id="chkAceptarTerminos" onchange="actualizarBotonAceptarLegal()" />
-        <span>Declaro ser mayor de 18 años, que las fotos de ambos lados de mi DNI y de mi perfil son reales y actuales, y acepto los Términos y Condiciones de VIXI.</span>
+        <span>Declaro ser mayor de 18 años, que las fotos de ambos lados de mi DNI/ID y de mi perfil son reales y actuales, y acepto los Términos y Condiciones de VIXI.</span>
       </label>
       <button type="button" id="btnAceptarTerminos" class="btn btn-primary" onclick="aceptarTerminosLegales()" disabled>Guardar identificación y entrar</button>
     </div>
@@ -114,13 +134,27 @@
 
   <div class="header">
     <div>
-      <div style="display:flex;align-items:center;justify-content:center;gap:10px;">
+      <div style="display:flex;align-items:center;gap:10px;">
         <img id="logoAppPasajero" src="./logopasajero.jpeg" alt="VIXI Pasajero" style="width:44px;height:44px;border-radius:50%;object-fit:cover;background:#fff;" />
         <h1 style="margin:0;">VIXI</h1>
       </div>
       <span id="subtituloHeader">App Pasajero · Viaje urbano, Cadetería y Viaje compartido</span>
     </div>
-    <button id="btnInstalar" class="btn-instalar">📲 Instalar App</button>
+    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+      <select id="idiomaHeaderSelect" class="idioma-pill-header" aria-label="Traducir a tu idioma" onchange="cambiarIdiomaApp(this.value)">
+        <option value="es">🌐 Idioma: Español</option>
+        <option value="en">🇺🇸 English</option>
+        <option value="pt">🇧🇷 Português</option>
+        <option value="ru">🇷🇺 Русский</option>
+        <option value="uk">🇺🇦 Українська</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="de">🇩🇪 Deutsch</option>
+        <option value="it">🇮🇹 Italiano</option>
+        <option value="ar">🇸🇦 العربية</option>
+        <option value="zh-CN">🇨🇳 中文</option>
+      </select>
+      <button id="btnInstalar" class="btn-instalar">📲 Instalar App</button>
+    </div>
   </div>
 
   <div class="card" id="formCard">
@@ -138,7 +172,7 @@
         <img id="avatarHeaderPasajero" src="./logopasajero.jpeg" alt="Perfil" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1.5px solid #101242;" />
         <div>
           <strong id="estadoIdentidadTexto" style="font-size:12px; color:#101242; display:block;">Identidad verificada</strong>
-          <span style="font-size:11px; color:#475569;">DNI frente y dorso + Foto de perfil + Términos</span>
+          <span style="font-size:11px; color:#475569;">DNI/ID frente y dorso + Foto de perfil + Términos</span>
           <div class="deditos-pills">
             <span class="dedito-badge">👍 <span id="pasajeroDeditosArriba">0</span></span>
             <span class="dedito-badge">👎 <span id="pasajeroDeditosAbajo">0</span>/20</span>
@@ -150,42 +184,70 @@
     </div>
 
     <div class="region-box">
-      <strong style="font-size:13px; color:#101242; display:block;">🌎 País y moneda local</strong>
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <div style="flex:1;">
-          <label style="margin-top:0;">País</label>
-          <select id="paisActual" onchange="onCambioPaisMoneda()">
+      <strong style="font-size:13px; color:#101242; display:block;">🌎 País, idioma y moneda local</strong>
+      <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+        <div style="flex:1; min-width:130px;">
+          <label style="margin-top:0;">País / Región</label>
+          <select id="paisActual" onchange="onCambioPaisMoneda(true)">
             <option value="AR" selected>🇦🇷 Argentina</option>
+            <option value="US">🇺🇸 Estados Unidos (USA)</option>
+            <option value="GB">🇬🇧 Reino Unido (UK)</option>
+            <option value="ES">🇪🇸 España</option>
+            <option value="BR">🇧🇷 Brasil</option>
+            <option value="RU">🇷🇺 Rusia</option>
+            <option value="UA">🇺🇦 Ucrania</option>
             <option value="CL">🇨🇱 Chile</option>
             <option value="UY">🇺🇾 Uruguay</option>
-            <option value="US">🇺🇸 Estados Unidos</option>
             <option value="MX">🇲🇽 México</option>
             <option value="CO">🇨🇴 Colombia</option>
             <option value="PE">🇵🇪 Perú</option>
-            <option value="ES">🇪🇸 España</option>
+            <option value="FR">🇫🇷 Francia</option>
+            <option value="DE">🇩🇪 Alemania</option>
+            <option value="IT">🇮🇹 Italia</option>
+            <option value="ZA">🇿🇦 Sudáfrica / África</option>
             <option value="OTRO">🌐 Otro país</option>
           </select>
         </div>
-        <div style="flex:1;">
+        <div style="flex:1; min-width:110px;">
           <label style="margin-top:0;">Moneda</label>
-          <select id="monedaActual" onchange="onCambioPaisMoneda()">
+          <select id="monedaActual" onchange="onCambioPaisMoneda(false)">
             <option value="ARS" selected>ARS ($)</option>
             <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="BRL">BRL (R$)</option>
+            <option value="RUB">RUB (₽)</option>
+            <option value="UAH">UAH (₴)</option>
             <option value="CLP">CLP ($)</option>
             <option value="UYU">UYU ($U)</option>
             <option value="MXN">MXN ($)</option>
             <option value="COP">COP ($)</option>
             <option value="PEN">PEN (S/)</option>
-            <option value="EUR">EUR (€)</option>
+            <option value="ZAR">ZAR (R)</option>
+          </select>
+        </div>
+        <div style="flex:1; min-width:130px;">
+          <label style="margin-top:0;">Traducir a tu idioma</label>
+          <select id="idiomaRegionSelect" onchange="cambiarIdiomaApp(this.value)">
+            <option value="es" selected>Español</option>
+            <option value="en">English</option>
+            <option value="pt">Português</option>
+            <option value="ru">Русский (Ruso)</option>
+            <option value="uk">Українська (Ucraniano)</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="it">Italiano</option>
+            <option value="ar">العربية (Árabe)</option>
+            <option value="zh-CN">中文 (Chino)</option>
           </select>
         </div>
       </div>
       <div id="bloqueTipoCambioExterior" style="display:none; margin-top:8px;">
-        <label style="margin-top:0;" for="tasaMonedaPorUsd">Tipo de cambio de referencia (1 USD = cuántas unidades de esta moneda)</label>
-        <input type="number" id="tasaMonedaPorUsd" step="0.01" min="0.01" value="1" oninput="onCambioPaisMoneda()" />
+        <label style="margin-top:0;" for="tasaMonedaPorArs">Tipo de cambio de referencia (cuántas unidades de esta moneda equivalen a $1.000 ARS)</label>
+        <input type="number" id="tasaMonedaPorArs" step="0.01" min="0.01" value="1" oninput="onCambioPaisMoneda(false)" />
       </div>
       <span style="font-size:11px; color:#475569; display:block; margin-top:6px;">
-        Coordinación y reserva por la aplicación, sin exponer teléfonos directos entre las partes.
+        Al seleccionar país se ajustan idioma y moneda automáticamente; también podés elegir cualquier idioma manualmente. Sin exponer teléfonos directos.
       </span>
     </div>
 
@@ -290,7 +352,7 @@
       <span style="font-size:12px; color:#166534; display:block; margin-top:2px;">Persona de confianza para compartir recorrido, ubicación o encomienda en vivo.</span>
       <div style="display:flex; gap:6px; margin-top:8px;">
         <input type="text" id="contactoConfNombre" placeholder="Nombre (Ej: Mamá / Familiar)" style="flex:1; padding:9px; font-size:13px;" oninput="guardarContactoConfianza()" />
-        <input type="tel" id="contactoConfTel" placeholder="WhatsApp / Teléfono de confianza" style="flex:1; padding:9px; font-size:13px;" oninput="guardarContactoConfianza()" />
+        <input type="tel" id="contactoConfTel" placeholder="WhatsApp / Contacto de confianza" style="flex:1; padding:9px; font-size:13px;" oninput="guardarContactoConfianza()" />
       </div>
       <button type="button" class="btn-seguridad" onclick="compartirSeguirViaje()">📲 Compartir "Seguir mi viaje"</button>
     </div>
@@ -304,7 +366,7 @@
       <p id="lblProximosDestinosResumen" style="font-size:12px; color:#334155; display:none;"></p>
       <p><strong>Servicio:</strong> <span id="lblServicio">Viaje urbano</span></p>
       <p><strong>Vehículo / Modalidad:</strong> <span id="lblVeh">Auto</span> × <span id="lblCant">1</span></p>
-      <p style="font-size:12px; color:#475569;"><strong>Tarifa única:</strong> Bajada de bandera $1.500 + $600 por km (cancelación libre sin costo en viaje urbano).</p>
+      <p style="font-size:12px; color:#475569;"><strong>Tarifa base:</strong> Bajada de bandera $1.500 + $600 por km (convertido a tu moneda seleccionada; cancelación libre sin costo en viaje urbano).</p>
 
       <label style="margin-top:8px;">¿Cómo arreglás el pago con el chofer?</label>
       <div class="vehiculos" style="margin-top:4px; margin-bottom:10px;">
@@ -429,14 +491,14 @@
       </div>
     </div>
 
-    <!-- Bloque listo para copiar y pegar en redes: únicamente App Pasajero por ahora -->
+    <!-- Bloque listo para copiar y pegar en redes: App Pasajero -->
     <div class="difusion-redes-box">
       <strong style="font-size:13px; color:#101242; display:block;">📣 Publicación lista para copiar y pegar · App Pasajero</strong>
       <span style="font-size:11px; color:#475569; display:block; margin-top:2px;">
-        Si querés, pegá acá tu link público de GitHub o Vercel (si ya está subida, toma automáticamente el enlace de esta página).
+        Si querés, pegá acá tu link público de Vercel (si ya está subida, toma automáticamente el enlace de esta página).
       </span>
-      <label for="baseUrlRedes" style="margin-top:8px;">Tu enlace de GitHub o Vercel (opcional)</label>
-      <input type="text" id="baseUrlRedes" placeholder="Ej: https://tu-usuario.github.io/vixi o https://tu-app.vercel.app" oninput="actualizarTextosRedes()" style="padding:8px; font-size:12px;" />
+      <label for="baseUrlRedes" style="margin-top:8px;">Tu enlace público de Vercel (opcional)</label>
+      <input type="text" id="baseUrlRedes" placeholder="Ej: https://tu-proyecto.vercel.app" oninput="actualizarTextosRedes()" style="padding:8px; font-size:12px;" />
 
       <div class="difusion-card">
         <span id="txtRedPasajero"></span><br />
@@ -487,7 +549,7 @@ c) VIXI Viaje compartido: Al reservar se genera un código boleto para validar e
 En todas las modalidades está prohibida cualquier falta de respeto, maltrato o conducta violenta. Las reseñas son privadas para control administrativo. Al alcanzarse 20 pulgares hacia abajo se envía alerta a vixiapps@gmail.com identificando rol (chofer o pasajero) para llamado de atención, solicitud de descargo o suspensión/baja de cuenta si reincide, no responde o el descargo no es satisfactorio.
 
 3. Capacidad Legal, Identificación Obligatoria y Buena Fe
-El uso de la Plataforma está restringido a personas mayores de 18 años con plena capacidad legal. Es obligatorio aportar fotografía del frente y dorso del DNI, fotografía de perfil actual y aceptar estos términos.
+El uso de la Plataforma está restringido a personas mayores de 18 años con plena capacidad legal. Es obligatorio aportar fotografía del frente y dorso del DNI/ID, fotografía de perfil actual y aceptar estos términos.
 
 4. Acuerdos en Moneda Local y Operación por la App
 Los traslados o envíos se coordinan dentro de la aplicación y se abonan directamente en la moneda local acordada, sin exponer teléfonos directos entre las partes.
@@ -506,6 +568,27 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
     const KEY_SUSPENSION_PASAJERO = "vixi_pasajero_suspendido_v1";
     const KEY_ALERTAS_MODERACION = "vixi_alertas_moderacion_v1";
     const KEY_REGISTRO_USUARIOS_ADMIN = "vixi_usuarios_moderacion_v1";
+    const KEY_IDIOMA_APP = "vixi_idioma_seleccionado_v1";
+
+    const CONFIG_PAIS_DEFECTO = {
+      AR: { moneda: "ARS", idioma: "es", tasaPorMilArs: 1 },
+      US: { moneda: "USD", idioma: "en", tasaPorMilArs: 1 },
+      GB: { moneda: "GBP", idioma: "en", tasaPorMilArs: 0.8 },
+      ES: { moneda: "EUR", idioma: "es", tasaPorMilArs: 0.92 },
+      BR: { moneda: "BRL", idioma: "pt", tasaPorMilArs: 5.5 },
+      RU: { moneda: "RUB", idioma: "ru", tasaPorMilArs: 95 },
+      UA: { moneda: "UAH", idioma: "uk", tasaPorMilArs: 41 },
+      CL: { moneda: "CLP", idioma: "es", tasaPorMilArs: 950 },
+      UY: { moneda: "UYU", idioma: "es", tasaPorMilArs: 42 },
+      MX: { moneda: "MXN", idioma: "es", tasaPorMilArs: 20 },
+      CO: { moneda: "COP", idioma: "es", tasaPorMilArs: 4200 },
+      PE: { moneda: "PEN", idioma: "es", tasaPorMilArs: 3.75 },
+      FR: { moneda: "EUR", idioma: "fr", tasaPorMilArs: 0.92 },
+      DE: { moneda: "EUR", idioma: "de", tasaPorMilArs: 0.92 },
+      IT: { moneda: "EUR", idioma: "it", tasaPorMilArs: 0.92 },
+      ZA: { moneda: "ZAR", idioma: "en", tasaPorMilArs: 18 },
+      OTRO: { moneda: "USD", idioma: "en", tasaPorMilArs: 1 }
+    };
 
     let fotoDniFrenteData = localStorage.getItem(KEY_FOTO_DNI_FRENTE) || "";
     let fotoDniDorsoData = localStorage.getItem(KEY_FOTO_DNI_DORSO) || "";
@@ -532,6 +615,58 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
 
     const map = L.map("map").setView([-26.8241, -65.2226], 13);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
+
+    function sincronizarSelectsIdioma(lang) {
+      ["idiomaHeaderSelect", "idiomaRegionSelect", "idiomaOverlaySelect"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = lang;
+      });
+    }
+
+    function aplicarCookieTraduccionGoogle(lang) {
+      const val = lang === "es" ? "/es/es" : "/es/" + lang;
+      document.cookie = "googtrans=" + val + "; path=/";
+      try {
+        document.cookie = "googtrans=" + val + "; domain=" + window.location.hostname + "; path=/";
+      } catch (e) {}
+    }
+
+    function cambiarIdiomaApp(lang, recargarSiNecesario = true) {
+      const idioma = lang || "es";
+      localStorage.setItem(KEY_IDIOMA_APP, idioma);
+      sincronizarSelectsIdioma(idioma);
+      aplicarCookieTraduccionGoogle(idioma);
+
+      const comboGoogle = document.querySelector(".goog-te-combo");
+      if (comboGoogle) {
+        comboGoogle.value = idioma;
+        comboGoogle.dispatchEvent(new Event("change"));
+      } else if (recargarSiNecesario && idioma !== "es") {
+        window.location.reload();
+      }
+    }
+
+    function googleTranslateElementInit() {
+      if (window.google && window.google.translate) {
+        new window.google.translate.TranslateElement({
+          pageLanguage: "es",
+          autoDisplay: false
+        }, "google_translate_element");
+        const guardado = localStorage.getItem(KEY_IDIOMA_APP);
+        if (guardado && guardado !== "es") {
+          setTimeout(() => cambiarIdiomaApp(guardado, false), 450);
+        }
+      }
+    }
+
+    function cargarScriptGoogleTranslate() {
+      if (document.getElementById("gt-script-vixi")) return;
+      const s = document.createElement("script");
+      s.id = "gt-script-vixi";
+      s.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+      s.async = true;
+      document.body.appendChild(s);
+    }
 
     function obtenerEnlacePasajeroActual() {
       const inp = (document.getElementById("baseUrlRedes")?.value || "").trim();
@@ -657,6 +792,18 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
       return sel ? sel.value : "ARS";
     }
 
+    function convertirMontoDesdeArs(montoArs) {
+      const mon = obtenerMonedaActual();
+      if (mon === "ARS") return Math.round(montoArs);
+      const tasaPorMil = Math.max(0.01, Number(document.getElementById("tasaMonedaPorArs")?.value || 1));
+      const convertido = (montoArs / 1000) * tasaPorMil;
+      return convertido >= 100 ? Math.round(convertido) : Math.round(convertido * 100) / 100;
+    }
+
+    function formatearMontoLocal(monto) {
+      return Number(monto || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 });
+    }
+
     function actualizarEtiquetasMoneda() {
       const mon = obtenerMonedaActual();
       document.querySelectorAll(".lbl-moneda-cod").forEach(el => {
@@ -664,13 +811,21 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
       });
     }
 
-    function onCambioPaisMoneda() {
+    function onCambioPaisMoneda(cambioDePais = false) {
       const pais = document.getElementById("paisActual")?.value || "AR";
       const monSel = document.getElementById("monedaActual");
+      const tasaInp = document.getElementById("tasaMonedaPorArs");
       const extBox = document.getElementById("bloqueTipoCambioExterior");
-      if (monSel && pais === "AR" && !monSel.dataset.manual) {
-        monSel.value = "ARS";
+
+      if (cambioDePais && CONFIG_PAIS_DEFECTO[pais]) {
+        const cfg = CONFIG_PAIS_DEFECTO[pais];
+        if (monSel) monSel.value = cfg.moneda;
+        if (tasaInp) tasaInp.value = cfg.tasaPorMilArs;
+        if (cfg.idioma) {
+          cambiarIdiomaApp(cfg.idioma, true);
+        }
       }
+
       if (extBox) {
         extBox.style.display = (monSel && monSel.value !== "ARS") ? "block" : "none";
       }
@@ -1069,8 +1224,8 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
     }
 
     function activarRetornoCadeteria() {
-      const baseTotal = cotizacion ? cotizacion.total : (BAJADA_BANDERA_UNICA + 3.3 * PRECIO_POR_KM_UNICO);
-      const totalIdaVuelta = Math.round(baseTotal * 2);
+      const baseTotalArs = cotizacion ? cotizacion.totalArs : (BAJADA_BANDERA_UNICA + 3.3 * PRECIO_POR_KM_UNICO);
+      const totalIdaVuelta = convertirMontoDesdeArs(baseTotalArs * 2);
       const mon = obtenerMonedaActual();
 
       codigoRetornoCadeteActual = localStorage.getItem("vixi_codigo_retorno_cadete") || String(Math.floor(1000 + Math.random() * 9000));
@@ -1080,7 +1235,7 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
       const detCosto = document.getElementById("detalleCostoIdaVuelta");
       if (retBox) retBox.style.display = "block";
       if (detCosto) {
-        detCosto.textContent = "Total a abonar al cadete por ida y vuelta: $" + totalIdaVuelta.toLocaleString("es-AR") + " " + mon + " (Código demo cadete: " + codigoRetornoCadeteActual + ")";
+        detCosto.textContent = "Total a abonar al cadete por ida y vuelta: $" + formatearMontoLocal(totalIdaVuelta) + " " + mon + " (Código demo cadete: " + codigoRetornoCadeteActual + ")";
       }
       document.getElementById("tituloEstado").textContent = "Cadetería · Retornando paquete al remitente";
       document.getElementById("subEstado").textContent = "Destinatario ausente. El cadete vuelve al origen con el envío.";
@@ -1202,7 +1357,9 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
     async function geocodificarDireccion(texto) {
       const coord = parsearCoordenadasDirectas(texto);
       if (coord) return coord;
-      const consulta = encodeURIComponent(texto + (texto.toLowerCase().includes("tucum") ? "" : ", Tucumán, Argentina"));
+      const pais = document.getElementById("paisActual")?.value || "AR";
+      const sufijoDefault = pais === "AR" && !texto.toLowerCase().includes("tucum") ? ", Tucumán, Argentina" : "";
+      const consulta = encodeURIComponent(texto + sufijoDefault);
       try {
         const resp = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + consulta, {
           headers: { "Accept": "application/json" }
@@ -1389,20 +1546,21 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
       const mon = obtenerMonedaActual();
 
       const viajesEjemplo = [
-        { chofer: "Chofer · Salida 08:00", origen: orig, destino: dest, fecha, precio: 20000, lugares: 3 },
-        { chofer: "Chofer · Salida 14:30", origen: orig, destino: dest, fecha, precio: 22000, lugares: 2 }
+        { chofer: "Chofer · Salida 08:00", origen: orig, destino: dest, fecha, precioArs: 20000, lugares: 3 },
+        { chofer: "Chofer · Salida 14:30", origen: orig, destino: dest, fecha, precioArs: 22000, lugares: 2 }
       ];
 
       cont.innerHTML = "";
       viajesEjemplo.forEach(v => {
+        const precioLocal = convertirMontoDesdeArs(v.precioArs);
         const div = document.createElement("div");
         div.className = "viaje-pub-item";
         div.innerHTML =
           "<strong>" + v.chofer + "</strong> · " + v.origen + " → " + v.destino + "<br>" +
-          "<span>Fecha: " + v.fecha + " · Lugares: " + v.lugares + " · Tarifa del chofer: <strong>$" + v.precio.toLocaleString("es-AR") + " " + mon + "</strong></span>" +
+          "<span>Fecha: " + v.fecha + " · Lugares: " + v.lugares + " · Tarifa del chofer: <strong>$" + formatearMontoLocal(precioLocal) + " " + mon + "</strong></span>" +
           "<div style='display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;'>" +
           "<button type='button' class='btn-mini' onclick=\"consultarChoferViaje('" + v.chofer.replace(/'/g, "") + "')\">💬 Consultar</button>" +
-          "<button type='button' class='btn-primary' style='width:auto;padding:7px 12px;font-size:12px;margin-top:0;' onclick=\"tomarViajeCompartido('" + v.chofer.replace(/'/g, "") + "', '" + v.origen.replace(/'/g, "") + "', '" + v.destino.replace(/'/g, "") + "', " + v.precio + ")\">Reservar viaje</button>" +
+          "<button type='button' class='btn-primary' style='width:auto;padding:7px 12px;font-size:12px;margin-top:0;' onclick=\"tomarViajeCompartido('" + v.chofer.replace(/'/g, "") + "', '" + v.origen.replace(/'/g, "") + "', '" + v.destino.replace(/'/g, "") + "', " + v.precioArs + ")\">Reservar viaje</button>" +
           "</div>";
         cont.appendChild(div);
       });
@@ -1432,12 +1590,13 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
       document.getElementById("vixiChatBox")?.scrollIntoView({ behavior: "smooth" });
     }
 
-    function tomarViajeCompartido(choferTxt, origenTxt, destinoTxt, precioUnit) {
+    function tomarViajeCompartido(choferTxt, origenTxt, destinoTxt, precioUnitArs) {
       if (!verificarCuentaHabilitada()) return;
 
       dibujarMapaRecorridoCompartido(origenTxt, destinoTxt);
       codigoBoletoRutaActual = String(Math.floor(1000 + Math.random() * 9000));
       localStorage.setItem("vixi_codigo_boleto_ruta", codigoBoletoRutaActual);
+      const montoLocal = convertirMontoDesdeArs(precioUnitArs);
 
       const box = document.getElementById("resumenBox");
       if (box) {
@@ -1445,8 +1604,8 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
         document.getElementById("lblServicio").textContent = "Viaje compartido (" + choferTxt + ")";
         document.getElementById("lblVeh").textContent = origenTxt + " → " + destinoTxt;
         document.getElementById("lblCant").textContent = "1 asiento";
-        document.getElementById("lblChofer").textContent = Number(precioUnit || 0).toLocaleString("es-AR");
-        document.getElementById("lblTotal").textContent = Number(precioUnit || 0).toLocaleString("es-AR");
+        document.getElementById("lblChofer").textContent = formatearMontoLocal(montoLocal);
+        document.getElementById("lblTotal").textContent = formatearMontoLocal(montoLocal);
       }
 
       const estadoCard = document.getElementById("estadoCard");
@@ -1537,10 +1696,11 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
         dibujarTrazoUrbano(pOrig, orig, secuenciaDestinos, vehiculoActual, coordsTramo);
       }
 
-      const unitario = Math.round(BAJADA_BANDERA_UNICA + km * PRECIO_POR_KM_UNICO);
-      const total = unitario * cantNum;
+      const unitarioArs = Math.round(BAJADA_BANDERA_UNICA + km * PRECIO_POR_KM_UNICO);
+      const totalArs = unitarioArs * cantNum;
+      const totalLocal = convertirMontoDesdeArs(totalArs);
 
-      cotizacion = { km, unitario, total, cantidad: cantNum, pOrig, secuenciaDestinos, coordsTramo };
+      cotizacion = { km, unitarioArs, totalArs, total: totalLocal, cantidad: cantNum, pOrig, secuenciaDestinos, coordsTramo };
       window.cotizacion = cotizacion;
 
       const nombreServ = tipoServicioActual === "cadeteria" ? "Cadetería" : "Viaje urbano";
@@ -1562,8 +1722,8 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
       document.getElementById("lblServicio").textContent = nombreServ;
       document.getElementById("lblVeh").textContent = nombreVeh;
       document.getElementById("lblCant").textContent = cantNum;
-      document.getElementById("lblChofer").textContent = total.toLocaleString("es-AR");
-      document.getElementById("lblTotal").textContent = total.toLocaleString("es-AR");
+      document.getElementById("lblChofer").textContent = formatearMontoLocal(totalLocal);
+      document.getElementById("lblTotal").textContent = formatearMontoLocal(totalLocal);
       document.getElementById("resumenBox").style.display = "block";
     }
 
@@ -1587,6 +1747,7 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
 
       const listaDestinosOrdenados = secDest.map(d => d.texto);
       const tramoTexto = orig + " → " + listaDestinosOrdenados.join(" → ");
+      const totalMostrar = cotizacion ? cotizacion.total : convertirMontoDesdeArs((BAJADA_BANDERA_UNICA + 3.3 * PRECIO_POR_KM_UNICO) * cantNum);
 
       const solicitud = {
         id: "SOL-" + Date.now(),
@@ -1598,7 +1759,7 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
         proximosDestinos: listaDestinosOrdenados,
         indiceDestinoActual: 0,
         destino: listaDestinosOrdenados[0] || dest,
-        total: cotizacion ? cotizacion.total : Math.round((BAJADA_BANDERA_UNICA + 3.3 * PRECIO_POR_KM_UNICO) * cantNum),
+        total: totalMostrar,
         moneda: obtenerMonedaActual(),
         metodoPago: metodoPagoActual,
         cancelacionLibreSinCosto: true
@@ -1620,7 +1781,7 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
       estadoCard.style.display = "block";
       document.getElementById("tituloEstado").textContent = "Buscando conductor · " + canalDestino;
       document.getElementById("subEstado").textContent = tramoTexto + " (" + cantNum + ") · Buscando unidades disponibles en tu zona...";
-      document.getElementById("infoPagoActivo").textContent = "Pago directo al chofer: $" + Number(solicitud.total || 0).toLocaleString("es-AR") + " " + solicitud.moneda + " (" + solicitud.metodoPago + ") · Cancelación libre sin costo.";
+      document.getElementById("infoPagoActivo").textContent = "Pago directo al chofer: $" + formatearMontoLocal(solicitud.total) + " " + solicitud.moneda + " (" + solicitud.metodoPago + ") · Cancelación libre sin costo.";
       document.getElementById("infoRecorridoVivo").textContent = "Próximo destino activo: " + (listaDestinosOrdenados[0] || dest);
 
       document.getElementById("codigoBoletoCompartidoBox").style.display = "none";
@@ -1671,6 +1832,10 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
     }
 
     function vixiCargarMensajes() {}
+
+    const idiomaInicial = localStorage.getItem(KEY_IDIOMA_APP) || "es";
+    sincronizarSelectsIdioma(idiomaInicial);
+    cargarScriptGoogleTranslate();
 
     actualizarTextosRedes();
     actualizarUISuspension();
