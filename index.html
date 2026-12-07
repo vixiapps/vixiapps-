@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VIXI · Pasajero</title>
-  <link rel="manifest" href="./manifest.json" />
+  <title>VIXI · App Pasajero</title>
+  <link rel="manifest" href="./manifest-pasajero.json" />
   <meta name="theme-color" content="#101242" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -31,6 +31,7 @@
     .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-blue { background: #38BDF8; color: #0F172A; }
     .btn-danger { background: #EF4444; color: #fff; }
+    .btn-warning { background: #F59E0B; color: #101742; }
     .btn-seguridad { background: #16A34A; color: #fff; padding: 12px; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; width: 100%; margin-top: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-gps { background: #E2E8F0; color: #101742; padding: 8px 12px; border-radius: 10px; border: none; font-size: 12px; font-weight: 700; margin-top: 6px; cursor: pointer; }
     .btn-mini { background: #F1F5F9; color: #101742; padding: 8px 12px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 12px; font-weight: 700; cursor: pointer; }
@@ -46,7 +47,11 @@
     .ruta-box { background: #EEF2FF; border: 1.5px solid #C7D2FE; border-radius: 14px; padding: 12px; margin-top: 10px; display: none; }
     .region-box { background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
     .viaje-pub-item { background: #fff; border: 1px solid #CBD5E1; border-radius: 12px; padding: 10px; margin-top: 8px; font-size: 12px; }
-    .codigo-entrega-box { background: #FEF3C7; border: 1.5px solid #F59E0B; color: #78350F; padding: 10px 12px; border-radius: 12px; margin-top: 10px; display: none; }
+    .codigo-entrega-box { background: #FEF3C7; border: 2px solid #F59E0B; color: #78350F; padding: 12px; border-radius: 12px; margin-top: 10px; display: none; }
+    .codigo-boleto-box { background: #DBEAFE; border: 2px solid #2563EB; color: #1E3A8A; padding: 12px; border-radius: 12px; margin-top: 10px; display: none; }
+    .retorno-box { background: #FEE2E2; border: 2px solid #DC2626; color: #7F1D1D; padding: 12px; border-radius: 12px; margin-top: 10px; display: none; }
+    .suspension-banner { background: #991B1B; color: #fff; padding: 14px; border-radius: 14px; margin-bottom: 12px; display: none; border: 2px solid #FCA5A5; }
+    .alerta-moderacion-box { background: #FFFBEB; border: 2px solid #D97706; color: #78350F; padding: 12px; border-radius: 12px; margin-top: 10px; display: none; }
     .estado-box { background: #101242; color: #fff; padding: 16px; border-radius: 16px; margin-top: 14px; display: none; border: 2px solid #38BDF8; }
     .pulso-busqueda { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #22C55E; margin-right: 8px; animation: pulsoVixi 1.2s infinite; }
     @keyframes pulsoVixi {
@@ -58,6 +63,8 @@
     .calif-box { background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 12px; margin-top: 12px; }
     .comercios-box { background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 12px; margin-top: 14px; }
     .comercio-item { background: #fff; border: 1px solid #CBD5E1; border-radius: 12px; padding: 10px; margin-top: 8px; font-size: 12px; }
+    .difusion-redes-box { background: #EEF2FF; border: 1.5px solid #A5B4FC; border-radius: 14px; padding: 12px; margin-top: 14px; }
+    .difusion-card { background: #fff; border: 1px solid #CBD5E1; border-radius: 12px; padding: 10px; margin-top: 8px; font-size: 12px; line-height: 1.4; }
     .legal-overlay { position: fixed; inset: 0; background: rgba(16, 18, 66, 0.96); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 14px; }
     .legal-modal { background: #fff; color: #101742; max-width: 560px; width: 100%; max-height: 92vh; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; box-shadow: 0 12px 32px rgba(0,0,0,0.4); overflow-y: auto; }
     .legal-texto { overflow-y: auto; min-height: 120px; max-height: 180px; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 12px; margin-top: 8px; font-size: 12px; line-height: 1.45; white-space: pre-line; }
@@ -111,12 +118,21 @@
         <img id="logoAppPasajero" src="./logopasajero.jpeg" alt="VIXI Pasajero" style="width:44px;height:44px;border-radius:50%;object-fit:cover;background:#fff;" />
         <h1 style="margin:0;">VIXI</h1>
       </div>
-      <span id="subtituloHeader">Viaje urbano, Cadetería y Viaje compartido</span>
+      <span id="subtituloHeader">App Pasajero · Viaje urbano, Cadetería y Viaje compartido</span>
     </div>
     <button id="btnInstalar" class="btn-instalar">📲 Instalar App</button>
   </div>
 
   <div class="card" id="formCard">
+    <div id="bannerSuspensionPasajero" class="suspension-banner">
+      <strong id="tituloSuspensionPasajero" style="font-size:14px; display:block;">⛔ Cuenta suspendida</strong>
+      <p id="motivoSuspensionPasajero" style="font-size:12px; margin-top:4px; line-height:1.4;"></p>
+      <p style="font-size:11px; margin-top:6px; opacity:0.95;">
+        Canal de descargo: <strong>vixiapps@gmail.com</strong>. Si no respondés o el descargo no es satisfactorio, la suspensión o baja se mantiene.
+      </p>
+      <button type="button" class="btn-mini" style="margin-top:8px; background:#fff; color:#991B1B;" onclick="regularizarMultaSuspension()">💳 Regularizar multa ($3.000 ARS) / Reactivar</button>
+    </div>
+
     <div class="identidad-banner">
       <div style="display:flex; align-items:center; gap:8px;">
         <img id="avatarHeaderPasajero" src="./logopasajero.jpeg" alt="Perfil" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1.5px solid #101242;" />
@@ -125,7 +141,8 @@
           <span style="font-size:11px; color:#475569;">DNI frente y dorso + Foto de perfil + Términos</span>
           <div class="deditos-pills">
             <span class="dedito-badge">👍 <span id="pasajeroDeditosArriba">0</span></span>
-            <span class="dedito-badge">👎 <span id="pasajeroDeditosAbajo">0</span></span>
+            <span class="dedito-badge">👎 <span id="pasajeroDeditosAbajo">0</span>/20</span>
+            <span class="dedito-badge">⚠️ Ausencias ruta: <span id="pasajeroFaltasRuta">0</span>/3</span>
           </div>
         </div>
       </div>
@@ -180,9 +197,9 @@
     </div>
 
     <div id="bloqueRutaOpciones" class="ruta-box">
-      <strong style="font-size:13px; color:#101242; display:block;">👥👥 Viaje compartido · Buscar viajes publicados o pedir a medida</strong>
+      <strong style="font-size:13px; color:#101242; display:block;">👥👥 Viaje compartido · Reservas con código boleto</strong>
       <span style="font-size:11px; color:#334155; display:block; margin-top:4px;">
-        Elegí un viaje publicado por el chofer para tomarlo o consultarle por el Mensajero (horario, salida, mascota/perrito, equipaje). Si no hay horario que te sirva, enviá tu pedido con cantidad de pasajeros y sin poner precio para que respondan los choferes.
+        Al reservar un viaje compartido se te entrega un <strong>código boleto</strong>. Cuando subís al vehículo, se lo das al chofer para confirmar que viajaste. <strong>Regla de asistencia:</strong> si reservás y no te presentás 3 veces, la cuenta se suspende hasta abonar una multa de <strong>$3.000 ARS</strong>.
       </span>
 
       <label for="rutaFiltroOrigen">Origen del viaje</label>
@@ -203,7 +220,7 @@
       <div style="margin-top:12px; padding-top:10px; border-top:1px dashed #A5B4FC;">
         <strong style="font-size:12px; color:#101242; display:block;">📩 ¿No encontrás horario o viaje publicado? Pedí viaje a medida</strong>
         <span style="font-size:11px; color:#475569; display:block; margin-top:2px;">
-          Indicá de dónde a dónde vas, fecha/hora y cuántos pasajeros son (1, 2, 4, 10, 20, etc.). El precio lo propone el chofer que acepte hacer el viaje.
+          Indicá de dónde a dónde vas, fecha/hora y cuántos pasajeros son. El precio lo propone el chofer que acepte hacer el viaje.
         </span>
 
         <label for="pedidoMedidaOrigen">Desde dónde salís</label>
@@ -232,16 +249,16 @@
     </div>
 
     <div id="bloqueUrbanoCadeteria">
-      <label id="lblOrigenUrbano">¿Dónde te buscamos / subís? (Origen GPS)</label>
+      <label id="lblOrigenUrbano">¿Dónde te buscamos / retiramos? (Origen GPS)</label>
       <input type="text" id="origen" placeholder="Ej: Dirección o ubicación GPS de salida" />
       <button type="button" id="btnGpsUrbano" class="btn-gps" onclick="usarMiUbicacion()">📍 Usar mi ubicación GPS actual</button>
 
-      <label id="lblDestinoUrbano">1.er destino (donde te lleva primero)</label>
+      <label id="lblDestinoUrbano">1.er destino (donde te lleva / entrega primero)</label>
       <input type="text" id="destino" placeholder="Ej: Brígido Terán 250" />
       <div id="bloqueAgregarDestino" style="margin-top: 8px;">
         <button type="button" class="btn-mini" id="btnAgregarDestino" onclick="toggleNuevoDestino()">+ Agregar próximo destino</button>
         <span style="font-size:11px; color:#475569; display:block; margin-top:4px;">
-          El chofer tendrá un botón para avanzar al próximo destino cuando lleguen a cada tramo (Ej: 1.er destino → Próximo destino: Piedras 1600, Tafí Viejo, etc.).
+          El chofer avanza tramo a tramo con su botón de próximo destino. Tanto pasajero como chofer pueden cancelar en urbano sin costo.
         </span>
         <div id="cajaNuevoDestino" style="display: none; margin-top: 6px;">
           <input type="text" id="inputNuevoDestino" placeholder="Escribí el próximo destino (Ej: Piedras 1600 o Tafí Viejo)...">
@@ -287,7 +304,7 @@
       <p id="lblProximosDestinosResumen" style="font-size:12px; color:#334155; display:none;"></p>
       <p><strong>Servicio:</strong> <span id="lblServicio">Viaje urbano</span></p>
       <p><strong>Vehículo / Modalidad:</strong> <span id="lblVeh">Auto</span> × <span id="lblCant">1</span></p>
-      <p style="font-size:12px; color:#475569;"><strong>Tarifa única:</strong> Bajada de bandera $1.500 + $600 por km (sin penalidades por espera ni cancelación).</p>
+      <p style="font-size:12px; color:#475569;"><strong>Tarifa única:</strong> Bajada de bandera $1.500 + $600 por km (cancelación libre sin costo en viaje urbano).</p>
 
       <label style="margin-top:8px;">¿Cómo arreglás el pago con el chofer?</label>
       <div class="vehiculos" style="margin-top:4px; margin-bottom:10px;">
@@ -314,36 +331,87 @@
       <p id="infoRecorridoVivo" style="font-size:12px; margin-top:6px; color:#A7F3D0;"></p>
 
       <div id="codigoEntregaBox" class="codigo-entrega-box">
-        <strong style="font-size:13px; display:block;">📦 Código de seguridad de entrega (Cadetería)</strong>
-        <span style="font-size:12px; display:block; margin-top:2px;">Dá este código al cadete recién cuando te entregue la mercadería para liberar el viaje:</span>
-        <div id="codigoEntregaValor" style="font-size:22px; font-weight:900; letter-spacing:4px; margin-top:6px;">----</div>
+        <strong style="font-size:13px; display:block;">📦 Código de seguridad de entrega · ¡NO SE LO DES AL CADETE!</strong>
+        <span style="font-size:12px; display:block; margin-top:4px; line-height:1.4;">
+          Enviáselo únicamente a la persona que <strong>va a recibir el paquete</strong>. Cuando el cadete llegue con el envío, esa persona le entrega este código y le paga el envío para finalizar el viaje y confirmarte que llegó:
+        </span>
+        <div id="codigoEntregaValor" style="font-size:24px; font-weight:900; letter-spacing:4px; margin-top:6px;">----</div>
+        <button type="button" class="btn-mini" style="margin-top:8px; background:#fff;" onclick="compartirCodigoDestinatario()">📲 Enviar código al destinatario</button>
+
+        <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #D97706;">
+          <button type="button" class="btn-mini" style="background:#FEE2E2; border-color:#FCA5A5; color:#7F1D1D;" onclick="activarRetornoCadeteria()">↩️ Destinatario ausente · Activar retorno al remitente</button>
+        </div>
+      </div>
+
+      <div id="retornoCadeteriaBox" class="retorno-box">
+        <strong style="font-size:13px; display:block;">↩️ Retorno de envío al remitente (Ida y vuelta)</strong>
+        <span style="font-size:12px; display:block; margin-top:4px; line-height:1.4;">
+          El cadete regresa a tu dirección con el paquete. Al entregártelo de vuelta, el cadete te dará su <strong>código de retorno</strong>. Ingresalo abajo para aceptar la devolución, finalizar el viaje y abonar <strong>ida y vuelta</strong> (no ingresar el código al recibir de vuelta el paquete suspende la cuenta).
+        </span>
+        <p id="detalleCostoIdaVuelta" style="font-size:13px; font-weight:800; margin-top:6px;"></p>
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <input type="text" id="inputCodigoRetornoCliente" maxlength="6" placeholder="Ingresá código del cadete" style="flex:1; padding:10px; font-size:15px; font-weight:800;" />
+          <button type="button" class="btn-primary" style="width:auto; margin-top:0; padding:10px 14px; font-size:13px;" onclick="confirmarCodigoRetornoCliente()">Confirmar devolución</button>
+        </div>
+      </div>
+
+      <div id="codigoBoletoCompartidoBox" class="codigo-boleto-box">
+        <strong style="font-size:13px; display:block;">🎫 Tu Código Boleto · Viaje compartido</strong>
+        <span style="font-size:12px; display:block; margin-top:4px; line-height:1.4;">
+          Presentá este código al chofer cuando subas al vehículo para confirmar tu asiento. Recordá: <strong>3 reservas sin presentarte suspenden tu cuenta</strong> hasta abonar la multa de <strong>$3.000 ARS</strong>.
+        </span>
+        <div id="codigoBoletoValor" style="font-size:24px; font-weight:900; letter-spacing:4px; margin-top:6px;">----</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+          <button type="button" class="btn-mini" style="background:#fff;" onclick="simularRegistroAusenciaRuta()">⚠️ Registrar ausencia (prueba)</button>
+        </div>
       </div>
 
       <button type="button" class="btn-seguridad" onclick="compartirSeguirViaje()" style="margin-top:10px;">🛡️ Enviar "Seguir mi viaje" ahora</button>
-      <button type="button" class="btn btn-danger" id="btnCancelar" onclick="cancelarViaje()">Cancelar búsqueda</button>
+      <button type="button" class="btn btn-danger" id="btnCancelar" onclick="cancelarViaje()">Cancelar viaje / búsqueda (sin costo)</button>
     </div>
 
     <div class="calif-box">
-      <strong style="font-size:13px; color:#101242; display:block;">👍👎 Ranking de deditos y calificación del chofer</strong>
+      <strong style="font-size:13px; color:#101242; display:block;">👍👎 Ranking de deditos y alerta a vixiapps@gmail.com (límite: 20 pulgares abajo)</strong>
       <span style="font-size:11px; color:#475569; display:block; margin-top:2px;">
-        Los deditos arriba y abajo ayudan a elegir chofer. Las críticas o reseñas quedan privadas para administración.
+        Aplica a todas las modalidades (viaje urbano, cadetería y viaje compartido). Cero tolerancia a violencia o faltas de respeto. Al llegar a <strong>20 pulgares abajo</strong> se envía alerta a <strong>vixiapps@gmail.com</strong> identificando rol (chofer o pasajero) y reseñas privadas.
       </span>
+
+      <label for="rolEvaluadoCalif" style="margin-top:8px;">Rol del usuario evaluado</label>
+      <select id="rolEvaluadoCalif" style="padding:9px; font-size:13px;">
+        <option value="Chofer">Chofer</option>
+        <option value="Pasajero">Pasajero</option>
+      </select>
+
+      <label for="idUsuarioEvaluadoCalif" style="margin-top:8px;">Identificador / Nombre del usuario evaluado</label>
+      <input type="text" id="idUsuarioEvaluadoCalif" placeholder="Ej: Chofer #104 o Pasajero #22" style="padding:9px; font-size:13px;" />
+
       <div style="display:flex; gap:8px; margin-top:8px;">
         <button type="button" id="btnDedoArriba" class="veh-btn active" onclick="selDedoCalificacion('arriba')">👍 Dedito arriba</button>
         <button type="button" id="btnDedoAbajo" class="veh-btn" onclick="selDedoCalificacion('abajo')">👎 Dedito abajo</button>
       </div>
-      <label for="resenaDedoPasajero" style="margin-top:8px;">Reseña / crítica privada para administración (obligatoria si ponés dedito abajo)</label>
-      <textarea id="resenaDedoPasajero" rows="2" maxlength="200" placeholder="Escribí brevemente tu observación para administración..." style="padding:9px; font-size:13px;"></textarea>
-      <button type="button" class="btn-mini" style="margin-top:8px; width:100%;" onclick="enviarCalificacionChofer()">Enviar calificación del chofer</button>
+      <label for="resenaDedoPasajero" style="margin-top:8px;">Reseña / crítica privada para administración (obligatoria en dedito abajo)</label>
+      <textarea id="resenaDedoPasajero" rows="2" maxlength="200" placeholder="Detallá el motivo (mala conducta, falta de respeto, violencia, etc.)..." style="padding:9px; font-size:13px;"></textarea>
+      <button type="button" class="btn-mini" style="margin-top:8px; width:100%;" onclick="enviarCalificacionChofer()">Registrar calificación</button>
       <div id="estadoCalifChofer" style="font-size:11px; color:#15803D; margin-top:6px;"></div>
+
+      <div id="alertaModeracion20Box" class="alerta-moderacion-box">
+        <strong style="font-size:13px; display:block;">🚨 ALERTA DE MODERACIÓN · 20 pulgares hacia abajo alcanzados</strong>
+        <p id="resumenAlertaModeracion" style="font-size:12px; margin-top:4px; line-height:1.4;"></p>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+          <button type="button" class="btn-mini" style="background:#fff;" onclick="enviarAlertaEmailVixi(true)">✉️ Enviar / Abrir alerta a vixiapps@gmail.com</button>
+          <button type="button" class="btn-warning" style="width:auto; margin-top:0; padding:8px 12px; font-size:12px;" onclick="registrarLlamadoAtencion()">⚠️ Llamado de atención / Pedir descargo</button>
+          <button type="button" class="btn-danger" style="width:auto; margin-top:0; padding:8px 12px; font-size:12px;" onclick="darDeBajaCuentaModeracion()">⛔ Dar de baja / Suspender cuenta</button>
+        </div>
+        <div id="estadoAccionModeracion" style="font-size:11px; font-weight:700; margin-top:6px;"></div>
+      </div>
     </div>
 
     <div class="soporte-box">
       <strong style="font-size:13px; color:#101242; display:block;">🛟 Soporte VIXI</strong>
       <span style="font-size:11px; color:#475569; display:block; margin-top:2px;">
-        Correo oficial de soporte: <strong>vixiapps@gmail.com</strong> (todo por la aplicación, sin teléfonos a la vista).
+        Correo oficial de soporte y descargos: <strong>vixiapps@gmail.com</strong> (todo por la aplicación, sin teléfonos a la vista).
       </span>
-      <textarea id="textoSoportePasajero" rows="2" maxlength="300" placeholder="Escribí tu consulta o reporte para soporte..." style="margin-top:8px; padding:9px; font-size:13px;"></textarea>
+      <textarea id="textoSoportePasajero" rows="2" maxlength="300" placeholder="Escribí tu consulta, descargo o reporte para soporte..." style="margin-top:8px; padding:9px; font-size:13px;"></textarea>
       <button type="button" class="btn-mini" style="margin-top:8px; width:100%;" onclick="enviarConsultaSoporte('pasajero')">📩 Enviar consulta a Soporte VIXI</button>
       <div id="estadoSoportePasajero" style="font-size:11px; color:#15803D; margin-top:6px;"></div>
     </div>
@@ -359,6 +427,22 @@
           <span style="color:#64748B;">Los locales habilitados publicarán aquí sus productos, servicios y direcciones.</span>
         </div>
       </div>
+    </div>
+
+    <!-- Bloque listo para copiar y pegar en redes: únicamente App Pasajero por ahora -->
+    <div class="difusion-redes-box">
+      <strong style="font-size:13px; color:#101242; display:block;">📣 Publicación lista para copiar y pegar · App Pasajero</strong>
+      <span style="font-size:11px; color:#475569; display:block; margin-top:2px;">
+        Si querés, pegá acá tu link público de GitHub o Vercel (si ya está subida, toma automáticamente el enlace de esta página).
+      </span>
+      <label for="baseUrlRedes" style="margin-top:8px;">Tu enlace de GitHub o Vercel (opcional)</label>
+      <input type="text" id="baseUrlRedes" placeholder="Ej: https://tu-usuario.github.io/vixi o https://tu-app.vercel.app" oninput="actualizarTextosRedes()" style="padding:8px; font-size:12px;" />
+
+      <div class="difusion-card">
+        <span id="txtRedPasajero"></span><br />
+        <button type="button" class="btn-mini" style="margin-top:8px;" onclick="copiarTextoRed('txtRedPasajero')">📋 Copiar texto para redes</button>
+      </div>
+      <div id="estadoCopiaRedes" style="font-size:11px; color:#15803D; font-weight:700; margin-top:6px;"></div>
     </div>
 
     <div style="text-align:center; margin-top:12px;">
@@ -388,31 +472,28 @@
     const CORREO_SOPORTE_VIXI = "vixiapps@gmail.com";
     const BAJADA_BANDERA_UNICA = 1500;
     const PRECIO_POR_KM_UNICO = 600;
+    const MULTA_AUSENCIA_RUTA = 3000;
+    const LIMITE_PULGARES_ABAJO_MODERACION = 20;
 
     const TERMINOS_VIXI_GLOBALES = `TÉRMINOS Y CONDICIONES GENERALES DE USO, REGLAMENTO Y EXENCIÓN DE RESPONSABILIDAD – PLATAFORMA VIXI
 
 1. Naturaleza del Servicio e Intermediación Tecnológica
 La plataforma VIXI ("la Plataforma") es una herramienta tecnológica de intermediación cuyo único objeto es conectar de manera independiente a usuarios particulares ("Conductores" y "Pasajeros" / remitentes o destinatarios) para coordinar traslados y envíos en sus modalidades habilitadas:
-a) VIXI Viaje urbano: Traslados punto a punto en automóvil o motovehículo, con posibilidad de encadenar próximos destinos durante el recorrido.
-b) VIXI Cadetería: Coordinación de entregas y envíos con código de confirmación de entrega.
-c) VIXI Viaje compartido: Trayectos interurbanos, regionales o de larga distancia publicados por conductores o solicitados por pasajeros.
+a) VIXI Viaje urbano: Traslados punto a punto en automóvil o motovehículo, con posibilidad de encadenar próximos destinos. Tanto el Conductor como el Pasajero pueden cancelar el viaje libremente sin costo ni penalidad.
+b) VIXI Cadetería: El remitente entrega el código de seguridad únicamente al destinatario final para validar la entrega. Si el destinatario está ausente, se habilita el retorno al origen abonando ida y vuelta mediante código de retorno; negarse a validar el retorno suspende la cuenta del remitente, y retener indebidamente el paquete penaliza al cadete.
+c) VIXI Viaje compartido: Al reservar se genera un código boleto para validar el ascenso con el chofer. Si el pasajero reserva y no se presenta en 3 oportunidades, la cuenta queda suspendida hasta abonar una multa de $3.000 ARS.
 
-La Plataforma no es una empresa de transporte público ni privado, no posee flota vehicular propia ni mantiene relación laboral, societaria o de representación con Conductores ni Pasajeros.
+2. Convivencia, Cero Violencia y Penalidad por Mala Conducta (20 Pulgares Abajo)
+En todas las modalidades está prohibida cualquier falta de respeto, maltrato o conducta violenta. Las reseñas son privadas para control administrativo. Al alcanzarse 20 pulgares hacia abajo se envía alerta a vixiapps@gmail.com identificando rol (chofer o pasajero) para llamado de atención, solicitud de descargo o suspensión/baja de cuenta si reincide, no responde o el descargo no es satisfactorio.
 
-2. Capacidad Legal, Identificación Obligatoria y Buena Fe
-El uso de la Plataforma está restringido a personas mayores de 18 años con plena capacidad legal. Es obligatorio para todas las modalidades aportar fotografía del frente y dorso del documento de identidad (DNI o identificación vigente), fotografía de perfil actual y aceptar estos términos.
+3. Capacidad Legal, Identificación Obligatoria y Buena Fe
+El uso de la Plataforma está restringido a personas mayores de 18 años con plena capacidad legal. Es obligatorio aportar fotografía del frente y dorso del DNI, fotografía de perfil actual y aceptar estos términos.
 
-3. Acuerdos en Moneda Local y Operación por la App
-Los traslados o envíos se coordinan dentro de la aplicación y se abonan directamente en la moneda local acordada, sin exponer teléfonos directos entre las partes. No aplican penalidades por espera ni cancelación gestionadas por la Plataforma.
+4. Acuerdos en Moneda Local y Operación por la App
+Los traslados o envíos se coordinan dentro de la aplicación y se abonan directamente en la moneda local acordada, sin exponer teléfonos directos entre las partes.
 
-4. Puntualidad y Buena Fe
-Las esperas y cancelaciones se coordinan de buena fe entre las partes.
-
-5. Calificaciones y Privacidad de Reseñas
-Las calificaciones de dedito arriba/abajo ayudan a los usuarios a elegir, mientras que las reseñas o críticas quedan reservadas para control administrativo.
-
-6. Aceptación Expresa
-Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar la casilla de aceptación y utilizar la Plataforma, el usuario declara haber leído y aceptado íntegramente estos Términos y Condiciones.`;
+5. Aceptación Expresa
+Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la Plataforma, el usuario declara haber leído y aceptado íntegramente estos Términos y Condiciones.`;
 
     const KEY_ACEPTACION_LEGAL = "vixi_terminos_aceptados_v1";
     const KEY_FOTO_DNI_FRENTE = "vixi_foto_dni_frente_data";
@@ -421,17 +502,24 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
     const KEY_DEDITOS_PASAJERO = "vixi_deditos_pasajero_v1";
     const KEY_PEDIDOS_MEDIDA = "vixi_pedidos_compartido_medida_v1";
     const KEY_SOLICITUDES_ACTIVAS = "vixi_solicitudes_activas_v1";
+    const KEY_FALTAS_RUTA_PASAJERO = "vixi_pasajero_faltas_ruta_v1";
+    const KEY_SUSPENSION_PASAJERO = "vixi_pasajero_suspendido_v1";
+    const KEY_ALERTAS_MODERACION = "vixi_alertas_moderacion_v1";
+    const KEY_REGISTRO_USUARIOS_ADMIN = "vixi_usuarios_moderacion_v1";
 
     let fotoDniFrenteData = localStorage.getItem(KEY_FOTO_DNI_FRENTE) || "";
     let fotoDniDorsoData = localStorage.getItem(KEY_FOTO_DNI_DORSO) || "";
     let fotoPerfilData = localStorage.getItem(KEY_FOTO_PERFIL) || "";
     let dedoSeleccionado = "arriba";
+    let ultimaAlertaGenerada = null;
 
     let tipoServicioActual = window.tipoServicioActual || "viaje";
     let vehiculoActual = window.vehiculoActual || "auto";
     let cantidadVehiculos = Math.max(1, Number(window.cantidadVehiculos || 1));
     let metodoPagoActual = window.metodoPagoActual || "efectivo";
     let codigoEntregaActual = localStorage.getItem("vixi_codigo_entrega") || null;
+    let codigoRetornoCadeteActual = localStorage.getItem("vixi_codigo_retorno_cadete") || null;
+    let codigoBoletoRutaActual = localStorage.getItem("vixi_codigo_boleto_ruta") || null;
     let choferMarker = null;
     let origenMarker = null;
     let destinoMarker = null;
@@ -445,6 +533,36 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
     const map = L.map("map").setView([-26.8241, -65.2226], 13);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
 
+    function obtenerEnlacePasajeroActual() {
+      const inp = (document.getElementById("baseUrlRedes")?.value || "").trim();
+      if (inp) {
+        const limpio = inp.replace(/\/+$/, "");
+        return limpio.endsWith(".html") ? limpio : limpio + "/";
+      }
+      if (window.location.href && window.location.href.startsWith("http")) {
+        return window.location.href;
+      }
+      return "./index.html";
+    }
+
+    function actualizarTextosRedes() {
+      const link = obtenerEnlacePasajeroActual();
+      const elPas = document.getElementById("txtRedPasajero");
+      if (elPas) {
+        elPas.textContent = "Bajá de acá tu app VIXI Pasajero (viajes, cadetería y viajes compartidos): " + link;
+      }
+    }
+
+    function copiarTextoRed(idSpan) {
+      const txt = document.getElementById(idSpan)?.textContent || "";
+      if (!txt) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+      const st = document.getElementById("estadoCopiaRedes");
+      if (st) st.textContent = "Copiado listo para pegar en redes: " + txt;
+    }
+
     function tocarSonido(tipo = "aviso") {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -455,6 +573,83 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
         osc.start();
         osc.stop(ctx.currentTime + 0.18);
       } catch (e) {}
+    }
+
+    function obtenerEstadoSuspension() {
+      try {
+        const faltas = Number(localStorage.getItem(KEY_FALTAS_RUTA_PASAJERO) || 0);
+        const suspRaw = JSON.parse(localStorage.getItem(KEY_SUSPENSION_PASAJERO) || "null");
+        return {
+          faltas,
+          suspendido: Boolean(suspRaw && suspRaw.activo),
+          bajaDefinitiva: Boolean(suspRaw && suspRaw.bajaDefinitiva),
+          motivo: suspRaw?.motivo || ""
+        };
+      } catch (e) {
+        return { faltas: 0, suspendido: false, bajaDefinitiva: false, motivo: "" };
+      }
+    }
+
+    function actualizarUISuspension() {
+      const est = obtenerEstadoSuspension();
+      const faltasEl = document.getElementById("pasajeroFaltasRuta");
+      if (faltasEl) faltasEl.textContent = est.faltas;
+      const banner = document.getElementById("bannerSuspensionPasajero");
+      const tituloEl = document.getElementById("tituloSuspensionPasajero");
+      const motivoEl = document.getElementById("motivoSuspensionPasajero");
+      if (banner && motivoEl) {
+        if (est.suspendido || est.bajaDefinitiva) {
+          banner.style.display = "block";
+          if (tituloEl) {
+            tituloEl.textContent = est.bajaDefinitiva ? "🚫 Cuenta dada de baja / bloqueada" : "⛔ Cuenta suspendida";
+          }
+          motivoEl.textContent = est.motivo || "Cuenta suspendida por acumular 3 ausencias en viajes compartidos reservados (multa de $3.000 ARS) o revisión de conducta.";
+        } else {
+          banner.style.display = "none";
+        }
+      }
+    }
+
+    function verificarCuentaHabilitada() {
+      const est = obtenerEstadoSuspension();
+      if (est.bajaDefinitiva) {
+        alert("Esta cuenta fue dada de baja por moderación. Contacto: " + CORREO_SOPORTE_VIXI);
+        return false;
+      }
+      if (est.suspendido) {
+        alert("Tu cuenta está suspendida: " + (est.motivo || "Regularizá la multa pendiente de $3.000 ARS o el descargo por email para volver a operar."));
+        return false;
+      }
+      return true;
+    }
+
+    function regularizarMultaSuspension() {
+      const est = obtenerEstadoSuspension();
+      if (est.bajaDefinitiva) {
+        alert("La cuenta está dada de baja definitiva. Para revisión escribí a " + CORREO_SOPORTE_VIXI);
+        return;
+      }
+      localStorage.setItem(KEY_FALTAS_RUTA_PASAJERO, "0");
+      localStorage.removeItem(KEY_SUSPENSION_PASAJERO);
+      actualizarUISuspension();
+      alert("Multa regularizada / suspensión levantada. Tu cuenta vuelve a estar habilitada.");
+    }
+
+    function simularRegistroAusenciaRuta() {
+      const est = obtenerEstadoSuspension();
+      const nuevasFaltas = est.faltas + 1;
+      localStorage.setItem(KEY_FALTAS_RUTA_PASAJERO, String(nuevasFaltas));
+      if (nuevasFaltas >= 3) {
+        localStorage.setItem(KEY_SUSPENSION_PASAJERO, JSON.stringify({
+          activo: true,
+          bajaDefinitiva: false,
+          motivo: "Acumulaste 3 ausencias en viajes compartidos reservados. Para reactivar tu cuenta debés abonar la multa de $3.000 ARS."
+        }));
+        alert("3.ª ausencia registrada: tu cuenta ha sido suspendida hasta abonar la multa de $3.000 ARS.");
+      } else {
+        alert("Ausencia registrada (" + nuevasFaltas + "/3). Al llegar a 3 ausencias se suspende la cuenta hasta abonar $3.000 ARS.");
+      }
+      actualizarUISuspension();
     }
 
     function obtenerMonedaActual() {
@@ -664,36 +859,187 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       document.getElementById("btnDedoAbajo")?.classList.toggle("active", dedo === "abajo");
     }
 
+    function actualizarRegistroUsuarioAdmin(usuarioId, rol, abajoTotal, resenasPrivadas, estadoCuenta) {
+      try {
+        const lista = JSON.parse(localStorage.getItem(KEY_REGISTRO_USUARIOS_ADMIN) || "[]");
+        const idx = lista.findIndex(u => u.usuarioId === usuarioId && u.rol === rol);
+        const item = {
+          usuarioId,
+          rol,
+          modalidad: tipoServicioActual,
+          pulgaresAbajo: abajoTotal,
+          estado: estadoCuenta || (abajoTotal >= LIMITE_PULGARES_ABAJO_MODERACION ? "alerta_20_abajo" : "activo"),
+          ultimaResena: resenasPrivadas[resenasPrivadas.length - 1] || "",
+          actualizado: new Date().toISOString()
+        };
+        if (idx >= 0) lista[idx] = { ...lista[idx], ...item };
+        else lista.unshift(item);
+        localStorage.setItem(KEY_REGISTRO_USUARIOS_ADMIN, JSON.stringify(lista.slice(0, 100)));
+      } catch (e) {}
+    }
+
+    function enviarAlertaEmailVixi(abrirClienteCorreo = false) {
+      const alerta = ultimaAlertaGenerada || {
+        rolEvaluado: document.getElementById("rolEvaluadoCalif")?.value || "Chofer",
+        usuarioEvaluado: (document.getElementById("idUsuarioEvaluadoCalif")?.value || "").trim() || "Usuario sin ID",
+        modalidad: tipoServicioActual,
+        pulgaresAbajo: LIMITE_PULGARES_ABAJO_MODERACION,
+        resenasPrivadas: []
+      };
+
+      const asunto = encodeURIComponent(
+        "[VIXI ALERTA 20 PULGARES ABAJO] " + alerta.rolEvaluado + " · " + alerta.usuarioEvaluado + " (" + alerta.modalidad + ")"
+      );
+      const cuerpo = encodeURIComponent(
+        "Alerta automática de moderación VIXI\n" +
+        "Rol: " + alerta.rolEvaluado + "\n" +
+        "Usuario / Identificador: " + alerta.usuarioEvaluado + "\n" +
+        "Modalidad: " + alerta.modalidad + "\n" +
+        "Pulgares hacia abajo acumulados: " + alerta.pulgaresAbajo + " / " + LIMITE_PULGARES_ABAJO_MODERACION + "\n" +
+        "Reseñas privadas recientes:\n- " + (alerta.resenasPrivadas || []).slice(-5).join("\n- ") + "\n\n" +
+        "Acción sugerida: revisar conducta, realizar llamado de atención / solicitar descargo por email o suspender / dar de baja la cuenta."
+      );
+
+      if (abrirClienteCorreo) {
+        window.location.href = "mailto:" + CORREO_SOPORTE_VIXI + "?subject=" + asunto + "&body=" + cuerpo;
+      }
+      const st = document.getElementById("estadoAccionModeracion");
+      if (st) {
+        st.textContent = "Alerta preparada/enviada a " + CORREO_SOPORTE_VIXI + " para " + alerta.rolEvaluado + " (" + alerta.usuarioEvaluado + ").";
+      }
+    }
+
+    function registrarAlertaModeracionInterna(rolEvaluado, usuarioEvaluado, abajoTotal, resenasPrivadas) {
+      const alerta = {
+        id: "MOD-" + Date.now(),
+        correoDestino: CORREO_SOPORTE_VIXI,
+        rolEvaluado,
+        usuarioEvaluado,
+        modalidad: tipoServicioActual,
+        pulgaresAbajo: abajoTotal,
+        umbral: LIMITE_PULGARES_ABAJO_MODERACION,
+        resenasPrivadas: resenasPrivadas.slice(-20),
+        fecha: new Date().toISOString()
+      };
+      ultimaAlertaGenerada = alerta;
+
+      try {
+        const prev = JSON.parse(localStorage.getItem(KEY_ALERTAS_MODERACION) || "[]");
+        prev.unshift(alerta);
+        localStorage.setItem(KEY_ALERTAS_MODERACION, JSON.stringify(prev.slice(0, 50)));
+      } catch (e) {}
+
+      actualizarRegistroUsuarioAdmin(usuarioEvaluado, rolEvaluado, abajoTotal, resenasPrivadas, "alerta_20_abajo");
+
+      const box = document.getElementById("alertaModeracion20Box");
+      const resumen = document.getElementById("resumenAlertaModeracion");
+      if (box && resumen) {
+        box.style.display = "block";
+        resumen.textContent =
+          "Alerta enviada a " + CORREO_SOPORTE_VIXI + ": " + rolEvaluado + " '" + usuarioEvaluado +
+          "' alcanzó " + abajoTotal + " pulgares hacia abajo en '" + tipoServicioActual +
+          "'. Última reseña privada: \"" + (resenasPrivadas[resenasPrivadas.length - 1] || "") + "\".";
+      }
+      tocarSonido("puerta");
+    }
+
+    function registrarLlamadoAtencion() {
+      const rol = document.getElementById("rolEvaluadoCalif")?.value || "Chofer";
+      const usr = (document.getElementById("idUsuarioEvaluadoCalif")?.value || "").trim() || "Usuario sin ID";
+      actualizarRegistroUsuarioAdmin(usr, rol, LIMITE_PULGARES_ABAJO_MODERACION, [], "llamado_atencion_descargo");
+      const st = document.getElementById("estadoAccionModeracion");
+      if (st) {
+        st.textContent = "Llamado de atención registrado y descargo solicitado por email a " + CORREO_SOPORTE_VIXI + " para " + rol + " (" + usr + ").";
+      }
+      tocarSonido("aviso");
+    }
+
+    function darDeBajaCuentaModeracion() {
+      const rol = document.getElementById("rolEvaluadoCalif")?.value || "Chofer";
+      const usr = (document.getElementById("idUsuarioEvaluadoCalif")?.value || "").trim() || "Usuario sin ID";
+      actualizarRegistroUsuarioAdmin(usr, rol, LIMITE_PULGARES_ABAJO_MODERACION, [], "baja_cuenta");
+
+      if (rol === "Pasajero") {
+        localStorage.setItem(KEY_SUSPENSION_PASAJERO, JSON.stringify({
+          activo: true,
+          bajaDefinitiva: true,
+          motivo: "Cuenta dada de baja por moderación (mala conducta / 20 pulgares abajo o falta de respuesta/descargo satisfactorio). Contacto: " + CORREO_SOPORTE_VIXI + "."
+        }));
+        actualizarUISuspension();
+      }
+
+      const st = document.getElementById("estadoAccionModeracion");
+      if (st) {
+        st.textContent = "Cuenta dada de baja / bloqueada para " + rol + " (" + usr + ").";
+      }
+      tocarSonido("puerta");
+    }
+
     function cargarDeditosPasajero() {
       try {
         const raw = JSON.parse(localStorage.getItem(KEY_DEDITOS_PASAJERO) || "{}");
-        document.getElementById("pasajeroDeditosArriba").textContent = raw.arriba || 0;
-        document.getElementById("pasajeroDeditosAbajo").textContent = raw.abajo || 0;
+        const arriba = Number(raw.arriba || 0);
+        const abajo = Number(raw.abajo || 0);
+        const resenas = Array.isArray(raw.resenas) ? raw.resenas : [];
+        document.getElementById("pasajeroDeditosArriba").textContent = arriba;
+        document.getElementById("pasajeroDeditosAbajo").textContent = abajo;
+        if (abajo >= LIMITE_PULGARES_ABAJO_MODERACION) {
+          const box = document.getElementById("alertaModeracion20Box");
+          const resumen = document.getElementById("resumenAlertaModeracion");
+          if (box && resumen) {
+            box.style.display = "block";
+            resumen.textContent = "Se acumularon " + abajo + " pulgares hacia abajo (límite: " + LIMITE_PULGARES_ABAJO_MODERACION + "). Última reseña privada: \"" + (resenas[resenas.length - 1] || "") + "\".";
+          }
+        }
       } catch (e) {}
     }
 
     function enviarCalificacionChofer() {
+      const rolEvaluado = document.getElementById("rolEvaluadoCalif")?.value || "Chofer";
+      const usuarioEvaluado = (document.getElementById("idUsuarioEvaluadoCalif")?.value || "").trim() || "Usuario #1";
       const resena = (document.getElementById("resenaDedoPasajero")?.value || "").trim();
+
       if (dedoSeleccionado === "abajo" && !resena) {
-        alert("Si marcás dedito abajo, escribí una breve observación privada para administración.");
+        alert("Si marcás dedito abajo, escribí una reseña privada para administración.");
         return;
       }
+
+      let abajoTotal = 0;
+      let resenasPrivadas = [];
       try {
         const raw = JSON.parse(localStorage.getItem(KEY_DEDITOS_PASAJERO) || "{}");
-        if (dedoSeleccionado === "arriba") raw.arriba = (raw.arriba || 0) + 1;
-        else raw.abajo = (raw.abajo || 0) + 1;
+        raw.resenas = Array.isArray(raw.resenas) ? raw.resenas : [];
+        if (dedoSeleccionado === "arriba") {
+          raw.arriba = (raw.arriba || 0) + 1;
+          if (resena) raw.resenas.push("[👍 " + rolEvaluado + " " + usuarioEvaluado + "] " + resena);
+        } else {
+          raw.abajo = (raw.abajo || 0) + 1;
+          raw.resenas.push("[👎 " + rolEvaluado + " " + usuarioEvaluado + " · " + tipoServicioActual + "] " + resena);
+        }
+        abajoTotal = raw.abajo;
+        resenasPrivadas = raw.resenas;
         localStorage.setItem(KEY_DEDITOS_PASAJERO, JSON.stringify(raw));
       } catch (e) {}
+
+      actualizarRegistroUsuarioAdmin(usuarioEvaluado, rolEvaluado, abajoTotal, resenasPrivadas);
+
+      document.getElementById("pasajeroDeditosArriba").textContent = JSON.parse(localStorage.getItem(KEY_DEDITOS_PASAJERO) || "{}").arriba || 0;
+      document.getElementById("pasajeroDeditosAbajo").textContent = abajoTotal;
       document.getElementById("resenaDedoPasajero").value = "";
-      document.getElementById("estadoCalifChofer").textContent = "Calificación registrada (reseña privada para administración).";
+      document.getElementById("estadoCalifChofer").textContent =
+        "Calificación registrada para " + rolEvaluado + " (" + usuarioEvaluado + "): " + abajoTotal + "/" + LIMITE_PULGARES_ABAJO_MODERACION + " pulgares abajo · reseña privada para administración.";
       tocarSonido("aviso");
+
+      if (dedoSeleccionado === "abajo" && abajoTotal >= LIMITE_PULGARES_ABAJO_MODERACION) {
+        registrarAlertaModeracionInterna(rolEvaluado, usuarioEvaluado, abajoTotal, resenasPrivadas);
+      }
     }
 
     function enviarConsultaSoporte() {
       const txt = (document.getElementById("textoSoportePasajero")?.value || "").trim();
-      if (!txt) return alert("Escribí tu consulta para soporte.");
+      if (!txt) return alert("Escribí tu consulta o descargo para soporte.");
       document.getElementById("textoSoportePasajero").value = "";
-      document.getElementById("estadoSoportePasajero").textContent = "Consulta enviada a Soporte VIXI (" + CORREO_SOPORTE_VIXI + ").";
+      document.getElementById("estadoSoportePasajero").textContent = "Mensaje registrado para Soporte VIXI (" + CORREO_SOPORTE_VIXI + ").";
       tocarSonido("aviso");
     }
 
@@ -710,6 +1056,54 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       } else {
         alert(msg);
       }
+    }
+
+    function compartirCodigoDestinatario() {
+      if (!codigoEntregaActual) return;
+      const msg = "Te envían un paquete por VIXI Cadetería. Tu código de recepción es: " + codigoEntregaActual + ". Entregáselo al cadete recién cuando recibas el paquete.";
+      if (navigator.share) {
+        navigator.share({ title: "Código de entrega VIXI", text: msg }).catch(() => {});
+      } else {
+        alert(msg);
+      }
+    }
+
+    function activarRetornoCadeteria() {
+      const baseTotal = cotizacion ? cotizacion.total : (BAJADA_BANDERA_UNICA + 3.3 * PRECIO_POR_KM_UNICO);
+      const totalIdaVuelta = Math.round(baseTotal * 2);
+      const mon = obtenerMonedaActual();
+
+      codigoRetornoCadeteActual = localStorage.getItem("vixi_codigo_retorno_cadete") || String(Math.floor(1000 + Math.random() * 9000));
+      localStorage.setItem("vixi_codigo_retorno_cadete", codigoRetornoCadeteActual);
+
+      const retBox = document.getElementById("retornoCadeteriaBox");
+      const detCosto = document.getElementById("detalleCostoIdaVuelta");
+      if (retBox) retBox.style.display = "block";
+      if (detCosto) {
+        detCosto.textContent = "Total a abonar al cadete por ida y vuelta: $" + totalIdaVuelta.toLocaleString("es-AR") + " " + mon + " (Código demo cadete: " + codigoRetornoCadeteActual + ")";
+      }
+      document.getElementById("tituloEstado").textContent = "Cadetería · Retornando paquete al remitente";
+      document.getElementById("subEstado").textContent = "Destinatario ausente. El cadete vuelve al origen con el envío.";
+      tocarSonido("aviso");
+    }
+
+    function confirmarCodigoRetornoCliente() {
+      const ingresado = (document.getElementById("inputCodigoRetornoCliente")?.value || "").trim();
+      if (!ingresado) {
+        alert("Ingresá el código que te entrega el cadete al devolverte el paquete.");
+        return;
+      }
+      if (codigoRetornoCadeteActual && ingresado !== codigoRetornoCadeteActual) {
+        alert("El código ingresado no coincide con el código de retorno del cadete.");
+        return;
+      }
+      document.getElementById("retornoCadeteriaBox").style.display = "none";
+      document.getElementById("codigoEntregaBox").style.display = "none";
+      document.getElementById("tituloEstado").textContent = "Devolución confirmada · Viaje finalizado";
+      document.getElementById("subEstado").textContent = "Confirmaste la recepción del paquete de vuelta y el pago de ida y vuelta al cadete.";
+      localStorage.removeItem("vixi_codigo_retorno_cadete");
+      localStorage.removeItem("vixi_codigo_entrega");
+      tocarSonido("puerta");
     }
 
     function usarMiUbicacion() {
@@ -915,7 +1309,6 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       proximosDestinoMarkers = [];
     }
 
-    // Mantiene el orden exacto ingresado por el usuario: Origen GPS -> 1.er destino -> Próximo(s) destino(s)
     function dibujarTrazoUrbano(pOrigen, origTxt, secuenciaDestinos, modoVehiculo, coordsTramo) {
       limpiarCapasMapa();
       const iconoVeh = tipoServicioActual === "cadeteria" ? "📦" : (modoVehiculo === "moto" ? "🛵" : "🚗");
@@ -1009,7 +1402,7 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
           "<span>Fecha: " + v.fecha + " · Lugares: " + v.lugares + " · Tarifa del chofer: <strong>$" + v.precio.toLocaleString("es-AR") + " " + mon + "</strong></span>" +
           "<div style='display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;'>" +
           "<button type='button' class='btn-mini' onclick=\"consultarChoferViaje('" + v.chofer.replace(/'/g, "") + "')\">💬 Consultar</button>" +
-          "<button type='button' class='btn-primary' style='width:auto;padding:7px 12px;font-size:12px;margin-top:0;' onclick=\"tomarViajeCompartido('" + v.chofer.replace(/'/g, "") + "', '" + v.origen.replace(/'/g, "") + "', '" + v.destino.replace(/'/g, "") + "', " + v.precio + ")\">Tomar viaje</button>" +
+          "<button type='button' class='btn-primary' style='width:auto;padding:7px 12px;font-size:12px;margin-top:0;' onclick=\"tomarViajeCompartido('" + v.chofer.replace(/'/g, "") + "', '" + v.origen.replace(/'/g, "") + "', '" + v.destino.replace(/'/g, "") + "', " + v.precio + ")\">Reservar viaje</button>" +
           "</div>";
         cont.appendChild(div);
       });
@@ -1040,7 +1433,12 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
     }
 
     function tomarViajeCompartido(choferTxt, origenTxt, destinoTxt, precioUnit) {
+      if (!verificarCuentaHabilitada()) return;
+
       dibujarMapaRecorridoCompartido(origenTxt, destinoTxt);
+      codigoBoletoRutaActual = String(Math.floor(1000 + Math.random() * 9000));
+      localStorage.setItem("vixi_codigo_boleto_ruta", codigoBoletoRutaActual);
+
       const box = document.getElementById("resumenBox");
       if (box) {
         box.style.display = "block";
@@ -1050,16 +1448,25 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
         document.getElementById("lblChofer").textContent = Number(precioUnit || 0).toLocaleString("es-AR");
         document.getElementById("lblTotal").textContent = Number(precioUnit || 0).toLocaleString("es-AR");
       }
+
       const estadoCard = document.getElementById("estadoCard");
       estadoCard.style.display = "block";
-      document.getElementById("tituloEstado").textContent = "Viaje compartido tomado · " + choferTxt;
-      document.getElementById("subEstado").textContent = origenTxt + " → " + destinoTxt + " · Coordiná salida y retiro por el Mensajero.";
+      document.getElementById("tituloEstado").textContent = "Viaje compartido reservado · " + choferTxt;
+      document.getElementById("subEstado").textContent = origenTxt + " → " + destinoTxt + " · Presentá tu código boleto al chofer al subir.";
       document.getElementById("infoRecorridoVivo").textContent = "Vehículo en ruta y recorrido visibles en el mapa.";
+
+      document.getElementById("codigoEntregaBox").style.display = "none";
+      document.getElementById("retornoCadeteriaBox").style.display = "none";
+      document.getElementById("codigoBoletoValor").textContent = codigoBoletoRutaActual;
+      document.getElementById("codigoBoletoCompartidoBox").style.display = "block";
+
       estadoCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
       tocarSonido("aviso");
     }
 
     function enviarPedidoViajeMedida() {
+      if (!verificarCuentaHabilitada()) return;
+
       const orig = (document.getElementById("pedidoMedidaOrigen")?.value || "").trim();
       const dest = (document.getElementById("pedidoMedidaDestino")?.value || "").trim();
       const fecha = (document.getElementById("pedidoMedidaFecha")?.value || "").trim();
@@ -1161,6 +1568,8 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
     }
 
     async function pedirViaje() {
+      if (!verificarCuentaHabilitada()) return;
+
       if (!cotizacion && tipoServicioActual !== "ruta") await cotizarViaje();
       const cantNum = Math.max(1, Number(document.getElementById("cantidadVehiculos")?.value || cantidadVehiculos || 1));
       const orig = (document.getElementById("origen")?.value || "").trim();
@@ -1191,7 +1600,8 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
         destino: listaDestinosOrdenados[0] || dest,
         total: cotizacion ? cotizacion.total : Math.round((BAJADA_BANDERA_UNICA + 3.3 * PRECIO_POR_KM_UNICO) * cantNum),
         moneda: obtenerMonedaActual(),
-        metodoPago: metodoPagoActual
+        metodoPago: metodoPagoActual,
+        cancelacionLibreSinCosto: true
       };
 
       try {
@@ -1210,8 +1620,11 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       estadoCard.style.display = "block";
       document.getElementById("tituloEstado").textContent = "Buscando conductor · " + canalDestino;
       document.getElementById("subEstado").textContent = tramoTexto + " (" + cantNum + ") · Buscando unidades disponibles en tu zona...";
-      document.getElementById("infoPagoActivo").textContent = "Pago directo al chofer: $" + Number(solicitud.total || 0).toLocaleString("es-AR") + " " + solicitud.moneda + " (" + solicitud.metodoPago + ") · Sin penalidades.";
-      document.getElementById("infoRecorridoVivo").textContent = "Próximo destino activo: " + (listaDestinosOrdenados[0] || dest) + " (el chofer avanza tramo a tramo con su botón de próximo destino).";
+      document.getElementById("infoPagoActivo").textContent = "Pago directo al chofer: $" + Number(solicitud.total || 0).toLocaleString("es-AR") + " " + solicitud.moneda + " (" + solicitud.metodoPago + ") · Cancelación libre sin costo.";
+      document.getElementById("infoRecorridoVivo").textContent = "Próximo destino activo: " + (listaDestinosOrdenados[0] || dest);
+
+      document.getElementById("codigoBoletoCompartidoBox").style.display = "none";
+      document.getElementById("retornoCadeteriaBox").style.display = "none";
 
       if (tipoServicioActual === "cadeteria") {
         codigoEntregaActual = String(Math.floor(1000 + Math.random() * 9000));
@@ -1230,8 +1643,12 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       limpiarFlotaZona();
       document.getElementById("estadoCard").style.display = "none";
       document.getElementById("codigoEntregaBox").style.display = "none";
+      document.getElementById("retornoCadeteriaBox").style.display = "none";
+      document.getElementById("codigoBoletoCompartidoBox").style.display = "none";
       localStorage.removeItem("vixi_viaje_id");
       localStorage.removeItem("vixi_codigo_entrega");
+      localStorage.removeItem("vixi_codigo_retorno_cadete");
+      localStorage.removeItem("vixi_codigo_boleto_ruta");
     }
 
     document.getElementById("vixiChatModo")?.addEventListener("change", function() {
@@ -1255,6 +1672,8 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
 
     function vixiCargarMensajes() {}
 
+    actualizarTextosRedes();
+    actualizarUISuspension();
     cargarDeditosPasajero();
     sincronizarEstadoIdentidadUI();
     vixiCargarMensajes(false);
