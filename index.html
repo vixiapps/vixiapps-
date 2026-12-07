@@ -232,17 +232,20 @@
     </div>
 
     <div id="bloqueUrbanoCadeteria">
-      <label id="lblOrigenUrbano">¿Dónde te buscamos / subís? (Origen)</label>
-      <input type="text" id="origen" placeholder="Ej: Dirección o lugar de salida" />
+      <label id="lblOrigenUrbano">¿Dónde te buscamos / subís? (Origen GPS)</label>
+      <input type="text" id="origen" placeholder="Ej: Dirección o ubicación GPS de salida" />
       <button type="button" id="btnGpsUrbano" class="btn-gps" onclick="usarMiUbicacion()">📍 Usar mi ubicación GPS actual</button>
 
-      <label id="lblDestinoUrbano">¿A dónde vas / enviás? (Destino)</label>
-      <input type="text" id="destino" placeholder="Ej: Dirección de destino" />
+      <label id="lblDestinoUrbano">1.er destino (donde te lleva primero)</label>
+      <input type="text" id="destino" placeholder="Ej: Brígido Terán 250" />
       <div id="bloqueAgregarDestino" style="margin-top: 8px;">
-        <button type="button" class="btn-mini" id="btnAgregarDestino" onclick="toggleNuevoDestino()">+ Agregar parada / destino intermedio</button>
+        <button type="button" class="btn-mini" id="btnAgregarDestino" onclick="toggleNuevoDestino()">+ Agregar próximo destino</button>
+        <span style="font-size:11px; color:#475569; display:block; margin-top:4px;">
+          El chofer tendrá un botón para avanzar al próximo destino cuando lleguen a cada tramo (Ej: 1.er destino → Próximo destino: Piedras 1600, Tafí Viejo, etc.).
+        </span>
         <div id="cajaNuevoDestino" style="display: none; margin-top: 6px;">
-          <input type="text" id="inputNuevoDestino" placeholder="Escribí la nueva dirección o parada intermedia...">
-          <button type="button" class="btn-mini" id="btnConfirmarDestino" onclick="confirmarNuevoDestino()" style="margin-top:6px;">Guardar parada</button>
+          <input type="text" id="inputNuevoDestino" placeholder="Escribí el próximo destino (Ej: Piedras 1600 o Tafí Viejo)...">
+          <button type="button" class="btn-mini" id="btnConfirmarDestino" onclick="confirmarNuevoDestino()" style="margin-top:6px;">Guardar próximo destino</button>
         </div>
         <ul id="listaDestinosExtra" style="margin-top: 6px; padding-left: 18px; font-size: 13px;"></ul>
       </div>
@@ -281,7 +284,7 @@
 
     <div class="resumen" id="resumenBox">
       <p><strong>Distancia por mapa:</strong> <span id="lblKm">0</span> km</p>
-      <p id="lblParadasResumen" style="font-size:12px; color:#334155; display:none;"></p>
+      <p id="lblProximosDestinosResumen" style="font-size:12px; color:#334155; display:none;"></p>
       <p><strong>Servicio:</strong> <span id="lblServicio">Viaje urbano</span></p>
       <p><strong>Vehículo / Modalidad:</strong> <span id="lblVeh">Auto</span> × <span id="lblCant">1</span></p>
       <p style="font-size:12px; color:#475569;"><strong>Tarifa única:</strong> Bajada de bandera $1.500 + $600 por km (sin penalidades por espera ni cancelación).</p>
@@ -390,7 +393,7 @@
 
 1. Naturaleza del Servicio e Intermediación Tecnológica
 La plataforma VIXI ("la Plataforma") es una herramienta tecnológica de intermediación cuyo único objeto es conectar de manera independiente a usuarios particulares ("Conductores" y "Pasajeros" / remitentes o destinatarios) para coordinar traslados y envíos en sus modalidades habilitadas:
-a) VIXI Viaje urbano: Traslados punto a punto en automóvil o motovehículo.
+a) VIXI Viaje urbano: Traslados punto a punto en automóvil o motovehículo, con posibilidad de encadenar próximos destinos durante el recorrido.
 b) VIXI Cadetería: Coordinación de entregas y envíos con código de confirmación de entrega.
 c) VIXI Viaje compartido: Trayectos interurbanos, regionales o de larga distancia publicados por conductores o solicitados por pasajeros.
 
@@ -432,7 +435,7 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
     let choferMarker = null;
     let origenMarker = null;
     let destinoMarker = null;
-    let paradasMarkers = [];
+    let proximosDestinoMarkers = [];
     let rutaPolyline = null;
     let marcadoresFlotaZona = [];
     let intervaloRadarFlota = null;
@@ -725,13 +728,46 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       if (box) box.style.display = box.style.display === "none" ? "block" : "none";
     }
 
+    function moverProximoDestino(idx, delta) {
+      const nuevoIdx = idx + delta;
+      if (nuevoIdx < 0 || nuevoIdx >= window.destinosExtra.length) return;
+      const temp = window.destinosExtra[idx];
+      window.destinosExtra[idx] = window.destinosExtra[nuevoIdx];
+      window.destinosExtra[nuevoIdx] = temp;
+      renderDestinosExtra();
+      if (cotizacion) cotizarViaje();
+    }
+
     function renderDestinosExtra() {
       const ul = document.getElementById("listaDestinosExtra");
       if (!ul) return;
       ul.innerHTML = "";
       window.destinosExtra.forEach((d, idx) => {
         const li = document.createElement("li");
-        li.textContent = d + " ";
+        li.style.marginBottom = "6px";
+        li.textContent = "Próximo destino #" + (idx + 2) + ": " + d + " ";
+
+        if (idx > 0) {
+          const btnUp = document.createElement("button");
+          btnUp.type = "button";
+          btnUp.textContent = "↑";
+          btnUp.className = "btn-mini";
+          btnUp.style.padding = "2px 6px";
+          btnUp.style.marginRight = "4px";
+          btnUp.onclick = () => moverProximoDestino(idx, -1);
+          li.appendChild(btnUp);
+        }
+        if (idx < window.destinosExtra.length - 1) {
+          const btnDown = document.createElement("button");
+          btnDown.type = "button";
+          btnDown.textContent = "↓";
+          btnDown.className = "btn-mini";
+          btnDown.style.padding = "2px 6px";
+          btnDown.style.marginRight = "4px";
+          btnDown.onclick = () => moverProximoDestino(idx, 1);
+          li.appendChild(btnDown);
+        }
+
         const btn = document.createElement("button");
         btn.type = "button";
         btn.textContent = "✕";
@@ -750,7 +786,7 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
     function confirmarNuevoDestino() {
       const input = document.getElementById("inputNuevoDestino");
       const val = input ? input.value.trim() : "";
-      if (!val) return alert("Escribí una dirección para agregar");
+      if (!val) return alert("Escribí la dirección del próximo destino");
       window.destinosExtra = Array.isArray(window.destinosExtra) ? window.destinosExtra : [];
       window.destinosExtra.push(val);
       input.value = "";
@@ -873,35 +909,34 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       if (origenMarker) { map.removeLayer(origenMarker); origenMarker = null; }
       if (destinoMarker) { map.removeLayer(destinoMarker); destinoMarker = null; }
       if (choferMarker) { map.removeLayer(choferMarker); choferMarker = null; }
-      paradasMarkers.forEach(m => {
+      proximosDestinoMarkers.forEach(m => {
         try { map.removeLayer(m); } catch (e) {}
       });
-      paradasMarkers = [];
+      proximosDestinoMarkers = [];
     }
 
-    function dibujarTrazoUrbano(pOrigen, pDestino, origTxt, destTxt, modoVehiculo, coordsTramo, paradasResueltas = []) {
+    // Mantiene el orden exacto ingresado por el usuario: Origen GPS -> 1.er destino -> Próximo(s) destino(s)
+    function dibujarTrazoUrbano(pOrigen, origTxt, secuenciaDestinos, modoVehiculo, coordsTramo) {
       limpiarCapasMapa();
       const iconoVeh = tipoServicioActual === "cadeteria" ? "📦" : (modoVehiculo === "moto" ? "🛵" : "🚗");
       origenMarker = L.circleMarker([pOrigen.lat, pOrigen.lng], { radius: 8, color: "#16A34A", fillColor: "#22C55E", fillOpacity: 0.95 })
-        .addTo(map).bindPopup("Origen: " + origTxt);
+        .addTo(map).bindPopup("Origen GPS: " + origTxt);
 
-      paradasResueltas.forEach((par, idx) => {
-        if (!par || !par.punto) return;
-        const mPar = L.circleMarker([par.punto.lat, par.punto.lng], { radius: 7, color: "#D97706", fillColor: "#FBBF24", fillOpacity: 0.95 })
-          .addTo(map).bindPopup("Parada " + (idx + 1) + ": " + par.texto);
-        paradasMarkers.push(mPar);
+      secuenciaDestinos.forEach((nodo, idx) => {
+        const esUltimo = idx === secuenciaDestinos.length - 1;
+        if (esUltimo) {
+          destinoMarker = L.circleMarker([nodo.punto.lat, nodo.punto.lng], { radius: 8, color: "#DC2626", fillColor: "#EF4444", fillOpacity: 0.95 })
+            .addTo(map).bindPopup("Destino final (" + (idx + 1) + "°): " + nodo.texto);
+        } else {
+          const mProx = L.circleMarker([nodo.punto.lat, nodo.punto.lng], { radius: 7, color: "#2563EB", fillColor: "#38BDF8", fillOpacity: 0.95 })
+            .addTo(map).bindPopup("Destino " + (idx + 1) + "°: " + nodo.texto);
+          proximosDestinoMarkers.push(mProx);
+        }
       });
-
-      destinoMarker = L.circleMarker([pDestino.lat, pDestino.lng], { radius: 8, color: "#DC2626", fillColor: "#EF4444", fillOpacity: 0.95 })
-        .addTo(map).bindPopup("Destino: " + destTxt);
 
       const puntos = (Array.isArray(coordsTramo) && coordsTramo.length > 1)
         ? coordsTramo
-        : [
-            [pOrigen.lat, pOrigen.lng],
-            ...paradasResueltas.filter(p => p && p.punto).map(p => [p.punto.lat, p.punto.lng]),
-            [pDestino.lat, pDestino.lng]
-          ];
+        : [[pOrigen.lat, pOrigen.lng], ...secuenciaDestinos.map(n => [n.punto.lat, n.punto.lng])];
 
       const puntoVeh = puntos[Math.floor(puntos.length / 2)] || [pOrigen.lat, pOrigen.lng];
       choferMarker = L.marker(puntoVeh, {
@@ -911,18 +946,14 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
           iconSize: [26, 26],
           iconAnchor: [13, 13]
         })
-      }).addTo(map).bindPopup("Vehículo asignable (" + origTxt + " → " + destTxt + ")");
+      }).addTo(map).bindPopup("Vehículo asignable en recorrido");
 
       rutaPolyline = L.polyline(puntos, {
         color: "#101242",
         weight: 4
       }).addTo(map);
 
-      const allBoundsPts = [
-        [pOrigen.lat, pOrigen.lng],
-        ...paradasResueltas.filter(p => p && p.punto).map(p => [p.punto.lat, p.punto.lng]),
-        [pDestino.lat, pDestino.lng]
-      ];
+      const allBoundsPts = [[pOrigen.lat, pOrigen.lng], ...secuenciaDestinos.map(n => [n.punto.lat, n.punto.lng])];
       map.fitBounds(L.latLngBounds(allBoundsPts), { padding: [28, 28] });
     }
 
@@ -1068,7 +1099,7 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       const orig = (document.getElementById("origen")?.value || "").trim();
       const dest = (document.getElementById("destino")?.value || "").trim();
       if (!orig || !dest) {
-        alert("Completá origen y destino.");
+        alert("Completá origen y 1.er destino.");
         return;
       }
 
@@ -1076,30 +1107,33 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       cantidadVehiculos = cantNum;
       window.cantidadVehiculos = cantNum;
 
-      const paradasTxt = Array.isArray(window.destinosExtra) ? window.destinosExtra.filter(Boolean) : [];
+      const proximosTxt = Array.isArray(window.destinosExtra) ? window.destinosExtra.filter(Boolean) : [];
       const pOrig = await geocodificarDireccion(orig);
-      const pDest = await geocodificarDireccion(dest);
+      const pDest1 = await geocodificarDireccion(dest);
 
-      const paradasResueltas = [];
-      for (const pTxt of paradasTxt) {
+      const secuenciaDestinos = [];
+      if (pDest1) {
+        secuenciaDestinos.push({ texto: dest, punto: pDest1 });
+      }
+      for (const pTxt of proximosTxt) {
         const pt = await geocodificarDireccion(pTxt);
-        if (pt) paradasResueltas.push({ texto: pTxt, punto: pt });
+        if (pt) secuenciaDestinos.push({ texto: pTxt, punto: pt });
       }
 
       let km = 3.3;
       let coordsTramo = null;
-      if (pOrig && pDest) {
-        const secuencia = [pOrig, ...paradasResueltas.map(p => p.punto), pDest];
-        const tramo = await calcularDistanciaYTramoSecuencia(secuencia);
+      if (pOrig && secuenciaDestinos.length > 0) {
+        const secuenciaPuntos = [pOrig, ...secuenciaDestinos.map(n => n.punto)];
+        const tramo = await calcularDistanciaYTramoSecuencia(secuenciaPuntos);
         km = tramo.km;
         coordsTramo = tramo.coords;
-        dibujarTrazoUrbano(pOrig, pDest, orig, dest, vehiculoActual, coordsTramo, paradasResueltas);
+        dibujarTrazoUrbano(pOrig, orig, secuenciaDestinos, vehiculoActual, coordsTramo);
       }
 
       const unitario = Math.round(BAJADA_BANDERA_UNICA + km * PRECIO_POR_KM_UNICO);
       const total = unitario * cantNum;
 
-      cotizacion = { km, unitario, total, cantidad: cantNum, pOrig, pDest, coordsTramo, paradasResueltas, paradasTxt };
+      cotizacion = { km, unitario, total, cantidad: cantNum, pOrig, secuenciaDestinos, coordsTramo };
       window.cotizacion = cotizacion;
 
       const nombreServ = tipoServicioActual === "cadeteria" ? "Cadetería" : "Viaje urbano";
@@ -1108,14 +1142,14 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
         : (vehiculoActual === "moto" ? "Moto" : "Auto");
 
       document.getElementById("lblKm").textContent = km;
-      const lblPar = document.getElementById("lblParadasResumen");
-      if (lblPar) {
-        if (paradasTxt.length > 0) {
-          lblPar.textContent = "Paradas intermedias (" + paradasTxt.length + "): " + paradasTxt.join(" → ");
-          lblPar.style.display = "block";
+      const lblProx = document.getElementById("lblProximosDestinosResumen");
+      if (lblProx) {
+        if (secuenciaDestinos.length > 1) {
+          lblProx.textContent = "Tramos / Próximos destinos: " + orig + " → " + secuenciaDestinos.map((n, i) => (i + 1) + "° " + n.texto).join(" → ");
+          lblProx.style.display = "block";
         } else {
-          lblPar.textContent = "";
-          lblPar.style.display = "none";
+          lblProx.textContent = "";
+          lblProx.style.display = "none";
         }
       }
       document.getElementById("lblServicio").textContent = nombreServ;
@@ -1131,7 +1165,9 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       const cantNum = Math.max(1, Number(document.getElementById("cantidadVehiculos")?.value || cantidadVehiculos || 1));
       const orig = (document.getElementById("origen")?.value || "").trim();
       const dest = (document.getElementById("destino")?.value || "").trim();
-      const paradasTxt = Array.isArray(window.destinosExtra) ? window.destinosExtra.filter(Boolean) : [];
+      const secDest = (cotizacion && Array.isArray(cotizacion.secuenciaDestinos) && cotizacion.secuenciaDestinos.length > 0)
+        ? cotizacion.secuenciaDestinos
+        : [{ texto: dest, punto: null }];
 
       let canalDestino = "Viaje urbano · Auto";
       if (tipoServicioActual === "cadeteria") {
@@ -1140,6 +1176,9 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
         canalDestino = vehiculoActual === "moto" ? "Viaje urbano · Moto" : "Viaje urbano · Auto";
       }
 
+      const listaDestinosOrdenados = secDest.map(d => d.texto);
+      const tramoTexto = orig + " → " + listaDestinosOrdenados.join(" → ");
+
       const solicitud = {
         id: "SOL-" + Date.now(),
         servicio: tipoServicioActual,
@@ -1147,8 +1186,9 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
         canal: canalDestino,
         cantidad: cantNum,
         origen: orig,
-        paradas: paradasTxt,
-        destino: dest,
+        proximosDestinos: listaDestinosOrdenados,
+        indiceDestinoActual: 0,
+        destino: listaDestinosOrdenados[0] || dest,
         total: cotizacion ? cotizacion.total : Math.round((BAJADA_BANDERA_UNICA + 3.3 * PRECIO_POR_KM_UNICO) * cantNum),
         moneda: obtenerMonedaActual(),
         metodoPago: metodoPagoActual
@@ -1161,21 +1201,17 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
         localStorage.setItem("vixi_viaje_id", solicitud.id);
       } catch (e) {}
 
-      if (cotizacion && cotizacion.pOrig && cotizacion.pDest) {
-        dibujarTrazoUrbano(cotizacion.pOrig, cotizacion.pDest, orig, dest, vehiculoActual, cotizacion.coordsTramo, cotizacion.paradasResueltas || []);
+      if (cotizacion && cotizacion.pOrig && cotizacion.secuenciaDestinos) {
+        dibujarTrazoUrbano(cotizacion.pOrig, orig, cotizacion.secuenciaDestinos, vehiculoActual, cotizacion.coordsTramo);
         mostrarAutosEnZonaBuscando(cotizacion.pOrig, vehiculoActual);
       }
-
-      const tramoTexto = paradasTxt.length > 0
-        ? orig + " → " + paradasTxt.join(" → ") + " → " + dest
-        : orig + " → " + dest;
 
       const estadoCard = document.getElementById("estadoCard");
       estadoCard.style.display = "block";
       document.getElementById("tituloEstado").textContent = "Buscando conductor · " + canalDestino;
       document.getElementById("subEstado").textContent = tramoTexto + " (" + cantNum + ") · Buscando unidades disponibles en tu zona...";
       document.getElementById("infoPagoActivo").textContent = "Pago directo al chofer: $" + Number(solicitud.total || 0).toLocaleString("es-AR") + " " + solicitud.moneda + " (" + solicitud.metodoPago + ") · Sin penalidades.";
-      document.getElementById("infoRecorridoVivo").textContent = "Vehículos en la zona y recorrido con paradas visibles en el mapa.";
+      document.getElementById("infoRecorridoVivo").textContent = "Próximo destino activo: " + (listaDestinosOrdenados[0] || dest) + " (el chofer avanza tramo a tramo con su botón de próximo destino).";
 
       if (tipoServicioActual === "cadeteria") {
         codigoEntregaActual = String(Math.floor(1000 + Math.random() * 9000));
