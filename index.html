@@ -34,7 +34,7 @@
     .btn-seguridad { background: #16A34A; color: #fff; padding: 12px; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; width: 100%; margin-top: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-gps { background: #E2E8F0; color: #101742; padding: 8px 12px; border-radius: 10px; border: none; font-size: 12px; font-weight: 700; margin-top: 6px; cursor: pointer; }
     .btn-mini { background: #F1F5F9; color: #101742; padding: 8px 12px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 12px; font-weight: 700; cursor: pointer; }
-    #map { height: 250px; border-radius: 14px; margin-top: 12px; z-index: 1; }
+    #map { height: 260px; border-radius: 14px; margin-top: 12px; z-index: 1; }
     .resumen { background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 14px; margin-top: 12px; display: none; }
     .resumen p { font-size: 14px; margin-bottom: 5px; }
     .precio-big { font-size: 22px; font-weight: 900; color: #101242; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #CBD5E1; }
@@ -47,7 +47,13 @@
     .region-box { background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
     .viaje-pub-item { background: #fff; border: 1px solid #CBD5E1; border-radius: 12px; padding: 10px; margin-top: 8px; font-size: 12px; }
     .codigo-entrega-box { background: #FEF3C7; border: 1.5px solid #F59E0B; color: #78350F; padding: 10px 12px; border-radius: 12px; margin-top: 10px; display: none; }
-    .estado-box { background: #101242; color: #fff; padding: 16px; border-radius: 16px; margin-top: 12px; display: none; }
+    .estado-box { background: #101242; color: #fff; padding: 16px; border-radius: 16px; margin-top: 14px; display: none; border: 2px solid #38BDF8; }
+    .pulso-busqueda { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #22C55E; margin-right: 8px; animation: pulsoVixi 1.2s infinite; }
+    @keyframes pulsoVixi {
+      0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+      100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
     .soporte-box { background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 12px; margin-top: 12px; }
     .calif-box { background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 12px; margin-top: 12px; }
     .comercios-box { background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 12px; margin-top: 14px; }
@@ -275,6 +281,7 @@
 
     <div class="resumen" id="resumenBox">
       <p><strong>Distancia por mapa:</strong> <span id="lblKm">0</span> km</p>
+      <p id="lblParadasResumen" style="font-size:12px; color:#334155; display:none;"></p>
       <p><strong>Servicio:</strong> <span id="lblServicio">Viaje urbano</span></p>
       <p><strong>Vehículo / Modalidad:</strong> <span id="lblVeh">Auto</span> × <span id="lblCant">1</span></p>
       <p style="font-size:12px; color:#475569;"><strong>Tarifa única:</strong> Bajada de bandera $1.500 + $600 por km (sin penalidades por espera ni cancelación).</p>
@@ -295,6 +302,22 @@
       </div>
 
       <button type="button" class="btn btn-primary" id="btnPedir" onclick="pedirViaje()">Pedir</button>
+    </div>
+
+    <div class="estado-box" id="estadoCard">
+      <h3><span class="pulso-busqueda"></span><span id="tituloEstado">Buscando conductor cercano...</span></h3>
+      <p id="subEstado" style="font-size:14px; margin-top:6px; opacity:0.95;">Buscando conductor en la zona, te avisaremos con sonido.</p>
+      <p id="infoPagoActivo" style="font-size:12px; margin-top:6px; color:#93C5FD;"></p>
+      <p id="infoRecorridoVivo" style="font-size:12px; margin-top:6px; color:#A7F3D0;"></p>
+
+      <div id="codigoEntregaBox" class="codigo-entrega-box">
+        <strong style="font-size:13px; display:block;">📦 Código de seguridad de entrega (Cadetería)</strong>
+        <span style="font-size:12px; display:block; margin-top:2px;">Dá este código al cadete recién cuando te entregue la mercadería para liberar el viaje:</span>
+        <div id="codigoEntregaValor" style="font-size:22px; font-weight:900; letter-spacing:4px; margin-top:6px;">----</div>
+      </div>
+
+      <button type="button" class="btn-seguridad" onclick="compartirSeguirViaje()" style="margin-top:10px;">🛡️ Enviar "Seguir mi viaje" ahora</button>
+      <button type="button" class="btn btn-danger" id="btnCancelar" onclick="cancelarViaje()">Cancelar búsqueda</button>
     </div>
 
     <div class="calif-box">
@@ -338,22 +361,6 @@
     <div style="text-align:center; margin-top:12px;">
       <button type="button" class="btn-mini" onclick="abrirModalLegal()">📄 Términos y Condiciones de Uso</button>
     </div>
-  </div>
-
-  <div class="card estado-box" id="estadoCard">
-    <h3 id="tituloEstado">Buscando chofer cercano...</h3>
-    <p id="subEstado" style="font-size:14px; margin-top:6px; opacity:0.9;">Aguardá un instante, te avisaremos con sonido.</p>
-    <p id="infoPagoActivo" style="font-size:12px; margin-top:6px; color:#93C5FD;"></p>
-    <p id="infoRecorridoVivo" style="font-size:12px; margin-top:6px; color:#A7F3D0;"></p>
-
-    <div id="codigoEntregaBox" class="codigo-entrega-box">
-      <strong style="font-size:13px; display:block;">📦 Código de seguridad de entrega (Cadetería)</strong>
-      <span style="font-size:12px; display:block; margin-top:2px;">Dá este código al cadete recién cuando te entregue la mercadería para liberar el viaje:</span>
-      <div id="codigoEntregaValor" style="font-size:22px; font-weight:900; letter-spacing:4px; margin-top:6px;">----</div>
-    </div>
-
-    <button type="button" class="btn-seguridad" onclick="compartirSeguirViaje()" style="margin-top:10px;">🛡️ Enviar "Seguir mi viaje" ahora</button>
-    <button type="button" class="btn btn-danger" id="btnCancelar" onclick="cancelarViaje()">Cancelar solicitud</button>
   </div>
 
   <div id="vixiChatBox" style="max-width:520px;margin:14px auto;padding:12px;border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;font-family:system-ui,sans-serif;">
@@ -425,7 +432,10 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
     let choferMarker = null;
     let origenMarker = null;
     let destinoMarker = null;
+    let paradasMarkers = [];
     let rutaPolyline = null;
+    let marcadoresFlotaZona = [];
+    let intervaloRadarFlota = null;
     let cotizacion = window.cotizacion || null;
     window.destinosExtra = Array.isArray(window.destinosExtra) ? window.destinosExtra : [];
 
@@ -783,11 +793,13 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       return R * 2 * Math.atan2(Math.sqrt(s1), Math.sqrt(1 - s1));
     }
 
-    async function calcularDistanciaYTramoCalle(pOrigen, pDestino) {
+    async function calcularDistanciaYTramoSecuencia(puntosSecuencia) {
+      if (!Array.isArray(puntosSecuencia) || puntosSecuencia.length < 2) {
+        return { km: 0, coords: [] };
+      }
       try {
-        const url = "https://router.project-osrm.org/route/v1/driving/" +
-          pOrigen.lng + "," + pOrigen.lat + ";" + pDestino.lng + "," + pDestino.lat +
-          "?overview=full&geometries=geojson";
+        const coordsParam = puntosSecuencia.map(p => p.lng + "," + p.lat).join(";");
+        const url = "https://router.project-osrm.org/route/v1/driving/" + coordsParam + "?overview=full&geometries=geojson";
         const resp = await fetch(url);
         const data = await resp.json();
         if (data && Array.isArray(data.routes) && data.routes[0]) {
@@ -796,28 +808,100 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
           return { km: kmReal, coords };
         }
       } catch (e) {}
-      const directoKm = Math.round(distanciaHaversineKm(pOrigen, pDestino) * 10) / 10;
-      return { km: directoKm, coords: [[pOrigen.lat, pOrigen.lng], [pDestino.lat, pDestino.lng]] };
+
+      let totalDirecto = 0;
+      const fallbackCoords = [];
+      for (let i = 0; i < puntosSecuencia.length; i++) {
+        fallbackCoords.push([puntosSecuencia[i].lat, puntosSecuencia[i].lng]);
+        if (i > 0) totalDirecto += distanciaHaversineKm(puntosSecuencia[i - 1], puntosSecuencia[i]);
+      }
+      return { km: Math.round(totalDirecto * 10) / 10, coords: fallbackCoords };
+    }
+
+    function limpiarFlotaZona() {
+      if (intervaloRadarFlota) {
+        clearInterval(intervaloRadarFlota);
+        intervaloRadarFlota = null;
+      }
+      marcadoresFlotaZona.forEach(item => {
+        try { map.removeLayer(item.marker); } catch (e) {}
+      });
+      marcadoresFlotaZona = [];
+    }
+
+    function mostrarAutosEnZonaBuscando(centro, modoVehiculo) {
+      limpiarFlotaZona();
+      if (!centro) return;
+      const icono = tipoServicioActual === "cadeteria" ? "📦" : (modoVehiculo === "moto" ? "🛵" : "🚗");
+      const offsets = [
+        { dLat: 0.0045, dLng: 0.0052 },
+        { dLat: -0.0042, dLng: 0.0061 },
+        { dLat: 0.0054, dLng: -0.0048 },
+        { dLat: -0.0051, dLng: -0.0044 },
+        { dLat: 0.0022, dLng: 0.0074 },
+        { dLat: -0.0065, dLng: 0.0018 }
+      ];
+
+      offsets.forEach((off, idx) => {
+        const baseLat = centro.lat + off.dLat;
+        const baseLng = centro.lng + off.dLng;
+        const marker = L.marker([baseLat, baseLng], {
+          icon: L.divIcon({
+            className: "",
+            html: "<div style='font-size:20px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.35));'>" + icono + "</div>",
+            iconSize: [24, 24],
+            iconAnchor: [12, 12]
+          })
+        }).addTo(map).bindPopup("Conductor disponible en la zona #" + (idx + 1));
+        marcadoresFlotaZona.push({ marker, baseLat, baseLng, fase: idx * 0.9 });
+      });
+
+      let tick = 0;
+      intervaloRadarFlota = setInterval(() => {
+        tick += 0.18;
+        marcadoresFlotaZona.forEach(item => {
+          const nLat = item.baseLat + Math.sin(tick + item.fase) * 0.0012;
+          const nLng = item.baseLng + Math.cos(tick + item.fase) * 0.0012;
+          item.marker.setLatLng([nLat, nLng]);
+        });
+      }, 450);
     }
 
     function limpiarCapasMapa() {
+      limpiarFlotaZona();
       if (rutaPolyline) { map.removeLayer(rutaPolyline); rutaPolyline = null; }
       if (origenMarker) { map.removeLayer(origenMarker); origenMarker = null; }
       if (destinoMarker) { map.removeLayer(destinoMarker); destinoMarker = null; }
       if (choferMarker) { map.removeLayer(choferMarker); choferMarker = null; }
+      paradasMarkers.forEach(m => {
+        try { map.removeLayer(m); } catch (e) {}
+      });
+      paradasMarkers = [];
     }
 
-    function dibujarTrazoUrbano(pOrigen, pDestino, origTxt, destTxt, modoVehiculo, coordsTramo) {
+    function dibujarTrazoUrbano(pOrigen, pDestino, origTxt, destTxt, modoVehiculo, coordsTramo, paradasResueltas = []) {
       limpiarCapasMapa();
       const iconoVeh = tipoServicioActual === "cadeteria" ? "📦" : (modoVehiculo === "moto" ? "🛵" : "🚗");
       origenMarker = L.circleMarker([pOrigen.lat, pOrigen.lng], { radius: 8, color: "#16A34A", fillColor: "#22C55E", fillOpacity: 0.95 })
         .addTo(map).bindPopup("Origen: " + origTxt);
+
+      paradasResueltas.forEach((par, idx) => {
+        if (!par || !par.punto) return;
+        const mPar = L.circleMarker([par.punto.lat, par.punto.lng], { radius: 7, color: "#D97706", fillColor: "#FBBF24", fillOpacity: 0.95 })
+          .addTo(map).bindPopup("Parada " + (idx + 1) + ": " + par.texto);
+        paradasMarkers.push(mPar);
+      });
+
       destinoMarker = L.circleMarker([pDestino.lat, pDestino.lng], { radius: 8, color: "#DC2626", fillColor: "#EF4444", fillOpacity: 0.95 })
         .addTo(map).bindPopup("Destino: " + destTxt);
 
       const puntos = (Array.isArray(coordsTramo) && coordsTramo.length > 1)
         ? coordsTramo
-        : [[pOrigen.lat, pOrigen.lng], [pDestino.lat, pDestino.lng]];
+        : [
+            [pOrigen.lat, pOrigen.lng],
+            ...paradasResueltas.filter(p => p && p.punto).map(p => [p.punto.lat, p.punto.lng]),
+            [pDestino.lat, pDestino.lng]
+          ];
 
       const puntoVeh = puntos[Math.floor(puntos.length / 2)] || [pOrigen.lat, pOrigen.lng];
       choferMarker = L.marker(puntoVeh, {
@@ -834,7 +918,12 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
         weight: 4
       }).addTo(map);
 
-      map.fitBounds(L.latLngBounds([[pOrigen.lat, pOrigen.lng], [pDestino.lat, pDestino.lng]]), { padding: [28, 28] });
+      const allBoundsPts = [
+        [pOrigen.lat, pOrigen.lng],
+        ...paradasResueltas.filter(p => p && p.punto).map(p => [p.punto.lat, p.punto.lng]),
+        [pDestino.lat, pDestino.lng]
+      ];
+      map.fitBounds(L.latLngBounds(allBoundsPts), { padding: [28, 28] });
     }
 
     function dibujarMapaRecorridoCompartido(origenTxt, destinoTxt) {
@@ -930,10 +1019,12 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
         document.getElementById("lblChofer").textContent = Number(precioUnit || 0).toLocaleString("es-AR");
         document.getElementById("lblTotal").textContent = Number(precioUnit || 0).toLocaleString("es-AR");
       }
-      document.getElementById("estadoCard").style.display = "block";
+      const estadoCard = document.getElementById("estadoCard");
+      estadoCard.style.display = "block";
       document.getElementById("tituloEstado").textContent = "Viaje compartido tomado · " + choferTxt;
       document.getElementById("subEstado").textContent = origenTxt + " → " + destinoTxt + " · Coordiná salida y retiro por el Mensajero.";
       document.getElementById("infoRecorridoVivo").textContent = "Vehículo en ruta y recorrido visibles en el mapa.";
+      estadoCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
       tocarSonido("aviso");
     }
 
@@ -985,22 +1076,30 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       cantidadVehiculos = cantNum;
       window.cantidadVehiculos = cantNum;
 
+      const paradasTxt = Array.isArray(window.destinosExtra) ? window.destinosExtra.filter(Boolean) : [];
       const pOrig = await geocodificarDireccion(orig);
       const pDest = await geocodificarDireccion(dest);
+
+      const paradasResueltas = [];
+      for (const pTxt of paradasTxt) {
+        const pt = await geocodificarDireccion(pTxt);
+        if (pt) paradasResueltas.push({ texto: pTxt, punto: pt });
+      }
 
       let km = 3.3;
       let coordsTramo = null;
       if (pOrig && pDest) {
-        const tramo = await calcularDistanciaYTramoCalle(pOrig, pDest);
+        const secuencia = [pOrig, ...paradasResueltas.map(p => p.punto), pDest];
+        const tramo = await calcularDistanciaYTramoSecuencia(secuencia);
         km = tramo.km;
         coordsTramo = tramo.coords;
-        dibujarTrazoUrbano(pOrig, pDest, orig, dest, vehiculoActual, coordsTramo);
+        dibujarTrazoUrbano(pOrig, pDest, orig, dest, vehiculoActual, coordsTramo, paradasResueltas);
       }
 
       const unitario = Math.round(BAJADA_BANDERA_UNICA + km * PRECIO_POR_KM_UNICO);
       const total = unitario * cantNum;
 
-      cotizacion = { km, unitario, total, cantidad: cantNum, pOrig, pDest, coordsTramo };
+      cotizacion = { km, unitario, total, cantidad: cantNum, pOrig, pDest, coordsTramo, paradasResueltas, paradasTxt };
       window.cotizacion = cotizacion;
 
       const nombreServ = tipoServicioActual === "cadeteria" ? "Cadetería" : "Viaje urbano";
@@ -1009,6 +1108,16 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
         : (vehiculoActual === "moto" ? "Moto" : "Auto");
 
       document.getElementById("lblKm").textContent = km;
+      const lblPar = document.getElementById("lblParadasResumen");
+      if (lblPar) {
+        if (paradasTxt.length > 0) {
+          lblPar.textContent = "Paradas intermedias (" + paradasTxt.length + "): " + paradasTxt.join(" → ");
+          lblPar.style.display = "block";
+        } else {
+          lblPar.textContent = "";
+          lblPar.style.display = "none";
+        }
+      }
       document.getElementById("lblServicio").textContent = nombreServ;
       document.getElementById("lblVeh").textContent = nombreVeh;
       document.getElementById("lblCant").textContent = cantNum;
@@ -1022,6 +1131,7 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       const cantNum = Math.max(1, Number(document.getElementById("cantidadVehiculos")?.value || cantidadVehiculos || 1));
       const orig = (document.getElementById("origen")?.value || "").trim();
       const dest = (document.getElementById("destino")?.value || "").trim();
+      const paradasTxt = Array.isArray(window.destinosExtra) ? window.destinosExtra.filter(Boolean) : [];
 
       let canalDestino = "Viaje urbano · Auto";
       if (tipoServicioActual === "cadeteria") {
@@ -1037,6 +1147,7 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
         canal: canalDestino,
         cantidad: cantNum,
         origen: orig,
+        paradas: paradasTxt,
         destino: dest,
         total: cotizacion ? cotizacion.total : Math.round((BAJADA_BANDERA_UNICA + 3.3 * PRECIO_POR_KM_UNICO) * cantNum),
         moneda: obtenerMonedaActual(),
@@ -1051,14 +1162,20 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       } catch (e) {}
 
       if (cotizacion && cotizacion.pOrig && cotizacion.pDest) {
-        dibujarTrazoUrbano(cotizacion.pOrig, cotizacion.pDest, orig, dest, vehiculoActual, cotizacion.coordsTramo);
+        dibujarTrazoUrbano(cotizacion.pOrig, cotizacion.pDest, orig, dest, vehiculoActual, cotizacion.coordsTramo, cotizacion.paradasResueltas || []);
+        mostrarAutosEnZonaBuscando(cotizacion.pOrig, vehiculoActual);
       }
 
-      document.getElementById("estadoCard").style.display = "block";
-      document.getElementById("tituloEstado").textContent = "Sonando aviso para " + canalDestino;
-      document.getElementById("subEstado").textContent = orig + " → " + dest + " (" + cantNum + ") · Sin penalidades por espera ni cancelación.";
-      document.getElementById("infoPagoActivo").textContent = "Pago directo al chofer: $" + Number(solicitud.total || 0).toLocaleString("es-AR") + " " + solicitud.moneda + " (" + solicitud.metodoPago + ").";
-      document.getElementById("infoRecorridoVivo").textContent = "Recorrido y vehículo marcados en el mapa.";
+      const tramoTexto = paradasTxt.length > 0
+        ? orig + " → " + paradasTxt.join(" → ") + " → " + dest
+        : orig + " → " + dest;
+
+      const estadoCard = document.getElementById("estadoCard");
+      estadoCard.style.display = "block";
+      document.getElementById("tituloEstado").textContent = "Buscando conductor · " + canalDestino;
+      document.getElementById("subEstado").textContent = tramoTexto + " (" + cantNum + ") · Buscando unidades disponibles en tu zona...";
+      document.getElementById("infoPagoActivo").textContent = "Pago directo al chofer: $" + Number(solicitud.total || 0).toLocaleString("es-AR") + " " + solicitud.moneda + " (" + solicitud.metodoPago + ") · Sin penalidades.";
+      document.getElementById("infoRecorridoVivo").textContent = "Vehículos en la zona y recorrido con paradas visibles en el mapa.";
 
       if (tipoServicioActual === "cadeteria") {
         codigoEntregaActual = String(Math.floor(1000 + Math.random() * 9000));
@@ -1068,10 +1185,13 @@ Al cargar las fotos obligatorias (DNI frente y dorso y foto de perfil), marcar l
       } else {
         document.getElementById("codigoEntregaBox").style.display = "none";
       }
+
+      estadoCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
       tocarSonido("puerta");
     }
 
     function cancelarViaje() {
+      limpiarFlotaZona();
       document.getElementById("estadoCard").style.display = "none";
       document.getElementById("codigoEntregaBox").style.display = "none";
       localStorage.removeItem("vixi_viaje_id");
