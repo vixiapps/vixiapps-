@@ -81,11 +81,18 @@
     }
     .guia-calle-bar strong { color: #38BDF8; }
 
-    .vehiculo-marker {
-      font-size: 26px;
-      line-height: 26px;
-      text-align: center;
-      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
+    .vehiculo-marker-box {
+      background: #101242;
+      color: #fff;
+      border: 2px solid #38BDF8;
+      border-radius: 999px;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
     }
 
     .radar-bar {
@@ -442,6 +449,15 @@
       }
       if (modalidadActual === "larga") return "🚗";
       return vehiculoChoferActual === "moto" ? "🛵" : "🚗";
+    }
+
+    function crearIconoVehiculoDiv(emojiVeh) {
+      return L.divIcon({
+        className: "",
+        html: "<div class='vehiculo-marker-box'>" + emojiVeh + "</div>",
+        iconSize: [34, 34],
+        iconAnchor: [17, 17]
+      });
     }
 
     function alternarCapaMapaReal() {
@@ -935,36 +951,30 @@
       const emojiVeh = obtenerEmojiVehiculoActual();
 
       if (estadoVehiculo === "ocupado" && viajeActual) {
-        const trazo = rutaPuntosCalles.length > 1 ? rutaPuntosCalles : [centro, [centro[0] + 0.01, centro[1] + 0.01]];
+        const base = rutaPuntosCalles.length > 1 ? rutaPuntosCalles : [centro, [centro[0] + 0.012, centro[1] + 0.012]];
+        const trazo = modoRetornoCadeteria ? [...base].reverse() : base;
         const posIdx = Math.min(indicePasoRuta, trazo.length - 1);
         const posVehiculo = trazo[posIdx];
         const pOrigen = trazo[0];
         const pDestino = trazo[trazo.length - 1];
 
         L.polyline(trazo, { color: "#0F172A", weight: 8, opacity: 0.25 }).addTo(capaMarcadores);
-        L.polyline(trazo, { color: "#2563EB", weight: 5, opacity: 0.95 }).addTo(capaMarcadores);
+        L.polyline(trazo, { color: modoRetornoCadeteria ? "#16A34A" : "#2563EB", weight: 5, opacity: 0.95 }).addTo(capaMarcadores);
         if (posIdx > 0) {
           L.polyline(trazo.slice(0, posIdx + 1), { color: "#16A34A", weight: 5.5, opacity: 0.98 }).addTo(capaMarcadores);
         }
 
         L.circleMarker(pOrigen, { radius: 8, color: "#15803D", fillColor: "#22C55E", fillOpacity: 0.95 })
           .addTo(capaMarcadores)
-          .bindPopup("Retiro / Origen: " + viajeActual.origen);
+          .bindPopup(modoRetornoCadeteria ? "Inicio de retorno" : ("Retiro / Origen: " + viajeActual.origen));
 
         L.circleMarker(pDestino, { radius: 8, color: "#B91C1C", fillColor: "#EF4444", fillOpacity: 0.95 })
           .addTo(capaMarcadores)
-          .bindPopup("Destino: " + (viajeActual.paradas?.[viajeActual.paradas.length - 1] || "Destino"));
+          .bindPopup(modoRetornoCadeteria ? ("Domicilio del cliente: " + viajeActual.origen) : ("Destino: " + (viajeActual.paradas?.[viajeActual.paradas.length - 1] || "Destino")));
 
-        const iconoVeh = L.divIcon({
-          className: "vehiculo-marker",
-          html: emojiVeh,
-          iconSize: [28, 28],
-          iconAnchor: [14, 14]
-        });
-
-        L.marker(posVehiculo, { icon: iconoVeh, zIndexOffset: 1000 })
+        L.marker(posVehiculo, { icon: crearIconoVehiculoDiv(emojiVeh), zIndexOffset: 1000 })
           .addTo(capaMarcadores)
-          .bindPopup(modoRetornoCadeteria ? "Retornando al punto de retiro" : "En recorrido");
+          .bindPopup(modoRetornoCadeteria ? (emojiVeh + " Retornando al domicilio del cliente") : (emojiVeh + " En recorrido"));
 
         map.fitBounds(L.latLngBounds(trazo), { padding: [26, 26] });
         actualizarTextoGuiaCalle();
@@ -988,13 +998,7 @@
       L.polyline(trazo, { color: "#101242", weight: 8, opacity: 0.25 }).addTo(capaMarcadores);
       L.polyline(trazo, { color: "#2563EB", weight: 5, opacity: 0.92 }).addTo(capaMarcadores);
 
-      const iconoVeh = L.divIcon({
-        className: "vehiculo-marker",
-        html: "🚗",
-        iconSize: [28, 28],
-        iconAnchor: [14, 14]
-      });
-      L.marker(trazo[0], { icon: iconoVeh, zIndexOffset: 1000 }).addTo(capaMarcadores).bindPopup("Salida larga distancia");
+      L.marker(trazo[0], { icon: crearIconoVehiculoDiv("🚗"), zIndexOffset: 1000 }).addTo(capaMarcadores).bindPopup("Salida larga distancia");
       map.fitBounds(L.latLngBounds(trazo), { padding: [24, 24] });
       actualizarTextoGuiaCalle();
     }
@@ -1257,6 +1261,8 @@
         vehiculo: viajeActual.vehiculo,
         origen: viajeActual.origen,
         paradas: viajeActual.paradas || [],
+        coords_origen: viajeActual.coordsOrigen || null,
+        coords_destino: viajeActual.coordsDestino || null,
         monto_ida_ars: Number(viajeActual.montoIdaArs || viajeActual.montoArs || 0),
         monto_total_ars: Number(viajeActual.montoArs || 0),
         retorno_solicitado: Boolean(modoRetornoCadeteria),
@@ -1353,7 +1359,7 @@
 
       document.getElementById("progresoParadasTxt").textContent = modoRetornoCadeteria
         ? (retornoAutorizadoPorCliente
-            ? ("Retorno autorizado al domicilio del cliente: " + viajeActual.origen)
+            ? ("Retornando al domicilio del cliente: " + viajeActual.origen)
             : ("Esperando que el cliente ingrese su código de retorno para volver a " + viajeActual.origen))
         : ("Tramo actual (" + (indiceParadaActual + 1) + "/" + stops.length + "): " + actualStop);
 
@@ -1413,6 +1419,7 @@
       }
 
       actualizarDetalleViajeActivo();
+      redibujarRutaYAutito();
     }
 
     function aplicarAutorizacionRetornoDesdeCliente(dataRet) {
@@ -1427,9 +1434,9 @@
         document.getElementById("estadoNoHayNadieTxt").textContent =
           "✅ Cliente autorizó el retorno. Monto actualizado a ida y vuelta y volviendo a su domicilio.";
         if (rutaPuntosCalles.length > 1) {
-          indicePasoRuta = Math.min(rutaPuntosCalles.length - 1, Math.floor(rutaPuntosCalles.length * 0.7));
-          redibujarRutaYAutito();
+          indicePasoRuta = Math.min(rutaPuntosCalles.length - 1, Math.floor(rutaPuntosCalles.length * 0.65));
         }
+        redibujarRutaYAutito();
       }
     }
 
@@ -1652,7 +1659,7 @@
       }
     });
 
-    setInterval(() => {
+    setInterval(async () => {
       sincronizarPedidosEnVivo();
       if (viajeActual) {
         try {
@@ -1661,8 +1668,25 @@
             aplicarAutorizacionRetornoDesdeCliente(ret);
           }
         } catch (err) {}
+
+        if (supabaseClient && !retornoAutorizadoPorCliente) {
+          try {
+            const { data } = await supabaseClient
+              .from("pedidos_viaje_vixi")
+              .select("id, retorno_autorizado, monto_ars")
+              .eq("id", viajeActual.id)
+              .single();
+            if (data?.retorno_autorizado) {
+              aplicarAutorizacionRetornoDesdeCliente({
+                pedido_id: data.id,
+                retorno_autorizado: true,
+                monto_total_ars: data.monto_ars
+              });
+            }
+          } catch (e) {}
+        }
       }
-    }, 2000);
+    }, 1800);
 
     poblarHeaderPaisIdioma();
     cargarGoogleTranslate();
