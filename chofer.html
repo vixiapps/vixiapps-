@@ -54,7 +54,30 @@
     .btn-warn { background: #F59E0B; color: #101742; }
     .btn-mini { background: #F1F5F9; color: #101742; padding: 8px 12px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 12px; font-weight: 700; cursor: pointer; }
 
-    #map { width: 100%; height: 280px; border-radius: 14px; margin-top: 10px; z-index: 1; background: #E2E8F0; }
+    #map { width: 100%; height: 290px; border-radius: 14px; margin-top: 10px; z-index: 1; background: #E2E8F0; }
+
+    .guia-calle-bar {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #101242;
+      color: #FFFFFF;
+      font-size: 12px;
+      line-height: 1.4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .guia-calle-bar strong { color: #38BDF8; }
+
+    .autito-marker {
+      font-size: 24px;
+      line-height: 24px;
+      text-align: center;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+    }
 
     .radar-bar {
       margin-top: 10px; padding: 12px; border-radius: 14px;
@@ -174,6 +197,11 @@
     </div>
 
     <div id="map"></div>
+
+    <div id="guiaCalleBar" class="guia-calle-bar">
+      <span id="guiaCalleTexto">🗺️ <strong>Recorrido:</strong> Esperando viaje o pedido activo para mostrar las calles.</span>
+      <button type="button" id="btnSimularRecorrido" class="btn-mini" style="display:none; background:#38BDF8; color:#0F172A; border:none;" onclick="alternarSimulacionCalle()">🚗 Simular avance por calles</button>
+    </div>
 
     <div id="contenedorColaPedidos"></div>
 
@@ -379,6 +407,12 @@
     let audioCtxGlobal = null;
     let intervaloAlertaConstante = null;
     let hayPedidoActivoLibre = false;
+
+    let rutaPuntosCalles = [];
+    let pasosCalleInstrucciones = [];
+    let indicePasoRuta = 0;
+    let intervaloSimulacionCalle = null;
+    let cacheGeocode = {};
 
     let pedidosRechazadosIds = new Set();
     let colaPedidos = [];
@@ -776,20 +810,208 @@
       }
     }
 
-    function dibujarMapaPedidosZona(pedidosVisibles) {
+    function detenerSimulacionCalle() {
+      if (intervaloSimulacionCalle) {
+        clearInterval(intervaloSimulacionCalle);
+        intervaloSimulacionCalle = null;
+      }
+      const btn = document.getElementById("btnSimularRecorrido");
+      if (btn) btn.textContent = "🚗 Simular avance por calles";
+    }
+
+    function alternarSimulacionCalle() {
+      if (!rutaPuntosCalles || rutaPuntosCalles.length < 2) return;
+      if (intervaloSimulacionCalle) {
+        detenerSimulacionCalle();
+        return;
+      }
+      const btn = document.getElementById("btnSimularRecorrido");
+      if (btn) btn.textContent = "⏹️ Detener simulación";
+
+      intervaloSimulacionCalle = setInterval(() => {
+        if (!rutaPuntosCalles.length || estadoVehiculo !== "ocupado") {
+          detenerSimulacionCalle();
+          return;
+        }
+        if (indicePasoRuta < rutaPuntosCalles.length - 1) {
+          indicePasoRuta++;
+          redibujarRutaYAutito();
+        } else {
+          detenerSimulacionCalle();
+        }
+      }, 320);
+    }
+
+    function traducirManiobraOsrm(step) {
+      const calle = step?.name ? step.name : "calle del recorrido";
+      const tipo = step?.maneuver?.type || "";
+      const mod = step?.maneuver?.modifier || "";
+      if (tipo === "arrive") return "Llegada a destino sobre " + calle;
+      if (tipo === "depart") return "Salí por " + calle;
+      if (mod.includes("left")) return "Dobla a la izquierda hacia " + calle;
+      if (mod.includes("right")) return "Dobla a la derecha hacia " + calle;
+      return "Seguí por " + calle;
+    }
+
+    async function geocodificarDireccion(textoDireccion) {
+      const limpio = String(textoDireccion || "").trim();
+      if (!limpio) return null;
+      const clave = limpio.toLowerCase();
+      if (cacheGeocode[clave]) return cacheGeocode[clave];
+
+      const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
+      const consulta = limpio.toLowerCase().includes("tucum") || limpio.toLowerCase().includes("argentina")
+        ? limpio
+        : (limpio + ", " + cfg.zona);
+
+      try {
+        const url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(consulta);
+        const resp = await fetch(url, { headers: { Accept: "application/json" } });
+        const arr = await resp.json();
+        if (Array.isArray(arr) && arr.length > 0) {
+          const coords = [Number(arr[0].lat), Number(arr[0].lon)];
+          cacheGeocode[clave] = coords;
+          return coords;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function calcularRutaPorCalles(waypoints) {
+      if (!Array.isArray(waypoints) || waypoints.length < 2) {
+        return { coords: waypoints || [], instrucciones: [] };
+      }
+      const coordsStr = waypoints.map(pt => pt[1] + "," + pt[0]).join(";");
+      try {
+        const url = "https://router.project-osrm.org/route/v1/driving/" + coordsStr + "?overview=full&geometries=geojson&steps=true";
+        const resp = await fetch(url);
+        const data = await resp.json();
+        const route = data?.routes?.[0];
+        if (route?.geometry?.coordinates?.length > 1) {
+          const latLngs = route.geometry.coordinates.map(c => [Number(c[1]), Number(c[0])]);
+          const instrucciones = [];
+          (route.legs || []).forEach(leg => {
+            (leg.steps || []).forEach(st => {
+              instrucciones.push(traducirManiobraOsrm(st));
+            });
+          });
+          return { coords: latLngs, instrucciones };
+        }
+      } catch (e) {}
+      return { coords: waypoints, instrucciones: [] };
+    }
+
+    function actualizarTextoGuiaCalle() {
+      const guiaEl = document.getElementById("guiaCalleTexto");
+      const btnSim = document.getElementById("btnSimularRecorrido");
+      if (!guiaEl) return;
+
+      if (estadoVehiculo === "ocupado" && viajeActual) {
+        if (btnSim) btnSim.style.display = rutaPuntosCalles.length > 1 ? "inline-block" : "none";
+        const idxInst = pasosCalleInstrucciones.length && rutaPuntosCalles.length > 1
+          ? Math.min(
+              pasosCalleInstrucciones.length - 1,
+              Math.floor((indicePasoRuta / (rutaPuntosCalles.length - 1)) * pasosCalleInstrucciones.length)
+            )
+          : -1;
+        const calleActual = idxInst >= 0 ? pasosCalleInstrucciones[idxInst] : ("Avanzando hacia " + (viajeActual.paradas?.[indiceParadaActual] || "destino"));
+        const calleSiguiente = idxInst >= 0 && idxInst + 1 < pasosCalleInstrucciones.length
+          ? " · Luego: " + pasosCalleInstrucciones[idxInst + 1]
+          : "";
+        guiaEl.innerHTML = "🚗 <strong>Calle a tomar:</strong> " + calleActual + calleSiguiente;
+      } else {
+        if (btnSim) btnSim.style.display = "none";
+        guiaEl.innerHTML = "🗺️ <strong>Recorrido:</strong> Al tomar un viaje se traza el camino por las calles con el autito.";
+      }
+    }
+
+    function redibujarRutaYAutito() {
       capaMarcadores.clearLayers();
       const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
       const centro = cfg.centro;
 
       if (estadoVehiculo === "ocupado" && viajeActual) {
-        const pO = viajeActual.coordsOrigen || centro;
-        const pD = viajeActual.coordsDestino || [centro[0] + 0.015, centro[1] + 0.015];
-        L.circleMarker(pO, { radius: 8, color: "#15803D", fillColor: "#22C55E", fillOpacity: 0.95 }).addTo(capaMarcadores).bindPopup("Origen activo");
-        L.circleMarker(pD, { radius: 8, color: "#B91C1C", fillColor: "#EF4444", fillOpacity: 0.95 }).addTo(capaMarcadores).bindPopup("Destino activo");
-        L.polyline([pO, pD], { color: "#101242", weight: 4 }).addTo(capaMarcadores);
-        map.fitBounds(L.latLngBounds([pO, pD]), { padding: [24, 24] });
+        const trazo = rutaPuntosCalles.length > 1 ? rutaPuntosCalles : [centro, [centro[0] + 0.01, centro[1] + 0.01]];
+        const posIdx = Math.min(indicePasoRuta, trazo.length - 1);
+        const posAutito = trazo[posIdx];
+        const pOrigen = trazo[0];
+        const pDestino = trazo[trazo.length - 1];
+
+        L.polyline(trazo, { color: "#1D4ED8", weight: 5, opacity: 0.9 }).addTo(capaMarcadores);
+        if (posIdx > 0) {
+          L.polyline(trazo.slice(0, posIdx + 1), { color: "#16A34A", weight: 5, opacity: 0.95 }).addTo(capaMarcadores);
+        }
+
+        L.circleMarker(pOrigen, { radius: 8, color: "#15803D", fillColor: "#22C55E", fillOpacity: 0.95 })
+          .addTo(capaMarcadores)
+          .bindPopup("Origen: " + viajeActual.origen);
+
+        L.circleMarker(pDestino, { radius: 8, color: "#B91C1C", fillColor: "#EF4444", fillOpacity: 0.95 })
+          .addTo(capaMarcadores)
+          .bindPopup("Destino: " + (viajeActual.paradas?.[viajeActual.paradas.length - 1] || "Destino"));
+
+        const iconoAuto = L.divIcon({
+          className: "autito-marker",
+          html: "🚗",
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+
+        L.marker(posAutito, { icon: iconoAuto, zIndexOffset: 1000 })
+          .addTo(capaMarcadores)
+          .bindPopup("Tu posición en el recorrido");
+
+        map.fitBounds(L.latLngBounds(trazo), { padding: [26, 26] });
+        actualizarTextoGuiaCalle();
         return;
       }
+
+      detenerSimulacionCalle();
+      actualizarTextoGuiaCalle();
+    }
+
+    async function prepararRutaViajeActivo() {
+      if (!viajeActual) return;
+      const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
+      const base = cfg.centro;
+
+      let pOrig = Array.isArray(viajeActual.coordsOrigen) && viajeActual.coordsOrigen.length === 2
+        ? viajeActual.coordsOrigen
+        : await geocodificarDireccion(viajeActual.origen);
+      if (!pOrig) pOrig = base;
+
+      const puntosIntermedios = [];
+      const paradas = Array.isArray(viajeActual.paradas) ? viajeActual.paradas : [];
+      for (const parada of paradas) {
+        const pStop = await geocodificarDireccion(parada);
+        if (pStop) puntosIntermedios.push(pStop);
+      }
+
+      if (puntosIntermedios.length === 0) {
+        let pDest = Array.isArray(viajeActual.coordsDestino) && viajeActual.coordsDestino.length === 2
+          ? viajeActual.coordsDestino
+          : null;
+        if (!pDest) pDest = [pOrig[0] + 0.012, pOrig[1] + 0.012];
+        puntosIntermedios.push(pDest);
+      }
+
+      const resultado = await calcularRutaPorCalles([pOrig, ...puntosIntermedios]);
+      rutaPuntosCalles = resultado.coords;
+      pasosCalleInstrucciones = resultado.instrucciones;
+      indicePasoRuta = 0;
+      redibujarRutaYAutito();
+    }
+
+    function dibujarMapaPedidosZona(pedidosVisibles) {
+      if (estadoVehiculo === "ocupado" && viajeActual) {
+        redibujarRutaYAutito();
+        return;
+      }
+
+      capaMarcadores.clearLayers();
+      const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
+      const centro = cfg.centro;
+      actualizarTextoGuiaCalle();
 
       if (!Array.isArray(pedidosVisibles) || pedidosVisibles.length === 0) {
         map.setView(centro, 13);
@@ -992,6 +1214,9 @@
       colaPedidos = [];
       viajeActual = ped;
       indiceParadaActual = 0;
+      rutaPuntosCalles = [];
+      pasosCalleInstrucciones = [];
+      indicePasoRuta = 0;
 
       if (supabaseClient) {
         try {
@@ -1010,6 +1235,7 @@
       } catch (e) {}
 
       renderColaPedidos();
+      await prepararRutaViajeActivo();
 
       const box = document.getElementById("viajeActivoBox");
       box.style.display = "block";
@@ -1047,6 +1273,7 @@
           ? "✅ Llegué al último destino · Finalizar viaje"
           : "➡️ Continuar a siguiente parada";
       }
+      actualizarTextoGuiaCalle();
     }
 
     function validarCodigoEIniciarViaje() {
@@ -1057,6 +1284,10 @@
         return alert("El código ingresado no coincide con el del viaje (" + viajeActual.codigoInicio + ").");
       }
       document.getElementById("estadoInicioViajeTxt").textContent = "✅ Código validado · Viaje iniciado.";
+      if (rutaPuntosCalles.length > 1) {
+        indicePasoRuta = Math.min(rutaPuntosCalles.length - 1, Math.max(indicePasoRuta, Math.floor(rutaPuntosCalles.length * 0.25)));
+        redibujarRutaYAutito();
+      }
     }
 
     function avanzarParadaOFinalizar() {
@@ -1064,9 +1295,20 @@
       const stops = viajeActual.paradas && viajeActual.paradas.length ? viajeActual.paradas : ["Destino"];
       if (indiceParadaActual < stops.length - 1) {
         indiceParadaActual++;
+        if (rutaPuntosCalles.length > 1) {
+          const proporcion = (indiceParadaActual + 1) / stops.length;
+          indicePasoRuta = Math.min(rutaPuntosCalles.length - 1, Math.floor(proporcion * (rutaPuntosCalles.length - 1)));
+          redibujarRutaYAutito();
+        }
         actualizarDetalleViajeActivo();
         return;
       }
+
+      if (rutaPuntosCalles.length > 1) {
+        indicePasoRuta = rutaPuntosCalles.length - 1;
+        redibujarRutaYAutito();
+      }
+      detenerSimulacionCalle();
 
       const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
       const montoLocal = formatearMonto(convertirArsAMonedaPais(viajeActual.montoArs));
@@ -1088,6 +1330,10 @@
           ));
         }
       } catch (e) {}
+      detenerSimulacionCalle();
+      rutaPuntosCalles = [];
+      pasosCalleInstrucciones = [];
+      indicePasoRuta = 0;
       document.getElementById("cobroFinalBox").style.display = "none";
       document.getElementById("viajeActivoBox").style.display = "none";
       viajeActual = null;
@@ -1105,6 +1351,10 @@
           await supabaseClient.from("pedidos_viaje_vixi").update({ estado: "buscando", chofer_ref: null }).eq("id", viajeActual.id);
         } catch (e) {}
       }
+      detenerSimulacionCalle();
+      rutaPuntosCalles = [];
+      pasosCalleInstrucciones = [];
+      indicePasoRuta = 0;
       document.getElementById("viajeActivoBox").style.display = "none";
       document.getElementById("cobroFinalBox").style.display = "none";
       viajeActual = null;
