@@ -1072,11 +1072,46 @@
       }
 
       const cod = String(Math.floor(1000 + Math.random() * 9000));
+      const pedidoId = (tipoServicioActual === "cadeteria" ? "CAD-" : "URB-") + Date.now();
+      const origTxt = (document.getElementById("origen")?.value || "").trim() || "Origen actual";
+      const paradasLista = cotizacion?.sec?.length
+        ? cotizacion.sec.map(s => s.texto)
+        : [((document.getElementById("destino")?.value || "").trim() || "Destino")];
+      const ultSec = cotizacion?.sec?.length ? cotizacion.sec[cotizacion.sec.length - 1] : null;
+
+      const payloadPedido = {
+        id: pedidoId,
+        modalidad: tipoServicioActual === "cadeteria" ? "cadeteria" : "urbano",
+        vehiculo: vehiculoActual,
+        zona: zonaLocalActual,
+        origen: origTxt,
+        paradas: paradasLista,
+        coords_origen: cotizacion?.pOrig ? [cotizacion.pOrig.lat, cotizacion.pOrig.lng] : null,
+        coords_destino: ultSec?.punto ? [ultSec.punto.lat, ultSec.punto.lng] : null,
+        codigo_inicio: cod,
+        monto_ars: cotizacion ? cotizacion.precioArs : 2500,
+        estado: "buscando"
+      };
+
+      ultimaReservaActiva = { id: pedidoId, codigo: cod };
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("pedidos_viaje_vixi").insert(payloadPedido);
+        } catch (e) {}
+      }
+
+      try {
+        const actuales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
+        actuales.unshift(payloadPedido);
+        localStorage.setItem("vixi_pedidos_vivos_v1", JSON.stringify(actuales));
+      } catch (e) {}
+
       const estadoCard = document.getElementById("estadoCard");
       estadoCard.style.display = "block";
       const rolBuscado = tipoServicioActual === "cadeteria" ? "cadete" : "conductor";
       document.getElementById("tituloEstado").textContent = "Buscando " + rolBuscado + " cercano a tu lugar...";
-      document.getElementById("subEstado").textContent = "Ampliando radar de búsqueda en la zona.";
+      document.getElementById("subEstado").textContent = "Ampliando radar de búsqueda en " + zonaLocalActual + ".";
       const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
       document.getElementById("infoRecorridoVivo").textContent = "Monto a abonar: " + cfg.simbolo + document.getElementById("lblTotal").textContent + " " + cfg.moneda;
 
@@ -1094,7 +1129,12 @@
       estadoCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    function cancelarViaje() {
+    async function cancelarViaje() {
+      if (ultimaReservaActiva?.id && supabaseClient) {
+        try {
+          await supabaseClient.from("pedidos_viaje_vixi").update({ estado: "cancelado" }).eq("id", ultimaReservaActiva.id);
+        } catch (e) {}
+      }
       limpiarMapa();
       ultimaReservaActiva = null;
       document.getElementById("estadoCard").style.display = "none";
@@ -1230,7 +1270,6 @@
       document.getElementById("codigoBoletoCompartidoBox").style.display = "block";
       document.getElementById("codigoViajeInicioBox").style.display = "none";
       document.getElementById("codigoEntregaBox").style.display = "none";
-      // Exclusivo de cadetería: nunca mostrar retorno ida y vuelta en larga distancia
       document.getElementById("retornoCadeteriaBox").style.display = "none";
       estadoCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
