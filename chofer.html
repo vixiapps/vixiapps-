@@ -367,20 +367,8 @@
     let indiceParadaActual = 0;
     let contadorSimulacion = 1;
 
-    let colaPedidos = [
-      {
-        id: "URB-101",
-        modalidad: "urbano",
-        vehiculo: "auto",
-        zona: "San Miguel de Tucumán, Tucumán, Argentina",
-        origen: "Lola Mora, Barrio El Parque",
-        paradas: ["Brígido Terán 250", "Piedrabuena 1600"],
-        coordsOrigen: [-26.8392, -65.2185],
-        coordsDestino: [-26.8275, -65.1972],
-        codigoInicio: "4821",
-        montoArs: 4200
-      }
-    ];
+    let pedidosRechazadosIds = new Set();
+    let colaPedidos = [];
 
     let reservasLargaDistancia = [
       { boleto: "2001", pasajero: "Pasajero #1", tramo: "Brígido Terán 250 → Termas de Río Hondo", estado: "reservado", asientoLibreDesdeParada: false },
@@ -459,7 +447,7 @@
       map.setView(cfg.centro, 13);
       refrescarMapa();
       cambiarIdiomaApp(cfg.idioma, true);
-      renderColaPedidos();
+      sincronizarPedidosEnVivo();
     }
 
     function aplicarCookieTraduccion(lang) {
@@ -510,7 +498,6 @@
       return Number(monto || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 });
     }
 
-    // Sonido suave y agradable + vibración (solo cuando hay pedido en urbano/cadetería y el chofer está libre)
     function reproducirAvisoSuaveYVibrar() {
       if (!sonidoHabilitado || estadoVehiculo !== "libre") return;
       if (modalidadActual !== "urbano" && modalidadActual !== "cadeteria") return;
@@ -541,7 +528,6 @@
       if (btn) btn.textContent = sonidoHabilitado ? "🔔 Sonido: ON" : "🔕 Sonido: OFF";
     }
 
-    // Membresía: 6 meses de gratuidad desde que subió y alojó documentación
     function obtenerFechaAltaChofer() {
       let alta = localStorage.getItem(KEY_ALTA_CHOFER);
       if (!alta) {
@@ -679,7 +665,7 @@
       if (mod === "larga") {
         renderReservasLargaDistancia();
       } else {
-        renderColaPedidos();
+        sincronizarPedidosEnVivo();
       }
       refrescarMapa();
     }
@@ -734,7 +720,70 @@
       if (pts.length > 0) map.fitBounds(L.latLngBounds(pts), { padding: [26, 26] });
     }
 
-    // Solo muestra pedidos de la misma zona/ciudad y únicamente cuando está libre en urbano/cadetería
+    function normalizarZona(z) {
+      return String(z || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    }
+
+    function coincideZona(zonaPedido, zonaChofer) {
+      const a = normalizarZona(zonaPedido);
+      const b = normalizarZona(zonaChofer);
+      if (!a || !b) return true;
+      const ciudadA = a.split(",")[0].trim();
+      const ciudadB = b.split(",")[0].trim();
+      return a.includes(ciudadB) || b.includes(ciudadA);
+    }
+
+    function mapearPedidoRemoto(row) {
+      return {
+        id: row.id,
+        modalidad: row.modalidad || "urbano",
+        vehiculo: row.vehiculo || "auto",
+        zona: row.zona || zonaLocalActual,
+        origen: row.origen || "Origen",
+        paradas: Array.isArray(row.paradas) ? row.paradas : [],
+        coordsOrigen: Array.isArray(row.coords_origen) ? row.coords_origen : null,
+        coordsDestino: Array.isArray(row.coords_destino) ? row.coords_destino : null,
+        codigoInicio: String(row.codigo_inicio || "0000"),
+        montoArs: Number(row.monto_ars || 0)
+      };
+    }
+
+    async function sincronizarPedidosEnVivo() {
+      if (estadoVehiculo !== "libre") return;
+      if (modalidadActual !== "urbano" && modalidadActual !== "cadeteria") return;
+
+      let listaUnificada = [];
+
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from("pedidos_viaje_vixi")
+            .select("*")
+            .eq("estado", "buscando")
+            .order("created_at", { ascending: false })
+            .limit(25);
+          if (!error && Array.isArray(data)) {
+            listaUnificada = data.map(mapearPedidoRemoto);
+          }
+        } catch (e) {}
+      }
+
+      try {
+        const locales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
+        locales.forEach(item => {
+          if (item.estado === "buscando" && !listaUnificada.some(x => x.id === item.id)) {
+            listaUnificada.push(mapearPedidoRemoto(item));
+          }
+        });
+      } catch (e) {}
+
+      colaPedidos = listaUnificada.filter(p =>
+        !pedidosRechazadosIds.has(p.id) && coincideZona(p.zona, zonaLocalActual)
+      );
+
+      renderColaPedidos();
+    }
+
     function renderColaPedidos() {
       actualizarBadgeEstado();
       const cont = document.getElementById("contenedorColaPedidos");
@@ -756,7 +805,7 @@
       const pedidosZona = colaPedidos.filter(p =>
         p.modalidad === modalidadActual &&
         p.vehiculo === vehiculoChoferActual &&
-        (!p.zona || p.zona === zonaLocalActual)
+        coincideZona(p.zona, zonaLocalActual)
       );
 
       if (subRadar) {
@@ -797,11 +846,11 @@
       reproducirAvisoSuaveYVibrar();
     }
 
-    function simularNuevoPedidoZona() {
+    async function simularNuevoPedidoZona() {
       if (!puedeTrabajarChofer()) return;
       if (modalidadActual === "larga") return alert("Cambiá a Viaje urbano o Cadetería para probar pedidos en el radar.");
       const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
-      const id = (modalidadActual === "cadeteria" ? "CAD-" : "URB-") + (200 + contadorSimulacion);
+      const id = (modalidadActual === "cadeteria" ? "CAD-" : "URB-") + Date.now() + "-" + contadorSimulacion;
       const cod = String(Math.floor(1000 + Math.random() * 9000));
       const nuevo = {
         id,
@@ -810,31 +859,55 @@
         zona: zonaLocalActual,
         origen: "Punto de salida #" + contadorSimulacion + " (" + cfg.nombre + ")",
         paradas: ["Parada 1 #" + contadorSimulacion, "Destino final #" + contadorSimulacion],
-        coordsOrigen: [cfg.centro[0] + (contadorSimulacion % 3) * 0.004, cfg.centro[1] - (contadorSimulacion % 2) * 0.004],
-        coordsDestino: [cfg.centro[0] - 0.008, cfg.centro[1] + 0.008],
-        codigoInicio: cod,
-        montoArs: 3600 + contadorSimulacion * 650
+        coords_origen: [cfg.centro[0] + (contadorSimulacion % 3) * 0.004, cfg.centro[1] - (contadorSimulacion % 2) * 0.004],
+        coords_destino: [cfg.centro[0] - 0.008, cfg.centro[1] + 0.008],
+        codigo_inicio: cod,
+        monto_ars: 3600 + contadorSimulacion * 650,
+        estado: "buscando"
       };
       contadorSimulacion++;
-      colaPedidos.unshift(nuevo);
-      renderColaPedidos();
+      if (supabaseClient) {
+        try { await supabaseClient.from("pedidos_viaje_vixi").insert(nuevo); } catch (e) {}
+      }
+      try {
+        const actuales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
+        actuales.unshift(nuevo);
+        localStorage.setItem("vixi_pedidos_vivos_v1", JSON.stringify(actuales));
+      } catch (e) {}
+      sincronizarPedidosEnVivo();
     }
 
-    function rechazarPedido(pedidoId) {
+    async function rechazarPedido(pedidoId) {
+      pedidosRechazadosIds.add(pedidoId);
       colaPedidos = colaPedidos.filter(p => p.id !== pedidoId);
       renderColaPedidos();
     }
 
-    function tomarPedido(pedidoId) {
+    async function tomarPedido(pedidoId) {
       if (!puedeTrabajarChofer()) return;
       const ped = colaPedidos.find(p => p.id === pedidoId);
       if (!ped) return;
 
-      // Al tomar el viaje el vehículo pasa a ocupado y se ocultan los demás pedidos
       estadoVehiculo = "ocupado";
-      colaPedidos = colaPedidos.filter(p => p.id !== pedidoId);
+      colaPedidos = [];
       viajeActual = ped;
       indiceParadaActual = 0;
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient
+            .from("pedidos_viaje_vixi")
+            .update({ estado: "asignado", chofer_ref: obtenerChoferRef() })
+            .eq("id", pedidoId);
+        } catch (e) {}
+      }
+
+      try {
+        const locales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
+        localStorage.setItem("vixi_pedidos_vivos_v1", JSON.stringify(
+          locales.map(x => x.id === pedidoId ? { ...x, estado: "asignado" } : x)
+        ));
+      } catch (e) {}
 
       renderColaPedidos();
 
@@ -842,7 +915,7 @@
       box.style.display = "block";
       document.getElementById("cobroFinalBox").style.display = "none";
       document.getElementById("calificacionFinalBox").style.display = "none";
-      document.getElementById("estadoInicioViajeTxt").textContent = "Código de referencia del pasajero para prueba: " + ped.codigoInicio;
+      document.getElementById("estadoInicioViajeTxt").textContent = "Código de referencia para prueba: " + ped.codigoInicio;
       document.getElementById("inputCodigoPasajero").value = "";
       document.getElementById("panelAccionesCadeteria").style.display = ped.modalidad === "cadeteria" ? "block" : "none";
       document.getElementById("estadoCadeteriaTxt").textContent = "";
@@ -901,28 +974,37 @@
       document.getElementById("cobroFinalBox").style.display = "block";
     }
 
-    function confirmarCobroYLiberarChofer() {
+    async function confirmarCobroYLiberarChofer() {
+      if (viajeActual?.id && supabaseClient) {
+        try {
+          await supabaseClient.from("pedidos_viaje_vixi").update({ estado: "finalizado" }).eq("id", viajeActual.id);
+        } catch (e) {}
+      }
       document.getElementById("cobroFinalBox").style.display = "none";
       document.getElementById("viajeActivoBox").style.display = "none";
       viajeActual = null;
       indiceParadaActual = 0;
       estadoVehiculo = "libre";
-      renderColaPedidos();
+      sincronizarPedidosEnVivo();
       document.getElementById("calificacionFinalBox").style.display = "block";
       document.getElementById("estadoCalifChofer").textContent = "";
       document.getElementById("calificacionFinalBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    function cancelarServicioChofer() {
+    async function cancelarServicioChofer() {
+      if (viajeActual?.id && supabaseClient) {
+        try {
+          await supabaseClient.from("pedidos_viaje_vixi").update({ estado: "buscando", chofer_ref: null }).eq("id", viajeActual.id);
+        } catch (e) {}
+      }
       document.getElementById("viajeActivoBox").style.display = "none";
       document.getElementById("cobroFinalBox").style.display = "none";
       viajeActual = null;
       indiceParadaActual = 0;
       estadoVehiculo = "libre";
-      renderColaPedidos();
+      sincronizarPedidosEnVivo();
     }
 
-    // Cadetería: remitente ausente, retorno ida y vuelta y alerta por falta de pago
     function avisarRemitenteNoEsta() {
       const msg = "Aviso de cadetería: no hay quien reciba en destino. Generá el código de retorno para devolver al remitente.";
       document.getElementById("estadoCadeteriaTxt").textContent = msg;
@@ -950,7 +1032,6 @@
       alert("Alerta enviada a administración por remitente que no pagó.");
     }
 
-    // Larga distancia: publicación con paradas/precios y control de asistencia/asientos
     function publicarViajeLargaDistancia() {
       if (!puedeTrabajarChofer()) return;
       const o = (document.getElementById("ldOrigen")?.value || "").trim();
@@ -1003,7 +1084,6 @@
       alert("Boleto #" + boleto + " marcado como No se presentó. El asiento queda disponible para otro pasajero (y a la 3.ª falta se bloquea la cuenta del pasajero).");
     }
 
-    // Calificación al final (deditos arriba/abajo + alerta a los 20 pulgares abajo)
     function selDedoCalificacion(dedo) {
       dedoSeleccionado = dedo;
       document.getElementById("btnDedoArriba")?.classList.toggle("active", dedo === "arriba");
@@ -1074,11 +1154,24 @@
       }
     }
 
+    if (supabaseClient) {
+      supabaseClient
+        .channel("vixi-pedidos-vivo")
+        .on("postgres_changes", { event: "*", schema: "public", table: "pedidos_viaje_vixi" }, () => {
+          sincronizarPedidosEnVivo();
+        })
+        .subscribe();
+    }
+    window.addEventListener("storage", e => {
+      if (e.key === "vixi_pedidos_vivos_v1") sincronizarPedidosEnVivo();
+    });
+    setInterval(sincronizarPedidosEnVivo, 3000);
+
     poblarHeaderPaisIdioma();
     cargarGoogleTranslate();
     obtenerFechaAltaChofer();
     actualizarEstadoMembresiaUI();
-    renderColaPedidos();
+    sincronizarPedidosEnVivo();
     renderReservasLargaDistancia();
     refrescarMapa();
   </script>
