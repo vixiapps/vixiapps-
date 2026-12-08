@@ -52,7 +52,7 @@
     .btn-gps { background: #E2E8F0; color: #101742; padding: 8px 12px; border-radius: 10px; border: none; font-size: 12px; font-weight: 700; margin-top: 6px; cursor: pointer; }
     .btn-mini { background: #F1F5F9; color: #101742; padding: 8px 12px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 12px; font-weight: 700; cursor: pointer; }
 
-    #map { width: 100%; height: 290px; border-radius: 14px; margin-top: 12px; z-index: 1; background: #E2E8F0; }
+    #map { width: 100%; height: 280px; border-radius: 14px; margin-top: 12px; z-index: 1; background: #E2E8F0; }
     .resumen { background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 14px; margin-top: 12px; display: none; }
     .resumen p { font-size: 14px; margin-bottom: 5px; }
     .precio-big { font-size: 22px; font-weight: 900; color: #101242; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #CBD5E1; }
@@ -186,9 +186,9 @@
     <div id="bloqueRutaOpciones" class="ruta-box">
       <strong style="font-size:13px; color:#101242; display:block;">👥👥 Larga distancia · Viaje compartido o privado (4 asientos)</strong>
       <label for="rutaFiltroOrigen">Sale de</label>
-      <input type="text" id="rutaFiltroOrigen" value="Terminal Tucumán (Brígido Terán 250)" placeholder="Ej: Terminal Tucumán (Brígido Terán 250)" />
+      <input type="text" id="rutaFiltroOrigen" placeholder="Ej: Brígido Terán 250" />
       <label for="rutaFiltroDestino">Va hasta</label>
-      <input type="text" id="rutaFiltroDestino" value="Terminal Termas de Río Hondo (Ruta 9)" placeholder="Ej: Terminal Termas de Río Hondo (Ruta 9)" />
+      <input type="text" id="rutaFiltroDestino" placeholder="Ej: Termas de Río Hondo (Ruta 9)" />
       <div style="display:flex; gap:8px;">
         <div style="flex:1;">
           <label for="rutaFiltroFecha">Fecha</label>
@@ -213,8 +213,8 @@
           <input type="time" id="solicitudHora" value="14:00" style="padding:9px; font-size:12px;" />
         </div>
         <div style="display:flex; gap:6px; margin-top:6px;">
-          <input type="text" id="solicitudLugarSale" placeholder="¿De qué lugar salís? (Ej: Brígido Terán 250)" style="padding:9px; font-size:12px;" />
-          <input type="text" id="solicitudLugarVa" placeholder="¿A qué lugar vas? (Ej: Terminal Termas Ruta 9)" style="padding:9px; font-size:12px;" />
+          <input type="text" id="solicitudLugarSale" placeholder="¿De qué lugar salís?" style="padding:9px; font-size:12px;" />
+          <input type="text" id="solicitudLugarVa" placeholder="¿A qué lugar vas?" style="padding:9px; font-size:12px;" />
         </div>
         <button type="button" class="btn btn-primary" style="margin-top:8px; padding:10px; font-size:13px;" onclick="enviarPedidoATodosLosChoferes()">📨 Enviar a todos los choferes</button>
         <div id="estadoPedidoChoferes" style="font-size:11px; font-weight:700; color:#15803D; margin-top:6px;"></div>
@@ -243,8 +243,8 @@
           <img id="fotoPerfilChoferImg" class="chofer-foto-perfil" src="./logopasajero.jpeg" alt="Chofer" onerror="this.style.display='none'" />
           <img id="fotoFrenteAutoImg" class="chofer-foto-auto" src="./logopasajero.jpeg" alt="Vehículo" onerror="this.style.display='none'" />
           <div style="font-size:11px; color:#1E293B; line-height:1.35;">
-            <strong id="nombreChoferAsignado">Chofer asignado</strong><br />
-            <span id="vehiculoChoferDesc">Unidad asignada</span>
+            <strong id="nombreChoferAsignado">Chofer publicado</strong><br />
+            <span id="vehiculoChoferDesc">Unidad publicada</span>
           </div>
         </div>
       </div>
@@ -358,37 +358,37 @@
     const CORREO_SOPORTE_VIXI = "vixiapps@gmail.com";
     const BAJADA_BANDERA_ARS = 1500;
     const PRECIO_POR_KM_ARS = 600;
-    const MULTA_AUSENCIA_RUTA_ARS = 3000;
     const LIMITE_PULGARES_ABAJO = 20;
 
+    // Puntos de referencia solo para geocodificación de tramos interprovinciales cuando se usa larga distancia
     const PUNTOS_LARGA_DISTANCIA = {
-      "terminal tucuman": { lat: -26.8275, lng: -65.1972, label: "Terminal de Ómnibus Tucumán (Brígido Terán 250)" },
-      "brigido teran 250": { lat: -26.8275, lng: -65.1972, label: "Brígido Terán 250 · Terminal Tucumán" },
-      "san miguel de tucuman": { lat: -26.8275, lng: -65.1972, label: "Terminal Tucumán (Brígido Terán 250)" },
-      "tucuman": { lat: -26.8275, lng: -65.1972, label: "Terminal Tucumán (Brígido Terán 250)" },
-      "termas": { lat: -27.4938, lng: -64.8624, label: "Terminal de Termas de Río Hondo (Ruta 9)" },
-      "termas de rio hondo": { lat: -27.4938, lng: -64.8624, label: "Terminal de Termas de Río Hondo (Ruta 9)" },
-      "ruta 9": { lat: -27.4938, lng: -64.8624, label: "Terminal de Termas de Río Hondo (Ruta 9)" },
-      "santiago del estero": { lat: -27.7834, lng: -64.2642, label: "Santiago del Estero" },
-      "la banda": { lat: -27.7314, lng: -64.2439, label: "La Banda, Santiago del Estero" }
+      "brigido teran 250": { lat: -26.8275, lng: -65.1972 },
+      "terminal tucuman": { lat: -26.8275, lng: -65.1972 },
+      "san miguel de tucuman": { lat: -26.8275, lng: -65.1972 },
+      "tucuman": { lat: -26.8275, lng: -65.1972 },
+      "termas": { lat: -27.4938, lng: -64.8624 },
+      "termas de rio hondo": { lat: -27.4938, lng: -64.8624 },
+      "ruta 9": { lat: -27.4938, lng: -64.8624 },
+      "santiago del estero": { lat: -27.7834, lng: -64.2642 },
+      "la banda": { lat: -27.7314, lng: -64.2439 }
     };
 
-    const VIAJES_PRUEBA_LARGA_DISTANCIA = [
+    // Viajes publicados de prueba (sin nombres ficticios quemados)
+    const VIAJES_PUBLICADOS_MUESTRA = [
       {
-        id: "LD-PRUEBA-1",
-        chofer: "Chofer Juan P.",
-        origen: "Terminal Tucumán (Brígido Terán 250)",
+        id: "PUB-LD-1",
+        publicadoPor: "Viaje publicado · Unidad habilitada",
+        origen: "Brígido Terán 250 · Terminal Tucumán",
         origenCoords: { lat: -26.8275, lng: -65.1972 },
         destino: "Terminal Termas de Río Hondo (Ruta 9)",
         destinoCoords: { lat: -27.4938, lng: -64.8624 },
-        estacionadoEn: "Brígido Terán 250 (Terminal de Ómnibus Tucumán)",
         fecha: "2026-12-12",
         hora: "14:00",
         precioAsientoCompletoArs: 12000,
         precioPrivado4AsientosArs: 42000,
         tramos: [
           {
-            label: "Tramo 1: Terminal Tucumán (Brígido Terán 250) → Terminal Termas (Ruta 9)",
+            label: "Tramo 1: Brígido Terán 250 → Terminal Termas (Ruta 9)",
             destinoTramo: "Terminal Termas de Río Hondo (Ruta 9)",
             destinoCoords: { lat: -27.4938, lng: -64.8624 },
             precioAsientoArs: 8000,
@@ -400,35 +400,6 @@
             destinoCoords: { lat: -27.7834, lng: -64.2642 },
             precioAsientoArs: 10000,
             precioPrivadoArs: 34000
-          }
-        ]
-      },
-      {
-        id: "LD-PRUEBA-2",
-        chofer: "Chofer Martín G.",
-        origen: "Terminal Tucumán (Brígido Terán 250)",
-        origenCoords: { lat: -26.8275, lng: -65.1972 },
-        destino: "Santiago del Estero",
-        destinoCoords: { lat: -27.7834, lng: -64.2642 },
-        estacionadoEn: "Brígido Terán 250 (Terminal de Ómnibus Tucumán)",
-        fecha: "2026-12-13",
-        hora: "08:30",
-        precioAsientoCompletoArs: 19500,
-        precioPrivado4AsientosArs: 65000,
-        tramos: [
-          {
-            label: "Tramo 1: Terminal Tucumán (Brígido Terán 250) → Terminal Termas (Ruta 9)",
-            destinoTramo: "Terminal Termas de Río Hondo (Ruta 9)",
-            destinoCoords: { lat: -27.4938, lng: -64.8624 },
-            precioAsientoArs: 8500,
-            precioPrivadoArs: 29000
-          },
-          {
-            label: "Tramo 2: Terminal Termas (Ruta 9) → La Banda",
-            destinoTramo: "La Banda, Santiago del Estero",
-            destinoCoords: { lat: -27.7314, lng: -64.2439 },
-            precioAsientoArs: 11000,
-            precioPrivadoArs: 36000
           }
         ]
       }
@@ -602,7 +573,7 @@
       actualizarEtiquetasPaisMoneda();
       cambiarIdiomaApp(cfg.idioma, true);
       if (cotizacion && tipoServicioActual !== "ruta") cotizarViaje();
-      else if (tipoServicioActual === "ruta") renderizarViajesLargaDistancia(VIAJES_PRUEBA_LARGA_DISTANCIA);
+      else if (tipoServicioActual === "ruta") renderizarViajesLargaDistancia(VIAJES_PUBLICADOS_MUESTRA);
     }
 
     function aplicarCookieTraduccion(lang) {
@@ -797,13 +768,7 @@
 
       if (esRuta) {
         document.getElementById("resumenBox").style.display = "none";
-        renderizarViajesLargaDistancia(VIAJES_PRUEBA_LARGA_DISTANCIA);
-        dibujarRutaLargaDistanciaEnMapa(
-          VIAJES_PRUEBA_LARGA_DISTANCIA[0].origenCoords,
-          VIAJES_PRUEBA_LARGA_DISTANCIA[0].destinoCoords,
-          VIAJES_PRUEBA_LARGA_DISTANCIA[0].origen,
-          VIAJES_PRUEBA_LARGA_DISTANCIA[0].destino
-        );
+        renderizarViajesLargaDistancia(VIAJES_PUBLICADOS_MUESTRA);
       } else {
         if (cotizacion) cotizarViaje();
       }
@@ -888,6 +853,7 @@
       return null;
     }
 
+    // Geocodificación estricta para urbano/cadetería (zona local) o larga distancia (interprovincial)
     async function geocodificar(texto, referenciaPunto = null, esLargaDistancia = false) {
       const c = parseCoords(texto);
       if (c) return c;
@@ -975,18 +941,15 @@
       }, 220);
     }
 
-    function dibujarRecorridoCompleto(pOrigen, secDestinos, coordsRuta, mostrarRadar = false, modoLargaDistancia = false) {
+    // Mapa exclusivo para Viaje urbano y Cadetería
+    function dibujarMapaUrbanoCadeteria(pOrigen, secDestinos, coordsRuta, mostrarRadar = false) {
       limpiarMapa();
       const allPts = [pOrigen, ...secDestinos.map(s => s.punto)].filter(Boolean);
       if (allPts.length < 2) return;
 
-      const labelSalida = modoLargaDistancia
-        ? ("Vehículo en Tucumán: " + (secDestinos[0]?.origenNombre || "Brígido Terán 250"))
-        : "Salida";
-
       origenMarker = L.circleMarker([pOrigen.lat, pOrigen.lng], {
         radius: 9, color: "#15803D", fillColor: "#22C55E", fillOpacity: 0.95
-      }).addTo(map).bindPopup(labelSalida);
+      }).addTo(map).bindPopup("Origen");
 
       secDestinos.forEach((nodo, i) => {
         const esFinal = i === secDestinos.length - 1;
@@ -1007,9 +970,9 @@
         : allPts.map(p => [p.lat, p.lng]);
 
       rutaPolyline = L.polyline(linea, { color: "#101242", weight: 4 }).addTo(map);
-      map.fitBounds(L.latLngBounds(allPts.map(p => [p.lat, p.lng])), { padding: [26, 26] });
+      map.fitBounds(L.latLngBounds(allPts.map(p => [p.lat, p.lng])), { padding: [24, 24] });
 
-      const icono = modoLargaDistancia ? "🚗" : (vehiculoActual === "moto" ? "🛵" : "🚗");
+      const icono = tipoServicioActual === "cadeteria" ? "📦" : (vehiculoActual === "moto" ? "🛵" : "🚗");
       marcadorVehiculo = L.marker([pOrigen.lat, pOrigen.lng], {
         icon: L.divIcon({
           className: "",
@@ -1017,24 +980,38 @@
           iconSize: [30, 30],
           iconAnchor: [15, 15]
         })
-      }).addTo(map).bindPopup(labelSalida);
+      }).addTo(map).bindPopup(tipoServicioActual === "cadeteria" ? "Cadete" : "Unidad");
 
       refrescarMapa();
-      if (mostrarRadar && !modoLargaDistancia) iniciarRadarBusqueda(pOrigen);
+      if (mostrarRadar) iniciarRadarBusqueda(pOrigen);
     }
 
-    async function dibujarRutaLargaDistanciaEnMapa(coordsOrig = null, coordsDest = null, origTxt = null, destTxt = null) {
-      const oTexto = (origTxt || document.getElementById("rutaFiltroOrigen")?.value || "").trim() || "Terminal Tucumán (Brígido Terán 250)";
-      const dTexto = (destTxt || document.getElementById("rutaFiltroDestino")?.value || "").trim() || "Terminal Termas de Río Hondo (Ruta 9)";
-      const p1 = coordsOrig || await geocodificar(oTexto, null, true) || PUNTOS_LARGA_DISTANCIA["terminal tucuman"];
+    // Mapa exclusivo para Larga distancia
+    async function dibujarMapaLargaDistancia(coordsOrig = null, coordsDest = null, origTxt = null, destTxt = null) {
+      limpiarMapa();
+      const oTexto = (origTxt || document.getElementById("rutaFiltroOrigen")?.value || "").trim() || "Brígido Terán 250";
+      const dTexto = (destTxt || document.getElementById("rutaFiltroDestino")?.value || "").trim() || "Termas de Río Hondo (Ruta 9)";
+      const p1 = coordsOrig || await geocodificar(oTexto, null, true) || PUNTOS_LARGA_DISTANCIA["brigido teran 250"];
       const p2 = coordsDest || await geocodificar(dTexto, p1, true) || PUNTOS_LARGA_DISTANCIA["termas"];
       const tramo = await calcularRutaOsrm([p1, p2]);
-      dibujarRecorridoCompleto(p1, [{ texto: dTexto, punto: p2, origenNombre: oTexto }], tramo.coords, false, true);
+
+      origenMarker = L.circleMarker([p1.lat, p1.lng], {
+        radius: 9, color: "#15803D", fillColor: "#22C55E", fillOpacity: 0.95
+      }).addTo(map).bindPopup("Salida larga distancia: " + oTexto);
+
+      destinoMarker = L.circleMarker([p2.lat, p2.lng], {
+        radius: 9, color: "#B91C1C", fillColor: "#EF4444", fillOpacity: 0.95
+      }).addTo(map).bindPopup("Destino larga distancia: " + dTexto);
+
+      const linea = (Array.isArray(tramo.coords) && tramo.coords.length > 1) ? tramo.coords : [[p1.lat, p1.lng], [p2.lat, p2.lng]];
+      rutaPolyline = L.polyline(linea, { color: "#101242", weight: 4 }).addTo(map);
+      map.fitBounds(L.latLngBounds([[p1.lat, p1.lng], [p2.lat, p2.lng]]), { padding: [26, 26] });
+      refrescarMapa();
     }
 
     function accionPrincipalMapa() {
       if (tipoServicioActual === "ruta") {
-        dibujarRutaLargaDistanciaEnMapa();
+        dibujarMapaLargaDistancia();
       } else {
         cotizarViaje();
       }
@@ -1062,7 +1039,7 @@
         const r = await calcularRutaOsrm([pOrig, ...sec.map(s => s.punto)]);
         km = r.km || 3.2;
         coords = r.coords;
-        dibujarRecorridoCompleto(pOrig, sec, coords, false, false);
+        dibujarMapaUrbanoCadeteria(pOrig, sec, coords, false);
       }
 
       const precioArs = Math.round(BAJADA_BANDERA_ARS + km * PRECIO_POR_KM_ARS);
@@ -1092,7 +1069,7 @@
       document.getElementById("infoEstacionamientoVehiculo").style.display = "none";
 
       if (cotizacion?.pOrig && cotizacion?.sec?.length) {
-        dibujarRecorridoCompleto(cotizacion.pOrig, cotizacion.sec, cotizacion.coords, true, false);
+        dibujarMapaUrbanoCadeteria(cotizacion.pOrig, cotizacion.sec, cotizacion.coords, true);
       }
 
       const cod = String(Math.floor(1000 + Math.random() * 9000));
@@ -1142,9 +1119,8 @@
       if (!Array.isArray(viajes) || viajes.length === 0) {
         cont.innerHTML =
           "<div class='viaje-pub-item'>" +
-            "<strong>No se encontraron viajes con ese filtro exacto.</strong><br>" +
-            "<span style='color:#475569;'>Podés publicar tu pedido abajo para que lo tomen los choferes o ver los viajes publicados:</span><br>" +
-            "<button type='button' class='btn-mini' style='margin-top:8px;' onclick='renderizarViajesLargaDistancia(VIAJES_PRUEBA_LARGA_DISTANCIA)'>Mostrar viajes publicados (2)</button>" +
+            "<strong>No hay viajes publicados con ese filtro.</strong><br>" +
+            "<span style='color:#475569;'>Podés publicar tu pedido abajo para que lo tomen los choferes.</span>" +
           "</div>";
         return;
       }
@@ -1164,7 +1140,7 @@
         return (
           "<div class='viaje-pub-item'>" +
             "<strong>" + v.origen + " → " + v.destino + "</strong> · Fecha: <strong>" + v.fecha + "</strong> · Hora: <strong>" + v.hora + "</strong><br>" +
-            "<span style='color:#475569;'>" + v.chofer + " · Vehículo en Tucumán: <strong>" + v.estacionadoEn + "</strong></span><br>" +
+            "<span style='color:#475569;'>" + v.publicadoPor + "</span><br>" +
             "<div style='margin-top:6px;'>" + tramosHtml + "</div>" +
             "<div style='display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;'>" +
               "<button type='button' class='btn-primary' style='flex:1; min-width:150px; padding:8px 10px; font-size:12px; margin-top:0;' onclick=\"reservarLargaDistancia('" + v.id + "', -1, 'compartido')\">Compartido (1 asiento): " + cfg.simbolo + compLocal + " " + cfg.moneda + "</button>" +
@@ -1182,7 +1158,7 @@
       const fFecha = (document.getElementById("rutaFiltroFecha")?.value || "").trim();
       const fHora = (document.getElementById("rutaFiltroHora")?.value || "").trim();
 
-      const filtrados = VIAJES_PRUEBA_LARGA_DISTANCIA.filter(v => {
+      const filtrados = VIAJES_PUBLICADOS_MUESTRA.filter(v => {
         const okO = !fOrig || v.origen.toLowerCase().includes(fOrig) || v.tramos.some(t => t.label.toLowerCase().includes(fOrig));
         const okD = !fDest || v.destino.toLowerCase().includes(fDest) || v.tramos.some(t => t.label.toLowerCase().includes(fDest));
         const okF = !fFecha || v.fecha === fFecha;
@@ -1190,9 +1166,9 @@
         return okO && okD && okF && okH;
       });
 
-      const lista = filtrados.length > 0 ? filtrados : VIAJES_PRUEBA_LARGA_DISTANCIA;
+      const lista = filtrados.length > 0 ? filtrados : VIAJES_PUBLICADOS_MUESTRA;
       renderizarViajesLargaDistancia(lista);
-      await dibujarRutaLargaDistanciaEnMapa(
+      await dibujarMapaLargaDistancia(
         lista[0].origenCoords,
         lista[0].destinoCoords,
         document.getElementById("rutaFiltroOrigen")?.value || lista[0].origen,
@@ -1203,7 +1179,7 @@
 
     async function reservarLargaDistancia(viajeId, tramoIdx = -1, modalidadReserva = "compartido") {
       if (!puedeOperar()) return;
-      const viaje = VIAJES_PRUEBA_LARGA_DISTANCIA.find(x => x.id === viajeId) || VIAJES_PRUEBA_LARGA_DISTANCIA[0];
+      const viaje = VIAJES_PUBLICADOS_MUESTRA.find(x => x.id === viajeId) || VIAJES_PUBLICADOS_MUESTRA[0];
       const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
       const tramo = tramoIdx >= 0 && viaje.tramos[tramoIdx] ? viaje.tramos[tramoIdx] : null;
       const esPrivado = modalidadReserva === "privado";
@@ -1222,7 +1198,7 @@
       const montoLocal = formatearMonto(convertirArsAMonedaPais(montoArs));
 
       tocarSonido("pedir");
-      await dibujarRutaLargaDistanciaEnMapa(viaje.origenCoords, destCoords, viaje.origen, destNombre);
+      await dibujarMapaLargaDistancia(viaje.origenCoords, destCoords, viaje.origen, destNombre);
 
       const cod = String(Math.floor(1000 + Math.random() * 9000));
       ultimaReservaActiva = {
@@ -1231,7 +1207,6 @@
         destino: destNombre,
         fecha: viaje.fecha,
         hora: viaje.hora,
-        estacionadoEn: viaje.estacionadoEn,
         coordsSalida: viaje.origenCoords,
         coordsDestino: destCoords,
         tarifa: cfg.simbolo + montoLocal + " " + cfg.moneda
@@ -1243,14 +1218,10 @@
         ? "Servicio privado reservado (4 asientos) · Larga distancia"
         : "Asiento reservado · Larga distancia";
       document.getElementById("subEstado").textContent = "Fecha: " + viaje.fecha + " · Hora: " + viaje.hora + " · " + descTramo;
-      document.getElementById("infoRecorridoVivo").textContent = "Tarifa fijada por el chofer: " + cfg.simbolo + montoLocal + " " + cfg.moneda;
-
-      const infoEst = document.getElementById("infoEstacionamientoVehiculo");
-      infoEst.style.display = "block";
-      infoEst.textContent = "📍 Vehículo en Tucumán: " + viaje.estacionadoEn + " · Destino: " + destNombre + " (" + viaje.fecha + " " + viaje.hora + ").";
+      document.getElementById("infoRecorridoVivo").textContent = "Tarifa fijada: " + cfg.simbolo + montoLocal + " " + cfg.moneda;
 
       document.getElementById("choferAsignadoBox").style.display = "block";
-      document.getElementById("nombreChoferAsignado").textContent = viaje.chofer;
+      document.getElementById("nombreChoferAsignado").textContent = viaje.publicadoPor;
       document.getElementById("vehiculoChoferDesc").textContent = esPrivado ? "Servicio privado (4 asientos)" : "Viaje compartido";
       document.getElementById("codigoBoletoValor").textContent = cod;
       document.getElementById("detalleBoletoRuta").textContent = descTramo + " · " + cfg.simbolo + montoLocal + " " + cfg.moneda;
@@ -1270,7 +1241,7 @@
         return alert("Completá el día, la hora, de qué lugar salís y a qué lugar vas.");
       }
       tocarSonido("pedir");
-      await dibujarRutaLargaDistanciaEnMapa(null, null, sale, va);
+      await dibujarMapaLargaDistancia(null, null, sale, va);
       const texto = "Necesito viaje para el día " + dia + " a las " + hora + ", de " + sale + " a " + va + ".";
       document.getElementById("estadoPedidoChoferes").textContent = "Enviado a todos los choferes: \"" + texto + "\"";
     }
@@ -1315,7 +1286,7 @@
       const contactoTel = (document.getElementById("contactoConfTel")?.value || "").trim().replace(/\D+/g, "");
       const res = ultimaReservaActiva;
       const detalleViaje = res
-        ? ("Viaje VIXI: " + res.origen + " → " + res.destino + " | Fecha/Hora: " + res.fecha + " " + res.hora + " | Salida en Tucumán: " + res.estacionadoEn + " | GPS Salida: " + res.coordsSalida.lat + "," + res.coordsSalida.lng + " | Destino: " + res.coordsDestino.lat + "," + res.coordsDestino.lng + " | " + window.location.href)
+        ? ("Viaje VIXI: " + res.origen + " → " + res.destino + " | Fecha/Hora: " + res.fecha + " " + res.hora + " | GPS Salida: " + res.coordsSalida.lat + "," + res.coordsSalida.lng + " | Destino: " + res.coordsDestino.lat + "," + res.coordsDestino.lng + " | " + window.location.href)
         : ("Seguir mi viaje en VIXI: " + window.location.href);
 
       const textoParaPersona = contactoNom ? ("Hola " + contactoNom + ", seguí mi viaje en VIXI: " + detalleViaje) : detalleViaje;
@@ -1387,7 +1358,7 @@
     poblarHeaderPaisIdioma();
     actualizarEtiquetasPaisMoneda();
     cargarGoogleTranslate();
-    renderizarViajesLargaDistancia(VIAJES_PRUEBA_LARGA_DISTANCIA);
+    renderizarViajesLargaDistancia(VIAJES_PUBLICADOS_MUESTRA);
     actualizarUISuspension();
     detectarUbicacionAutomatica(false);
     refrescarMapa();
