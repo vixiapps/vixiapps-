@@ -64,6 +64,7 @@
     .badge-estado { padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
     .badge-libre { background: #DCFCE7; color: #14532D; }
     .badge-ocupado { background: #FEF3C7; color: #78350F; }
+    .badge-pausado { background: #FEE2E2; color: #7F1D1D; }
 
     .pedido-card {
       background: #EFF6FF; border: 2px solid #2563EB; border-radius: 14px;
@@ -156,9 +157,9 @@
         <span id="subRadarMapa" style="font-size:11px; color:#475569;">Detectando zona y pedidos activos...</span>
       </div>
       <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-        <span id="badgeEstadoChofer" class="badge-estado badge-libre">🟢 Libre</span>
+        <span id="badgeEstadoChofer" class="badge-estado badge-libre">🟢 Libre en zona</span>
+        <button type="button" id="btnToggleBandera" class="btn-mini" onclick="alternarLibrePausado()">⏸️ Pausar (Ocupado)</button>
         <button type="button" id="btnToggleSonido" class="btn-mini" onclick="toggleSonidoChofer()">🔔 Sonido: ON</button>
-        <button type="button" class="btn-mini" onclick="limpiarPedidosPruebaLocales()">🧹 Limpiar pruebas</button>
       </div>
     </div>
 
@@ -360,11 +361,12 @@
     let zonaLocalActual = PAISES_MONEDA_IDIOMA[paisActual]?.zona || "San Miguel de Tucumán, Tucumán, Argentina";
     let modalidadActual = "urbano";
     let vehiculoChoferActual = "auto";
-    let estadoVehiculo = "libre";
+    let estadoVehiculo = "libre"; // "libre" | "pausado" | "ocupado"
     let sonidoHabilitado = true;
     let dedoSeleccionado = "arriba";
     let viajeActual = null;
     let indiceParadaActual = 0;
+    let audioCtxGlobal = null;
 
     let pedidosRechazadosIds = new Set();
     let pedidosVistosIds = new Set();
@@ -498,26 +500,40 @@
       return Number(monto || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 });
     }
 
-    function reproducirAvisoSuaveYVibrar() {
-      if (!sonidoHabilitado || estadoVehiculo !== "libre") return;
-      if (modalidadActual !== "urbano" && modalidadActual !== "cadeteria") return;
+    function asegurarAudioContext() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!audioCtxGlobal) audioCtxGlobal = new AudioCtx();
+      if (audioCtxGlobal.state === "suspended") {
+        audioCtxGlobal.resume().catch(() => {});
+      }
+      return audioCtxGlobal;
+    }
+
+    function reproducirAvisoSuaveYVibrar(forzarPrueba = false) {
+      if (!forzarPrueba) {
+        if (!sonidoHabilitado || estadoVehiculo !== "libre") return;
+        if (modalidadActual !== "urbano" && modalidadActual !== "cadeteria") return;
+      }
       try {
-        if (navigator.vibrate) navigator.vibrate([120, 90, 120]);
+        if (navigator.vibrate) navigator.vibrate([160, 90, 160]);
       } catch (e) {}
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const notas = [523.25, 659.25, 783.99];
+        const ctx = asegurarAudioContext();
+        if (!ctx) return;
+        const ahora = ctx.currentTime;
+        const notas = [587.33, 783.99, 987.77];
         notas.forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
-          gain.gain.setValueAtTime(0.05, ctx.currentTime + i * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.25);
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, ahora + i * 0.14);
+          gain.gain.setValueAtTime(0.28, ahora + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.002, ahora + i * 0.14 + 0.28);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.14);
-          osc.stop(ctx.currentTime + i * 0.14 + 0.26);
+          osc.start(ahora + i * 0.14);
+          osc.stop(ahora + i * 0.14 + 0.3);
         });
       } catch (e) {}
     }
@@ -526,6 +542,18 @@
       sonidoHabilitado = !sonidoHabilitado;
       const btn = document.getElementById("btnToggleSonido");
       if (btn) btn.textContent = sonidoHabilitado ? "🔔 Sonido: ON" : "🔕 Sonido: OFF";
+      if (sonidoHabilitado) reproducirAvisoSuaveYVibrar(true);
+    }
+
+    function alternarLibrePausado() {
+      if (estadoVehiculo === "ocupado") return;
+      estadoVehiculo = estadoVehiculo === "libre" ? "pausado" : "libre";
+      if (estadoVehiculo === "libre") {
+        asegurarAudioContext();
+        sincronizarPedidosEnVivo();
+      } else {
+        renderColaPedidos();
+      }
     }
 
     function obtenerFechaAltaChofer() {
@@ -679,13 +707,29 @@
 
     function actualizarBadgeEstado() {
       const badge = document.getElementById("badgeEstadoChofer");
+      const btnBandera = document.getElementById("btnToggleBandera");
       if (!badge) return;
       if (estadoVehiculo === "libre") {
         badge.className = "badge-estado badge-libre";
         badge.textContent = "🟢 Libre en zona";
+        if (btnBandera) {
+          btnBandera.textContent = "⏸️ Pausar (Ocupado)";
+          btnBandera.disabled = false;
+        }
+      } else if (estadoVehiculo === "pausado") {
+        badge.className = "badge-estado badge-pausado";
+        badge.textContent = "⏸️ Pausado / Fuera de servicio";
+        if (btnBandera) {
+          btnBandera.textContent = "🟢 Pasar a Libre";
+          btnBandera.disabled = false;
+        }
       } else {
         badge.className = "badge-estado badge-ocupado";
-        badge.textContent = "🟡 Ocupado en servicio";
+        badge.textContent = "🟡 Ocupado en viaje";
+        if (btnBandera) {
+          btnBandera.textContent = "🟡 En viaje";
+          btnBandera.disabled = true;
+        }
       }
     }
 
@@ -744,22 +788,13 @@
         coordsOrigen: Array.isArray(row.coords_origen) ? row.coords_origen : null,
         coordsDestino: Array.isArray(row.coords_destino) ? row.coords_destino : null,
         codigoInicio: String(row.codigo_inicio || "0000"),
-        montoArs: Number(row.monto_ars || 0)
+        montoArs: Number(row.monto_ars || 0),
+        estado: row.estado || "buscando"
       };
     }
 
-    function limpiarPedidosPruebaLocales() {
-      try {
-        const actuales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
-        const limpios = actuales.filter(item => !String(item.origen || "").startsWith("Punto de salida #"));
-        localStorage.setItem("vixi_pedidos_vivos_v1", JSON.stringify(limpios));
-      } catch (e) {}
-      pedidosRechazadosIds.clear();
-      sincronizarPedidosEnVivo();
-    }
-
     async function sincronizarPedidosEnVivo() {
-      if (estadoVehiculo !== "libre") return;
+      if (estadoVehiculo === "ocupado") return;
       if (modalidadActual !== "urbano" && modalidadActual !== "cadeteria") return;
 
       let listaUnificada = [];
@@ -789,7 +824,9 @@
       } catch (e) {}
 
       colaPedidos = listaUnificada.filter(p =>
-        !pedidosRechazadosIds.has(p.id) && coincideZona(p.zona, zonaLocalActual)
+        p.estado === "buscando" &&
+        !pedidosRechazadosIds.has(p.id) &&
+        coincideZona(p.zona, zonaLocalActual)
       );
 
       renderColaPedidos();
@@ -809,6 +846,17 @@
       if (estadoVehiculo === "ocupado") {
         cont.innerHTML = "";
         if (subRadar) subRadar.textContent = "Estás ocupado en un viaje: no se muestran otros pedidos hasta finalizar.";
+        dibujarMapaPedidosZona([]);
+        return;
+      }
+
+      if (estadoVehiculo === "pausado") {
+        cont.innerHTML =
+          "<div class='pedido-card' style='background:#FEF2F2; border-color:#FCA5A5;'>" +
+            "<strong>⏸️ Modo pausado (no recibís pedidos)</strong>" +
+            "<p style='color:#7F1D1D;'>Tocá <strong>🟢 Pasar a Libre</strong> cuando vuelvas a estar disponible para tomar viajes.</p>" +
+          "</div>";
+        if (subRadar) subRadar.textContent = "En pausa · Tocá Pasar a Libre para recibir pedidos en " + zonaLocalActual + ".";
         dibujarMapaPedidosZona([]);
         return;
       }
@@ -857,12 +905,26 @@
         );
       }).join("");
 
-      if (hayNuevo) reproducirAvisoSuaveYVibrar();
+      if (hayNuevo) reproducirAvisoSuaveYVibrar(false);
     }
 
     async function rechazarPedido(pedidoId) {
       pedidosRechazadosIds.add(pedidoId);
       colaPedidos = colaPedidos.filter(p => p.id !== pedidoId);
+      if (supabaseClient) {
+        try {
+          await supabaseClient
+            .from("pedidos_viaje_vixi")
+            .update({ estado: "rechazado" })
+            .eq("id", pedidoId);
+        } catch (e) {}
+      }
+      try {
+        const locales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
+        localStorage.setItem("vixi_pedidos_vivos_v1", JSON.stringify(
+          locales.map(x => x.id === pedidoId ? { ...x, estado: "rechazado" } : x)
+        ));
+      } catch (e) {}
       renderColaPedidos();
     }
 
@@ -963,6 +1025,14 @@
           await supabaseClient.from("pedidos_viaje_vixi").update({ estado: "finalizado" }).eq("id", viajeActual.id);
         } catch (e) {}
       }
+      try {
+        if (viajeActual?.id) {
+          const locales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
+          localStorage.setItem("vixi_pedidos_vivos_v1", JSON.stringify(
+            locales.map(x => x.id === viajeActual.id ? { ...x, estado: "finalizado" } : x)
+          ));
+        }
+      } catch (e) {}
       document.getElementById("cobroFinalBox").style.display = "none";
       document.getElementById("viajeActivoBox").style.display = "none";
       viajeActual = null;
