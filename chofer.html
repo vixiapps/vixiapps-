@@ -158,7 +158,7 @@
       <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
         <span id="badgeEstadoChofer" class="badge-estado badge-libre">🟢 Libre</span>
         <button type="button" id="btnToggleSonido" class="btn-mini" onclick="toggleSonidoChofer()">🔔 Sonido: ON</button>
-        <button type="button" class="btn-mini" onclick="simularNuevoPedidoZona()">➕ Nuevo pedido en zona</button>
+        <button type="button" class="btn-mini" onclick="limpiarPedidosPruebaLocales()">🧹 Limpiar pruebas</button>
       </div>
     </div>
 
@@ -360,14 +360,14 @@
     let zonaLocalActual = PAISES_MONEDA_IDIOMA[paisActual]?.zona || "San Miguel de Tucumán, Tucumán, Argentina";
     let modalidadActual = "urbano";
     let vehiculoChoferActual = "auto";
-    let estadoVehiculo = "libre"; // "libre" | "ocupado"
+    let estadoVehiculo = "libre";
     let sonidoHabilitado = true;
     let dedoSeleccionado = "arriba";
     let viajeActual = null;
     let indiceParadaActual = 0;
-    let contadorSimulacion = 1;
 
     let pedidosRechazadosIds = new Set();
+    let pedidosVistosIds = new Set();
     let colaPedidos = [];
 
     let reservasLargaDistancia = [
@@ -748,6 +748,16 @@
       };
     }
 
+    function limpiarPedidosPruebaLocales() {
+      try {
+        const actuales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
+        const limpios = actuales.filter(item => !String(item.origen || "").startsWith("Punto de salida #"));
+        localStorage.setItem("vixi_pedidos_vivos_v1", JSON.stringify(limpios));
+      } catch (e) {}
+      pedidosRechazadosIds.clear();
+      sincronizarPedidosEnVivo();
+    }
+
     async function sincronizarPedidosEnVivo() {
       if (estadoVehiculo !== "libre") return;
       if (modalidadActual !== "urbano" && modalidadActual !== "cadeteria") return;
@@ -771,7 +781,8 @@
       try {
         const locales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
         locales.forEach(item => {
-          if (item.estado === "buscando" && !listaUnificada.some(x => x.id === item.id)) {
+          const esPrueba = String(item.origen || "").startsWith("Punto de salida #");
+          if (!esPrueba && item.estado === "buscando" && !listaUnificada.some(x => x.id === item.id)) {
             listaUnificada.push(mapearPedidoRemoto(item));
           }
         });
@@ -825,6 +836,9 @@
         return;
       }
 
+      const hayNuevo = pedidosZona.some(p => !pedidosVistosIds.has(p.id));
+      pedidosZona.forEach(p => pedidosVistosIds.add(p.id));
+
       const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
       cont.innerHTML = pedidosZona.map(ped => {
         const montoLocal = formatearMonto(convertirArsAMonedaPais(ped.montoArs));
@@ -843,38 +857,7 @@
         );
       }).join("");
 
-      reproducirAvisoSuaveYVibrar();
-    }
-
-    async function simularNuevoPedidoZona() {
-      if (!puedeTrabajarChofer()) return;
-      if (modalidadActual === "larga") return alert("Cambiá a Viaje urbano o Cadetería para probar pedidos en el radar.");
-      const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
-      const id = (modalidadActual === "cadeteria" ? "CAD-" : "URB-") + Date.now() + "-" + contadorSimulacion;
-      const cod = String(Math.floor(1000 + Math.random() * 9000));
-      const nuevo = {
-        id,
-        modalidad: modalidadActual,
-        vehiculo: vehiculoChoferActual,
-        zona: zonaLocalActual,
-        origen: "Punto de salida #" + contadorSimulacion + " (" + cfg.nombre + ")",
-        paradas: ["Parada 1 #" + contadorSimulacion, "Destino final #" + contadorSimulacion],
-        coords_origen: [cfg.centro[0] + (contadorSimulacion % 3) * 0.004, cfg.centro[1] - (contadorSimulacion % 2) * 0.004],
-        coords_destino: [cfg.centro[0] - 0.008, cfg.centro[1] + 0.008],
-        codigo_inicio: cod,
-        monto_ars: 3600 + contadorSimulacion * 650,
-        estado: "buscando"
-      };
-      contadorSimulacion++;
-      if (supabaseClient) {
-        try { await supabaseClient.from("pedidos_viaje_vixi").insert(nuevo); } catch (e) {}
-      }
-      try {
-        const actuales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
-        actuales.unshift(nuevo);
-        localStorage.setItem("vixi_pedidos_vivos_v1", JSON.stringify(actuales));
-      } catch (e) {}
-      sincronizarPedidosEnVivo();
+      if (hayNuevo) reproducirAvisoSuaveYVibrar();
     }
 
     async function rechazarPedido(pedidoId) {
