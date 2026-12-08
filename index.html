@@ -26,18 +26,9 @@
       gap: 10px;
       flex-wrap: wrap;
     }
-    .header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .header-brand { display: flex; align-items: center; gap: 8px; }
+    .header-brand { display: flex; align-items: center; gap: 10px; }
     .header h1 { font-size: 19px; font-weight: 800; line-height: 1.1; }
     .header .sub-brand { font-size: 11px; opacity: 0.88; display: block; }
-    .pasajero-chip-header {
-      display: flex; align-items: center; gap: 8px;
-      background: rgba(255,255,255,0.12); padding: 5px 9px;
-      border-radius: 999px; cursor: pointer;
-      border: 1px solid rgba(255,255,255,0.25);
-    }
-    .pasajero-chip-header img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: #fff; }
-    .pasajero-chip-dni { font-size: 11px; font-weight: 800; color: #fff; white-space: nowrap; }
     .header-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .pill-header {
       background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.35);
@@ -45,8 +36,6 @@
       font-size: 12px; font-weight: 700; width: auto; max-width: 185px;
     }
     .pill-header option { color: #101742; background: #fff; }
-
-    .identidad-oculta-panel { display: none !important; }
 
     .card { background: #fff; margin: 14px; padding: 16px; border-radius: 18px; box-shadow: 0 4px 14px rgba(16,23,66,0.06); }
     label { font-size: 12px; font-weight: 700; color: #64748B; display: block; margin-bottom: 5px; margin-top: 10px; }
@@ -70,14 +59,30 @@
 
     .ruta-box { background: #EEF2FF; border: 1.5px solid #C7D2FE; border-radius: 14px; padding: 12px; margin-top: 10px; display: none; }
     .viaje-pub-item { background: #fff; border: 1px solid #CBD5E1; border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 12px; line-height: 1.45; }
-    .tramo-pill { display: inline-block; background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E3A8A; padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; margin-top: 4px; margin-right: 4px; }
+    .tramo-pill { display: inline-block; background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E3A8A; padding: 5px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; margin-top: 4px; margin-right: 4px; cursor: pointer; }
     .pedido-abierto-box { background: #F8FAFC; border: 1.5px solid #94A3B8; border-radius: 12px; padding: 12px; margin-top: 12px; }
+
+    .chofer-asignado-card {
+      background: #EFF6FF; border: 1.5px solid #93C5FD; color: #101742;
+      border-radius: 12px; padding: 10px; margin-top: 10px; display: none;
+    }
+    .chofer-fotos-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    .chofer-foto-perfil { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid #101242; background: #fff; }
+    .chofer-foto-auto { width: 76px; height: 48px; border-radius: 8px; object-fit: cover; border: 1.5px solid #64748B; background: #fff; }
 
     .codigo-viaje-box { background: #ECFDF5; border: 2px solid #16A34A; color: #064E3B; padding: 12px; border-radius: 12px; margin-top: 10px; display: none; }
     .codigo-entrega-box { background: #FEF3C7; border: 2px solid #F59E0B; color: #78350F; padding: 12px; border-radius: 12px; margin-top: 10px; display: none; }
     .codigo-boleto-box { background: #DBEAFE; border: 2px solid #2563EB; color: #1E3A8A; padding: 12px; border-radius: 12px; margin-top: 10px; display: none; }
     .retorno-box { background: #FEE2E2; border: 2px solid #DC2626; color: #7F1D1D; padding: 12px; border-radius: 12px; margin-top: 10px; display: none; }
-    .suspension-banner { background: #991B1B; color: #fff; padding: 14px; border-radius: 14px; margin-bottom: 12px; display: none; border: 2px solid #FCA5A5; }
+
+    .bloqueo-cuenta-box {
+      background: #FEF2F2; border: 2px solid #DC2626; color: #7F1D1D;
+      padding: 14px; border-radius: 14px; margin-bottom: 12px; display: none;
+    }
+    .datos-cobro-box {
+      background: #fff; border: 1px dashed #DC2626; border-radius: 10px;
+      padding: 10px; margin-top: 8px; font-size: 12px; color: #101742; line-height: 1.45;
+    }
 
     .estado-box { background: #101242; color: #fff; padding: 16px; border-radius: 16px; margin-top: 14px; display: none; border: 2px solid #38BDF8; }
     .pulso-busqueda { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #22C55E; margin-right: 8px; animation: pulsoVixi 1.2s infinite; }
@@ -92,73 +97,18 @@
     .comercios-box { background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 12px; margin-top: 14px; }
     .comercio-item { background: #fff; border: 1px solid #CBD5E1; border-radius: 12px; padding: 10px; margin-top: 8px; font-size: 12px; }
     .seguridad-box { background: #F0FDF4; border: 1.5px solid #BBF7D0; border-radius: 14px; padding: 12px; margin-top: 14px; }
-
-    .legal-overlay { position: fixed; inset: 0; background: rgba(16, 18, 66, 0.96); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 14px; }
-    .legal-modal { background: #fff; color: #101742; max-width: 560px; width: 100%; max-height: 92vh; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; overflow-y: auto; }
-    .legal-texto { overflow-y: auto; min-height: 100px; max-height: 150px; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 12px; margin-top: 8px; font-size: 12px; line-height: 1.45; white-space: pre-line; }
-    .foto-slot { background: #F8FAFC; border: 1.5px dashed #94A3B8; border-radius: 12px; padding: 10px; margin-top: 8px; }
-    .foto-preview { width: 78px; height: 78px; object-fit: cover; border-radius: 10px; border: 1px solid #CBD5E1; display: none; margin-top: 8px; }
-    .legal-check-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: 12px; font-weight: 700; color: #101742; }
-    .legal-check-row input { width: auto; margin-top: 2px; }
   </style>
 </head>
 <body>
   <div id="google_translate_element" style="display:none;"></div>
 
-  <!-- MODAL DE IDENTIDAD Y TÉRMINOS -->
-  <div id="legalOverlay" class="legal-overlay">
-    <div class="legal-modal">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <strong style="font-size:15px; color:#101242;">🪪 Datos de Pasajero · VIXI</strong>
-        <button type="button" class="btn-mini" onclick="cerrarModalLegal()">✕ Cerrar</button>
-      </div>
-
-      <label for="inputDniPasajero">Número de DNI / Documento</label>
-      <input type="text" id="inputDniPasajero" value="24.819.302" placeholder="Ej: 24.819.302" oninput="guardarDniPasajero()" />
-
-      <div class="foto-slot">
-        <strong style="font-size:12px; color:#101242; display:block;">1. DNI / Documento — Frente</strong>
-        <input type="file" id="inputFotoDniFrente" accept="image/*" onchange="onSeleccionarFoto('dni_frente', this)" style="margin-top:6px; padding:8px; font-size:13px;" />
-        <img id="previewFotoDniFrente" class="foto-preview" alt="DNI frente" />
-      </div>
-
-      <div class="foto-slot">
-        <strong style="font-size:12px; color:#101242; display:block;">2. DNI / Documento — Dorso</strong>
-        <input type="file" id="inputFotoDniDorso" accept="image/*" onchange="onSeleccionarFoto('dni_dorso', this)" style="margin-top:6px; padding:8px; font-size:13px;" />
-        <img id="previewFotoDniDorso" class="foto-preview" alt="DNI dorso" />
-      </div>
-
-      <div class="foto-slot">
-        <strong style="font-size:12px; color:#101242; display:block;">3. Foto de perfil</strong>
-        <input type="file" id="inputFotoPerfil" accept="image/*" onchange="onSeleccionarFoto('perfil', this)" style="margin-top:6px; padding:8px; font-size:13px;" />
-        <img id="previewFotoPerfil" class="foto-preview" alt="Perfil" />
-      </div>
-
-      <label style="margin-top:10px;">4. Términos y Condiciones</label>
-      <div id="legalTextoContenedor" class="legal-texto"></div>
-
-      <label class="legal-check-row">
-        <input type="checkbox" id="chkAceptarTerminos" checked onchange="actualizarBotonAceptarLegal()" />
-        <span>Acepto los Términos y Condiciones de VIXI.</span>
-      </label>
-      <button type="button" id="btnAceptarTerminos" class="btn btn-primary" onclick="aceptarTerminosLegales()">Guardar y continuar</button>
-    </div>
-  </div>
-
-  <!-- HEADER AZUL: logo, VIXI App Pasajero, foto + DNI, País/Moneda e Idioma -->
+  <!-- HEADER AZUL: solo logo VIXI App Pasajero + País/Moneda + Idioma -->
   <div class="header">
-    <div class="header-left">
-      <div class="header-brand">
-        <img src="./logopasajero.jpeg" alt="VIXI" style="width:40px;height:40px;border-radius:50%;object-fit:cover;background:#fff;" />
-        <div>
-          <h1>VIXI</h1>
-          <span class="sub-brand">App Pasajero</span>
-        </div>
-      </div>
-
-      <div class="pasajero-chip-header" onclick="abrirModalLegal()" title="Editar foto y DNI">
-        <img id="avatarHeaderPasajero" src="./logopasajero.jpeg" alt="Foto pasajero" />
-        <span class="pasajero-chip-dni" id="dniHeaderTexto">DNI 24.819.302</span>
+    <div class="header-brand">
+      <img src="./logopasajero.jpeg" alt="VIXI" style="width:40px;height:40px;border-radius:50%;object-fit:cover;background:#fff;" />
+      <div>
+        <h1>VIXI</h1>
+        <span class="sub-brand">App Pasajero</span>
       </div>
     </div>
 
@@ -169,17 +119,37 @@
   </div>
 
   <div class="card" id="formCard">
-    <!-- Identidad verificada oculta en toda la app (incluida larga distancia) -->
-    <div id="identidadVerificadaOculta" class="identidad-oculta-panel" aria-hidden="true"></div>
+    <!-- AVISO DE CUENTA BLOQUEADA POR 3 INASISTENCIAS/CANCELACIONES EN LARGA DISTANCIA -->
+    <div id="bannerSuspensionPasajero" class="bloqueo-cuenta-box">
+      <strong style="font-size:14px; display:block;">🔒 Cuenta bloqueada para reservar o pedir viajes</strong>
+      <p id="motivoSuspensionPasajero" style="font-size:12px; margin-top:4px; line-height:1.4;">
+        Tu cuenta está bloqueada por 3 inasistencias/cancelaciones en larga distancia. Para desbloquearla debés abonar la suma de $3.000 ARS.
+      </p>
 
-    <!-- BLOQUEO / SUSPENSIÓN + PENALIDAD $3.000 ARS POR 3 INASISTENCIAS/CANCELACIONES -->
-    <div id="bannerSuspensionPasajero" class="suspension-banner">
-      <strong id="tituloSuspensionPasajero" style="font-size:14px; display:block;">🔒 Cuenta bloqueada · Penalidad $3.000 ARS</strong>
-      <p id="motivoSuspensionPasajero" style="font-size:12px; margin-top:4px; line-height:1.4;"></p>
-      <p id="codigoDesbloqueoAdminInfo" style="font-size:12px; margin-top:6px; font-weight:800; color:#FEF08A;"></p>
-      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+      <label for="medioPagoPenalidad" style="margin-top:8px; color:#7F1D1D;">Elegí cómo abonar los $3.000 ARS</label>
+      <select id="medioPagoPenalidad" onchange="onCambiarMedioPagoPenalidad()" style="padding:9px; font-size:13px;">
+        <option value="transferencia">🏦 Transferencia bancaria / billetera</option>
+        <option value="tarjeta">💳 Tarjeta de débito / crédito</option>
+      </select>
+
+      <div id="boxDatosTransferencia" class="datos-cobro-box">
+        <strong>Datos de cuenta para transferir ($3.000 ARS):</strong><br />
+        <span>Alias / CBU / Titular:</span> <strong id="datoCuentaAdminTxt">VIXI.PAGOS · 0000003100048291002418 · Administración VIXI</strong>
+      </div>
+
+      <div id="boxDatosTarjeta" class="datos-cobro-box" style="display:none;">
+        <strong style="display:block; margin-bottom:6px;">Pago con tarjeta ($3.000 ARS):</strong>
+        <input type="text" id="tarjetaNumeroSim" placeholder="Número de tarjeta" style="padding:8px; font-size:12px; margin-bottom:6px;" />
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="tarjetaVtoSim" placeholder="MM/AA" style="padding:8px; font-size:12px;" />
+          <input type="text" id="tarjetaCvvSim" placeholder="CVV" style="padding:8px; font-size:12px;" />
+        </div>
+      </div>
+
+      <p id="codigoDesbloqueoAdminInfo" style="font-size:12px; margin-top:8px; font-weight:800; color:#991B1B;"></p>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
         <input type="text" id="inputCodigoDesbloqueo" placeholder="Código de desbloqueo" style="flex:1; min-width:140px; padding:9px; font-size:13px; font-weight:800; color:#101742;" />
-        <button type="button" class="btn-mini" style="background:#fff; color:#991B1B;" onclick="validarCodigoDesbloqueo()">🔓 Desbloquear con código</button>
+        <button type="button" class="btn-mini" style="background:#101242; color:#fff;" onclick="validarCodigoDesbloqueo()">🔓 Validar código y desbloquear</button>
         <button type="button" class="btn-mini" style="background:#FEF08A; color:#101742;" onclick="generarCodigoDesbloqueoAdmin()">🔑 Generar código (Admin)</button>
       </div>
     </div>
@@ -192,6 +162,7 @@
       <button type="button" id="btnServRuta" class="veh-btn" onclick="selServicio('ruta')">👥👥 Larga distancia</button>
     </div>
 
+    <!-- URBANO Y CADETERÍA -->
     <div id="bloqueUrbanoCadeteria">
       <label for="origen">¿De dónde salís? (Origen)</label>
       <input type="text" id="origen" placeholder="Detectando tu ubicación actual..." oninput="programarCalculoAutomatico()" />
@@ -216,26 +187,28 @@
       </div>
     </div>
 
-    <!-- LARGA DISTANCIA / VIAJE COMPARTIDO -->
+    <!-- LARGA DISTANCIA / VIAJE COMPARTIDO Y PRIVADO -->
     <div id="bloqueRutaOpciones" class="ruta-box">
-      <strong style="font-size:13px; color:#101242; display:block;">👥👥 Viaje compartido · Larga distancia (precio fijado por el chofer por tramo)</strong>
+      <strong style="font-size:13px; color:#101242; display:block;">👥👥 Larga distancia · Viaje compartido o privado (4 asientos)</strong>
       <label for="rutaFiltroOrigen">Sale de</label>
-      <input type="text" id="rutaFiltroOrigen" placeholder="Ej: Tucumán" oninput="cargarViajesRutaPublicados()" />
+      <input type="text" id="rutaFiltroOrigen" placeholder="Ej: Tucumán" />
       <label for="rutaFiltroDestino">Va hasta</label>
-      <input type="text" id="rutaFiltroDestino" placeholder="Ej: Santiago del Estero" oninput="cargarViajesRutaPublicados()" />
+      <input type="text" id="rutaFiltroDestino" placeholder="Ej: Santiago del Estero" />
       <div style="display:flex; gap:8px;">
         <div style="flex:1;">
           <label for="rutaFiltroFecha">Fecha</label>
-          <input type="date" id="rutaFiltroFecha" onchange="cargarViajesRutaPublicados()" />
+          <input type="date" id="rutaFiltroFecha" />
         </div>
         <div style="flex:1;">
           <label for="rutaFiltroHora">Hora</label>
-          <input type="time" id="rutaFiltroHora" value="08:00" onchange="cargarViajesRutaPublicados()" />
+          <input type="time" id="rutaFiltroHora" value="14:00" />
         </div>
       </div>
-      <button type="button" class="btn-mini" style="margin-top:8px;" onclick="cargarViajesRutaPublicados()">🔎 Ver viajes disponibles</button>
+      <button type="button" class="btn-primary" style="margin-top:10px; padding:11px; font-size:14px;" onclick="buscarDisponibilidadLargaDistancia()">🔎 Ver viajes disponibles</button>
 
-      <div id="listaViajesRutaPublicados"></div>
+      <div id="panelResultadosLargaDistancia">
+        <div id="listaViajesRutaPublicados"></div>
+      </div>
 
       <!-- PEDIDO ABIERTO DEL PASAJERO PARA TODOS LOS CHOFERES -->
       <div class="pedido-abierto-box">
@@ -258,22 +231,38 @@
 
     <div id="map"></div>
 
+    <!-- RESUMEN SOLO PARA URBANO Y CADETERÍA (SIN FÓRMULA DE TARIFA) -->
     <div class="resumen" id="resumenBox">
       <p><strong>Distancia:</strong> <span id="lblKm">0</span> km</p>
       <p id="lblProximosDestinosResumen" style="font-size:12px; color:#334155; display:none;"></p>
-      <p style="font-size:12px; color:#475569;"><strong>Tarifa:</strong> Bajada de bandera $1.500 + $600 por km (en moneda local del país).</p>
       <div class="precio-big">Monto a abonar: <span id="simboloMonedaLbl">$</span><span id="lblTotal">0</span> <span class="lbl-moneda-cod">ARS</span></div>
       <button type="button" class="btn btn-primary" id="btnPedir" onclick="pedirViaje()">Pedir</button>
     </div>
 
-    <!-- ESTADO DE BÚSQUEDA CON RADAR + CÓDIGOS + FINALIZAR VIAJE -->
+    <!-- ESTADO DE BÚSQUEDA / RESERVA / CÓDIGOS -->
     <div class="estado-box" id="estadoCard">
       <h3><span class="pulso-busqueda"></span><span id="tituloEstado">Buscando conductor cercano a tu lugar...</span></h3>
       <p id="subEstado" style="font-size:14px; margin-top:6px; opacity:0.95;"></p>
       <p id="infoRecorridoVivo" style="font-size:12px; margin-top:6px; color:#A7F3D0;"></p>
+      <p id="infoEstacionamientoVehiculo" style="font-size:12px; margin-top:6px; color:#FDE68A; display:none;"></p>
+
+      <div id="choferAsignadoBox" class="chofer-asignado-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong id="nombreChoferAsignado" style="font-size:12px;">Chofer asignado · Unidad verificada</strong>
+          <button type="button" id="btnSimularAceptacionChofer" class="btn-mini" style="padding:4px 8px; font-size:11px;" onclick="simularChoferAceptaViaje()">Simular aceptación de chofer</button>
+        </div>
+        <div class="chofer-fotos-row">
+          <img id="fotoPerfilChoferImg" class="chofer-foto-perfil" src="./logopasajero.jpeg" alt="Foto del chofer" />
+          <img id="fotoFrenteAutoImg" class="chofer-foto-auto" src="./logopasajero.jpeg" alt="Frente del vehículo" />
+          <div style="font-size:11px; color:#1E293B; line-height:1.35;">
+            <strong id="vehiculoChoferDesc">Vehículo asignado</strong><br />
+            <span id="estadoViajeAutomaticoTxt">Al entregar el código, el viaje inicia automáticamente.</span>
+          </div>
+        </div>
+      </div>
 
       <div id="codigoViajeInicioBox" class="codigo-viaje-box">
-        <strong style="font-size:13px; display:block;">🔐 Código de inicio de viaje</strong>
+        <strong style="font-size:13px; display:block;">🔐 Código de inicio de viaje (al darlo al chofer inicia el viaje)</strong>
         <div id="codigoViajeInicioValor" style="font-size:26px; font-weight:900; letter-spacing:5px; margin-top:6px;">----</div>
       </div>
 
@@ -298,10 +287,9 @@
       </div>
 
       <div id="codigoBoletoCompartidoBox" class="codigo-boleto-box">
-        <strong style="font-size:13px; display:block;">🎫 Asiento reservado · Código Boleto</strong>
+        <strong style="font-size:13px; display:block;">🎫 Reserva confirmada · Código de viaje</strong>
         <div id="codigoBoletoValor" style="font-size:24px; font-weight:900; letter-spacing:4px; margin-top:6px;">----</div>
         <div id="detalleBoletoRuta" style="font-size:12px; margin-top:4px; font-weight:700;"></div>
-        <button type="button" class="btn-mini" style="margin-top:8px; background:#fff;" onclick="simularInasistenciaOCancelacionLargaDistancia()">⚠️ Simular inasistencia / cancelación (3 = bloqueo + $3.000)</button>
       </div>
 
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
@@ -323,12 +311,13 @@
       <div id="estadoCalifChofer" style="font-size:12px; color:#15803D; font-weight:700; margin-top:6px;"></div>
     </div>
 
-    <!-- MENSAJEROS (SOPORTE + CHOFER / CADETE) -->
+    <!-- MENSAJERO -->
     <div class="soporte-box">
       <strong style="font-size:13px; color:#101242; display:block;">💬 Mensajero VIXI · Chofer / Cadete y Soporte</strong>
       <select id="vixiChatCanal" style="margin-top:8px; padding:9px; font-size:13px;">
-        <option value="chofer_cadete">🚗 Mensajero con Chofer / Cadete</option>
-        <option value="soporte">🛟 Mensajero de Soporte VIXI</option>
+        <option value="chofer_cadete">🚗 Mensajero con Chofer / Cadete (App Chofer)</option>
+        <option value="larga_distancia">🛣️ Mensajero Chofer Larga Distancia (App Chofer)</option>
+        <option value="soporte">🛟 Mensajero de Soporte VIXI (vixiapps@gmail.com)</option>
       </select>
       <div id="vixiChatMensajes" style="height:125px;overflow-y:auto;padding:8px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;margin-top:8px;margin-bottom:8px;font-size:13px;"></div>
       <div style="display:flex;gap:6px;">
@@ -337,7 +326,17 @@
       </div>
     </div>
 
-    <!-- COMERCIOS ADHERIDOS -->
+    <!-- SEGURIDAD / SEGUIR MI VIAJE -->
+    <div class="seguridad-box">
+      <strong style="font-size:13px; color:#14532D; display:block;">🛡️ Seguridad · Seguir mi viaje</strong>
+      <div style="display:flex; gap:6px; margin-top:8px;">
+        <input type="text" id="contactoConfNombre" placeholder="Nombre de contacto" style="flex:1; padding:9px; font-size:13px;" oninput="guardarContactoConfianza()" />
+        <input type="tel" id="contactoConfTel" placeholder="WhatsApp / Contacto" style="flex:1; padding:9px; font-size:13px;" oninput="guardarContactoConfianza()" />
+      </div>
+      <button type="button" class="btn-seguridad" onclick="compartirSeguirViaje()">📲 Compartir "Seguir mi viaje"</button>
+    </div>
+
+    <!-- COMERCIOS ADHERIDOS DEBAJO DE SEGUIR MI VIAJE Y ANTES DE REDES SOCIALES -->
     <div class="comercios-box">
       <strong style="font-size:13px; color:#101242; display:block;">🏪 Comercios adheridos</strong>
       <div id="listaComerciosPasajero">
@@ -346,16 +345,6 @@
           <span style="color:#64748B;">Productos y direcciones habilitados en tu ubicación actual.</span>
         </div>
       </div>
-    </div>
-
-    <!-- SEGURIDAD / SEGUIR MI VIAJE ABAJO DE TODO (ANTES DE REDES) -->
-    <div class="seguridad-box">
-      <strong style="font-size:13px; color:#14532D; display:block;">🛡️ Seguridad · Seguir mi viaje</strong>
-      <div style="display:flex; gap:6px; margin-top:8px;">
-        <input type="text" id="contactoConfNombre" placeholder="Nombre de contacto" style="flex:1; padding:9px; font-size:13px;" oninput="guardarContactoConfianza()" />
-        <input type="tel" id="contactoConfTel" placeholder="WhatsApp / Contacto" style="flex:1; padding:9px; font-size:13px;" oninput="guardarContactoConfianza()" />
-      </div>
-      <button type="button" class="btn-seguridad" onclick="compartirSeguirViaje()">📲 Compartir "Seguir mi viaje"</button>
     </div>
   </div>
 
@@ -379,32 +368,36 @@
     const MULTA_AUSENCIA_RUTA_ARS = 3000;
     const LIMITE_PULGARES_ABAJO = 20;
 
-    // 2 viajes ficticios de prueba para larga distancia con precio puesto por el chofer dividido por tramos
+    // 2 viajes ficticios de prueba para larga distancia (precios y tramos definidos por el chofer)
     const VIAJES_PRUEBA_LARGA_DISTANCIA = [
       {
         id: "LD-PRUEBA-1",
-        chofer: "Chofer Juan P. (Fijado por chofer)",
+        chofer: "Chofer Juan P.",
         origen: "San Miguel de Tucumán",
         destino: "Santiago del Estero",
-        fecha: "2026-12-10",
+        estacionadoEn: "Terminal de Ómnibus / Punto de partida en San Miguel de Tucumán",
+        fecha: "2026-12-12",
         hora: "14:00",
-        precioTotalArs: 18000,
+        precioAsientoCompletoArs: 18000,
+        precioPrivado4AsientosArs: 60000,
         tramos: [
-          { label: "Tramo 1: Tucumán → Termas de Río Hondo", precioArs: 8000 },
-          { label: "Tramo 2: Termas de Río Hondo → Santiago del Estero", precioArs: 10000 }
+          { label: "Tramo 1: Tucumán → Termas de Río Hondo", precioAsientoArs: 8000, precioPrivadoArs: 28000 },
+          { label: "Tramo 2: Termas de Río Hondo → Santiago del Estero", precioAsientoArs: 10000, precioPrivadoArs: 34000 }
         ]
       },
       {
         id: "LD-PRUEBA-2",
-        chofer: "Chofer Martín G. (Fijado por chofer)",
+        chofer: "Chofer Martín G.",
         origen: "San Miguel de Tucumán",
-        destino: "Catamarca",
-        fecha: "2026-12-11",
+        destino: "La Banda",
+        estacionadoEn: "Punto de salida en San Miguel de Tucumán (verificado por chofer)",
+        fecha: "2026-12-13",
         hora: "08:30",
-        precioTotalArs: 22000,
+        precioAsientoCompletoArs: 19500,
+        precioPrivado4AsientosArs: 65000,
         tramos: [
-          { label: "Tramo 1: Tucumán → Concepción", precioArs: 9000 },
-          { label: "Tramo 2: Concepción → Catamarca", precioArs: 13000 }
+          { label: "Tramo 1: Tucumán → Los Puestos / Santa Rosa", precioAsientoArs: 7500, precioPrivadoArs: 25000 },
+          { label: "Tramo 2: Santa Rosa → La Banda", precioAsientoArs: 12000, precioPrivadoArs: 40000 }
         ]
       }
     ];
@@ -467,17 +460,6 @@
       { code: "tl", label: "Filipino" }
     ];
 
-    const TERMINOS_VIXI = `TÉRMINOS Y CONDICIONES GENERALES DE USO – VIXI
-
-1. Intermediación tecnológica para viaje urbano, cadetería y viaje compartido (larga distancia).
-2. En larga distancia, al acumular 3 inasistencias o cancelaciones se bloquea la cuenta y la penalidad para desbloquearla es de $3.000 ARS mediante código de desbloqueo.
-3. En cadetería, si el destinatario está ausente y se activa retorno, el cliente debe abonar la ida y vuelta mediante código; negarse suspende la cuenta hasta regularizar.
-4. Al culminar el viaje se habilita la calificación; a los 20 pulgares abajo se envía alerta a vixiapps@gmail.com.`;
-
-    const KEY_DNI = "vixi_pasajero_dni_v1";
-    const KEY_FOTO_DNI_FRENTE = "vixi_foto_dni_frente_data";
-    const KEY_FOTO_DNI_DORSO = "vixi_foto_dni_dorso_data";
-    const KEY_FOTO_PERFIL = "vixi_foto_perfil_data";
     const KEY_FALTAS_RUTA = "vixi_pasajero_faltas_ruta_v1";
     const KEY_SUSPENSION = "vixi_pasajero_suspendido_v1";
     const KEY_COD_DESBLOQUEO = "vixi_codigo_desbloqueo_v1";
@@ -492,10 +474,9 @@
     let dedoSeleccionado = "arriba";
     let cotizacion = null;
     let destinosExtra = [];
-    let animacionTimer = null;
     let radarTimer = null;
     let radarCirculo = null;
-    let marcadorAuto = null;
+    let marcadorVehiculo = null;
     let origenMarker = null;
     let destinoMarker = null;
     let paradaMarkers = [];
@@ -544,7 +525,7 @@
       actualizarEtiquetasPaisMoneda();
       cambiarIdiomaApp(cfg.idioma, true);
       if (cotizacion && tipoServicioActual !== "ruta") cotizarViaje();
-      else if (tipoServicioActual === "ruta") cargarViajesRutaPublicados();
+      else if (tipoServicioActual === "ruta") renderizarViajesLargaDistancia(VIAJES_PRUEBA_LARGA_DISTANCIA);
     }
 
     function aplicarCookieTraduccion(lang) {
@@ -595,74 +576,6 @@
       return Number(monto || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 });
     }
 
-    function guardarDniPasajero() {
-      const dni = (document.getElementById("inputDniPasajero")?.value || "").trim() || "24.819.302";
-      localStorage.setItem(KEY_DNI, dni);
-      const lbl = document.getElementById("dniHeaderTexto");
-      if (lbl) lbl.textContent = "DNI " + dni;
-    }
-
-    function abrirModalLegal() {
-      document.getElementById("legalTextoContenedor").textContent = TERMINOS_VIXI;
-      const dniGuardado = localStorage.getItem(KEY_DNI) || "24.819.302";
-      const inpDni = document.getElementById("inputDniPasajero");
-      if (inpDni) inpDni.value = dniGuardado;
-      const f1 = localStorage.getItem(KEY_FOTO_DNI_FRENTE);
-      const f2 = localStorage.getItem(KEY_FOTO_DNI_DORSO);
-      const fp = localStorage.getItem(KEY_FOTO_PERFIL);
-      if (f1) { const i = document.getElementById("previewFotoDniFrente"); i.src = f1; i.style.display = "block"; }
-      if (f2) { const i = document.getElementById("previewFotoDniDorso"); i.src = f2; i.style.display = "block"; }
-      if (fp) { const i = document.getElementById("previewFotoPerfil"); i.src = fp; i.style.display = "block"; }
-      actualizarBotonAceptarLegal();
-      document.getElementById("legalOverlay").style.display = "flex";
-    }
-
-    function cerrarModalLegal() {
-      document.getElementById("legalOverlay").style.display = "none";
-    }
-
-    function actualizarBotonAceptarLegal() {
-      const chk = document.getElementById("chkAceptarTerminos");
-      const btn = document.getElementById("btnAceptarTerminos");
-      if (btn) btn.disabled = !(chk && chk.checked);
-    }
-
-    function onSeleccionarFoto(tipo, inputEl) {
-      const file = inputEl?.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const img = new Image();
-        img.onload = () => {
-          const maxD = 720;
-          let w = img.width || maxD, h = img.height || maxD;
-          if (w > maxD || h > maxD) {
-            if (w >= h) { h = Math.round((h * maxD) / w); w = maxD; }
-            else { w = Math.round((w * maxD) / h); h = maxD; }
-          }
-          const c = document.createElement("canvas");
-          c.width = w; c.height = h;
-          c.getContext("2d").drawImage(img, 0, 0, w, h);
-          const out = c.toDataURL("image/jpeg", 0.72);
-          if (tipo === "dni_frente") localStorage.setItem(KEY_FOTO_DNI_FRENTE, out);
-          if (tipo === "dni_dorso") localStorage.setItem(KEY_FOTO_DNI_DORSO, out);
-          if (tipo === "perfil") {
-            localStorage.setItem(KEY_FOTO_PERFIL, out);
-            const av = document.getElementById("avatarHeaderPasajero");
-            if (av) av.src = out;
-          }
-          abrirModalLegal();
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function aceptarTerminosLegales() {
-      guardarDniPasajero();
-      cerrarModalLegal();
-    }
-
     function tocarSonido(tipo = "aviso") {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -696,12 +609,8 @@
             if (armada) zonaLocalActual = armada;
           }
         } catch (e) {}
-        if (inpOrigen && (!inpOrigen.value.trim() || forzarCentro)) {
-          inpOrigen.value = direccionTexto;
-        }
-        if (forzarCentro || !origenMarker) {
-          map.setView([lat, lng], 14);
-        }
+        if (inpOrigen && (!inpOrigen.value.trim() || forzarCentro)) inpOrigen.value = direccionTexto;
+        if (forzarCentro || !origenMarker) map.setView([lat, lng], 14);
       }, () => {}, { enableHighAccuracy: true, timeout: 6000 });
     }
 
@@ -712,82 +621,71 @@
       return { faltas, suspendido: Boolean(susp && susp.activo), motivo: susp?.motivo || "" };
     }
 
+    function onCambiarMedioPagoPenalidad() {
+      const medio = document.getElementById("medioPagoPenalidad")?.value || "transferencia";
+      document.getElementById("boxDatosTransferencia").style.display = medio === "transferencia" ? "block" : "none";
+      document.getElementById("boxDatosTarjeta").style.display = medio === "tarjeta" ? "block" : "none";
+    }
+
     function actualizarUISuspension() {
       const est = obtenerSuspension();
       const banner = document.getElementById("bannerSuspensionPasajero");
       const mot = document.getElementById("motivoSuspensionPasajero");
       const codInfo = document.getElementById("codigoDesbloqueoAdminInfo");
-      if (banner && mot) {
-        if (est.suspendido) {
-          banner.style.display = "block";
-          mot.textContent = est.motivo || "Cuenta bloqueada por 3 inasistencias/cancelaciones en larga distancia. Penalidad: $3.000 ARS.";
-          const codGuardado = localStorage.getItem(KEY_COD_DESBLOQUEO);
-          if (codInfo) {
-            codInfo.textContent = codGuardado ? ("Código de desbloqueo generado: " + codGuardado) : "Solicitá o generá el código de desbloqueo tras abonar los $3.000 ARS.";
-          }
-        } else {
-          banner.style.display = "none";
+      if (!banner || !mot) return;
+      if (est.suspendido) {
+        banner.style.display = "block";
+        mot.textContent = est.motivo || "Cuenta bloqueada por 3 inasistencias/cancelaciones en larga distancia. Para desbloquearla debés abonar $3.000 ARS.";
+        const codGuardado = localStorage.getItem(KEY_COD_DESBLOQUEO);
+        if (codInfo) {
+          codInfo.textContent = codGuardado
+            ? ("Código de desbloqueo generado: " + codGuardado + " (ingresalo abajo para liberar la cuenta)")
+            : "Aboná los $3.000 ARS por transferencia o tarjeta e ingresá el código de desbloqueo.";
         }
+        onCambiarMedioPagoPenalidad();
+      } else {
+        banner.style.display = "none";
       }
     }
 
     function generarCodigoDesbloqueoAdmin() {
       const nuevoCod = String(Math.floor(100000 + Math.random() * 900000));
       localStorage.setItem(KEY_COD_DESBLOQUEO, nuevoCod);
+      const inp = document.getElementById("inputCodigoDesbloqueo");
+      if (inp) inp.value = nuevoCod;
       actualizarUISuspension();
       alert("Código de desbloqueo generado (penalidad $3.000 ARS): " + nuevoCod);
     }
 
     function validarCodigoDesbloqueo() {
+      const medio = document.getElementById("medioPagoPenalidad")?.value || "transferencia";
+      if (medio === "tarjeta") {
+        const nro = (document.getElementById("tarjetaNumeroSim")?.value || "").trim();
+        if (!nro) return alert("Ingresá los datos de la tarjeta para abonar los $3.000 ARS.");
+      }
       const ingresado = (document.getElementById("inputCodigoDesbloqueo")?.value || "").trim();
       const esperado = (localStorage.getItem(KEY_COD_DESBLOQUEO) || "").trim();
       if (!ingresado) return alert("Ingresá el código de desbloqueo.");
       if (esperado && ingresado !== esperado) {
-        return alert("Código incorrecto. Verificá el código generado para desbloquear.");
+        return alert("El código de desbloqueo no coincide.");
       }
       localStorage.removeItem(KEY_SUSPENSION);
       localStorage.removeItem(KEY_COD_DESBLOQUEO);
       localStorage.setItem(KEY_FALTAS_RUTA, "0");
       document.getElementById("inputCodigoDesbloqueo").value = "";
       actualizarUISuspension();
-      alert("Penalidad de $3.000 ARS regularizada · Cuenta desbloqueada.");
+      alert("Pago acreditado y código validado · Cuenta desbloqueada.");
     }
 
     function puedeOperar() {
       const est = obtenerSuspension();
       if (est.suspendido) {
-        alert("Cuenta bloqueada: " + (est.motivo || "Regularizá la penalidad de $3.000 ARS con el código de desbloqueo."));
+        actualizarUISuspension();
+        document.getElementById("bannerSuspensionPasajero")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        alert("Tu cuenta está bloqueada para pedir o reservar viajes hasta abonar los $3.000 ARS y validar el código de desbloqueo.");
         return false;
       }
       return true;
-    }
-
-    async function simularInasistenciaOCancelacionLargaDistancia() {
-      const est = obtenerSuspension();
-      const nuevas = est.faltas + 1;
-      localStorage.setItem(KEY_FALTAS_RUTA, String(nuevas));
-      if (nuevas >= 3) {
-        const codDesbloq = String(Math.floor(100000 + Math.random() * 900000));
-        localStorage.setItem(KEY_COD_DESBLOQUEO, codDesbloq);
-        const motivo = "Acumulaste " + nuevas + " inasistencias/cancelaciones en larga distancia. Cuenta bloqueada; penalidad para desbloquear: $" + MULTA_AUSENCIA_RUTA_ARS + " ARS.";
-        localStorage.setItem(KEY_SUSPENSION, JSON.stringify({ activo: true, motivo }));
-        if (supabaseClient) {
-          await supabaseClient.from("alertas_ausencias_admin").insert({
-            pasajero_ref: "PASAJERO-APP",
-            correo_destino: CORREO_SOPORTE_VIXI,
-            ausencias_al_momento: nuevas,
-            monto_multa_ars: MULTA_AUSENCIA_RUTA_ARS,
-            codigo_desbloqueo: codDesbloq,
-            detalle: motivo,
-            resuelto: false
-          });
-        }
-        cancelarViaje();
-        actualizarUISuspension();
-        window.location.href = "mailto:" + CORREO_SOPORTE_VIXI + "?subject=" + encodeURIComponent("[VIXI] 3 inasistencias larga distancia · Bloqueo y penalidad $3.000 ARS") + "&body=" + encodeURIComponent(motivo + " Código: " + codDesbloq);
-      } else {
-        alert("Inasistencia/cancelación registrada (" + nuevas + "/3). A la 3.ª se bloquea la cuenta con penalidad de $3.000 ARS.");
-      }
     }
 
     function selServicio(serv) {
@@ -795,15 +693,18 @@
       document.getElementById("btnServViaje")?.classList.toggle("active", serv === "viaje");
       document.getElementById("btnServCadeteria")?.classList.toggle("active", serv === "cadeteria");
       document.getElementById("btnServRuta")?.classList.toggle("active", serv === "ruta");
+
       const esRuta = serv === "ruta";
       document.getElementById("bloqueRutaOpciones").style.display = esRuta ? "block" : "none";
       document.getElementById("bloqueUrbanoCadeteria").style.display = esRuta ? "none" : "block";
-      document.getElementById("btnAccionMapa").textContent = esRuta ? "Ver recorrido larga distancia" : "Calcular ruta y precio";
+      document.getElementById("btnAccionMapa").textContent = esRuta ? "Ver recorrido en mapa" : "Calcular ruta y precio";
+
       if (esRuta) {
-        cargarViajesRutaPublicados();
+        document.getElementById("resumenBox").style.display = "none";
+        renderizarViajesLargaDistancia(VIAJES_PRUEBA_LARGA_DISTANCIA);
         dibujarRutaLargaDistanciaEnMapa();
-      } else if (cotizacion) {
-        cotizarViaje();
+      } else {
+        if (cotizacion) cotizarViaje();
       }
     }
 
@@ -855,6 +756,7 @@
 
     let timerCot = null;
     function programarCalculoAutomatico() {
+      if (tipoServicioActual === "ruta") return;
       clearTimeout(timerCot);
       timerCot = setTimeout(() => {
         const o = document.getElementById("origen")?.value.trim();
@@ -926,13 +828,12 @@
     }
 
     function limpiarMapa() {
-      if (animacionTimer) { clearInterval(animacionTimer); animacionTimer = null; }
       if (radarTimer) { clearInterval(radarTimer); radarTimer = null; }
       if (radarCirculo) { try { map.removeLayer(radarCirculo); } catch (e) {} radarCirculo = null; }
       if (rutaPolyline) { map.removeLayer(rutaPolyline); rutaPolyline = null; }
       if (origenMarker) { map.removeLayer(origenMarker); origenMarker = null; }
       if (destinoMarker) { map.removeLayer(destinoMarker); destinoMarker = null; }
-      if (marcadorAuto) { map.removeLayer(marcadorAuto); marcadorAuto = null; }
+      if (marcadorVehiculo) { map.removeLayer(marcadorVehiculo); marcadorVehiculo = null; }
       paradaMarkers.forEach(m => { try { map.removeLayer(m); } catch (e) {} });
       paradaMarkers = [];
     }
@@ -957,14 +858,14 @@
       }, 220);
     }
 
-    function dibujarRecorridoCompleto(pOrigen, secDestinos, coordsRuta, animarAuto = false, mostrarRadar = false) {
+    function dibujarRecorridoCompleto(pOrigen, secDestinos, coordsRuta, mostrarRadar = false, modoEstaticoLargaDistancia = false) {
       limpiarMapa();
       const allPts = [pOrigen, ...secDestinos.map(s => s.punto)].filter(Boolean);
       if (allPts.length < 2) return;
 
       origenMarker = L.circleMarker([pOrigen.lat, pOrigen.lng], {
-        radius: 8, color: "#15803D", fillColor: "#22C55E", fillOpacity: 0.95
-      }).addTo(map).bindPopup("Salida");
+        radius: 9, color: "#15803D", fillColor: "#22C55E", fillOpacity: 0.95
+      }).addTo(map).bindPopup(modoEstaticoLargaDistancia ? "Vehículo estacionado / Salida" : "Salida");
 
       secDestinos.forEach((nodo, i) => {
         const esFinal = i === secDestinos.length - 1;
@@ -987,27 +888,22 @@
       rutaPolyline = L.polyline(linea, { color: "#101242", weight: 4 }).addTo(map);
       map.fitBounds(L.latLngBounds(allPts.map(p => [p.lat, p.lng])), { padding: [26, 26] });
 
-      // En larga distancia se usa auto/vehículo de ruta, nunca moto
-      const icono = tipoServicioActual === "cadeteria" ? "📦" : (tipoServicioActual !== "ruta" && vehiculoActual === "moto" ? "🛵" : "🚗");
-      let idx = 0;
-      marcadorAuto = L.marker(linea[0], {
+      const icono = modoEstaticoLargaDistancia
+        ? "🚗"
+        : (vehiculoActual === "moto" ? "🛵" : "🚗");
+
+      // Marcador fijo en el punto actual del vehículo (sin bucle automático loco)
+      marcadorVehiculo = L.marker([pOrigen.lat, pOrigen.lng], {
         icon: L.divIcon({
           className: "",
           html: "<div style='font-size:26px;line-height:1;filter:drop-shadow(0 2px 5px rgba(0,0,0,0.45));'>" + icono + "</div>",
           iconSize: [30, 30],
           iconAnchor: [15, 15]
         })
-      }).addTo(map);
+      }).addTo(map).bindPopup(modoEstaticoLargaDistancia ? "Ubicación del vehículo / tránsito" : "Unidad");
 
-      if (mostrarRadar) iniciarRadarBusqueda(pOrigen);
-
-      if (animarAuto && linea.length > 1) {
-        const paso = Math.max(1, Math.floor(linea.length / 45));
-        animacionTimer = setInterval(() => {
-          idx = (idx + paso) % linea.length;
-          if (marcadorAuto) marcadorAuto.setLatLng(linea[idx]);
-          if (mostrarRadar && radarCirculo && linea[idx]) radarCirculo.setLatLng(linea[idx]);
-        }, 90);
+      if (mostrarRadar && !modoEstaticoLargaDistancia) {
+        iniciarRadarBusqueda(pOrigen);
       }
     }
 
@@ -1017,19 +913,19 @@
       const p1 = await geocodificar(origTxt) || { lat: -26.8241, lng: -65.2226 };
       const p2 = await geocodificar(destTxt, p1) || { lat: -27.7834, lng: -64.2642 };
       const tramo = await calcularRutaOsrm([p1, p2]);
-      dibujarRecorridoCompleto(p1, [{ texto: destTxt, punto: p2 }], tramo.coords, true, false);
+      dibujarRecorridoCompleto(p1, [{ texto: destTxt, punto: p2 }], tramo.coords, false, true);
     }
 
     function accionPrincipalMapa() {
       if (tipoServicioActual === "ruta") {
         dibujarRutaLargaDistanciaEnMapa();
-        cargarViajesRutaPublicados();
       } else {
         cotizarViaje();
       }
     }
 
     async function cotizarViaje() {
+      if (tipoServicioActual === "ruta") return;
       const orig = (document.getElementById("origen")?.value || "").trim();
       const dest = (document.getElementById("destino")?.value || "").trim();
       if (!orig || !dest) return alert("Completá de dónde salís y a dónde va.");
@@ -1076,15 +972,18 @@
       tocarSonido("pedir");
 
       document.getElementById("calificacionFinalBox").style.display = "none";
+      document.getElementById("choferAsignadoBox").style.display = "none";
+      document.getElementById("infoEstacionamientoVehiculo").style.display = "none";
 
       if (cotizacion?.pOrig && cotizacion?.sec?.length) {
-        dibujarRecorridoCompleto(cotizacion.pOrig, cotizacion.sec, cotizacion.coords, true, true);
+        dibujarRecorridoCompleto(cotizacion.pOrig, cotizacion.sec, cotizacion.coords, true, false);
       }
 
       const cod = String(Math.floor(1000 + Math.random() * 9000));
       const estadoCard = document.getElementById("estadoCard");
       estadoCard.style.display = "block";
-      document.getElementById("tituloEstado").textContent = "Buscando conductor cercano a tu lugar...";
+      const rolBuscado = tipoServicioActual === "cadeteria" ? "cadete" : "conductor";
+      document.getElementById("tituloEstado").textContent = "Buscando " + rolBuscado + " cercano a tu lugar...";
       document.getElementById("subEstado").textContent = "Ampliando radar de búsqueda en la zona.";
       const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
       document.getElementById("infoRecorridoVivo").textContent = "Monto a abonar: " + cfg.simbolo + document.getElementById("lblTotal").textContent + " " + cfg.moneda;
@@ -1099,12 +998,34 @@
         document.getElementById("codigoEntregaValor").textContent = cod;
         document.getElementById("codigoEntregaBox").style.display = "block";
       }
+
+      setTimeout(() => {
+        if (document.getElementById("estadoCard").style.display === "block") {
+          simularChoferAceptaViaje(true);
+        }
+      }, 1500);
+
       estadoCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function simularChoferAceptaViaje(silencioso = false) {
+      const box = document.getElementById("choferAsignadoBox");
+      if (!box) return;
+      box.style.display = "block";
+      const unidadTxt = tipoServicioActual === "cadeteria"
+        ? (vehiculoActual === "moto" ? "Moto de cadetería · Frente verificado" : "Auto de cadetería · Frente verificado")
+        : (vehiculoActual === "moto" ? "Moto · Frente verificado" : "Auto · Frente verificado");
+      document.getElementById("nombreChoferAsignado").textContent = "Chofer asignado · Viaje aceptado";
+      document.getElementById("vehiculoChoferDesc").textContent = unidadTxt;
+      document.getElementById("tituloEstado").textContent = "Viaje aceptado · Código listo para iniciar";
+      document.getElementById("subEstado").textContent = "Al entregar el código al chofer, el viaje inicia solo automáticamente.";
+      if (!silencioso) tocarSonido("aviso");
     }
 
     function cancelarViaje() {
       limpiarMapa();
       document.getElementById("estadoCard").style.display = "none";
+      document.getElementById("choferAsignadoBox").style.display = "none";
     }
 
     function finalizarViajeYCalificar() {
@@ -1116,31 +1037,28 @@
       document.getElementById("calificacionFinalBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    function cargarViajesRutaPublicados() {
+    function renderizarViajesLargaDistancia(viajes) {
       const cont = document.getElementById("listaViajesRutaPublicados");
       if (!cont) return;
-      const fOrig = (document.getElementById("rutaFiltroOrigen")?.value || "").trim().toLowerCase();
-      const fDest = (document.getElementById("rutaFiltroDestino")?.value || "").trim().toLowerCase();
-      const fFecha = (document.getElementById("rutaFiltroFecha")?.value || "").trim();
-      const fHora = (document.getElementById("rutaFiltroHora")?.value || "").trim();
       const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
 
-      const filtrados = VIAJES_PRUEBA_LARGA_DISTANCIA.filter(v => {
-        const okO = !fOrig || v.origen.toLowerCase().includes(fOrig);
-        const okD = !fDest || v.destino.toLowerCase().includes(fDest);
-        const okF = !fFecha || v.fecha === fFecha;
-        const okH = !fHora || v.hora === fHora;
-        return okO && okD && okF && okH;
-      });
+      if (!Array.isArray(viajes) || viajes.length === 0) {
+        cont.innerHTML =
+          "<div class='viaje-pub-item'>" +
+            "<strong>No se encontraron viajes con ese filtro exacto.</strong><br>" +
+            "<span style='color:#475569;'>Podés publicar tu pedido abajo para que lo tomen los choferes o ver los viajes publicados:</span><br>" +
+            "<button type='button' class='btn-mini' style='margin-top:8px;' onclick='renderizarViajesLargaDistancia(VIAJES_PRUEBA_LARGA_DISTANCIA)'>Mostrar viajes publicados (2)</button>" +
+          "</div>";
+        return;
+      }
 
-      const listaMostrar = filtrados.length > 0 ? filtrados : VIAJES_PRUEBA_LARGA_DISTANCIA;
-
-      cont.innerHTML = listaMostrar.map(v => {
-        const totalLocal = formatearMonto(convertirArsAMonedaPais(v.precioTotalArs));
+      cont.innerHTML = viajes.map(v => {
+        const compLocal = formatearMonto(convertirArsAMonedaPais(v.precioAsientoCompletoArs));
+        const privLocal = formatearMonto(convertirArsAMonedaPais(v.precioPrivado4AsientosArs));
         const tramosHtml = v.tramos.map((t, idx) => {
-          const tLocal = formatearMonto(convertirArsAMonedaPais(t.precioArs));
+          const tLocal = formatearMonto(convertirArsAMonedaPais(t.precioAsientoArs));
           return (
-            "<button type='button' class='tramo-pill' onclick=\"reservarLargaDistancia('" + v.id + "', " + idx + ")\">" +
+            "<button type='button' class='tramo-pill' onclick=\"reservarLargaDistancia('" + v.id + "', " + idx + ", 'compartido')\">" +
               t.label + " · " + cfg.simbolo + tLocal + " " + cfg.moneda +
             "</button>"
           );
@@ -1149,32 +1067,77 @@
         return (
           "<div class='viaje-pub-item'>" +
             "<strong>" + v.origen + " → " + v.destino + "</strong> · Fecha: <strong>" + v.fecha + "</strong> · Hora: <strong>" + v.hora + "</strong><br>" +
-            "<span style='color:#475569;'>" + v.chofer + " · Viaje completo: <strong>" + cfg.simbolo + totalLocal + " " + cfg.moneda + "</strong></span><br>" +
+            "<span style='color:#475569;'>" + v.chofer + " · Estacionado en: <strong>" + v.estacionadoEn + "</strong></span><br>" +
             "<div style='margin-top:6px;'>" + tramosHtml + "</div>" +
-            "<button type='button' class='btn-primary' style='width:auto;padding:8px 14px;font-size:12px;margin-top:8px;' onclick=\"reservarLargaDistancia('" + v.id + "', -1)\">Reservar asiento (viaje completo)</button>" +
+            "<div style='display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;'>" +
+              "<button type='button' class='btn-primary' style='flex:1; min-width:150px; padding:8px 10px; font-size:12px; margin-top:0;' onclick=\"reservarLargaDistancia('" + v.id + "', -1, 'compartido')\">Compartido (1 asiento): " + cfg.simbolo + compLocal + " " + cfg.moneda + "</button>" +
+              "<button type='button' class='btn-blue' style='flex:1; min-width:150px; padding:8px 10px; font-size:12px; margin-top:0;' onclick=\"reservarLargaDistancia('" + v.id + "', -1, 'privado')\">Privado (4 asientos): " + cfg.simbolo + privLocal + " " + cfg.moneda + "</button>" +
+            "</div>" +
           "</div>"
         );
       }).join("");
     }
 
-    function reservarLargaDistancia(viajeId, tramoIdx = -1) {
+    async function buscarDisponibilidadLargaDistancia() {
+      if (!puedeOperar()) return;
+      const fOrig = (document.getElementById("rutaFiltroOrigen")?.value || "").trim().toLowerCase();
+      const fDest = (document.getElementById("rutaFiltroDestino")?.value || "").trim().toLowerCase();
+      const fFecha = (document.getElementById("rutaFiltroFecha")?.value || "").trim();
+      const fHora = (document.getElementById("rutaFiltroHora")?.value || "").trim();
+
+      const filtrados = VIAJES_PRUEBA_LARGA_DISTANCIA.filter(v => {
+        const okO = !fOrig || v.origen.toLowerCase().includes(fOrig) || v.tramos.some(t => t.label.toLowerCase().includes(fOrig));
+        const okD = !fDest || v.destino.toLowerCase().includes(fDest) || v.tramos.some(t => t.label.toLowerCase().includes(fDest));
+        const okF = !fFecha || v.fecha === fFecha;
+        const okH = !fHora || v.hora === fHora;
+        return okO && okD && okF && okH;
+      });
+
+      const lista = filtrados.length > 0 ? filtrados : VIAJES_PRUEBA_LARGA_DISTANCIA;
+      renderizarViajesLargaDistancia(lista);
+      await dibujarRutaLargaDistanciaEnMapa(
+        document.getElementById("rutaFiltroOrigen")?.value || lista[0].origen,
+        document.getElementById("rutaFiltroDestino")?.value || lista[0].destino
+      );
+      document.getElementById("panelResultadosLargaDistancia")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    async function reservarLargaDistancia(viajeId, tramoIdx = -1, modalidadReserva = "compartido") {
       if (!puedeOperar()) return;
       const viaje = VIAJES_PRUEBA_LARGA_DISTANCIA.find(x => x.id === viajeId) || VIAJES_PRUEBA_LARGA_DISTANCIA[0];
       const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
       const tramo = tramoIdx >= 0 && viaje.tramos[tramoIdx] ? viaje.tramos[tramoIdx] : null;
-      const montoArs = tramo ? tramo.precioArs : viaje.precioTotalArs;
-      const descTramo = tramo ? tramo.label : (viaje.origen + " → " + viaje.destino + " (completo)");
+      const esPrivado = modalidadReserva === "privado";
+
+      const montoArs = tramo
+        ? (esPrivado ? tramo.precioPrivadoArs : tramo.precioAsientoArs)
+        : (esPrivado ? viaje.precioPrivado4AsientosArs : viaje.precioAsientoCompletoArs);
+
+      const descTramo = tramo
+        ? (tramo.label + (esPrivado ? " · Servicio privado (4 asientos)" : " · Viaje compartido"))
+        : (viaje.origen + " → " + viaje.destino + (esPrivado ? " · Servicio privado (4 asientos)" : " · Viaje compartido completo"));
+
       const montoLocal = formatearMonto(convertirArsAMonedaPais(montoArs));
 
       tocarSonido("pedir");
-      dibujarRutaLargaDistanciaEnMapa(viaje.origen, viaje.destino);
+      await dibujarRutaLargaDistanciaEnMapa(viaje.origen, viaje.destino);
 
       const cod = String(Math.floor(1000 + Math.random() * 9000));
       const estadoCard = document.getElementById("estadoCard");
       estadoCard.style.display = "block";
-      document.getElementById("tituloEstado").textContent = "Asiento reservado · Larga distancia";
-      document.getElementById("subEstado").textContent = viaje.fecha + " a las " + viaje.hora + " · " + descTramo;
+      document.getElementById("tituloEstado").textContent = esPrivado
+        ? "Servicio privado reservado (4 asientos) · Larga distancia"
+        : "Asiento reservado · Larga distancia";
+      document.getElementById("subEstado").textContent = "Fecha: " + viaje.fecha + " · Hora: " + viaje.hora + " · " + descTramo;
       document.getElementById("infoRecorridoVivo").textContent = "Tarifa fijada por el chofer: " + cfg.simbolo + montoLocal + " " + cfg.moneda;
+
+      const infoEst = document.getElementById("infoEstacionamientoVehiculo");
+      infoEst.style.display = "block";
+      infoEst.textContent = "📍 El día " + viaje.fecha + " a las " + viaje.hora + " el vehículo está en: " + viaje.estacionadoEn + ". Al abordar y entregar el código, se muestra el tránsito en vivo.";
+
+      document.getElementById("choferAsignadoBox").style.display = "block";
+      document.getElementById("nombreChoferAsignado").textContent = viaje.chofer + " · Unidad verificada";
+      document.getElementById("vehiculoChoferDesc").textContent = esPrivado ? "Servicio privado (4 asientos)" : "Viaje compartido";
       document.getElementById("codigoBoletoValor").textContent = cod;
       document.getElementById("detalleBoletoRuta").textContent = descTramo + " · " + cfg.simbolo + montoLocal + " " + cfg.moneda;
       document.getElementById("codigoBoletoCompartidoBox").style.display = "block";
@@ -1183,7 +1146,7 @@
       estadoCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    function enviarPedidoATodosLosChoferes() {
+    async function enviarPedidoATodosLosChoferes() {
       if (!puedeOperar()) return;
       const dia = (document.getElementById("solicitudDia")?.value || document.getElementById("rutaFiltroFecha")?.value || "").trim();
       const hora = (document.getElementById("solicitudHora")?.value || document.getElementById("rutaFiltroHora")?.value || "").trim();
@@ -1193,7 +1156,7 @@
         return alert("Completá el día, la hora, de qué lugar salís y a qué lugar vas.");
       }
       tocarSonido("pedir");
-      dibujarRutaLargaDistanciaEnMapa(sale, va);
+      await dibujarRutaLargaDistanciaEnMapa(sale, va);
       const texto = "Necesito viaje para el día " + dia + " a las " + hora + ", de " + sale + " a " + va + ".";
       document.getElementById("estadoPedidoChoferes").textContent = "Enviado a todos los choferes: \"" + texto + "\"";
     }
@@ -1270,26 +1233,32 @@
     function vixiEnviarMensaje() {
       const inp = document.getElementById("vixiChatInput");
       const box = document.getElementById("vixiChatMensajes");
-      const canal = document.getElementById("vixiChatCanal")?.value === "soporte" ? "Soporte" : "Chofer/Cadete";
-      if (!inp || !box || !inp.value.trim()) return;
+      const canalVal = document.getElementById("vixiChatCanal")?.value || "chofer_cadete";
+      const texto = inp ? inp.value.trim() : "";
+      if (!inp || !box || !texto) return;
+
+      const etiqueta = canalVal === "soporte"
+        ? "Soporte (Email)"
+        : (canalVal === "larga_distancia" ? "Chofer Larga Distancia (App Chofer)" : "Chofer / Cadete (App Chofer)");
+
       const div = document.createElement("div");
       div.style.marginBottom = "6px";
-      div.textContent = "[" + canal + "] Vos: " + inp.value.trim();
+      div.textContent = "[" + etiqueta + "] Vos: " + texto;
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
       inp.value = "";
+
+      if (canalVal === "soporte") {
+        window.location.href = "mailto:" + CORREO_SOPORTE_VIXI + "?subject=" + encodeURIComponent("[VIXI] Mensaje de Soporte Pasajero") + "&body=" + encodeURIComponent(texto);
+      }
     }
 
     poblarHeaderPaisIdioma();
     actualizarEtiquetasPaisMoneda();
     cargarGoogleTranslate();
+    renderizarViajesLargaDistancia(VIAJES_PRUEBA_LARGA_DISTANCIA);
     actualizarUISuspension();
     detectarUbicacionAutomatica(false);
-
-    const dniInicial = localStorage.getItem(KEY_DNI) || "24.819.302";
-    document.getElementById("dniHeaderTexto").textContent = "DNI " + dniInicial;
-    const perfilGuardado = localStorage.getItem(KEY_FOTO_PERFIL);
-    if (perfilGuardado) document.getElementById("avatarHeaderPasajero").src = perfilGuardado;
   </script>
 </body>
 </html>
