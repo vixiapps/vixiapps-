@@ -48,6 +48,7 @@
     .ruta-box { background: #EEF2FF; border: 1.5px solid #C7D2FE; border-radius: 14px; padding: 12px; margin-top: 10px; display: none; }
     .region-box { background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
     .viaje-pub-item { background: #fff; border: 1px solid #CBD5E1; border-radius: 12px; padding: 10px; margin-top: 8px; font-size: 12px; }
+    .codigo-viaje-box { background: #ECFDF5; border: 2px solid #16A34A; color: #064E3B; padding: 12px; border-radius: 12px; margin-top: 10px; display: none; }
     .codigo-entrega-box { background: #FEF3C7; border: 2px solid #F59E0B; color: #78350F; padding: 12px; border-radius: 12px; margin-top: 10px; display: none; }
     .codigo-boleto-box { background: #DBEAFE; border: 2px solid #2563EB; color: #1E3A8A; padding: 12px; border-radius: 12px; margin-top: 10px; display: none; }
     .retorno-box { background: #FEE2E2; border: 2px solid #DC2626; color: #7F1D1D; padding: 12px; border-radius: 12px; margin-top: 10px; display: none; }
@@ -64,8 +65,6 @@
     .calif-box { background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 12px; margin-top: 12px; }
     .comercios-box { background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 12px; margin-top: 14px; }
     .comercio-item { background: #fff; border: 1px solid #CBD5E1; border-radius: 12px; padding: 10px; margin-top: 8px; font-size: 12px; }
-    .difusion-redes-box { background: #EEF2FF; border: 1.5px solid #A5B4FC; border-radius: 14px; padding: 12px; margin-top: 14px; }
-    .difusion-card { background: #fff; border: 1px solid #CBD5E1; border-radius: 12px; padding: 10px; margin-top: 8px; font-size: 12px; line-height: 1.4; }
     .legal-overlay { position: fixed; inset: 0; background: rgba(16, 18, 66, 0.96); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 14px; }
     .legal-modal { background: #fff; color: #101742; max-width: 560px; width: 100%; max-height: 92vh; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; box-shadow: 0 12px 32px rgba(0,0,0,0.4); overflow-y: auto; }
     .legal-texto { overflow-y: auto; min-height: 120px; max-height: 180px; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 12px; margin-top: 8px; font-size: 12px; line-height: 1.45; white-space: pre-line; }
@@ -73,30 +72,18 @@
     .foto-preview { width: 86px; height: 86px; object-fit: cover; border-radius: 10px; border: 1px solid #CBD5E1; display: none; margin-top: 8px; }
     .legal-check-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: 12px; font-weight: 700; color: #101742; }
     .legal-check-row input { width: auto; margin-top: 2px; }
-    .idioma-pill-header { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.35); color: #fff; padding: 6px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; width: auto; }
+    .idioma-pill-header { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.35); color: #fff; padding: 6px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; width: auto; max-width: 175px; }
     .idioma-pill-header option { color: #101742; background: #fff; }
   </style>
 </head>
 <body>
-  <!-- Contenedor oculto del motor multilingüe -->
   <div id="google_translate_element" style="display:none;"></div>
 
   <div id="legalOverlay" class="legal-overlay" style="display:flex;">
     <div class="legal-modal">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
         <strong style="font-size:15px; color:#101242;">🪪 Verificación de Identidad · VIXI</strong>
-        <select id="idiomaOverlaySelect" onchange="cambiarIdiomaApp(this.value)" style="width:auto; padding:6px 8px; font-size:12px; border-radius:10px;">
-          <option value="es">🌐 Español</option>
-          <option value="en">🇺🇸 English</option>
-          <option value="pt">🇧🇷 Português</option>
-          <option value="ru">🇷🇺 Русский</option>
-          <option value="uk">🇺🇦 Українська</option>
-          <option value="fr">🇫🇷 Français</option>
-          <option value="de">🇩🇪 Deutsch</option>
-          <option value="it">🇮🇹 Italiano</option>
-          <option value="ar">🇸🇦 العربية</option>
-          <option value="zh-CN">🇨🇳 中文</option>
-        </select>
+        <select id="idiomaOverlaySelect" class="idioma-select-global" onchange="cambiarIdiomaApp(this.value)" style="width:auto; padding:6px 8px; font-size:12px; border-radius:10px;"></select>
       </div>
       <span style="font-size:12px; color:#64748B;">Obligatorio antes de entrar: DNI/ID frente y dorso, foto de perfil y aceptar términos.</span>
 
@@ -141,18 +128,7 @@
       <span id="subtituloHeader">App Pasajero · Viaje urbano, Cadetería y Viaje compartido</span>
     </div>
     <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
-      <select id="idiomaHeaderSelect" class="idioma-pill-header" aria-label="Traducir a tu idioma" onchange="cambiarIdiomaApp(this.value)">
-        <option value="es">🌐 Idioma: Español</option>
-        <option value="en">🇺🇸 English</option>
-        <option value="pt">🇧🇷 Português</option>
-        <option value="ru">🇷🇺 Русский</option>
-        <option value="uk">🇺🇦 Українська</option>
-        <option value="fr">🇫🇷 Français</option>
-        <option value="de">🇩🇪 Deutsch</option>
-        <option value="it">🇮🇹 Italiano</option>
-        <option value="ar">🇸🇦 العربية</option>
-        <option value="zh-CN">🇨🇳 中文</option>
-      </select>
+      <select id="idiomaHeaderSelect" class="idioma-pill-header idioma-select-global" aria-label="Traducir a tu idioma" onchange="cambiarIdiomaApp(this.value)"></select>
       <button id="btnInstalar" class="btn-instalar">📲 Instalar App</button>
     </div>
   </div>
@@ -186,27 +162,9 @@
     <div class="region-box">
       <strong style="font-size:13px; color:#101242; display:block;">🌎 Zona, país, idioma y moneda local</strong>
       <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
-        <div style="flex:1; min-width:130px;">
-          <label style="margin-top:0;">País / Región</label>
-          <select id="paisActual" onchange="onCambioPaisMoneda(true)">
-            <option value="AR" selected>🇦🇷 Argentina</option>
-            <option value="US">🇺🇸 Estados Unidos (USA)</option>
-            <option value="GB">🇬🇧 Reino Unido (UK)</option>
-            <option value="CL">🇨🇱 Chile</option>
-            <option value="ES">🇪🇸 España</option>
-            <option value="BR">🇧🇷 Brasil</option>
-            <option value="RU">🇷🇺 Rusia</option>
-            <option value="UA">🇺🇦 Ucrania</option>
-            <option value="UY">🇺🇾 Uruguay</option>
-            <option value="MX">🇲🇽 México</option>
-            <option value="CO">🇨🇴 Colombia</option>
-            <option value="PE">🇵🇪 Perú</option>
-            <option value="FR">🇫🇷 Francia</option>
-            <option value="DE">🇩🇪 Alemania</option>
-            <option value="IT">🇮🇹 Italia</option>
-            <option value="ZA">🇿🇦 Sudáfrica / África</option>
-            <option value="OTRO">🌐 Otro país</option>
-          </select>
+        <div style="flex:1; min-width:140px;">
+          <label style="margin-top:0;" for="paisActual">País / Región</label>
+          <select id="paisActual" onchange="onCambioPaisMoneda(true)"></select>
         </div>
         <div style="flex:1; min-width:140px;">
           <label style="margin-top:0;" for="zonaCiudadActual">Tu ciudad / zona local</label>
@@ -216,37 +174,12 @@
 
       <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
         <div style="flex:1; min-width:110px;">
-          <label style="margin-top:0;">Moneda</label>
-          <select id="monedaActual" onchange="onCambioPaisMoneda(false)">
-            <option value="ARS" selected>ARS ($)</option>
-            <option value="USD">USD ($)</option>
-            <option value="CLP">CLP ($)</option>
-            <option value="EUR">EUR (€)</option>
-            <option value="GBP">GBP (£)</option>
-            <option value="BRL">BRL (R$)</option>
-            <option value="RUB">RUB (₽)</option>
-            <option value="UAH">UAH (₴)</option>
-            <option value="UYU">UYU ($U)</option>
-            <option value="MXN">MXN ($)</option>
-            <option value="COP">COP ($)</option>
-            <option value="PEN">PEN (S/)</option>
-            <option value="ZAR">ZAR (R)</option>
-          </select>
+          <label style="margin-top:0;" for="monedaActual">Moneda</label>
+          <select id="monedaActual" onchange="onCambioPaisMoneda(false)"></select>
         </div>
         <div style="flex:1; min-width:130px;">
-          <label style="margin-top:0;">Traducir a tu idioma</label>
-          <select id="idiomaRegionSelect" onchange="cambiarIdiomaApp(this.value)">
-            <option value="es" selected>Español</option>
-            <option value="en">English</option>
-            <option value="pt">Português</option>
-            <option value="ru">Русский (Ruso)</option>
-            <option value="uk">Українська (Ucraniano)</option>
-            <option value="fr">Français</option>
-            <option value="de">Deutsch</option>
-            <option value="it">Italiano</option>
-            <option value="ar">العربية (Árabe)</option>
-            <option value="zh-CN">中文 (Chino)</option>
-          </select>
+          <label style="margin-top:0;" for="idiomaRegionSelect">Traducir a tu idioma</label>
+          <select id="idiomaRegionSelect" class="idioma-select-global" onchange="cambiarIdiomaApp(this.value)"></select>
         </div>
       </div>
 
@@ -403,6 +336,14 @@
       <p id="infoPagoActivo" style="font-size:12px; margin-top:6px; color:#93C5FD;"></p>
       <p id="infoRecorridoVivo" style="font-size:12px; margin-top:6px; color:#A7F3D0;"></p>
 
+      <div id="codigoViajeInicioBox" class="codigo-viaje-box">
+        <strong style="font-size:13px; display:block;">🔐 Código de inicio de viaje · Entregáselo al chofer al subir</strong>
+        <span style="font-size:12px; display:block; margin-top:4px; line-height:1.4;">
+          Por seguridad de ambos (pasajero y chofer), dale este código al conductor al abordar para iniciar oficialmente el viaje:
+        </span>
+        <div id="codigoViajeInicioValor" style="font-size:26px; font-weight:900; letter-spacing:5px; margin-top:6px;">----</div>
+      </div>
+
       <div id="codigoEntregaBox" class="codigo-entrega-box">
         <strong style="font-size:13px; display:block;">📦 Código de seguridad de entrega · ¡NO SE LO DES AL CADETE!</strong>
         <span style="font-size:12px; display:block; margin-top:4px; line-height:1.4;">
@@ -502,22 +443,6 @@
       </div>
     </div>
 
-    <!-- Bloque listo para copiar y pegar en redes: App Pasajero -->
-    <div class="difusion-redes-box">
-      <strong style="font-size:13px; color:#101242; display:block;">📣 Publicación lista para copiar y pegar · App Pasajero</strong>
-      <span style="font-size:11px; color:#475569; display:block; margin-top:2px;">
-        Si querés, pegá acá tu link público de Vercel (si ya está subida, toma automáticamente el enlace de esta página).
-      </span>
-      <label for="baseUrlRedes" style="margin-top:8px;">Tu enlace público de Vercel (opcional)</label>
-      <input type="text" id="baseUrlRedes" placeholder="Ej: https://tu-proyecto.vercel.app" oninput="actualizarTextosRedes()" style="padding:8px; font-size:12px;" />
-
-      <div class="difusion-card">
-        <span id="txtRedPasajero"></span><br />
-        <button type="button" class="btn-mini" style="margin-top:8px;" onclick="copiarTextoRed('txtRedPasajero')">📋 Copiar texto para redes</button>
-      </div>
-      <div id="estadoCopiaRedes" style="font-size:11px; color:#15803D; font-weight:700; margin-top:6px;"></div>
-    </div>
-
     <div style="text-align:center; margin-top:12px;">
       <button type="button" class="btn-mini" onclick="abrirModalLegal()">📄 Términos y Condiciones de Uso</button>
     </div>
@@ -552,7 +477,7 @@
 
 1. Naturaleza del Servicio e Intermediación Tecnológica
 La plataforma VIXI ("la Plataforma") es una herramienta tecnológica de intermediación cuyo único objeto es conectar de manera independiente a usuarios particulares ("Conductores" y "Pasajeros" / remitentes o destinatarios) para coordinar traslados y envíos en sus modalidades habilitadas:
-a) VIXI Viaje urbano: Traslados punto a punto en automóvil o motovehículo, con posibilidad de encadenar próximos destinos. Tanto el Conductor como el Pasajero pueden cancelar el viaje libremente sin costo ni penalidad.
+a) VIXI Viaje urbano: Traslados punto a punto en automóvil o motovehículo, con posibilidad de encadenar próximos destinos y código de inicio de viaje para seguridad de ambos. Tanto el Conductor como el Pasajero pueden cancelar el viaje libremente sin costo ni penalidad.
 b) VIXI Cadetería: El remitente entrega el código de seguridad únicamente al destinatario final para validar la entrega. Si el destinatario está ausente, se habilita el retorno al origen abonando ida y vuelta mediante código de retorno; negarse a validar el retorno suspende la cuenta del remitente, y retener indebidamente el paquete penaliza al cadete.
 c) VIXI Viaje compartido: Al reservar se genera un código boleto para validar el ascenso con el chofer. Si el pasajero reserva y no se presenta en 3 oportunidades, la cuenta queda suspendida hasta abonar una multa de $3.000 ARS.
 
@@ -582,25 +507,147 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
     const KEY_IDIOMA_APP = "vixi_idioma_seleccionado_v1";
     const KEY_ZONA_CONFIG = "vixi_zona_config_v1";
 
+    const IDIOMAS_DISPONIBLES = [
+      { code: "es", label: "Español" },
+      { code: "en", label: "English" },
+      { code: "pt", label: "Português" },
+      { code: "ru", label: "Русский (Ruso)" },
+      { code: "uk", label: "Українська (Ucraniano)" },
+      { code: "fr", label: "Français" },
+      { code: "de", label: "Deutsch" },
+      { code: "it", label: "Italiano" },
+      { code: "ar", label: "العربية (Árabe)" },
+      { code: "zh-CN", label: "中文 (Chino)" },
+      { code: "ja", label: "日本語 (Japonés)" },
+      { code: "ko", label: "한국어 (Coreano)" },
+      { code: "hi", label: "हिन्दी (Hindi)" },
+      { code: "tr", label: "Türkçe (Turco)" },
+      { code: "pl", label: "Polski (Polaco)" },
+      { code: "nl", label: "Nederlands (Neerlandés)" },
+      { code: "sv", label: "Svenska (Sueco)" },
+      { code: "no", label: "Norsk (Noruego)" },
+      { code: "da", label: "Dansk (Danés)" },
+      { code: "fi", label: "Suomi (Finlandés)" },
+      { code: "el", label: "Ελληνικά (Griego)" },
+      { code: "cs", label: "Čeština (Checo)" },
+      { code: "ro", label: "Română (Rumano)" },
+      { code: "hu", label: "Magyar (Húngaro)" },
+      { code: "he", label: "עברית (Hebreo)" },
+      { code: "th", label: "ไทย (Tailandés)" },
+      { code: "vi", label: "Tiếng Việt (Vietnamita)" },
+      { code: "id", label: "Bahasa Indonesia" },
+      { code: "ms", label: "Bahasa Melayu" },
+      { code: "fa", label: "فارسی (Persa)" }
+    ];
+
+    const CATALOGO_MONEDAS = [
+      { code: "ARS", label: "ARS ($)" },
+      { code: "USD", label: "USD ($)" },
+      { code: "CLP", label: "CLP ($)" },
+      { code: "EUR", label: "EUR (€)" },
+      { code: "GBP", label: "GBP (£)" },
+      { code: "BRL", label: "BRL (R$)" },
+      { code: "RUB", label: "RUB (₽)" },
+      { code: "UAH", label: "UAH (₴)" },
+      { code: "UYU", label: "UYU ($U)" },
+      { code: "MXN", label: "MXN ($)" },
+      { code: "COP", label: "COP ($)" },
+      { code: "PEN", label: "PEN (S/)" },
+      { code: "PYG", label: "PYG (₲)" },
+      { code: "BOB", label: "BOB (Bs)" },
+      { code: "CAD", label: "CAD ($)" },
+      { code: "CHF", label: "CHF" },
+      { code: "SEK", label: "SEK (kr)" },
+      { code: "NOK", label: "NOK (kr)" },
+      { code: "PLN", label: "PLN (zł)" },
+      { code: "JPY", label: "JPY (¥)" },
+      { code: "KRW", label: "KRW (₩)" },
+      { code: "CNY", label: "CNY (¥)" },
+      { code: "INR", label: "INR (₹)" },
+      { code: "AED", label: "AED" },
+      { code: "ZAR", label: "ZAR (R)" },
+      { code: "AUD", label: "AUD ($)" }
+    ];
+
     const CONFIG_PAIS_DEFECTO = {
-      AR: { moneda: "ARS", idioma: "es", tasaPorMilArs: 1, zonaDefecto: "San Miguel de Tucumán" },
-      US: { moneda: "USD", idioma: "en", tasaPorMilArs: 1, zonaDefecto: "Miami / United States" },
-      GB: { moneda: "GBP", idioma: "en", tasaPorMilArs: 0.8, zonaDefecto: "London / UK" },
-      CL: { moneda: "CLP", idioma: "es", tasaPorMilArs: 950, zonaDefecto: "Santiago de Chile" },
-      ES: { moneda: "EUR", idioma: "es", tasaPorMilArs: 0.92, zonaDefecto: "Madrid / España" },
-      BR: { moneda: "BRL", idioma: "pt", tasaPorMilArs: 5.5, zonaDefecto: "São Paulo / Brasil" },
-      RU: { moneda: "RUB", idioma: "ru", tasaPorMilArs: 95, zonaDefecto: "Moscú / Rusia" },
-      UA: { moneda: "UAH", idioma: "uk", tasaPorMilArs: 41, zonaDefecto: "Kiev / Ucrania" },
-      UY: { moneda: "UYU", idioma: "es", tasaPorMilArs: 42, zonaDefecto: "Montevideo" },
-      MX: { moneda: "MXN", idioma: "es", tasaPorMilArs: 20, zonaDefecto: "Ciudad de México" },
-      CO: { moneda: "COP", idioma: "es", tasaPorMilArs: 4200, zonaDefecto: "Bogotá" },
-      PE: { moneda: "PEN", idioma: "es", tasaPorMilArs: 3.75, zonaDefecto: "Lima" },
-      FR: { moneda: "EUR", idioma: "fr", tasaPorMilArs: 0.92, zonaDefecto: "París" },
-      DE: { moneda: "EUR", idioma: "de", tasaPorMilArs: 0.92, zonaDefecto: "Berlín" },
-      IT: { moneda: "EUR", idioma: "it", tasaPorMilArs: 0.92, zonaDefecto: "Roma" },
-      ZA: { moneda: "ZAR", idioma: "en", tasaPorMilArs: 18, zonaDefecto: "Johannesburg / Africa" },
-      OTRO: { moneda: "USD", idioma: "en", tasaPorMilArs: 1, zonaDefecto: "Local Zone" }
+      AR: { nombre: "🇦🇷 Argentina", moneda: "ARS", idioma: "es", tasaPorMilArs: 1, zonaDefecto: "San Miguel de Tucumán" },
+      CL: { nombre: "🇨🇱 Chile", moneda: "CLP", idioma: "es", tasaPorMilArs: 950, zonaDefecto: "Santiago de Chile" },
+      US: { nombre: "🇺🇸 Estados Unidos", moneda: "USD", idioma: "en", tasaPorMilArs: 1, zonaDefecto: "Miami / United States" },
+      GB: { nombre: "🇬🇧 Reino Unido", moneda: "GBP", idioma: "en", tasaPorMilArs: 0.8, zonaDefecto: "London / UK" },
+      RU: { nombre: "🇷🇺 Rusia", moneda: "RUB", idioma: "ru", tasaPorMilArs: 95, zonaDefecto: "Moscú / Rusia" },
+      UA: { nombre: "🇺🇦 Ucrania", moneda: "UAH", idioma: "uk", tasaPorMilArs: 41, zonaDefecto: "Kiev / Ucrania" },
+      BR: { nombre: "🇧🇷 Brasil", moneda: "BRL", idioma: "pt", tasaPorMilArs: 5.5, zonaDefecto: "São Paulo / Brasil" },
+      ES: { nombre: "🇪🇸 España", moneda: "EUR", idioma: "es", tasaPorMilArs: 0.92, zonaDefecto: "Madrid / España" },
+      MX: { nombre: "🇲🇽 México", moneda: "MXN", idioma: "es", tasaPorMilArs: 20, zonaDefecto: "Ciudad de México" },
+      CO: { nombre: "🇨🇴 Colombia", moneda: "COP", idioma: "es", tasaPorMilArs: 4200, zonaDefecto: "Bogotá" },
+      PE: { nombre: "🇵🇪 Perú", moneda: "PEN", idioma: "es", tasaPorMilArs: 3.75, zonaDefecto: "Lima" },
+      UY: { nombre: "🇺🇾 Uruguay", moneda: "UYU", idioma: "es", tasaPorMilArs: 42, zonaDefecto: "Montevideo" },
+      PY: { nombre: "🇵🇾 Paraguay", moneda: "PYG", idioma: "es", tasaPorMilArs: 7600, zonaDefecto: "Asunción" },
+      BO: { nombre: "🇧🇴 Bolivia", moneda: "BOB", idioma: "es", tasaPorMilArs: 7, zonaDefecto: "La Paz / Santa Cruz" },
+      EC: { nombre: "🇪🇨 Ecuador", moneda: "USD", idioma: "es", tasaPorMilArs: 1, zonaDefecto: "Quito / Guayaquil" },
+      CA: { nombre: "🇨🇦 Canadá", moneda: "CAD", idioma: "en", tasaPorMilArs: 1.38, zonaDefecto: "Toronto / Canada" },
+      FR: { nombre: "🇫🇷 Francia", moneda: "EUR", idioma: "fr", tasaPorMilArs: 0.92, zonaDefecto: "París" },
+      DE: { nombre: "🇩🇪 Alemania", moneda: "EUR", idioma: "de", tasaPorMilArs: 0.92, zonaDefecto: "Berlín" },
+      IT: { nombre: "🇮🇹 Italia", moneda: "EUR", idioma: "it", tasaPorMilArs: 0.92, zonaDefecto: "Roma" },
+      PT: { nombre: "🇵🇹 Portugal", moneda: "EUR", idioma: "pt", tasaPorMilArs: 0.92, zonaDefecto: "Lisboa" },
+      NL: { nombre: "🇳🇱 Países Bajos", moneda: "EUR", idioma: "nl", tasaPorMilArs: 0.92, zonaDefecto: "Ámsterdam" },
+      SE: { nombre: "🇸🇪 Suecia", moneda: "SEK", idioma: "sv", tasaPorMilArs: 10.5, zonaDefecto: "Estocolmo" },
+      NO: { nombre: "🇳🇴 Noruega", moneda: "NOK", idioma: "no", tasaPorMilArs: 10.8, zonaDefecto: "Oslo" },
+      PL: { nombre: "🇵🇱 Polonia", moneda: "PLN", idioma: "pl", tasaPorMilArs: 4, zonaDefecto: "Varsovia" },
+      CH: { nombre: "🇨🇭 Suiza", moneda: "CHF", idioma: "de", tasaPorMilArs: 0.88, zonaDefecto: "Zúrich" },
+      TR: { nombre: "🇹🇷 Turquía", moneda: "USD", idioma: "tr", tasaPorMilArs: 1, zonaDefecto: "Estambul" },
+      AE: { nombre: "🇦🇪 Emiratos Árabes", moneda: "AED", idioma: "ar", tasaPorMilArs: 3.67, zonaDefecto: "Dubái" },
+      SA: { nombre: "🇸🇦 Arabia Saudita", moneda: "USD", idioma: "ar", tasaPorMilArs: 1, zonaDefecto: "Riad" },
+      IL: { nombre: "🇮🇱 Israel", moneda: "USD", idioma: "he", tasaPorMilArs: 1, zonaDefecto: "Tel Aviv" },
+      IN: { nombre: "🇮🇳 India", moneda: "INR", idioma: "hi", tasaPorMilArs: 84, zonaDefecto: "Nueva Delhi / Mumbai" },
+      CN: { nombre: "🇨🇳 China", moneda: "CNY", idioma: "zh-CN", tasaPorMilArs: 7.2, zonaDefecto: "Pekín / Shanghái" },
+      JP: { nombre: "🇯🇵 Japón", moneda: "JPY", idioma: "ja", tasaPorMilArs: 152, zonaDefecto: "Tokio" },
+      KR: { nombre: "🇰🇷 Corea del Sur", moneda: "KRW", idioma: "ko", tasaPorMilArs: 1380, zonaDefecto: "Seúl" },
+      TH: { nombre: "🇹🇭 Tailandia", moneda: "USD", idioma: "th", tasaPorMilArs: 1, zonaDefecto: "Bangkok" },
+      VN: { nombre: "🇻🇳 Vietnam", moneda: "USD", idioma: "vi", tasaPorMilArs: 1, zonaDefecto: "Ciudad Ho Chi Minh" },
+      ID: { nombre: "🇮🇩 Indonesia", moneda: "USD", idioma: "id", tasaPorMilArs: 1, zonaDefecto: "Yakarta" },
+      ZA: { nombre: "🇿🇦 Sudáfrica / África", moneda: "ZAR", idioma: "en", tasaPorMilArs: 18, zonaDefecto: "Johannesburg / Africa" },
+      NG: { nombre: "🇳🇬 Nigeria", moneda: "USD", idioma: "en", tasaPorMilArs: 1, zonaDefecto: "Lagos" },
+      EG: { nombre: "🇪🇬 Egipto", moneda: "USD", idioma: "ar", tasaPorMilArs: 1, zonaDefecto: "El Cairo" },
+      AU: { nombre: "🇦🇺 Australia", moneda: "AUD", idioma: "en", tasaPorMilArs: 1.52, zonaDefecto: "Sídney" },
+      OTRO: { nombre: "🌐 Otro país / zona", moneda: "USD", idioma: "en", tasaPorMilArs: 1, zonaDefecto: "Local Zone" }
     };
+
+    function poblarSelectoresPaisesMonedasIdiomas() {
+      const paisSel = document.getElementById("paisActual");
+      if (paisSel && paisSel.options.length === 0) {
+        Object.entries(CONFIG_PAIS_DEFECTO).forEach(([code, cfg]) => {
+          const opt = document.createElement("option");
+          opt.value = code;
+          opt.textContent = cfg.nombre;
+          paisSel.appendChild(opt);
+        });
+        paisSel.value = "AR";
+      }
+
+      const monSel = document.getElementById("monedaActual");
+      if (monSel && monSel.options.length === 0) {
+        CATALOGO_MONEDAS.forEach(m => {
+          const opt = document.createElement("option");
+          opt.value = m.code;
+          opt.textContent = m.label;
+          monSel.appendChild(opt);
+        });
+        monSel.value = "ARS";
+      }
+
+      document.querySelectorAll(".idioma-select-global").forEach(sel => {
+        if (sel.options.length === 0) {
+          IDIOMAS_DISPONIBLES.forEach(lang => {
+            const opt = document.createElement("option");
+            opt.value = lang.code;
+            opt.textContent = sel.id === "idiomaHeaderSelect" ? ("🌐 " + lang.label) : lang.label;
+            sel.appendChild(opt);
+          });
+          sel.value = "es";
+        }
+      });
+    }
 
     let fotoDniFrenteData = localStorage.getItem(KEY_FOTO_DNI_FRENTE) || "";
     let fotoDniDorsoData = localStorage.getItem(KEY_FOTO_DNI_DORSO) || "";
@@ -612,6 +659,7 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
     let vehiculoActual = window.vehiculoActual || "auto";
     let cantidadVehiculos = Math.max(1, Number(window.cantidadVehiculos || 1));
     let metodoPagoActual = window.metodoPagoActual || "efectivo";
+    let codigoViajeInicioActual = localStorage.getItem("vixi_codigo_inicio_viaje") || null;
     let codigoEntregaActual = localStorage.getItem("vixi_codigo_entrega") || null;
     let codigoRetornoCadeteActual = localStorage.getItem("vixi_codigo_retorno_cadete") || null;
     let codigoBoletoRutaActual = localStorage.getItem("vixi_codigo_boleto_ruta") || null;
@@ -676,9 +724,8 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
     }
 
     function sincronizarSelectsIdioma(lang) {
-      ["idiomaHeaderSelect", "idiomaRegionSelect", "idiomaOverlaySelect"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = lang;
+      document.querySelectorAll(".idioma-select-global").forEach(el => {
+        el.value = lang;
       });
     }
 
@@ -725,36 +772,6 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
       s.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
       s.async = true;
       document.body.appendChild(s);
-    }
-
-    function obtenerEnlacePasajeroActual() {
-      const inp = (document.getElementById("baseUrlRedes")?.value || "").trim();
-      if (inp) {
-        const limpio = inp.replace(/\/+$/, "");
-        return limpio.endsWith(".html") ? limpio : limpio + "/";
-      }
-      if (window.location.href && window.location.href.startsWith("http")) {
-        return window.location.href;
-      }
-      return "./index.html";
-    }
-
-    function actualizarTextosRedes() {
-      const link = obtenerEnlacePasajeroActual();
-      const elPas = document.getElementById("txtRedPasajero");
-      if (elPas) {
-        elPas.textContent = "Bajá de acá tu app VIXI Pasajero (viajes, cadetería y viajes compartidos): " + link;
-      }
-    }
-
-    function copiarTextoRed(idSpan) {
-      const txt = document.getElementById(idSpan)?.textContent || "";
-      if (!txt) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).catch(() => {});
-      }
-      const st = document.getElementById("estadoCopiaRedes");
-      if (st) st.textContent = "Copiado listo para pegar en redes: " + txt;
     }
 
     function tocarSonido(tipo = "aviso") {
@@ -1267,7 +1284,8 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
 
     function compartirSeguirViaje() {
       const nom = (document.getElementById("contactoConfNombre")?.value || "").trim();
-      const msg = "Seguir mi viaje / envío en VIXI" + (nom ? " (aviso a " + nom + ")" : "") + ": " + window.location.href;
+      const cod = codigoViajeInicioActual ? (" · Código de inicio: " + codigoViajeInicioActual) : "";
+      const msg = "Seguir mi viaje / envío en VIXI" + (nom ? " (aviso a " + nom + ")" : "") + cod + ": " + window.location.href;
       if (navigator.share) {
         navigator.share({ title: "VIXI · Seguir mi viaje", text: msg, url: window.location.href }).catch(() => {});
       } else {
@@ -1693,6 +1711,7 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
       document.getElementById("subEstado").textContent = origenTxt + " → " + destinoTxt + " · Presentá tu código boleto al chofer al subir.";
       document.getElementById("infoRecorridoVivo").textContent = "Vehículo en ruta y recorrido visibles en el mapa.";
 
+      document.getElementById("codigoViajeInicioBox").style.display = "none";
       document.getElementById("codigoEntregaBox").style.display = "none";
       document.getElementById("retornoCadeteriaBox").style.display = "none";
       document.getElementById("codigoBoletoValor").textContent = codigoBoletoRutaActual;
@@ -1837,8 +1856,12 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
       const lat = cotizacion?.pOrig?.lat ?? null;
       const lng = cotizacion?.pOrig?.lng ?? null;
 
+      codigoViajeInicioActual = String(Math.floor(1000 + Math.random() * 9000));
+      localStorage.setItem("vixi_codigo_inicio_viaje", codigoViajeInicioActual);
+
       const solicitud = {
         id: "SOL-" + Date.now(),
+        codigoInicioViaje: codigoViajeInicioActual,
         pais,
         zonaCiudad,
         lat,
@@ -1876,6 +1899,9 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
       document.getElementById("infoPagoActivo").textContent = "Pago directo al chofer: $" + formatearMontoLocal(solicitud.total) + " " + solicitud.moneda + " (" + solicitud.metodoPago + ") · Cancelación libre sin costo.";
       document.getElementById("infoRecorridoVivo").textContent = "Zona: " + zonaCiudad + " [" + pais + "] · Próximo destino activo: " + (listaDestinosOrdenados[0] || dest);
 
+      document.getElementById("codigoViajeInicioValor").textContent = codigoViajeInicioActual;
+      document.getElementById("codigoViajeInicioBox").style.display = tipoServicioActual === "viaje" ? "block" : "none";
+
       document.getElementById("codigoBoletoCompartidoBox").style.display = "none";
       document.getElementById("retornoCadeteriaBox").style.display = "none";
 
@@ -1895,10 +1921,12 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
     function cancelarViaje() {
       limpiarFlotaZona();
       document.getElementById("estadoCard").style.display = "none";
+      document.getElementById("codigoViajeInicioBox").style.display = "none";
       document.getElementById("codigoEntregaBox").style.display = "none";
       document.getElementById("retornoCadeteriaBox").style.display = "none";
       document.getElementById("codigoBoletoCompartidoBox").style.display = "none";
       localStorage.removeItem("vixi_viaje_id");
+      localStorage.removeItem("vixi_codigo_inicio_viaje");
       localStorage.removeItem("vixi_codigo_entrega");
       localStorage.removeItem("vixi_codigo_retorno_cadete");
       localStorage.removeItem("vixi_codigo_boleto_ruta");
@@ -1925,19 +1953,19 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
 
     function vixiCargarMensajes() {}
 
+    poblarSelectoresPaisesMonedasIdiomas();
+
     const idiomaInicial = localStorage.getItem(KEY_IDIOMA_APP) || "es";
     sincronizarSelectsIdioma(idiomaInicial);
     cargarScriptGoogleTranslate();
 
     cargarConfigZonaGuardada();
-    actualizarTextosRedes();
     actualizarUISuspension();
     cargarDeditosPasajero();
     sincronizarEstadoIdentidadUI();
     vixiCargarMensajes(false);
   </script>
 
-  <!-- Redes sociales al pie -->
   <footer style="max-width:520px;margin:16px auto 24px;padding:14px;border-radius:16px;background:#101242;color:#fff;text-align:center;">
     <strong style="font-size:14px;display:block;">📲 Seguinos en nuestras redes</strong>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;">
