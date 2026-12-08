@@ -3,11 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VIXI · App Chofer y Cadetería</title>
+  <title>VIXI · App Chofer</title>
   <link rel="manifest" href="./manifest-chofer.json" />
   <meta name="theme-color" content="#101242" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="VIXI Chofer" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -38,20 +36,8 @@
       font-size: 12px; font-weight: 700; width: auto; max-width: 185px;
     }
     .pill-header option { color: #101742; background: #fff; }
-    .btn-instalar-top {
-      background: #22C55E;
-      color: #052E16;
-      border: 1px solid #86EFAC;
-      padding: 6px 10px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-instalar-top:hover { background: #4ADE80; }
 
-    .card { background: #fff; margin: 14px auto; max-width: 720px; padding: 16px; border-radius: 18px; box-shadow: 0 4px 14px rgba(16,23,66,0.06); }
+    .card { background: #fff; margin: 14px auto; max-width: 680px; padding: 16px; border-radius: 18px; box-shadow: 0 4px 14px rgba(16,23,66,0.06); }
     label { font-size: 12px; font-weight: 700; color: #64748B; display: block; margin-bottom: 5px; margin-top: 10px; }
     input, select, textarea { width: 100%; padding: 12px; border: 1.5px solid #CBD5E1; border-radius: 12px; font-size: 15px; outline: none; background: #fff; font-family: inherit; }
     input:focus, select:focus, textarea:focus { border-color: #2563EB; }
@@ -68,149 +54,58 @@
     .btn-warn { background: #F59E0B; color: #101742; }
     .btn-mini { background: #F1F5F9; color: #101742; padding: 8px 12px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 12px; font-weight: 700; cursor: pointer; }
 
-    .estado-barra {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 12px;
-      border-radius: 14px;
-      background: #F8FAFC;
-      border: 1.5px solid #E2E8F0;
-    }
-    .luz-estado-wrap { display: flex; align-items: center; gap: 10px; }
-    .luz-indicador {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #94A3B8;
-      box-shadow: 0 0 0 3px rgba(148,163,184,0.25);
-      transition: all 0.25s ease;
-    }
-    .luz-libre {
-      background: #22C55E;
-      box-shadow: 0 0 12px #22C55E, 0 0 0 4px rgba(34,197,94,0.25);
-    }
-    .luz-ocupado {
-      background: #EF4444;
-      box-shadow: 0 0 12px #EF4444, 0 0 0 4px rgba(239,68,68,0.25);
-    }
+    #map { width: 100%; height: 280px; border-radius: 14px; margin-top: 10px; z-index: 1; background: #E2E8F0; }
 
-    .alerta-morosidad-box {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 14px;
-      background: #FEF2F2;
-      border: 1.5px solid #FCA5A5;
-      color: #7F1D1D;
-      font-size: 12px;
+    .radar-bar {
+      margin-top: 10px; padding: 12px; border-radius: 14px;
+      background: #F8FAFC; border: 1.5px solid #CBD5E1;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-
-    .mapa-wrap {
-      margin-top: 12px;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1.5px solid #CBD5E1;
-      background: #E2E8F0;
-    }
-    #mapChofer {
-      width: 100%;
-      height: 310px;
-      z-index: 1;
-      background: #E2E8F0;
-    }
-    .mapa-barra-inf {
-      padding: 9px 12px;
-      background: #101242;
-      color: #fff;
-      font-size: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .vehiculo-marker-box {
-      background: #101242;
-      color: #fff;
-      border: 2px solid #38BDF8;
-      border-radius: 999px;
-      width: 34px;
-      height: 34px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
-    }
+    .badge-estado { padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .badge-libre { background: #DCFCE7; color: #14532D; }
+    .badge-ocupado { background: #FEF3C7; color: #78350F; }
 
     .pedido-card {
-      margin-top: 10px;
-      padding: 12px;
-      border-radius: 14px;
-      background: #F8FAFC;
-      border: 1.5px solid #CBD5E1;
-      font-size: 13px;
+      background: #EFF6FF; border: 2px solid #2563EB; border-radius: 14px;
+      padding: 13px; margin-top: 10px;
+    }
+    .pedido-card p { font-size: 13px; margin-top: 4px; line-height: 1.4; }
+    .acciones-fila { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+    .viaje-activo-box {
+      background: #101242; color: #fff; border-radius: 16px; padding: 15px;
+      margin-top: 12px; display: none; border: 2px solid #38BDF8;
+    }
+    .viaje-activo-box p { font-size: 13px; margin-top: 6px; line-height: 1.4; }
+    .cobro-box {
+      background: #ECFDF5; color: #064E3B; border: 2px solid #16A34A;
+      border-radius: 12px; padding: 12px; margin-top: 10px; display: none;
     }
 
-    .panel-operacion-activo {
-      margin-top: 14px;
-      padding: 15px;
-      border-radius: 16px;
-      background: #101242;
-      color: #fff;
-      border: 2px solid #38BDF8;
-      display: none;
+    .ruta-box { background: #EEF2FF; border: 1.5px solid #C7D2FE; border-radius: 14px; padding: 12px; margin-top: 12px; display: none; }
+    .pasajero-reserva-item {
+      background: #fff; border: 1px solid #CBD5E1; border-radius: 10px;
+      padding: 10px; margin-top: 8px; font-size: 12px; color: #101742;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
 
-    .caja-cadeteria-chofer {
-      margin-top: 12px;
-      padding: 13px;
-      border-radius: 12px;
-      background: #FFFBEB;
-      border: 2px solid #F59E0B;
-      color: #101742;
+    .membresia-box {
+      background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px;
+      padding: 13px; margin-top: 14px;
     }
-
-    .ld-panel {
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 14px;
-      background: #EEF2FF;
-      border: 1.5px solid #C7D2FE;
-      display: none;
+    .membresia-bloqueo {
+      background: #FEF2F2; border: 2px solid #DC2626; color: #7F1D1D;
+      border-radius: 14px; padding: 14px; margin-top: 12px; display: none;
+    }
+    .datos-cobro-box {
+      background: #fff; border: 1px dashed #DC2626; border-radius: 10px;
+      padding: 10px; margin-top: 8px; font-size: 12px; color: #101742; line-height: 1.45;
     }
 
     .calif-fin-box { background: #EEF2FF; border: 2px solid #3B82F6; color: #101742; border-radius: 14px; padding: 14px; margin-top: 12px; display: none; }
     .soporte-box { background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 12px; margin-top: 12px; }
-    .membresia-box {
-      background: #F8FAFC;
-      border: 2px solid #101242;
-      border-radius: 16px;
-      padding: 14px;
-      margin-top: 14px;
-    }
-    .membresia-badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      background: #FEF3C7;
-      color: #92400E;
-      border: 1px solid #F59E0B;
-    }
-    .membresia-badge.activa {
-      background: #DCFCE7;
-      color: #166534;
-      border-color: #22C55E;
-    }
-    .membresia-badge.bloqueada {
-      background: #FEE2E2;
-      color: #991B1B;
-      border-color: #EF4444;
-    }
+    .comercios-box { background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 12px; margin-top: 14px; }
+    .comercio-item { background: #fff; border: 1px solid #CBD5E1; border-radius: 12px; padding: 10px; margin-top: 8px; font-size: 12px; }
   </style>
 </head>
 <body>
@@ -218,179 +113,180 @@
 
   <div class="header">
     <div class="header-brand">
-      <img src="./logochofer.jpeg" alt="VIXI Chofer" style="width:40px;height:40px;border-radius:50%;object-fit:cover;background:#fff;" onerror="this.style.display='none';" />
+      <img src="./logochofer.jpeg" alt="VIXI Chofer" style="width:40px;height:40px;border-radius:50%;object-fit:cover;background:#fff;" onerror="this.src='./logopasajero.jpeg';this.onerror=function(){this.style.display='none';}" />
       <div>
         <h1>VIXI</h1>
-        <span class="sub-brand">App Chofer y Cadetería</span>
+        <span class="sub-brand">App Chofer</span>
       </div>
     </div>
 
     <div class="header-controls">
-      <button type="button" id="btnInstalarAppChofer" class="btn-instalar-top" onclick="instalarAppChofer()">📲 Instalar app</button>
       <select id="paisHeaderSelect" class="pill-header" aria-label="País y moneda" onchange="onSeleccionarPaisHeader(this.value)"></select>
       <select id="idiomaHeaderSelect" class="pill-header" aria-label="Idioma" onchange="cambiarIdiomaApp(this.value)"></select>
     </div>
   </div>
 
   <div class="card">
-    <div class="estado-barra">
-      <div class="luz-estado-wrap">
-        <span id="luzEstadoChofer" class="luz-indicador" aria-hidden="true"></span>
-        <div>
-          <strong id="estadoConexionChofer" style="font-size:14px; display:block;">⚪ Desconectado</strong>
-          <span id="subEstadoConexionChofer" style="font-size:12px; color:#64748B;">Activá tu disponibilidad para encender la luz de libre.</span>
+    <div id="bannerMembresiaBloqueada" class="membresia-bloqueo">
+      <strong style="font-size:14px; display:block;">🔒 Cuenta pausada · Membresía mensual vencida ($50.000 ARS)</strong>
+      <p id="motivoBloqueoMembresia" style="font-size:12px; margin-top:4px; line-height:1.4;">
+        Se cumplieron los 6 meses gratuitos desde tu alta. La membresía es igual para todos ($50.000 ARS mensuales) y podés abonarla por transferencia a la cuenta de VIXI, dólares digitales o Bitcoin.
+      </p>
+      <div id="bloqueCobroMembresia"></div>
+    </div>
+
+    <label style="margin-top:0;">Modalidad de trabajo</label>
+    <div class="vehiculos" style="margin-top:4px; margin-bottom:10px;">
+      <button type="button" id="btnModUrbano" class="veh-btn active" onclick="selModalidadChofer('urbano')">🧍 Viaje urbano</button>
+      <button type="button" id="btnModCadeteria" class="veh-btn" onclick="selModalidadChofer('cadeteria')">📦 Cadetería</button>
+      <button type="button" id="btnModLarga" class="veh-btn" onclick="selModalidadChofer('larga')">👥👥 Larga distancia</button>
+    </div>
+
+    <div id="bloqueVehiculoUrbanoCad">
+      <label style="margin-top:4px;">Vehículo habilitado</label>
+      <div class="vehiculos" style="margin-top:4px;">
+        <button type="button" id="btnVehAuto" class="veh-btn active" onclick="selVehiculoChofer('auto')">🚗 Auto</button>
+        <button type="button" id="btnVehMoto" class="veh-btn" onclick="selVehiculoChofer('moto')">🛵 Moto</button>
+      </div>
+    </div>
+
+    <div class="radar-bar">
+      <div>
+        <strong id="tituloRadarMapa" style="font-size:13px; display:block;">Radar de pedidos en tu zona</strong>
+        <span id="subRadarMapa" style="font-size:11px; color:#475569;">Detectando zona y pedidos activos...</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <span id="badgeEstadoChofer" class="badge-estado badge-libre">🟢 Libre</span>
+        <button type="button" id="btnToggleSonido" class="btn-mini" onclick="toggleSonidoChofer()">🔔 Sonido: ON</button>
+        <button type="button" class="btn-mini" onclick="simularNuevoPedidoZona()">➕ Nuevo pedido en zona</button>
+      </div>
+    </div>
+
+    <div id="map"></div>
+
+    <div id="contenedorColaPedidos"></div>
+
+    <div id="viajeActivoBox" class="viaje-activo-box">
+      <strong id="tituloViajeActivo" style="font-size:15px; display:block;">🚗 Servicio en curso</strong>
+      <p id="detalleViajeActivo"></p>
+      <p id="progresoParadasTxt" style="color:#A7F3D0; font-weight:700;"></p>
+
+      <div id="panelCodigoInicioUrbano" style="margin-top:10px;">
+        <label for="inputCodigoPasajero" style="color:#E2E8F0; margin-top:4px;">Código que te entrega el pasajero para iniciar el viaje</label>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <input type="text" id="inputCodigoPasajero" maxlength="6" placeholder="Ej: 4821" style="flex:1; min-width:140px; padding:10px; font-weight:800; color:#101742;" />
+          <button type="button" class="btn-green" style="width:auto; margin-top:0; padding:10px 14px;" onclick="validarCodigoEIniciarViaje()">▶️ Iniciar viaje</button>
+        </div>
+        <div id="estadoInicioViajeTxt" style="font-size:12px; margin-top:6px; color:#FDE68A;"></div>
+      </div>
+
+      <div id="panelAccionesCadeteria" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #64748B;">
+        <button type="button" class="btn-warn" style="padding:10px; font-size:13px;" onclick="avisarRemitenteNoEsta()">📩 Avisar al remitente: no está quien recibe</button>
+        <div style="margin-top:8px;">
+          <label for="inputCodigoRetornoChofer" style="color:#FDE68A; margin-top:2px;">Código de devolución / retorno (ida y vuelta)</label>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input type="text" id="inputCodigoRetornoChofer" maxlength="6" placeholder="Código de retorno" style="flex:1; min-width:140px; padding:10px; font-weight:800; color:#101742;" />
+            <button type="button" class="btn-blue" style="width:auto; margin-top:0; padding:10px 12px; font-size:12px;" onclick="confirmarRetornoCadeteriaChofer()">↩️ Confirmar retorno</button>
+            <button type="button" class="btn-danger" style="width:auto; margin-top:0; padding:10px 12px; font-size:12px;" onclick="marcarRemitenteNoPago()">⚠️ Remitente no pagó</button>
+          </div>
+        </div>
+        <div id="estadoCadeteriaTxt" style="font-size:12px; margin-top:6px; color:#FDE68A;"></div>
+      </div>
+
+      <div class="acciones-fila">
+        <button type="button" id="btnSiguienteParada" class="btn-blue" style="flex:1; margin-top:0; padding:12px;" onclick="avanzarParadaOFinalizar()">➡️ Continuar a siguiente parada</button>
+        <button type="button" class="btn-danger" style="width:auto; margin-top:0; padding:12px 14px;" onclick="cancelarServicioChofer()">Cancelar</button>
+      </div>
+
+      <div id="cobroFinalBox" class="cobro-box">
+        <strong style="font-size:14px; display:block;">💵 Viaje finalizado · Cobro al pasajero</strong>
+        <p id="montoCobrarTxt" style="font-size:18px; font-weight:900; margin-top:4px;"></p>
+        <button type="button" class="btn btn-primary" style="margin-top:8px; padding:11px;" onclick="confirmarCobroYLiberarChofer()">✅ Cobrado · Continuar disponible y calificar</button>
+      </div>
+    </div>
+
+    <div id="bloqueLargaDistanciaChofer" class="ruta-box">
+      <strong style="font-size:14px; color:#101242; display:block;">🛣️ Larga distancia · Publicar tu viaje</strong>
+      <label for="ldOrigen">¿De dónde salís?</label>
+      <input type="text" id="ldOrigen" placeholder="Ej: Brígido Terán 250 · Terminal Tucumán" />
+
+      <label for="ldDestino">¿A dónde vas? (Destino final)</label>
+      <input type="text" id="ldDestino" placeholder="Ej: Santiago del Estero" />
+
+      <label for="ldParadasPrecios">Paradas intermedias y precios (ej: Termas de Río Hondo - $15000)</label>
+      <input type="text" id="ldParadasPrecios" placeholder="Ej: Terminal Termas de Río Hondo (Ruta 9) - $15000" />
+
+      <div style="display:flex; gap:8px;">
+        <div style="flex:1;">
+          <label for="ldFecha">Fecha</label>
+          <input type="date" id="ldFecha" />
+        </div>
+        <div style="flex:1;">
+          <label for="ldHora">Hora de salida</label>
+          <input type="time" id="ldHora" value="14:00" />
         </div>
       </div>
-      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-        <button type="button" id="btnSonidoChofer" class="btn-mini" onclick="alternarSonidoChofer()">🔊 Sonido ON</button>
-        <button type="button" class="btn-mini" onclick="probarSonidoChofer()">🔔 Probar audio</button>
-        <button type="button" id="btnToggleDisponible" class="btn-mini" style="background:#16A34A; color:#fff; border-color:#15803D; padding:10px 14px;" onclick="alternarDisponibilidadChofer()">🟢 Conectarme</button>
+
+      <label for="ldPrecioTotal">Precio tramo completo / asiento ($ ARS)</label>
+      <input type="number" id="ldPrecioTotal" value="20000" />
+
+      <button type="button" class="btn btn-primary" onclick="publicarViajeLargaDistancia()">📢 Publicar viaje</button>
+      <div id="estadoPublicacionLd" style="font-size:12px; font-weight:700; color:#15803D; margin-top:6px;"></div>
+
+      <div style="margin-top:12px;">
+        <strong style="font-size:13px; color:#101242; display:block;">🎫 Pasajeros con reserva · Control de asistencia y boletos</strong>
+        <div id="listaPasajerosReservaLd"></div>
       </div>
     </div>
 
-    <div id="alertaMorososSupabase" class="alerta-morosidad-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <strong id="tituloAlertaMorosos">🚨 Control de pagos y bloqueo automático (6 meses de gratuidad)</strong>
-        <button type="button" class="btn-mini" onclick="auditarMembresiasEnSupabase()">🔎 Verificar pagos en Supabase</button>
-      </div>
-      <div id="detalleAlertaMorosos" style="margin-top:6px; line-height:1.4;">
-        Verificando estado de membresías y vencimientos de gratuidad...
-      </div>
-    </div>
-
-    <label style="margin-top:12px;">Modalidad de trabajo</label>
-    <div class="vehiculos" style="margin-top:4px;">
-      <button type="button" id="btnModChoferUrbano" class="veh-btn active" onclick="selModalidadChofer('urbano')">🧍 Viaje urbano</button>
-      <button type="button" id="btnModChoferCadeteria" class="veh-btn" onclick="selModalidadChofer('cadeteria')">📦 Cadetería</button>
-      <button type="button" id="btnModChoferLarga" class="veh-btn" onclick="selModalidadChofer('larga')">👥👥 Larga distancia</button>
-    </div>
-
-    <label style="margin-top:10px;">Vehículo habilitado</label>
-    <div class="vehiculos" style="margin-top:4px;">
-      <button type="button" id="btnVehChoferAuto" class="veh-btn active" onclick="selVehiculoChofer('auto')">🚗 Auto</button>
-      <button type="button" id="btnVehChoferMoto" class="veh-btn" onclick="selVehiculoChofer('moto')">🛵 Moto</button>
-    </div>
-
-    <div id="bloqueLargaDistanciaChofer" class="ld-panel">
-      <strong style="font-size:14px; color:#101242; display:block;">🛣️ Publicar salida de larga distancia</strong>
-      <label for="ldOrigenInput">Origen</label>
-      <input type="text" id="ldOrigenInput" placeholder="Ej: Terminal San Miguel de Tucumán" />
-      <label for="ldDestinoInput">Destino</label>
-      <input type="text" id="ldDestinoInput" placeholder="Ej: Santiago del Estero" />
-      <label for="ldHorarioInput">Horario de salida</label>
-      <input type="text" id="ldHorarioInput" value="14:00" />
-      <label for="ldAsientosInput">Asientos disponibles</label>
-      <input type="number" id="ldAsientosInput" value="3" min="1" max="8" />
-      <button type="button" class="btn btn-primary" onclick="publicarViajeLdChofer()">📢 Publicar viaje larga distancia</button>
-      <div id="estadoPublicacionLd" style="font-size:12px; font-weight:700; color:#15803D; margin-top:8px;"></div>
-    </div>
-
-    <div class="mapa-wrap">
-      <div id="mapChofer"></div>
-      <div class="mapa-barra-inf">
-        <span id="mapaInfoChoferTxt">🗺️ Sin recorrido activo · Esperando pedido asignado</span>
-        <button type="button" id="btnCapaMapaChofer" class="btn-mini" style="background:#1E293B; color:#fff; border-color:#475569;" onclick="alternarCapaMapaChofer()">🛰️ Vista Satélite</button>
-      </div>
-    </div>
-
-    <div id="bloquePedidosEsperaChofer" style="margin-top:14px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <strong style="font-size:14px; color:#101242;">📥 Pedidos disponibles</strong>
-        <button type="button" class="btn-mini" onclick="cargarPedidosDisponibles(true)">🔄 Actualizar</button>
-      </div>
-      <div id="listaPedidosChofer">
-        <div class="pedido-card" style="color:#64748B;">No hay pedidos activos en este momento.</div>
-      </div>
-    </div>
-
-    <div id="panelOperacionChofer" class="panel-operacion-activo">
-      <strong id="tituloOperacionChofer" style="font-size:16px; display:block;">🚗 Pedido asignado</strong>
-      <p id="detalleOperacionChofer" style="font-size:12px; color:#CBD5E1; margin-top:4px;"></p>
-      <p id="montoOperacionChoferTxt" style="font-size:15px; font-weight:900; color:#A7F3D0; margin-top:6px;"></p>
-
-      <label for="inputCodigoInicioChofer" style="color:#E2E8F0; margin-top:10px;">Código de 4 dígitos del pasajero / remitente para iniciar</label>
-      <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap;">
-        <input type="text" id="inputCodigoInicioChofer" maxlength="4" placeholder="Ej: 4821" style="flex:1; min-width:120px; padding:10px; font-weight:800;" />
-        <button type="button" class="btn-green" style="width:auto; margin-top:0; padding:10px 14px;" onclick="iniciarViajeOCadeteriaChofer()">▶️ Iniciar viaje / retiro</button>
-      </div>
-
-      <div id="cajaCadeteriaChofer" class="caja-cadeteria-chofer" style="display:none;">
-        <strong style="font-size:14px; display:block; color:#9A3412;">📦 Control de entrega y retorno en cadetería</strong>
-        <p id="textoEstadoCadeteriaChofer" style="font-size:12px; margin-top:4px; line-height:1.4;">
-          Al llegar al destino, si no hay nadie para recibir el paquete, notificá al cliente para solicitar autorización de retorno (tarifa ida y vuelta).
-        </p>
-
-        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-          <button type="button" class="btn-warn" style="flex:1; margin-top:0; padding:10px; font-size:13px;" onclick="notificarNoHayNadieEnDestino()">⚠️ No hay nadie en destino · Pedir retorno</button>
-          <button type="button" id="btnIniciarRetornoDomicilio" class="btn-green" style="flex:1; margin-top:0; padding:10px; font-size:13px;" onclick="iniciarRetornoADomicilioChofer()">↩️ Iniciar retorno a domicilio</button>
-        </div>
-        <div id="estadoRetornoChoferTxt" style="font-size:12px; font-weight:800; color:#15803D; margin-top:8px;"></div>
-      </div>
-
-      <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
-        <button type="button" class="btn-blue" style="flex:1; margin-top:0; padding:12px;" onclick="avanzarRecorridoChofer()">📍 Avanzar en ruta</button>
-        <button type="button" class="btn-green" style="flex:1; margin-top:0; padding:12px;" onclick="finalizarOperacionChofer()">✅ Finalizar y calificar</button>
-        <button type="button" class="btn-danger" style="width:auto; margin-top:0; padding:12px 14px;" onclick="cancelarOperacionChofer()">Cancelar</button>
-      </div>
-    </div>
-
-    <div id="calificacionChoferBox" class="calif-fin-box">
-      <strong style="font-size:14px; color:#101242; display:block;">⭐ Calificá al pasajero / cliente</strong>
+    <div id="calificacionFinalBox" class="calif-fin-box">
+      <strong style="font-size:14px; color:#101242; display:block;">⭐ Calificá al pasajero / remitente</strong>
       <div style="display:flex; gap:8px; margin-top:8px;">
-        <button type="button" id="btnChoferDedoArriba" class="veh-btn active" onclick="selDedoChofer('arriba')">👍 Dedito arriba</button>
-        <button type="button" id="btnChoferDedoAbajo" class="veh-btn" onclick="selDedoChofer('abajo')">👎 Dedito abajo</button>
+        <button type="button" id="btnDedoArriba" class="veh-btn active" onclick="selDedoCalificacion('arriba')">👍 Dedito arriba</button>
+        <button type="button" id="btnDedoAbajo" class="veh-btn" onclick="selDedoCalificacion('abajo')">👎 Dedito abajo</button>
       </div>
-      <label for="resenaDedoChofer" style="margin-top:8px;">Reseña (privada para administración)</label>
-      <textarea id="resenaDedoChofer" rows="2" maxlength="200" placeholder="Escribí una observación..." style="padding:9px; font-size:13px;"></textarea>
+      <label for="resenaDedoChofer" style="margin-top:8px;">Reseña breve (para administración)</label>
+      <textarea id="resenaDedoChofer" rows="2" maxlength="200" placeholder="Escribí una breve referencia..." style="padding:9px; font-size:13px;"></textarea>
       <button type="button" class="btn btn-primary" style="margin-top:8px; padding:11px; font-size:14px;" onclick="enviarCalificacionChofer()">Enviar calificación</button>
       <div id="estadoCalifChofer" style="font-size:12px; color:#15803D; font-weight:700; margin-top:6px;"></div>
     </div>
 
+    <div class="membresia-box">
+      <strong style="font-size:13px; color:#101242; display:block;">💳 Membresía Chofer · $50.000 ARS / mes (igual para todos · 6 meses gratis desde el alta)</strong>
+      <p id="infoEstadoMembresia" style="font-size:12px; color:#334155; margin-top:6px; line-height:1.45;"></p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+        <button type="button" class="btn-mini" onclick="abrirPanelPagoMembresia(false)">💰 Abonar membresía ($50.000 ARS · ARS / Dólares digitales / BTC)</button>
+        <button type="button" class="btn-mini" onclick="simularVencimientoSeisMeses()">⏳ Probar vencimiento a los 6 meses</button>
+      </div>
+      <div id="panelPagoMembresiaInline" style="display:none; margin-top:10px;"></div>
+    </div>
+
     <div class="soporte-box">
-      <strong style="font-size:13px; color:#101242; display:block;">💬 Mensajero VIXI · Pasajero y Soporte</strong>
-      <select id="choferChatCanal" style="margin-top:8px; padding:9px; font-size:13px;">
-        <option value="pasajero">🧍 Mensajero con Pasajero / Cliente</option>
+      <strong style="font-size:13px; color:#101242; display:block;">💬 Mensajero VIXI · Pasajero / Remitente y Soporte</strong>
+      <select id="vixiChatCanal" style="margin-top:8px; padding:9px; font-size:13px;">
+        <option value="pasajero_remitente">🧍 Mensajero con Pasajero / Remitente</option>
+        <option value="larga_distancia">🛣️ Mensajero Pasajeros Larga Distancia</option>
         <option value="soporte">🛟 Soporte VIXI (vixiapps@gmail.com)</option>
       </select>
-      <div id="choferChatMensajes" style="height:105px;overflow-y:auto;padding:8px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;margin-top:8px;margin-bottom:8px;font-size:13px;"></div>
+      <div id="vixiChatMensajes" style="height:120px;overflow-y:auto;padding:8px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;margin-top:8px;margin-bottom:8px;font-size:13px;"></div>
       <div style="display:flex;gap:6px;">
-        <input id="choferChatInput" type="text" placeholder="Escribí un mensaje..." style="flex:1;padding:9px;border-radius:10px;border:1px solid #94a3b8;font-size:13px;" />
-        <button type="button" class="btn-mini" style="background:#101242;color:#fff;font-weight:700;" onclick="choferEnviarMensaje()">Enviar</button>
+        <input id="vixiChatInput" type="text" placeholder="Escribí un mensaje..." style="flex:1;padding:9px;border-radius:10px;border:1px solid #94a3b8;font-size:13px;" />
+        <button type="button" class="btn-mini" style="background:#101242;color:#fff;font-weight:700;" onclick="vixiEnviarMensaje()">Enviar</button>
       </div>
     </div>
 
-    <div id="membresiaVixiBox" class="membresia-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <strong style="font-size:14px; color:#101242;">💳 Membresía VIXI · Todas las modalidades y vehículos</strong>
-        <span id="badgeEstadoMembresia" class="membresia-badge">Gratuidad 6 meses</span>
+    <div class="comercios-box">
+      <strong style="font-size:13px; color:#101242; display:block;">🏪 Comercios adheridos</strong>
+      <div id="listaComerciosChofer">
+        <div class="comercio-item">
+          <strong>Comercios adheridos en tu zona</strong><br />
+          <span style="color:#64748B;">Retiros y entregas habilitados en tu zona de trabajo.</span>
+        </div>
       </div>
-      <p style="font-size:12px; color:#475569; margin-top:6px; line-height:1.4;">
-        Válida para <strong>Auto</strong>, <strong>Moto</strong>, <strong>Cadetería</strong> y <strong>Larga distancia</strong>. Incluye <strong>6 meses de gratuidad</strong> desde el alta; si al vencer ese plazo no hay pago registrado, la base de datos marca impago y bloquea automáticamente.
-      </p>
-
-      <div id="vigenciaMembresiaInfo" style="font-size:12px; color:#334155; margin-top:6px; font-weight:700;"></div>
-
-      <label for="selectPlanMembresia">Plan / Rubro de membresía</label>
-      <select id="selectPlanMembresia" onchange="actualizarResumenMembresia()">
-        <option value="urbano_auto|15000">🚗 Viaje urbano · Auto ($15.000 ARS / mes)</option>
-        <option value="urbano_moto|10000">🛵 Viaje urbano · Moto ($10.000 ARS / mes)</option>
-        <option value="cadeteria_moto|12000">📦 Cadetería · Moto cadete ($12.000 ARS / mes)</option>
-        <option value="cadeteria_auto|16000">📦 Cadetería · Auto cadete ($16.000 ARS / mes)</option>
-        <option value="larga_distancia|22000">👥👥 Larga distancia · Auto / Moto ($22.000 ARS / mes)</option>
-        <option value="pase_completo|28000">⭐ Pase completo (Urbano + Cadetería + Larga distancia · $28.000 ARS / mes)</option>
-      </select>
-
-      <label for="inputComprobanteMembresia">N.º de comprobante / transferencia / alias o referencia</label>
-      <input type="text" id="inputComprobanteMembresia" placeholder="Ej: COMP-984321 o transferencia Mercado Pago" />
-
-      <div id="resumenMembresiaTxt" style="font-size:13px; font-weight:800; color:#101242; margin-top:10px;"></div>
-
-      <button type="button" class="btn btn-green" onclick="registrarPagoMembresia()">✅ Registrar pago y activar membresía</button>
-      <div id="estadoMembresiaTxt" style="font-size:12px; font-weight:700; color:#15803D; margin-top:8px;"></div>
     </div>
   </div>
 
-  <footer style="max-width:720px;margin:16px auto 24px;padding:14px;border-radius:16px;background:#101242;color:#fff;text-align:center;">
+  <footer style="max-width:680px;margin:16px auto 24px;padding:14px;border-radius:16px;background:#101242;color:#fff;text-align:center;">
     <strong style="font-size:14px;display:block;">📲 Seguinos en nuestras redes</strong>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;">
       <a href="https://www.instagram.com/vixiapps" target="_blank" rel="noopener" style="flex:1;min-width:130px;padding:10px 12px;border-radius:10px;background:#E1306C;color:#fff;text-decoration:none;font-weight:700;font-size:13px;">📸 Instagram</a>
@@ -405,11 +301,18 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
+    const CUENTA_COBRO_RESPALDO = {
+      id: "e8a1840f-3f13-4160-b798-281026aa7d43",
+      etiqueta: "Cuenta Principal VIXI (Lemon)",
+      alias: "njv2026",
+      cvu: "0000168300000015976372",
+      monedas_habilitadas: ["ARS (Transferencia)", "Dólares digitales (USDT/USDC)", "Bitcoin (BTC)"]
+    };
+
     const CORREO_SOPORTE_VIXI = "vixiapps@gmail.com";
-    const KEY_IDIOMA = "vixi_idioma_seleccionado_v1";
-    const KEY_PAIS = "vixi_pais_seleccionado_v1";
-    const KEY_CHOFER_REF = "vixi_chofer_ref_id_v1";
-    const KEY_MEMBRESIA_CHOFER = "vixi_membresia_chofer_v1";
+    const MEMBRESIA_ARS = 50000; // Tarifa única e igual para todos los choferes por mes
+    const MESES_GRACIA_CHOFER = 6;
+    const LIMITE_PULGARES_ABAJO = 20;
 
     const PAISES_MONEDA_IDIOMA = {
       AR: { nombre: "🇦🇷 Argentina", moneda: "ARS", simbolo: "$", idioma: "es", tasaPorMilArs: 1, centro: [-26.8275, -65.1972], zona: "San Miguel de Tucumán, Tucumán, Argentina" },
@@ -445,174 +348,42 @@
       { code: "id", label: "Bahasa Indonesia" }, { code: "ms", label: "Bahasa Melayu" }, { code: "tl", label: "Filipino" }
     ];
 
-    let deferredPromptChofer = null;
+    const KEY_IDIOMA = "vixi_idioma_seleccionado_v1";
+    const KEY_PAIS = "vixi_pais_seleccionado_v1";
+    const KEY_ALTA_CHOFER = "vixi_chofer_fecha_alta_docs_v1";
+    const KEY_MEMBRESIA_PAGADA = "vixi_chofer_membresia_pagada_v1";
+    const KEY_COD_MEMBRESIA = "vixi_chofer_cod_membresia_v1";
+    const KEY_DEDITOS_CHOFER = "vixi_deditos_chofer_v1";
+    const KEY_CHOFER_REF = "vixi_chofer_ref_id_v1";
+
     let paisActual = localStorage.getItem(KEY_PAIS) || "AR";
-    let conectadoChofer = false;
+    let zonaLocalActual = PAISES_MONEDA_IDIOMA[paisActual]?.zona || "San Miguel de Tucumán, Tucumán, Argentina";
+    let modalidadActual = "urbano";
+    let vehiculoChoferActual = "auto";
+    let estadoVehiculo = "libre"; // "libre" | "ocupado"
     let sonidoHabilitado = true;
-    let audioCtxChofer = null;
-    let ubicacionActualChofer = PAISES_MONEDA_IDIOMA[paisActual]?.centro || [-26.8275, -65.1972];
-    let pedidosVistosIds = new Set();
-    let modalidadChofer = "urbano";
-    let vehiculoChofer = "auto";
-    let dedoChofer = "arriba";
-    let vistaSateliteChofer = false;
+    let audioCtxVixi = null;
+    let dedoSeleccionado = "arriba";
+    let viajeActual = null;
+    let indiceParadaActual = 0;
+    let contadorSimulacion = 1;
 
-    let choferBloqueadoPorFaltaPago = false;
-    let infoMembresiaActual = null;
+    let pedidosRechazadosIds = new Set();
+    let pedidosAvisadosSonidoIds = new Set();
+    let colaPedidos = [];
 
-    let operacionActiva = null;
-    let trazoRetiro = [];
-    let trazoRecorrido = [];
-    let faseActual = "retiro";
-    let pasoActual = 0;
-    const totalPasos = 10;
-    let retornoSolicitadoChofer = false;
-    let retornoAutorizadoCliente = false;
-    let retornoIniciadoChofer = false;
-    let marcadorChofer = null;
+    let reservasLargaDistancia = [
+      { boleto: "2001", pasajero: "Pasajero #1", tramo: "Brígido Terán 250 → Termas de Río Hondo", estado: "reservado", asientoLibreDesdeParada: false },
+      { boleto: "2002", pasajero: "Pasajero #2", tramo: "Brígido Terán 250 → Santiago del Estero", estado: "reservado", asientoLibreDesdeParada: false }
+    ];
 
-    const mapChofer = L.map("mapChofer", { zoomControl: true }).setView(ubicacionActualChofer, 14);
-    const capaCalleChofer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" });
-    const capaSateliteChofer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { attribution: "© Esri World Imagery" });
-    capaCalleChofer.addTo(mapChofer);
-    let capaMarcadoresChofer = L.layerGroup().addTo(mapChofer);
+    const centroInicial = PAISES_MONEDA_IDIOMA[paisActual]?.centro || [-26.8275, -65.1972];
+    const map = L.map("map").setView(centroInicial, 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
+    let capaMarcadores = L.layerGroup().addTo(map);
 
-    function asegurarAudioContext() {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return null;
-      if (!audioCtxChofer) audioCtxChofer = new AudioCtx();
-      if (audioCtxChofer.state === "suspended") {
-        audioCtxChofer.resume().catch(() => {});
-      }
-      return audioCtxChofer;
-    }
-
-    function reproducirSonidoAviso(tipo = "pedido") {
-      if (!sonidoHabilitado) return;
-      try {
-        const ctx = asegurarAudioContext();
-        if (!ctx) return;
-        const ahora = ctx.currentTime;
-
-        const osc1 = ctx.createOscillator();
-        const gain1 = ctx.createGain();
-        osc1.type = "triangle";
-        osc1.frequency.setValueAtTime(tipo === "pedido" ? 880 : 587.33, ahora);
-        gain1.gain.setValueAtTime(0.25, ahora);
-        gain1.gain.exponentialRampToValueAtTime(0.001, ahora + 0.22);
-        osc1.connect(gain1);
-        gain1.connect(ctx.destination);
-        osc1.start(ahora);
-        osc1.stop(ahora + 0.23);
-
-        if (tipo === "pedido") {
-          const osc2 = ctx.createOscillator();
-          const gain2 = ctx.createGain();
-          osc2.type = "triangle";
-          osc2.frequency.setValueAtTime(1174.66, ahora + 0.24);
-          gain2.gain.setValueAtTime(0.25, ahora + 0.24);
-          gain2.gain.exponentialRampToValueAtTime(0.001, ahora + 0.5);
-          osc2.connect(gain2);
-          gain2.connect(ctx.destination);
-          osc2.start(ahora + 0.24);
-          osc2.stop(ahora + 0.52);
-        }
-      } catch (e) {}
-    }
-
-    function probarSonidoChofer() {
-      sonidoHabilitado = true;
-      const btn = document.getElementById("btnSonidoChofer");
-      if (btn) btn.textContent = "🔊 Sonido ON";
-      reproducirSonidoAviso("pedido");
-    }
-
-    function alternarSonidoChofer() {
-      sonidoHabilitado = !sonidoHabilitado;
-      const btn = document.getElementById("btnSonidoChofer");
-      if (btn) btn.textContent = sonidoHabilitado ? "🔊 Sonido ON" : "🔇 Sonido OFF";
-      if (sonidoHabilitado) reproducirSonidoAviso("estado");
-    }
-
-    function actualizarLuzEstadoChofer() {
-      const luz = document.getElementById("luzEstadoChofer");
-      const st = document.getElementById("estadoConexionChofer");
-      const sub = document.getElementById("subEstadoConexionChofer");
-      const btn = document.getElementById("btnToggleDisponible");
-      if (!luz || !st || !sub || !btn) return;
-
-      luz.classList.remove("luz-libre", "luz-ocupado");
-
-      if (choferBloqueadoPorFaltaPago) {
-        conectadoChofer = false;
-        st.textContent = "⛔ Bloqueado por falta de pago";
-        sub.textContent = "Vencieron los 6 meses de gratuidad sin pago. Registrá el pago de membresía para habilitar.";
-        btn.textContent = "🔒 Bloqueado";
-        btn.style.background = "#991B1B";
-        btn.style.borderColor = "#7F1D1D";
-        return;
-      }
-
-      if (!conectadoChofer) {
-        st.textContent = "⚪ Desconectado";
-        sub.textContent = "Activá tu disponibilidad para encender la luz de libre.";
-        btn.textContent = "🟢 Conectarme";
-        btn.style.background = "#16A34A";
-        btn.style.borderColor = "#15803D";
-        return;
-      }
-
-      if (operacionActiva) {
-        luz.classList.add("luz-ocupado");
-        st.textContent = "🔴 Ocupado · En viaje / entrega";
-        sub.textContent = "Se pondrá en verde (Libre) al finalizar la operación.";
-        btn.textContent = "🔴 Desconectarme";
-        btn.style.background = "#EF4444";
-        btn.style.borderColor = "#DC2626";
-      } else {
-        luz.classList.add("luz-libre");
-        st.textContent = "🟢 Libre · Escuchando pedidos";
-        sub.textContent = "Luz libre activa. Sonará un aviso cuando entre un pedido.";
-        btn.textContent = "🔴 Desconectarme";
-        btn.style.background = "#EF4444";
-        btn.style.borderColor = "#DC2626";
-      }
-    }
-
-    window.addEventListener("beforeinstallprompt", e => {
-      e.preventDefault();
-      deferredPromptChofer = e;
-    });
-
-    window.addEventListener("appinstalled", () => {
-      deferredPromptChofer = null;
-      const btn = document.getElementById("btnInstalarAppChofer");
-      if (btn) btn.textContent = "✅ App instalada";
-    });
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw-chofer.js").catch(() => {});
-      });
-    }
-
-    async function instalarAppChofer() {
-      if (deferredPromptChofer) {
-        deferredPromptChofer.prompt();
-        const choice = await deferredPromptChofer.userChoice;
-        deferredPromptChofer = null;
-        if (choice?.outcome === "accepted") {
-          const btn = document.getElementById("btnInstalarAppChofer");
-          if (btn) btn.textContent = "✅ App instalada";
-        }
-        return;
-      }
-      const esIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      if (esIos) {
-        alert("Para instalar VIXI Chofer en iPhone/iPad: tocá Compartir y luego 'Agregar a inicio'.");
-      } else {
-        alert("Para instalar VIXI Chofer: abrí el menú del navegador (⋮) y tocá 'Instalar aplicación' o 'Agregar a la pantalla principal'.");
-      }
+    function refrescarMapa() {
+      setTimeout(() => { try { map.invalidateSize(); } catch (e) {} }, 120);
     }
 
     function obtenerChoferRef() {
@@ -624,32 +395,26 @@
       return ref;
     }
 
-    function obtenerEmojiVehiculo(veh = vehiculoChofer) {
-      return veh === "moto" ? "🛵" : "🚗";
+    function formatearCuentaCobro(c) {
+      const monedas = Array.isArray(c.monedas_habilitadas) && c.monedas_habilitadas.length
+        ? (" · Medios: " + c.monedas_habilitadas.join(", "))
+        : "";
+      return [c.etiqueta, c.alias ? ("Alias: " + c.alias) : "", c.cvu ? ("CVU: " + c.cvu) : ""].filter(Boolean).join(" · ") + monedas;
     }
 
-    function crearIconoChoferDiv(veh) {
-      return L.divIcon({
-        className: "",
-        html: "<div class='vehiculo-marker-box'>" + obtenerEmojiVehiculo(veh) + "</div>",
-        iconSize: [34, 34],
-        iconAnchor: [17, 17]
-      });
-    }
-
-    function alternarCapaMapaChofer() {
-      vistaSateliteChofer = !vistaSateliteChofer;
-      const btn = document.getElementById("btnCapaMapaChofer");
-      if (vistaSateliteChofer) {
-        mapChofer.removeLayer(capaCalleChofer);
-        capaSateliteChofer.addTo(mapChofer);
-        if (btn) btn.textContent = "🗺️ Vista Calles";
-      } else {
-        mapChofer.removeLayer(capaSateliteChofer);
-        capaCalleChofer.addTo(mapChofer);
-        if (btn) btn.textContent = "🛰️ Vista Satélite";
-      }
-      setTimeout(() => { try { mapChofer.invalidateSize(); } catch (e) {} }, 120);
+    async function obtenerTextoCuentaCobro() {
+      let texto = formatearCuentaCobro(CUENTA_COBRO_RESPALDO);
+      if (!supabaseClient) return texto;
+      try {
+        const { data, error } = await supabaseClient
+          .from("config_cuentas_cobro")
+          .select("id, etiqueta, alias, cvu, monedas_habilitadas, activo")
+          .eq("activo", true)
+          .limit(1)
+          .single();
+        if (!error && data) texto = formatearCuentaCobro(data);
+      } catch (e) {}
+      return texto;
     }
 
     function poblarHeaderPaisIdioma() {
@@ -680,13 +445,12 @@
       paisActual = nuevoPais || "AR";
       localStorage.setItem(KEY_PAIS, paisActual);
       const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
-      ubicacionActualChofer = cfg.centro;
-      if (!operacionActiva) {
-        mapChofer.setView(cfg.centro, 14);
-      }
+      zonaLocalActual = cfg.zona;
+      map.setView(cfg.centro, 13);
+      refrescarMapa();
+      actualizarEstadoMembresiaUI();
       cambiarIdiomaApp(cfg.idioma, true);
-      actualizarMontoOperacionVista();
-      actualizarResumenMembresia();
+      sincronizarPedidosEnVivo();
     }
 
     function aplicarCookieTraduccion(lang) {
@@ -718,9 +482,9 @@
     }
 
     function cargarGoogleTranslate() {
-      if (document.getElementById("gt-script-vixi-chofer")) return;
+      if (document.getElementById("gt-script-vixi")) return;
       const s = document.createElement("script");
-      s.id = "gt-script-vixi-chofer";
+      s.id = "gt-script-vixi";
       s.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
       s.async = true;
       document.body.appendChild(s);
@@ -737,554 +501,666 @@
       return Number(monto || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 });
     }
 
-    async function alternarDisponibilidadChofer() {
-      await auditarMembresiasEnSupabase();
-      if (choferBloqueadoPorFaltaPago) {
-        return alert("Tu cuenta está bloqueada por falta de pago luego de los 6 meses de gratuidad. Registrá el pago en Membresía VIXI para habilitar.");
+    function asegurarAudioContext() {
+      try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return null;
+        if (!audioCtxVixi) audioCtxVixi = new AudioCtor();
+        if (audioCtxVixi.state === "suspended") audioCtxVixi.resume().catch(() => {});
+        return audioCtxVixi;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function reproducirAvisoSuaveYVibrar() {
+      if (!sonidoHabilitado || estadoVehiculo !== "libre") return;
+      if (modalidadActual !== "urbano" && modalidadActual !== "cadeteria") return;
+      try {
+        if (navigator.vibrate) navigator.vibrate([120, 90, 120]);
+      } catch (e) {}
+      try {
+        const ctx = asegurarAudioContext();
+        if (!ctx) return;
+        const notas = [523.25, 659.25, 783.99];
+        notas.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
+          gain.gain.setValueAtTime(0.06, ctx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.14);
+          osc.stop(ctx.currentTime + i * 0.14 + 0.26);
+        });
+      } catch (e) {}
+    }
+
+    function toggleSonidoChofer() {
+      sonidoHabilitado = !sonidoHabilitado;
+      if (sonidoHabilitado) asegurarAudioContext();
+      const btn = document.getElementById("btnToggleSonido");
+      if (btn) btn.textContent = sonidoHabilitado ? "🔔 Sonido: ON" : "🔕 Sonido: OFF";
+    }
+
+    function obtenerFechaAltaChofer() {
+      let alta = localStorage.getItem(KEY_ALTA_CHOFER);
+      if (!alta) {
+        alta = new Date().toISOString();
+        localStorage.setItem(KEY_ALTA_CHOFER, alta);
+      }
+      return new Date(alta);
+    }
+
+    function calcularFechaVencimientoGracia(fechaAlta) {
+      const f = new Date(fechaAlta.getTime());
+      f.setMonth(f.getMonth() + MESES_GRACIA_CHOFER);
+      return f;
+    }
+
+    function estaMembresiaBloqueada() {
+      const pagada = localStorage.getItem(KEY_MEMBRESIA_PAGADA) === "1";
+      if (pagada) return false;
+      const alta = obtenerFechaAltaChofer();
+      const venc = calcularFechaVencimientoGracia(alta);
+      return new Date() >= venc;
+    }
+
+    function simularVencimientoSeisMeses() {
+      const hace7Meses = new Date();
+      hace7Meses.setMonth(hace7Meses.getMonth() - (MESES_GRACIA_CHOFER + 1));
+      localStorage.setItem(KEY_ALTA_CHOFER, hace7Meses.toISOString());
+      localStorage.removeItem(KEY_MEMBRESIA_PAGADA);
+      actualizarEstadoMembresiaUI();
+      abrirPanelPagoMembresia(true);
+    }
+
+    async function actualizarEstadoMembresiaUI() {
+      const alta = obtenerFechaAltaChofer();
+      const venc = calcularFechaVencimientoGracia(alta);
+      const pagada = localStorage.getItem(KEY_MEMBRESIA_PAGADA) === "1";
+      const bloqueada = estaMembresiaBloqueada();
+
+      const infoEl = document.getElementById("infoEstadoMembresia");
+      if (infoEl) {
+        infoEl.textContent =
+          "Alta de documentación: " + alta.toLocaleDateString("es-AR") +
+          " · Gratuidad hasta: " + venc.toLocaleDateString("es-AR") +
+          " · Tarifa única para todos: $" + formatearMonto(MEMBRESIA_ARS) + " ARS/mes (transferencia ARS, dólares digitales o Bitcoin)" +
+          (pagada ? " · Estado: Al día / Pagada" : (bloqueada ? " · Estado: Vencida (bloqueada)" : " · Estado: En período de gracia"));
       }
 
-      asegurarAudioContext();
-      conectadoChofer = !conectadoChofer;
-      if (conectadoChofer && navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(pos => {
-          ubicacionActualChofer = [pos.coords.latitude, pos.coords.longitude];
-          if (!operacionActiva) mapChofer.setView(ubicacionActualChofer, 15);
-        }, () => {});
+      const banner = document.getElementById("bannerMembresiaBloqueada");
+      if (banner) banner.style.display = bloqueada ? "block" : "none";
+    }
+
+    async function abrirPanelPagoMembresia(forzarBloqueo = false) {
+      const cuentaTxt = await obtenerTextoCuentaCobro();
+      const codGuardado = localStorage.getItem(KEY_COD_MEMBRESIA) || "";
+
+      const html =
+        "<div class='datos-cobro-box'>" +
+          "<strong>Membresía mensual única: $" + formatearMonto(MEMBRESIA_ARS) + " ARS</strong><br>" +
+          "<span>" + cuentaTxt + "</span>" +
+        "</div>" +
+        "<label for='selMedioPagoMembresia' style='margin-top:8px;'>Medio de pago utilizado</label>" +
+        "<select id='selMedioPagoMembresia' style='padding:9px; font-size:13px;'>" +
+          "<option value='transferencia_ars'>Transferencia en pesos argentinos ($50.000 ARS)</option>" +
+          "<option value='dolares_digitales'>Dólares digitales (USDT / USDC)</option>" +
+          "<option value='bitcoin'>Bitcoin (BTC)</option>" +
+        "</select>" +
+        "<p style='font-size:12px; margin-top:8px; font-weight:700;'>" +
+          (codGuardado ? ("Código de validación generado: " + codGuardado) : "Generá o ingresá el código de validación para registrar el pago.") +
+        "</p>" +
+        "<div style='display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;'>" +
+          "<input type='text' id='inputCodMembresia' value='" + codGuardado + "' placeholder='Código de validación' style='flex:1; min-width:140px; padding:9px; font-size:13px; font-weight:800;' />" +
+          "<button type='button' class='btn-mini' style='background:#101242; color:#fff;' onclick='confirmarPagoMembresiaChofer()'>✅ Confirmar pago</button>" +
+          "<button type='button' class='btn-mini' style='background:#FEF08A;' onclick='generarCodigoMembresiaAdmin()'>🔑 Generar código</button>" +
+        "</div>";
+
+      if (forzarBloqueo) {
+        const contBloq = document.getElementById("bloqueCobroMembresia");
+        if (contBloq) contBloq.innerHTML = html;
+      } else {
+        const contInline = document.getElementById("panelPagoMembresiaInline");
+        if (contInline) {
+          contInline.style.display = "block";
+          contInline.innerHTML = html;
+        }
       }
-      actualizarLuzEstadoChofer();
-      reproducirSonidoAviso("estado");
-      if (conectadoChofer) cargarPedidosDisponibles(true);
+    }
+
+    function generarCodigoMembresiaAdmin() {
+      const nuevo = String(Math.floor(100000 + Math.random() * 900000));
+      localStorage.setItem(KEY_COD_MEMBRESIA, nuevo);
+      const inp = document.getElementById("inputCodMembresia");
+      if (inp) inp.value = nuevo;
+      alert("Código de validación de membresía generado: " + nuevo);
+    }
+
+    async function confirmarPagoMembresiaChofer() {
+      const cod = (document.getElementById("inputCodMembresia")?.value || "").trim();
+      const esp = (localStorage.getItem(KEY_COD_MEMBRESIA) || "").trim();
+      const medio = document.getElementById("selMedioPagoMembresia")?.value || "transferencia_ars";
+      if (!cod) return alert("Ingresá el código de validación.");
+      if (esp && cod !== esp) return alert("El código de validación no coincide.");
+
+      localStorage.setItem(KEY_MEMBRESIA_PAGADA, "1");
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("pagos_membresia_chofer").insert({
+            chofer_ref: obtenerChoferRef(),
+            monto_ars: MEMBRESIA_ARS,
+            medio_pago: medio,
+            codigo_validacion: cod,
+            estado: "pagado"
+          });
+        } catch (e) {}
+      }
+      actualizarEstadoMembresiaUI();
+      alert("Membresía de $50.000 ARS registrada correctamente.");
+    }
+
+    function puedeTrabajarChofer() {
+      if (estaMembresiaBloqueada()) {
+        actualizarEstadoMembresiaUI();
+        abrirPanelPagoMembresia(true);
+        alert("Tu período de 6 meses gratuitos finalizó. Aboná la membresía de $50.000 ARS para continuar.");
+        return false;
+      }
+      return true;
     }
 
     function selModalidadChofer(mod) {
-      modalidadChofer = mod;
-      document.getElementById("btnModChoferUrbano")?.classList.toggle("active", mod === "urbano");
-      document.getElementById("btnModChoferCadeteria")?.classList.toggle("active", mod === "cadeteria");
-      document.getElementById("btnModChoferLarga")?.classList.toggle("active", mod === "larga");
+      asegurarAudioContext();
+      modalidadActual = mod;
+      document.getElementById("btnModUrbano")?.classList.toggle("active", mod === "urbano");
+      document.getElementById("btnModCadeteria")?.classList.toggle("active", mod === "cadeteria");
+      document.getElementById("btnModLarga")?.classList.toggle("active", mod === "larga");
 
-      const esLarga = mod === "larga";
-      document.getElementById("bloqueLargaDistanciaChofer").style.display = esLarga ? "block" : "none";
-      document.getElementById("bloquePedidosEsperaChofer").style.display = esLarga ? "none" : "block";
-      if (!esLarga) cargarPedidosDisponibles(false);
+      document.getElementById("bloqueVehiculoUrbanoCad").style.display = mod === "larga" ? "none" : "block";
+      document.getElementById("bloqueLargaDistanciaChofer").style.display = mod === "larga" ? "block" : "none";
+      document.getElementById("contenedorColaPedidos").style.display = mod === "larga" ? "none" : "block";
+
+      if (mod === "larga") {
+        renderReservasLargaDistancia();
+      } else {
+        sincronizarPedidosEnVivo();
+      }
+      refrescarMapa();
     }
 
     function selVehiculoChofer(veh) {
-      vehiculoChofer = veh;
-      document.getElementById("btnVehChoferAuto")?.classList.toggle("active", veh === "auto");
-      document.getElementById("btnVehChoferMoto")?.classList.toggle("active", veh === "moto");
-      if (marcadorChofer) {
-        marcadorChofer.setIcon(crearIconoChoferDiv(vehiculoChofer));
-      }
-      if (modalidadChofer !== "larga") cargarPedidosDisponibles(false);
+      asegurarAudioContext();
+      vehiculoChoferActual = veh;
+      document.getElementById("btnVehAuto")?.classList.toggle("active", veh === "auto");
+      document.getElementById("btnVehMoto")?.classList.toggle("active", veh === "moto");
+      renderColaPedidos();
     }
 
-    function limpiarMapaOperacion() {
-      capaMarcadoresChofer.clearLayers();
-      marcadorChofer = null;
-      trazoRetiro = [];
-      trazoRecorrido = [];
-      faseActual = "retiro";
-      pasoActual = 0;
-      document.getElementById("mapaInfoChoferTxt").textContent = "🗺️ Sin recorrido activo · Esperando pedido asignado";
-    }
-
-    async function geocodificarSiFalta(texto, fallbackCoords) {
-      if (Array.isArray(fallbackCoords) && fallbackCoords.length === 2) return fallbackCoords;
-      const limp = String(texto || "").trim();
-      if (!limp) return PAISES_MONEDA_IDIOMA[paisActual]?.centro || [-26.8275, -65.1972];
-      try {
-        const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
-        const q = limp.toLowerCase().includes("tucum") || limp.toLowerCase().includes("argentina")
-          ? limp
-          : (limp + ", " + cfg.zona);
-        const resp = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q));
-        const arr = await resp.json();
-        if (Array.isArray(arr) && arr.length > 0) {
-          return [Number(arr[0].lat), Number(arr[0].lon)];
-        }
-      } catch (e) {}
-      return PAISES_MONEDA_IDIOMA[paisActual]?.centro || [-26.8275, -65.1972];
-    }
-
-    async function calcularTramoOsrm(desdePt, hastaPt) {
-      try {
-        const url = "https://router.project-osrm.org/route/v1/driving/" + desdePt[1] + "," + desdePt[0] + ";" + hastaPt[1] + "," + hastaPt[0] + "?overview=full&geometries=geojson";
-        const resp = await fetch(url);
-        const data = await resp.json();
-        const coords = data?.routes?.[0]?.geometry?.coordinates;
-        if (Array.isArray(coords) && coords.length > 1) {
-          return coords.map(c => [Number(c[1]), Number(c[0])]);
-        }
-      } catch (e) {}
-      return [desdePt, hastaPt];
-    }
-
-    async function prepararRutasPedido(ped) {
-      const pOrigen = await geocodificarSiFalta(ped?.origen, ped?.coords_origen);
-      const destTxt = Array.isArray(ped?.paradas) && ped.paradas.length ? ped.paradas[ped.paradas.length - 1] : "";
-      const pDestino = await geocodificarSiFalta(destTxt, ped?.coords_destino);
-
-      operacionActiva.coords_origen = pOrigen;
-      operacionActiva.coords_destino = pDestino;
-
-      const inicioChofer = Array.isArray(ubicacionActualChofer) && ubicacionActualChofer.length === 2
-        ? ubicacionActualChofer
-        : [pOrigen[0] - 0.008, pOrigen[1] - 0.008];
-
-      trazoRetiro = await calcularTramoOsrm(inicioChofer, pOrigen);
-      trazoRecorrido = await calcularTramoOsrm(pOrigen, pDestino);
-    }
-
-    function dibujarMapaFase(idx, veh = vehiculoChofer) {
-      let baseCoords = trazoRecorrido;
-      let colorTrazo = "#2563EB";
-      let etiquetaInicio = "Origen / Retiro";
-      let etiquetaFin = "Destino";
-
-      if (faseActual === "retiro") {
-        baseCoords = trazoRetiro;
-        colorTrazo = "#F59E0B";
-        etiquetaInicio = "Tu ubicación actual";
-        etiquetaFin = "Ir a buscar el pedido / pasajero";
-      } else if (faseActual === "retorno") {
-        baseCoords = [...trazoRecorrido].reverse();
-        colorTrazo = "#16A34A";
-        etiquetaInicio = "Destino actual (inicio del retorno)";
-        etiquetaFin = "Domicilio del cliente (retorno)";
-      }
-
-      if (!Array.isArray(baseCoords) || baseCoords.length === 0) return;
-      capaMarcadoresChofer.clearLayers();
-
-      if (baseCoords.length > 1) {
-        L.polyline(baseCoords, { color: "#0F172A", weight: 8, opacity: 0.22 }).addTo(capaMarcadoresChofer);
-        L.polyline(baseCoords, { color: colorTrazo, weight: 5, opacity: 0.95 }).addTo(capaMarcadoresChofer);
-      }
-
-      L.circleMarker(baseCoords[0], { radius: 8, color: "#15803D", fillColor: "#22C55E", fillOpacity: 0.95 })
-        .addTo(capaMarcadoresChofer)
-        .bindPopup(etiquetaInicio);
-
-      L.circleMarker(baseCoords[baseCoords.length - 1], { radius: 8, color: "#B91C1C", fillColor: "#EF4444", fillOpacity: 0.95 })
-        .addTo(capaMarcadoresChofer)
-        .bindPopup(etiquetaFin);
-
-      const safeIdx = Math.max(0, Math.min(baseCoords.length - 1, Number(idx || 0)));
-      marcadorChofer = L.marker(baseCoords[safeIdx], { icon: crearIconoChoferDiv(veh), zIndexOffset: 1000 })
-        .addTo(capaMarcadoresChofer);
-
-      if (baseCoords.length > 1) {
-        mapChofer.fitBounds(L.latLngBounds(baseCoords), { padding: [26, 26] });
+    function actualizarBadgeEstado() {
+      const badge = document.getElementById("badgeEstadoChofer");
+      if (!badge) return;
+      if (estadoVehiculo === "libre") {
+        badge.className = "badge-estado badge-libre";
+        badge.textContent = "🟢 Libre en zona";
       } else {
-        mapChofer.setView(baseCoords[0], 15);
+        badge.className = "badge-estado badge-ocupado";
+        badge.textContent = "🟡 Ocupado en servicio";
       }
-      setTimeout(() => { try { mapChofer.invalidateSize(); } catch (e) {} }, 120);
     }
 
-    function actualizarMontoOperacionVista() {
-      if (!operacionActiva) return;
+    function dibujarMapaPedidosZona(pedidosVisibles) {
+      capaMarcadores.clearLayers();
       const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
-      const baseIda = Number(operacionActiva.monto_ida_ars || operacionActiva.monto_ars || 0);
-      const totalArs = retornoAutorizadoCliente ? baseIda * 2 : baseIda;
-      const montoLocal = formatearMonto(convertirArsAMonedaPais(totalArs));
-      const sufijo = operacionActiva.modalidad === "cadeteria"
-        ? (retornoAutorizadoCliente ? " (Tarifa ida y vuelta autorizada)" : " (Ida)")
-        : "";
-      document.getElementById("montoOperacionChoferTxt").textContent =
-        "Monto del servicio: " + cfg.simbolo + montoLocal + " " + cfg.moneda + sufijo;
-    }
+      const centro = cfg.centro;
 
-    function deduplicarPedidos(listaRaw) {
-      const vistosId = new Set();
-      const vistosFirma = new Set();
-      const limpios = [];
-
-      for (const p of listaRaw) {
-        if (!p || p.estado !== "buscando") continue;
-        const pid = String(p.id || "").trim();
-        if (pid && vistosId.has(pid)) continue;
-
-        const destStr = Array.isArray(p.paradas) ? p.paradas.join("->") : String(p.paradas || "");
-        const firma = [
-          String(p.origen || "").trim().toLowerCase(),
-          destStr.trim().toLowerCase(),
-          Number(p.monto_ars || 0),
-          String(p.modalidad || ""),
-          String(p.vehiculo || "")
-        ].join("|");
-
-        if (vistosFirma.has(firma)) continue;
-
-        if (pid) vistosId.add(pid);
-        vistosFirma.add(firma);
-        limpios.push(p);
+      if (estadoVehiculo === "ocupado" && viajeActual) {
+        const pO = viajeActual.coordsOrigen || centro;
+        const pD = viajeActual.coordsDestino || [centro[0] + 0.015, centro[1] + 0.015];
+        L.circleMarker(pO, { radius: 8, color: "#15803D", fillColor: "#22C55E", fillOpacity: 0.95 }).addTo(capaMarcadores).bindPopup("Origen activo: " + viajeActual.origen);
+        L.circleMarker(pD, { radius: 8, color: "#B91C1C", fillColor: "#EF4444", fillOpacity: 0.95 }).addTo(capaMarcadores).bindPopup("Destino activo");
+        L.polyline([pO, pD], { color: "#101242", weight: 4 }).addTo(capaMarcadores);
+        map.fitBounds(L.latLngBounds([pO, pD]), { padding: [24, 24] });
+        return;
       }
-      return limpios;
+
+      if (!Array.isArray(pedidosVisibles) || pedidosVisibles.length === 0) {
+        map.setView(centro, 13);
+        return;
+      }
+
+      const pts = [];
+      pedidosVisibles.forEach((ped, i) => {
+        const coords = ped.coordsOrigen || [centro[0] + i * 0.006, centro[1] - i * 0.005];
+        pts.push(coords);
+        L.circleMarker(coords, {
+          radius: 9, color: "#1D4ED8", fillColor: "#38BDF8", fillOpacity: 0.95
+        }).addTo(capaMarcadores).bindPopup("Pedido #" + ped.id + ": " + ped.origen);
+      });
+      if (pts.length > 0) map.fitBounds(L.latLngBounds(pts), { padding: [26, 26] });
     }
 
-    async function cargarPedidosDisponibles(emitirSonidoSiNuevo = true) {
-      if (operacionActiva || modalidadChofer === "larga" || choferBloqueadoPorFaltaPago) return;
-      const cont = document.getElementById("listaPedidosChofer");
-      if (!cont) return;
+    function normalizarZona(z) {
+      return String(z || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    }
 
-      let combinados = [];
-      try {
-        const locales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
-        if (Array.isArray(locales)) combinados.push(...locales);
-      } catch (e) {}
+    function coincideZona(zonaPedido, zonaChofer) {
+      const a = normalizarZona(zonaPedido);
+      const b = normalizarZona(zonaChofer);
+      if (!a || !b) return true;
+      const ciudadA = a.split(",")[0].trim();
+      const ciudadB = b.split(",")[0].trim();
+      return a.includes(ciudadB) || b.includes(ciudadA);
+    }
+
+    function mapearPedidoRemoto(row) {
+      return {
+        id: row.id,
+        modalidad: row.modalidad || "urbano",
+        vehiculo: row.vehiculo || "auto",
+        zona: row.zona || zonaLocalActual,
+        origen: row.origen || "Origen",
+        paradas: Array.isArray(row.paradas) ? row.paradas : [],
+        coordsOrigen: Array.isArray(row.coords_origen) ? row.coords_origen : null,
+        coordsDestino: Array.isArray(row.coords_destino) ? row.coords_destino : null,
+        codigoInicio: String(row.codigo_inicio || "0000"),
+        montoArs: Number(row.monto_ars || 0)
+      };
+    }
+
+    async function sincronizarPedidosEnVivo() {
+      if (estadoVehiculo !== "libre") return;
+      if (modalidadActual !== "urbano" && modalidadActual !== "cadeteria") return;
+
+      let listaUnificada = [];
 
       if (supabaseClient) {
         try {
-          const { data } = await supabaseClient
+          const { data, error } = await supabaseClient
             .from("pedidos_viaje_vixi")
             .select("*")
             .eq("estado", "buscando")
             .order("created_at", { ascending: false })
-            .limit(15);
-          if (Array.isArray(data) && data.length) {
-            combinados = [...data, ...combinados];
+            .limit(25);
+          if (!error && Array.isArray(data)) {
+            listaUnificada = data.map(mapearPedidoRemoto);
           }
         } catch (e) {}
       }
 
-      const pedidos = deduplicarPedidos(combinados);
+      try {
+        const locales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
+        locales.forEach(item => {
+          if (item.estado === "buscando" && !listaUnificada.some(x => x.id === item.id)) {
+            listaUnificada.push(mapearPedidoRemoto(item));
+          }
+        });
+      } catch (e) {}
 
-      if (!pedidos.length) {
-        cont.innerHTML = "<div class='pedido-card' style='color:#64748B;'>No hay pedidos en espera en este momento.</div>";
+      // Evitar duplicados por ID y filtrar rechazados o de otra zona
+      const vistosIds = new Set();
+      colaPedidos = listaUnificada.filter(p => {
+        if (!p.id || vistosIds.has(p.id) || pedidosRechazadosIds.has(p.id)) return false;
+        vistosIds.add(p.id);
+        return coincideZona(p.zona, zonaLocalActual);
+      });
+
+      renderColaPedidos();
+    }
+
+    function renderColaPedidos() {
+      actualizarBadgeEstado();
+      const cont = document.getElementById("contenedorColaPedidos");
+      const subRadar = document.getElementById("subRadarMapa");
+      if (!cont) return;
+
+      if (modalidadActual === "larga") {
+        cont.innerHTML = "";
         return;
       }
 
-      let hayPedidoNuevo = false;
-      pedidos.forEach(p => {
-        if (p?.id && !pedidosVistosIds.has(p.id)) {
-          pedidosVistosIds.add(p.id);
-          hayPedidoNuevo = true;
-        }
-      });
-      if (conectadoChofer && emitirSonidoSiNuevo && hayPedidoNuevo) {
-        reproducirSonidoAviso("pedido");
+      if (estadoVehiculo === "ocupado") {
+        cont.innerHTML = "";
+        if (subRadar) subRadar.textContent = "Estás ocupado en un viaje: no se muestran otros pedidos hasta finalizar.";
+        dibujarMapaPedidosZona([]);
+        return;
+      }
+
+      const pedidosZona = colaPedidos.filter(p =>
+        p.modalidad === modalidadActual &&
+        p.vehiculo === vehiculoChoferActual &&
+        coincideZona(p.zona, zonaLocalActual)
+      );
+
+      if (subRadar) {
+        subRadar.textContent = pedidosZona.length > 0
+          ? ("Hay " + pedidosZona.length + " pedido(s) pidiendo en " + zonaLocalActual)
+          : ("Sin pedidos activos en " + zonaLocalActual + " en este momento.");
+      }
+
+      dibujarMapaPedidosZona(pedidosZona);
+
+      if (pedidosZona.length === 0) {
+        cont.innerHTML =
+          "<div class='pedido-card' style='background:#F8FAFC; border-color:#CBD5E1;'>" +
+            "<strong>Sin viajes pidiendo en tu zona</strong>" +
+            "<p style='color:#475569;'>Cuando un pasajero o remitente pida en tu zona te aparecerá acá para aceptar o rechazar.</p>" +
+          "</div>";
+        return;
       }
 
       const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
-      cont.innerHTML = pedidos.map(p => {
-        const dest = Array.isArray(p.paradas) && p.paradas.length ? p.paradas.join(" → ") : "Destino";
-        const montoLocal = formatearMonto(convertirArsAMonedaPais(p.monto_ars || 0));
-        const modLabel = p.modalidad === "cadeteria" ? "📦 Cadetería" : "🧍 Viaje urbano";
-        const vehLabel = p.vehiculo === "moto" ? "🛵 Moto" : "🚗 Auto";
+      cont.innerHTML = pedidosZona.map(ped => {
+        const montoLocal = formatearMonto(convertirArsAMonedaPais(ped.montoArs));
+        const paradasTxt = ped.paradas && ped.paradas.length ? ped.paradas.join(" → ") : "Destino directo";
         return (
           "<div class='pedido-card'>" +
-            "<strong>" + modLabel + " · " + vehLabel + " · " + cfg.simbolo + montoLocal + " " + cfg.moneda + "</strong><br>" +
-            "<span>Origen: " + (p.origen || "-") + "</span><br>" +
-            "<span>Destino: " + dest + "</span>" +
-            "<button type='button' class='btn btn-green' style='margin-top:8px; padding:10px; font-size:13px;' onclick=\"aceptarPedidoChofer('" + p.id + "')\">✅ Aceptar pedido</button>" +
+            "<strong>🔔 Pedido " + (ped.modalidad === "cadeteria" ? "Cadetería" : "Urbano") + " · " + ped.id + "</strong>" +
+            "<p><strong>Origen:</strong> " + ped.origen + "<br>" +
+            "<strong>Recorrido / paradas:</strong> " + paradasTxt + "<br>" +
+            "<strong>Monto estimado:</strong> " + cfg.simbolo + montoLocal + " " + cfg.moneda + "</p>" +
+            "<div class='acciones-fila'>" +
+              "<button type='button' class='btn-green' style='flex:1; margin-top:0; padding:11px;' onclick=\"tomarPedido('" + ped.id + "')\">✅ Tomar viaje</button>" +
+              "<button type='button' class='btn-danger' style='flex:1; margin-top:0; padding:11px;' onclick=\"rechazarPedido('" + ped.id + "')\">❌ Rechazar viaje</button>" +
+            "</div>" +
+          "</div>"
+        );
+      }).join("");
+
+      const hayPedidoNuevoSinAvisar = pedidosZona.some(p => !pedidosAvisadosSonidoIds.has(p.id));
+      if (hayPedidoNuevoSinAvisar) {
+        pedidosZona.forEach(p => pedidosAvisadosSonidoIds.add(p.id));
+        reproducirAvisoSuaveYVibrar();
+      }
+    }
+
+    async function simularNuevoPedidoZona() {
+      asegurarAudioContext();
+      if (!puedeTrabajarChofer()) return;
+      if (modalidadActual === "larga") return alert("Cambiá a Viaje urbano o Cadetería para probar pedidos en el radar.");
+      const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
+      const id = (modalidadActual === "cadeteria" ? "CAD-" : "URB-") + Date.now() + "-" + contadorSimulacion;
+      const cod = String(Math.floor(1000 + Math.random() * 9000));
+      const nuevo = {
+        id,
+        modalidad: modalidadActual,
+        vehiculo: vehiculoChoferActual,
+        zona: zonaLocalActual,
+        origen: "Punto de salida #" + contadorSimulacion + " (" + cfg.nombre + ")",
+        paradas: ["Parada 1 #" + contadorSimulacion, "Destino final #" + contadorSimulacion],
+        coords_origen: [cfg.centro[0] + (contadorSimulacion % 3) * 0.004, cfg.centro[1] - (contadorSimulacion % 2) * 0.004],
+        coords_destino: [cfg.centro[0] - 0.008, cfg.centro[1] + 0.008],
+        codigo_inicio: cod,
+        monto_ars: 3600 + contadorSimulacion * 650,
+        estado: "buscando"
+      };
+      contadorSimulacion++;
+      if (supabaseClient) {
+        try { await supabaseClient.from("pedidos_viaje_vixi").insert(nuevo); } catch (e) {}
+      }
+      try {
+        const actuales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
+        actuales.unshift(nuevo);
+        localStorage.setItem("vixi_pedidos_vivos_v1", JSON.stringify(actuales));
+      } catch (e) {}
+      sincronizarPedidosEnVivo();
+    }
+
+    async function rechazarPedido(pedidoId) {
+      pedidosRechazadosIds.add(pedidoId);
+      colaPedidos = colaPedidos.filter(p => p.id !== pedidoId);
+      renderColaPedidos();
+    }
+
+    async function tomarPedido(pedidoId) {
+      asegurarAudioContext();
+      if (!puedeTrabajarChofer()) return;
+      const ped = colaPedidos.find(p => p.id === pedidoId);
+      if (!ped) return;
+
+      estadoVehiculo = "ocupado";
+      colaPedidos = [];
+      viajeActual = ped;
+      indiceParadaActual = 0;
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient
+            .from("pedidos_viaje_vixi")
+            .update({ estado: "asignado", chofer_ref: obtenerChoferRef() })
+            .eq("id", pedidoId);
+        } catch (e) {}
+      }
+
+      try {
+        const locales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
+        localStorage.setItem("vixi_pedidos_vivos_v1", JSON.stringify(
+          locales.map(x => x.id === pedidoId ? { ...x, estado: "asignado" } : x)
+        ));
+      } catch (e) {}
+
+      renderColaPedidos();
+
+      const box = document.getElementById("viajeActivoBox");
+      box.style.display = "block";
+      document.getElementById("cobroFinalBox").style.display = "none";
+      document.getElementById("calificacionFinalBox").style.display = "none";
+      document.getElementById("estadoInicioViajeTxt").textContent = "Código de referencia para prueba: " + ped.codigoInicio;
+      document.getElementById("inputCodigoPasajero").value = "";
+      document.getElementById("panelAccionesCadeteria").style.display = ped.modalidad === "cadeteria" ? "block" : "none";
+      document.getElementById("estadoCadeteriaTxt").textContent = "";
+
+      actualizarDetalleViajeActivo();
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function actualizarDetalleViajeActivo() {
+      if (!viajeActual) return;
+      const stops = viajeActual.paradas && viajeActual.paradas.length ? viajeActual.paradas : ["Destino"];
+      const actualStop = stops[Math.min(indiceParadaActual, stops.length - 1)];
+      const esUltima = indiceParadaActual >= stops.length - 1;
+
+      document.getElementById("tituloViajeActivo").textContent =
+        viajeActual.modalidad === "cadeteria"
+          ? "📦 Cadetería en curso · " + viajeActual.id
+          : "🚗 Viaje urbano en curso · " + viajeActual.id;
+
+      document.getElementById("detalleViajeActivo").textContent =
+        "Origen: " + viajeActual.origen + " · Tramos: " + stops.join(" → ");
+
+      document.getElementById("progresoParadasTxt").textContent =
+        "Tramo actual (" + (indiceParadaActual + 1) + "/" + stops.length + "): " + actualStop;
+
+      const btnAv = document.getElementById("btnSiguienteParada");
+      if (btnAv) {
+        btnAv.textContent = esUltima
+          ? "✅ Llegué al último destino · Finalizar viaje"
+          : "➡️ Continuar a siguiente parada";
+      }
+    }
+
+    function validarCodigoEIniciarViaje() {
+      if (!viajeActual) return;
+      const ingresado = (document.getElementById("inputCodigoPasajero")?.value || "").trim();
+      if (!ingresado) return alert("Ingresá el código que te entrega el pasajero.");
+      if (ingresado !== viajeActual.codigoInicio) {
+        return alert("El código ingresado no coincide con el del viaje (" + viajeActual.codigoInicio + ").");
+      }
+      document.getElementById("estadoInicioViajeTxt").textContent = "✅ Código validado · Viaje iniciado.";
+    }
+
+    function avanzarParadaOFinalizar() {
+      if (!viajeActual) return;
+      const stops = viajeActual.paradas && viajeActual.paradas.length ? viajeActual.paradas : ["Destino"];
+      if (indiceParadaActual < stops.length - 1) {
+        indiceParadaActual++;
+        actualizarDetalleViajeActivo();
+        return;
+      }
+
+      const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
+      const montoLocal = formatearMonto(convertirArsAMonedaPais(viajeActual.montoArs));
+      document.getElementById("montoCobrarTxt").textContent = cfg.simbolo + montoLocal + " " + cfg.moneda;
+      document.getElementById("cobroFinalBox").style.display = "block";
+    }
+
+    async function confirmarCobroYLiberarChofer() {
+      if (viajeActual?.id && supabaseClient) {
+        try {
+          await supabaseClient.from("pedidos_viaje_vixi").update({ estado: "finalizado" }).eq("id", viajeActual.id);
+        } catch (e) {}
+      }
+      document.getElementById("cobroFinalBox").style.display = "none";
+      document.getElementById("viajeActivoBox").style.display = "none";
+      viajeActual = null;
+      indiceParadaActual = 0;
+      estadoVehiculo = "libre";
+      sincronizarPedidosEnVivo();
+      document.getElementById("calificacionFinalBox").style.display = "block";
+      document.getElementById("estadoCalifChofer").textContent = "";
+      document.getElementById("calificacionFinalBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    async function cancelarServicioChofer() {
+      if (viajeActual?.id && supabaseClient) {
+        try {
+          await supabaseClient.from("pedidos_viaje_vixi").update({ estado: "buscando", chofer_ref: null }).eq("id", viajeActual.id);
+        } catch (e) {}
+      }
+      document.getElementById("viajeActivoBox").style.display = "none";
+      document.getElementById("cobroFinalBox").style.display = "none";
+      viajeActual = null;
+      indiceParadaActual = 0;
+      estadoVehiculo = "libre";
+      sincronizarPedidosEnVivo();
+    }
+
+    function avisarRemitenteNoEsta() {
+      const msg = "Aviso de cadetería: no hay quien reciba en destino. Generá el código de retorno para devolver al remitente.";
+      document.getElementById("estadoCadeteriaTxt").textContent = msg;
+      vixiAgregarMensajeLog("Chofer / Cadete", msg);
+    }
+
+    function confirmarRetornoCadeteriaChofer() {
+      const cod = (document.getElementById("inputCodigoRetornoChofer")?.value || "").trim();
+      if (!cod) return alert("Ingresá el código de retorno del remitente.");
+      document.getElementById("estadoCadeteriaTxt").textContent = "✅ Retorno confirmado con código " + cod + " (cobro ida y vuelta).";
+    }
+
+    async function marcarRemitenteNoPago() {
+      const msg = "⚠️ ALERTA ADMIN: Remitente no pagó el servicio / retorno de cadetería.";
+      document.getElementById("estadoCadeteriaTxt").textContent = msg;
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("alertas_operativas_vixi").insert({
+            chofer_ref: obtenerChoferRef(),
+            tipo_alerta: "remitente_no_pago_cadeteria",
+            detalle: msg
+          });
+        } catch (e) {}
+      }
+      alert("Alerta enviada a administración por remitente que no pagó.");
+    }
+
+    function publicarViajeLargaDistancia() {
+      if (!puedeTrabajarChofer()) return;
+      const o = (document.getElementById("ldOrigen")?.value || "").trim();
+      const d = (document.getElementById("ldDestino")?.value || "").trim();
+      const paradas = (document.getElementById("ldParadasPrecios")?.value || "").trim();
+      const fecha = (document.getElementById("ldFecha")?.value || "").trim();
+      const hora = (document.getElementById("ldHora")?.value || "").trim();
+      const precio = (document.getElementById("ldPrecioTotal")?.value || "").trim();
+      if (!o || !d || !fecha || !hora || !precio) {
+        return alert("Completá origen, destino, fecha, hora y precio.");
+      }
+      document.getElementById("estadoPublicacionLd").textContent =
+        "✅ Viaje publicado: " + o + " → " + d + " (" + fecha + " " + hora + ") · $" + formatearMonto(precio) + " ARS" +
+        (paradas ? (" · Paradas: " + paradas) : "");
+    }
+
+    function renderReservasLargaDistancia() {
+      const cont = document.getElementById("listaPasajerosReservaLd");
+      if (!cont) return;
+      cont.innerHTML = reservasLargaDistancia.map(r => {
+        const estadoTxt = r.estado === "no_se_presento"
+          ? "<span style='color:#B91C1C; font-weight:800;'>No se presentó · Asiento liberado (incluso en tramo intermedio)</span>"
+          : "<span style='color:#15803D; font-weight:700;'>Reservado · Boleto #" + r.boleto + "</span>";
+        return (
+          "<div class='pasajero-reserva-item'>" +
+            "<div><strong>" + r.pasajero + "</strong> · Boleto <strong>#" + r.boleto + "</strong><br><span>" + r.tramo + "</span><br>" + estadoTxt + "</div>" +
+            "<button type='button' class='btn-mini' style='background:#FEE2E2; color:#7F1D1D;' onclick=\"marcarNoSePresentoLd('" + r.boleto + "')\">🚫 No se presentó</button>" +
           "</div>"
         );
       }).join("");
     }
 
-    async function aceptarPedidoChofer(pedidoId) {
-      await auditarMembresiasEnSupabase();
-      if (choferBloqueadoPorFaltaPago) {
-        return alert("No podés aceptar pedidos porque la membresía venció tras los 6 meses de gratuidad sin pago.");
-      }
-
-      asegurarAudioContext();
-      let pedido = null;
-      try {
-        const locales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
-        pedido = locales.find(x => x.id === pedidoId) || null;
-      } catch (e) {}
-
-      if (!pedido && supabaseClient) {
-        try {
-          const { data } = await supabaseClient.from("pedidos_viaje_vixi").select("*").eq("id", pedidoId).single();
-          pedido = data || null;
-        } catch (e) {}
-      }
-
-      if (!pedido) return alert("No se encontró el pedido seleccionado.");
-
-      operacionActiva = {
-        ...pedido,
-        monto_ida_ars: Number(pedido.monto_ida_ars || pedido.monto_ars || 0),
-        estado: "asignado"
-      };
-      retornoSolicitadoChofer = false;
-      retornoAutorizadoCliente = false;
-      retornoIniciadoChofer = false;
-      faseActual = "retiro";
-      pasoActual = 1;
-
-      actualizarLuzEstadoChofer();
-      reproducirSonidoAviso("estado");
-
-      await prepararRutasPedido(operacionActiva);
-      dibujarMapaFase(1, operacionActiva.vehiculo || vehiculoChofer);
-
-      document.getElementById("panelOperacionChofer").style.display = "block";
-      document.getElementById("calificacionChoferBox").style.display = "none";
-      document.getElementById("inputCodigoInicioChofer").value = "";
-      document.getElementById("estadoRetornoChoferTxt").textContent = "";
-
-      const esCad = operacionActiva.modalidad === "cadeteria";
-      document.getElementById("cajaCadeteriaChofer").style.display = esCad ? "block" : "none";
-      document.getElementById("tituloOperacionChofer").textContent =
-        (esCad ? "📦 Cadetería asignada" : "🚗 Viaje urbano asignado") + " · #" + operacionActiva.id;
-      document.getElementById("detalleOperacionChofer").textContent =
-        "Ir a buscar a: " + (operacionActiva.origen || "-") + " · Luego hacia: " + (Array.isArray(operacionActiva.paradas) ? operacionActiva.paradas.join(" → ") : "-");
-      document.getElementById("mapaInfoChoferTxt").textContent =
-        obtenerEmojiVehiculo(operacionActiva.vehiculo || vehiculoChofer) + " Ruta marcada hacia retiro/origen: " + (operacionActiva.origen || "-");
-
-      actualizarMontoOperacionVista();
-      publicarEstadoVivoChofer("asignado");
-    }
-
-    async function iniciarViajeOCadeteriaChofer() {
-      if (!operacionActiva) return;
-      const codigoIngresado = (document.getElementById("inputCodigoInicioChofer")?.value || "").trim();
-      if (!codigoIngresado) {
-        return alert("Ingresá el código de 4 dígitos que te indica el pasajero o remitente.");
-      }
-      if (operacionActiva.codigo_inicio && codigoIngresado !== String(operacionActiva.codigo_inicio)) {
-        return alert("El código ingresado no coincide con el código del pedido.");
-      }
-
-      operacionActiva.estado = "en_curso";
-      faseActual = "recorrido";
-      pasoActual = 2;
-      const idx = Math.min(trazoRecorrido.length - 1, Math.floor((pasoActual / totalPasos) * (trazoRecorrido.length - 1)));
-      dibujarMapaFase(idx, operacionActiva.vehiculo || vehiculoChofer);
-
-      const destTxt = Array.isArray(operacionActiva.paradas) && operacionActiva.paradas.length
-        ? operacionActiva.paradas.join(" → ")
-        : "destino";
-      document.getElementById("mapaInfoChoferTxt").textContent =
-        obtenerEmojiVehiculo(operacionActiva.vehiculo || vehiculoChofer) + " Recorrido en mapa hacia: " + destTxt;
-      publicarEstadoVivoChofer("en_curso");
-    }
-
-    async function avanzarRecorridoChofer() {
-      if (!operacionActiva) return;
-
-      if (faseActual === "retiro") {
-        if (pasoActual < totalPasos) {
-          pasoActual += 3;
-          if (pasoActual >= totalPasos) {
-            pasoActual = totalPasos;
-            const idxFinRetiro = Math.max(0, trazoRetiro.length - 1);
-            dibujarMapaFase(idxFinRetiro, operacionActiva.vehiculo || vehiculoChofer);
-            document.getElementById("mapaInfoChoferTxt").textContent =
-              obtenerEmojiVehiculo(operacionActiva.vehiculo || vehiculoChofer) + " Llegaste al punto de retiro/origen · Pedí el código para iniciar";
-            publicarEstadoVivoChofer("asignado");
-            return;
-          }
-        }
-        const idxRet = Math.min(trazoRetiro.length - 1, Math.floor((pasoActual / totalPasos) * (trazoRetiro.length - 1)));
-        dibujarMapaFase(idxRet, operacionActiva.vehiculo || vehiculoChofer);
-        document.getElementById("mapaInfoChoferTxt").textContent =
-          obtenerEmojiVehiculo(operacionActiva.vehiculo || vehiculoChofer) + " Yendo a buscar el pedido / pasajero...";
-        publicarEstadoVivoChofer("asignado");
-        return;
-      }
-
-      const base = faseActual === "retorno" ? [...trazoRecorrido].reverse() : trazoRecorrido;
-      if (!base.length) return;
-
-      if (pasoActual < totalPasos) {
-        pasoActual += 2;
-        if (pasoActual > totalPasos) pasoActual = totalPasos;
-      }
-
-      const idx = Math.min(base.length - 1, Math.floor((pasoActual / totalPasos) * (base.length - 1)));
-      dibujarMapaFase(idx, operacionActiva.vehiculo || vehiculoChofer);
-
-      const estadoNext = pasoActual >= totalPasos ? "llegado" : "en_curso";
-      document.getElementById("mapaInfoChoferTxt").textContent = faseActual === "retorno"
-        ? (obtenerEmojiVehiculo(operacionActiva.vehiculo || vehiculoChofer) + " Retornando al domicilio del cliente...")
-        : (obtenerEmojiVehiculo(operacionActiva.vehiculo || vehiculoChofer) + (estadoNext === "llegado" ? " Llegada a destino" : " Recorriendo hacia destino..."));
-
-      publicarEstadoVivoChofer(estadoNext);
-    }
-
-    async function notificarNoHayNadieEnDestino() {
-      if (!operacionActiva || operacionActiva.modalidad !== "cadeteria") return;
-      retornoSolicitadoChofer = true;
-      faseActual = "recorrido";
-      pasoActual = totalPasos;
-      dibujarMapaFase(Math.max(0, trazoRecorrido.length - 1), operacionActiva.vehiculo || vehiculoChofer);
-      document.getElementById("estadoRetornoChoferTxt").textContent =
-        "⚠️ Aviso enviado al cliente: se solicitó autorización de retorno a su domicilio.";
-      publicarEstadoVivoChofer("llegado");
-    }
-
-    async function iniciarRetornoADomicilioChofer() {
-      if (!operacionActiva || operacionActiva.modalidad !== "cadeteria") return;
-
-      let autorizado = retornoAutorizadoCliente;
-      try {
-        const retLocal = JSON.parse(localStorage.getItem("vixi_retorno_cadeteria_v1") || "{}");
-        if (retLocal.pedido_id === operacionActiva.id && retLocal.retorno_autorizado) {
-          autorizado = true;
-          retornoAutorizadoCliente = true;
-        }
-      } catch (e) {}
-
-      if (!autorizado) {
-        return alert("El cliente aún no confirmó el retorno con su código. Primero notificá que no hay nadie en destino y aguardá su autorización.");
-      }
-
-      retornoIniciadoChofer = true;
-      faseActual = "retorno";
-      pasoActual = 3;
-      const vuelta = [...trazoRecorrido].reverse();
-      const idx = Math.min(vuelta.length - 1, Math.floor((pasoActual / totalPasos) * (vuelta.length - 1)));
-      dibujarMapaFase(idx, operacionActiva.vehiculo || vehiculoChofer);
-      actualizarMontoOperacionVista();
-
-      document.getElementById("estadoRetornoChoferTxt").textContent =
-        "↩️ Retorno en curso hacia " + (operacionActiva.origen || "domicilio del cliente") + ". Tarifa ida y vuelta activa.";
-      document.getElementById("mapaInfoChoferTxt").textContent =
-        obtenerEmojiVehiculo(operacionActiva.vehiculo || vehiculoChofer) + " Retornando al domicilio del cliente...";
-
-      publicarEstadoVivoChofer("retornando");
-    }
-
-    function publicarEstadoVivoChofer(estadoPedido) {
-      if (!operacionActiva) return;
-      const baseIda = Number(operacionActiva.monto_ida_ars || operacionActiva.monto_ars || 0);
-      const totalArs = retornoAutorizadoCliente ? baseIda * 2 : baseIda;
-
-      const payload = {
-        pedido_id: operacionActiva.id,
-        pasajero_ref: operacionActiva.pasajero_ref || null,
-        chofer_ref: obtenerChoferRef(),
-        modalidad: operacionActiva.modalidad || modalidadChofer,
-        vehiculo: operacionActiva.vehiculo || vehiculoChofer,
-        origen: operacionActiva.origen || "",
-        paradas: operacionActiva.paradas || [],
-        coords_origen: operacionActiva.coords_origen || null,
-        coords_destino: operacionActiva.coords_destino || null,
-        estado_pedido: estadoPedido,
-        progreso_paso: pasoActual,
-        total_pasos: totalPasos,
-        retorno_solicitado: retornoSolicitadoChofer,
-        retorno_autorizado: retornoAutorizadoCliente,
-        retorno_iniciado: retornoIniciadoChofer,
-        monto_ida_ars: baseIda,
-        monto_total_ars: totalArs,
-        actualizado_en: Date.now()
-      };
-
-      try {
-        localStorage.setItem("vixi_estado_viaje_vivo_v1", JSON.stringify(payload));
-      } catch (e) {}
+    async function marcarNoSePresentoLd(boleto) {
+      const item = reservasLargaDistancia.find(x => x.boleto === boleto);
+      if (!item) return;
+      item.estado = "no_se_presento";
+      item.asientoLibreDesdeParada = true;
+      renderReservasLargaDistancia();
 
       if (supabaseClient) {
-        supabaseClient
-          .from("pedidos_viaje_vixi")
-          .update({
-            estado: estadoPedido === "retornando" ? "en_curso" : estadoPedido,
-            retorno_solicitado: retornoSolicitadoChofer,
-            retorno_autorizado: retornoAutorizadoCliente,
-            monto_ars: totalArs
-          })
-          .eq("id", operacionActiva.id)
-          .then(() => {})
-          .catch(() => {});
+        try {
+          await supabaseClient.from("inasistencias_larga_distancia").insert({
+            chofer_ref: obtenerChoferRef(),
+            boleto_codigo: boleto,
+            tramo: item.tramo,
+            asiento_liberado: true
+          });
+        } catch (e) {}
       }
+      alert("Boleto #" + boleto + " marcado como No se presentó. El asiento queda disponible para otro pasajero (y a la 3.ª falta se bloquea la cuenta del pasajero).");
     }
 
-    async function finalizarOperacionChofer() {
-      if (!operacionActiva) return;
-      const idCerrado = operacionActiva.id;
-      publicarEstadoVivoChofer("finalizado");
-
-      try {
-        const vivo = JSON.parse(localStorage.getItem("vixi_estado_viaje_vivo_v1") || "{}");
-        if (vivo.pedido_id === idCerrado) localStorage.removeItem("vixi_estado_viaje_vivo_v1");
-        const ret = JSON.parse(localStorage.getItem("vixi_retorno_cadeteria_v1") || "{}");
-        if (ret.pedido_id === idCerrado) localStorage.removeItem("vixi_retorno_cadeteria_v1");
-        const locales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
-        if (Array.isArray(locales)) {
-          localStorage.setItem("vixi_pedidos_vivos_v1", JSON.stringify(locales.filter(x => x.id !== idCerrado)));
-        }
-      } catch (e) {}
-
-      operacionActiva = null;
-      retornoSolicitadoChofer = false;
-      retornoAutorizadoCliente = false;
-      retornoIniciadoChofer = false;
-
-      actualizarLuzEstadoChofer();
-      reproducirSonidoAviso("estado");
-
-      document.getElementById("panelOperacionChofer").style.display = "none";
-      document.getElementById("calificacionChoferBox").style.display = "block";
-      document.getElementById("estadoCalifChofer").textContent = "";
-      limpiarMapaOperacion();
-      cargarPedidosDisponibles(false);
-    }
-
-    async function cancelarOperacionChofer() {
-      if (!operacionActiva) return;
-      const idCerrado = operacionActiva.id;
-      publicarEstadoVivoChofer("cancelado");
-
-      try {
-        const vivo = JSON.parse(localStorage.getItem("vixi_estado_viaje_vivo_v1") || "{}");
-        if (vivo.pedido_id === idCerrado) localStorage.removeItem("vixi_estado_viaje_vivo_v1");
-      } catch (e) {}
-
-      operacionActiva = null;
-      retornoSolicitadoChofer = false;
-      retornoAutorizadoCliente = false;
-      retornoIniciadoChofer = false;
-
-      actualizarLuzEstadoChofer();
-      reproducirSonidoAviso("estado");
-
-      document.getElementById("panelOperacionChofer").style.display = "none";
-      limpiarMapaOperacion();
-      cargarPedidosDisponibles(false);
-    }
-
-    function publicarViajeLdChofer() {
-      const o = (document.getElementById("ldOrigenInput")?.value || "").trim();
-      const d = (document.getElementById("ldDestinoInput")?.value || "").trim();
-      const h = (document.getElementById("ldHorarioInput")?.value || "14:00").trim();
-      const a = Number(document.getElementById("ldAsientosInput")?.value || 3);
-      if (!o || !d) return alert("Completá origen y destino para publicar el viaje.");
-      document.getElementById("estadoPublicacionLd").textContent =
-        "✅ Viaje publicado: " + o + " → " + d + " (" + h + " hs · " + a + " asientos).";
-    }
-
-    function selDedoChofer(dedo) {
-      dedoChofer = dedo;
-      document.getElementById("btnChoferDedoArriba")?.classList.toggle("active", dedo === "arriba");
-      document.getElementById("btnChoferDedoAbajo")?.classList.toggle("active", dedo === "abajo");
+    function selDedoCalificacion(dedo) {
+      dedoSeleccionado = dedo;
+      document.getElementById("btnDedoArriba")?.classList.toggle("active", dedo === "arriba");
+      document.getElementById("btnDedoAbajo")?.classList.toggle("active", dedo === "abajo");
     }
 
     async function enviarCalificacionChofer() {
       const resena = (document.getElementById("resenaDedoChofer")?.value || "").trim();
-      if (dedoChofer === "abajo" && !resena) {
+      if (dedoSeleccionado === "abajo" && !resena) {
         return alert("Escribí una breve reseña cuando pongas dedito abajo.");
       }
+
+      let raw = { arriba: 0, abajo: 0, resenas: [] };
+      try { raw = JSON.parse(localStorage.getItem(KEY_DEDITOS_CHOFER) || '{"arriba":0,"abajo":0,"resenas":[]}'); } catch (e) {}
+      if (dedoSeleccionado === "arriba") raw.arriba = (raw.arriba || 0) + 1;
+      else {
+        raw.abajo = (raw.abajo || 0) + 1;
+        raw.resenas.push("[👎 Pasajero] " + resena);
+      }
+      localStorage.setItem(KEY_DEDITOS_CHOFER, JSON.stringify(raw));
+
       if (supabaseClient) {
         try {
           await supabaseClient.from("calificaciones_vixi").insert({
             origen_rol: "chofer",
             autor_ref: obtenerChoferRef(),
-            dedo: dedoChofer,
+            dedo: dedoSeleccionado,
             resena: resena || null
           });
         } catch (e) {}
       }
+
       document.getElementById("resenaDedoChofer").value = "";
-      document.getElementById("estadoCalifChofer").textContent = "Calificación enviada correctamente.";
+      document.getElementById("estadoCalifChofer").textContent = "Calificación registrada (total deditos abajo: " + raw.abajo + ").";
+
+      if (dedoSeleccionado === "abajo" && raw.abajo >= LIMITE_PULGARES_ABAJO) {
+        const asunto = encodeURIComponent("[VIXI] Alerta: 20 pulgares abajo");
+        const cuerpo = encodeURIComponent("Se alcanzaron 20 pulgares hacia abajo. Última reseña: " + resena);
+        window.location.href = "mailto:" + CORREO_SOPORTE_VIXI + "?subject=" + asunto + "&body=" + cuerpo;
+      }
     }
 
-    function choferAgregarMensaje(etiqueta, texto) {
-      const box = document.getElementById("choferChatMensajes");
+    function vixiAgregarMensajeLog(etiqueta, texto) {
+      const box = document.getElementById("vixiChatMensajes");
       if (!box) return;
       const div = document.createElement("div");
       div.style.marginBottom = "6px";
@@ -1293,265 +1169,44 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    function choferEnviarMensaje() {
-      const inp = document.getElementById("choferChatInput");
-      const canal = document.getElementById("choferChatCanal")?.value || "pasajero";
+    function vixiEnviarMensaje() {
+      const inp = document.getElementById("vixiChatInput");
+      const canal = document.getElementById("vixiChatCanal")?.value || "pasajero_remitente";
       const texto = inp ? inp.value.trim() : "";
       if (!inp || !texto) return;
 
-      const etiqueta = canal === "soporte" ? "Soporte (Email)" : "Pasajero / Cliente";
-      choferAgregarMensaje(etiqueta + " · Vos", texto);
+      const etiqueta = canal === "soporte"
+        ? "Soporte (Email)"
+        : (canal === "larga_distancia" ? "Pasajeros Larga Distancia" : "Pasajero / Remitente");
+
+      vixiAgregarMensajeLog(etiqueta + " · Vos", texto);
       inp.value = "";
 
       if (canal === "soporte") {
-        window.location.href = "mailto:" + CORREO_SOPORTE_VIXI + "?subject=" + encodeURIComponent("[VIXI] Consulta Chofer") + "&body=" + encodeURIComponent(texto);
+        window.location.href = "mailto:" + CORREO_SOPORTE_VIXI + "?subject=" + encodeURIComponent("[VIXI] Mensaje de Soporte Chofer") + "&body=" + encodeURIComponent(texto);
       }
     }
 
-    function actualizarResumenMembresia() {
-      const sel = document.getElementById("selectPlanMembresia");
-      const out = document.getElementById("resumenMembresiaTxt");
-      if (!sel || !out) return;
-      const [, montoArsRaw] = String(sel.value || "urbano_auto|15000").split("|");
-      const montoArs = Number(montoArsRaw || 15000);
-      const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
-      const montoLocal = formatearMonto(convertirArsAMonedaPais(montoArs));
-      out.textContent = "Valor mensual seleccionado: " + cfg.simbolo + montoLocal + " " + cfg.moneda;
+    if (supabaseClient) {
+      supabaseClient
+        .channel("vixi-pedidos-vivo")
+        .on("postgres_changes", { event: "*", schema: "public", table: "pedidos_viaje_vixi" }, () => {
+          sincronizarPedidosEnVivo();
+        })
+        .subscribe();
     }
-
-    function aplicarEstadoMembresiaEnUi(reg) {
-      infoMembresiaActual = reg;
-      const badge = document.getElementById("badgeEstadoMembresia");
-      const vigenciaEl = document.getElementById("vigenciaMembresiaInfo");
-      const estadoTxt = document.getElementById("estadoMembresiaTxt");
-      const alertaDet = document.getElementById("detalleAlertaMorosos");
-
-      const ahora = Date.now();
-      const graciaMs = reg?.gracia_hasta ? new Date(reg.gracia_hasta).getTime() : 0;
-      const venceMs = reg?.vencimiento_pago ? new Date(reg.vencimiento_pago).getTime() : 0;
-      const tienePagoVigente = Boolean(reg?.ultimo_pago_en) && (!venceMs || venceMs >= ahora);
-      const dentroGracia = graciaMs > 0 && ahora <= graciaMs;
-
-      choferBloqueadoPorFaltaPago = Boolean(reg?.bloqueado_auto) || (!tienePagoVigente && graciaMs > 0 && !dentroGracia);
-
-      if (badge) {
-        badge.classList.remove("activa", "bloqueada");
-        if (choferBloqueadoPorFaltaPago) {
-          badge.textContent = "Bloqueado · Sin pago";
-          badge.classList.add("bloqueada");
-        } else if (tienePagoVigente) {
-          badge.textContent = "Al día · Pagado";
-          badge.classList.add("activa");
-        } else {
-          badge.textContent = "Gratuidad 6 meses";
-        }
-      }
-
-      if (vigenciaEl && reg) {
-        const fGracia = reg.gracia_hasta ? new Date(reg.gracia_hasta).toLocaleDateString("es-AR") : "-";
-        const fPago = reg.ultimo_pago_en ? new Date(reg.ultimo_pago_en).toLocaleDateString("es-AR") : "Sin pago registrado";
-        vigenciaEl.textContent = "Fin gratuidad (6 meses): " + fGracia + " · Último pago: " + fPago;
-      }
-
-      if (estadoTxt && reg) {
-        if (choferBloqueadoPorFaltaPago) {
-          estadoTxt.style.color = "#B91C1C";
-          estadoTxt.textContent = "⛔ Bloqueo automático activo: vencieron los 6 meses de gratuidad sin pago vigente.";
-        } else if (tienePagoVigente) {
-          estadoTxt.style.color = "#15803D";
-          estadoTxt.textContent = "✅ Pago registrado y al día (" + (reg.plan_texto || "") + ") · Comprobante: " + (reg.comprobante || "-");
-        } else {
-          estadoTxt.style.color = "#92400E";
-          estadoTxt.textContent = "⏳ Dentro de los 6 meses de gratuidad sin pago registrado aún.";
-        }
-      }
-
-      if (alertaDet && reg) {
-        if (choferBloqueadoPorFaltaPago) {
-          alertaDet.innerHTML = "<strong>⛔ CHOFER BLOQUEADO (" + reg.chofer_ref + "):</strong> No registró pago antes del vencimiento de los 6 meses de gratuidad. Conexión y pedidos bloqueados automáticamente.";
-        } else if (!tienePagoVigente) {
-          alertaDet.innerHTML = "<strong>⚠️ SIN PAGO REGISTRADO (" + reg.chofer_ref + "):</strong> En período de gracia de 6 meses. Si vence sin pago, se bloqueará automáticamente en Supabase.";
-        } else {
-          alertaDet.innerHTML = "<strong>✅ PAGO REGISTRADO (" + reg.chofer_ref + "):</strong> Membresía al día (Comprobante: " + (reg.comprobante || "-") + ").";
-        }
-      }
-
-      actualizarLuzEstadoChofer();
-    }
-
-    async function auditarMembresiasEnSupabase() {
-      const ref = obtenerChoferRef();
-      const alertaDet = document.getElementById("detalleAlertaMorosos");
-
-      if (!supabaseClient) {
-        try {
-          const localReg = JSON.parse(localStorage.getItem(KEY_MEMBRESIA_CHOFER) || "null");
-          if (localReg) aplicarEstadoMembresiaEnUi(localReg);
-        } catch (e) {}
-        return;
-      }
-
-      try {
-        await supabaseClient.rpc("evaluar_y_bloquear_membresias_vixi");
-
-        let { data: fila } = await supabaseClient
-          .from("membresias_vixi")
-          .select("*")
-          .eq("chofer_ref", ref)
-          .maybeSingle();
-
-        if (!fila) {
-          const sel = document.getElementById("selectPlanMembresia");
-          const planValor = sel ? sel.value : "urbano_auto|15000";
-          const planTexto = sel?.options?.[sel.selectedIndex]?.textContent || "Viaje urbano · Auto ($15.000 ARS / mes)";
-          const [, montoRaw] = planValor.split("|");
-          const ahora = new Date();
-          const graciaHasta = new Date(ahora.getTime());
-          graciaHasta.setMonth(graciaHasta.getMonth() + 6);
-
-          const nuevoAlta = {
-            chofer_ref: ref,
-            plan_valor: planValor,
-            plan_texto: planTexto,
-            monto_ars: Number(montoRaw || 15000),
-            fecha_alta: ahora.toISOString(),
-            gracia_hasta: graciaHasta.toISOString(),
-            estado_membresia: "gracia",
-            bloqueado_auto: false
-          };
-
-          const { data: insertado } = await supabaseClient
-            .from("membresias_vixi")
-            .insert(nuevoAlta)
-            .select()
-            .single();
-          fila = insertado || nuevoAlta;
-        }
-
-        aplicarEstadoMembresiaEnUi(fila);
-
-        const { data: morosos } = await supabaseClient
-          .from("estado_pagos_membresia_vixi")
-          .select("chofer_ref, plan_texto, gracia_hasta, bloqueado_auto")
-          .or("situacion_cobro.eq.NO_PAGO_VENCIDO,bloqueado_auto.eq.true");
-
-        if (alertaDet && Array.isArray(morosos) && morosos.length > 0) {
-          const listaRefs = morosos.map(m => m.chofer_ref).join(", ");
-          alertaDet.innerHTML += "<br><strong>🚨 Impagos vencidos tras 6 meses (" + morosos.length + "):</strong> " + listaRefs;
-        }
-      } catch (e) {
-        try {
-          const localReg = JSON.parse(localStorage.getItem(KEY_MEMBRESIA_CHOFER) || "null");
-          if (localReg) aplicarEstadoMembresiaEnUi(localReg);
-        } catch (err) {}
-      }
-    }
-
-    async function registrarPagoMembresia() {
-      const sel = document.getElementById("selectPlanMembresia");
-      const compInput = document.getElementById("inputComprobanteMembresia");
-      const comprobante = compInput ? compInput.value.trim() : "";
-      if (!comprobante) {
-        return alert("Ingresá el número de comprobante o referencia de pago de tu membresía.");
-      }
-
-      const ref = obtenerChoferRef();
-      const planValor = sel ? sel.value : "urbano_auto|15000";
-      const planTexto = sel?.options?.[sel.selectedIndex]?.textContent || "Membresía VIXI";
-      const [, montoArsRaw] = planValor.split("|");
-      const montoArs = Number(montoArsRaw || 15000);
-
-      const ahora = new Date();
-      const vencimiento = new Date(ahora.getTime());
-      vencimiento.setDate(vencimiento.getDate() + 30);
-
-      const registro = {
-        chofer_ref: ref,
-        plan_valor: planValor,
-        plan_texto: planTexto,
-        monto_ars: montoArs,
-        comprobante: comprobante,
-        ultimo_pago_en: ahora.toISOString(),
-        vencimiento_pago: vencimiento.toISOString(),
-        estado_membresia: "al_dia",
-        bloqueado_auto: false,
-        motivo_bloqueo: null
-      };
-
-      try {
-        localStorage.setItem(KEY_MEMBRESIA_CHOFER, JSON.stringify({
-          ...registro,
-          gracia_hasta: infoMembresiaActual?.gracia_hasta || null
-        }));
-      } catch (e) {}
-
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from("pagos_membresia_vixi").insert({
-            chofer_ref: ref,
-            plan_valor: planValor,
-            plan_texto: planTexto,
-            monto_ars: montoArs,
-            comprobante: comprobante,
-            pagado_en: ahora.toISOString()
-          });
-
-          await supabaseClient
-            .from("membresias_vixi")
-            .upsert(registro, { onConflict: "chofer_ref" });
-        } catch (e) {}
-      }
-
-      aplicarEstadoMembresiaEnUi({
-        ...infoMembresiaActual,
-        ...registro
-      });
-      reproducirSonidoAviso("estado");
-    }
-
     window.addEventListener("storage", e => {
-      if (!operacionActiva) {
-        if (conectadoChofer && e.key === "vixi_pedidos_vivos_v1") cargarPedidosDisponibles(true);
-        return;
-      }
-      if (e.key === "vixi_retorno_cadeteria_v1" && e.newValue) {
-        try {
-          const ret = JSON.parse(e.newValue);
-          if (ret.pedido_id === operacionActiva.id && ret.retorno_autorizado) {
-            retornoAutorizadoCliente = true;
-            actualizarMontoOperacionVista();
-            document.getElementById("estadoRetornoChoferTxt").textContent =
-              "✅ Cliente autorizó el retorno. Ya podés tocar 'Iniciar retorno a domicilio'.";
-          }
-        } catch (err) {}
-      }
+      if (e.key === "vixi_pedidos_vivos_v1") sincronizarPedidosEnVivo();
     });
+    setInterval(sincronizarPedidosEnVivo, 3000);
 
-    setInterval(() => {
-      if (!operacionActiva) {
-        if (conectadoChofer && modalidadChofer !== "larga" && !choferBloqueadoPorFaltaPago) {
-          cargarPedidosDisponibles(true);
-        }
-        return;
-      }
-      try {
-        const ret = JSON.parse(localStorage.getItem("vixi_retorno_cadeteria_v1") || "{}");
-        if (ret.pedido_id === operacionActiva.id && ret.retorno_autorizado && !retornoAutorizadoCliente) {
-          retornoAutorizadoCliente = true;
-          actualizarMontoOperacionVista();
-          document.getElementById("estadoRetornoChoferTxt").textContent =
-            "✅ Cliente autorizó el retorno. Ya podés tocar 'Iniciar retorno a domicilio'.";
-        }
-      } catch (e) {}
-    }, 1500);
-
-    // Al abrir chofer.html arranca limpio sin viajes marcados ni rutas fantasma
-    limpiarMapaOperacion();
-    actualizarLuzEstadoChofer();
     poblarHeaderPaisIdioma();
     cargarGoogleTranslate();
-    actualizarResumenMembresia();
-    auditarMembresiasEnSupabase();
+    obtenerFechaAltaChofer();
+    actualizarEstadoMembresiaUI();
+    sincronizarPedidosEnVivo();
+    renderReservasLargaDistancia();
+    refrescarMapa();
   </script>
 </body>
 </html>
