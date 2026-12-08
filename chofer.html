@@ -361,7 +361,7 @@
     let zonaLocalActual = PAISES_MONEDA_IDIOMA[paisActual]?.zona || "San Miguel de Tucumán, Tucumán, Argentina";
     let modalidadActual = "urbano";
     let vehiculoChoferActual = "auto";
-    let estadoVehiculo = "libre"; // "libre" | "pausado" | "ocupado"
+    let estadoVehiculo = "libre";
     let sonidoHabilitado = true;
     let dedoSeleccionado = "arriba";
     let viajeActual = null;
@@ -516,24 +516,24 @@
         if (modalidadActual !== "urbano" && modalidadActual !== "cadeteria") return;
       }
       try {
-        if (navigator.vibrate) navigator.vibrate([160, 90, 160]);
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]);
       } catch (e) {}
       try {
         const ctx = asegurarAudioContext();
         if (!ctx) return;
         const ahora = ctx.currentTime;
-        const notas = [587.33, 783.99, 987.77];
+        const notas = [659.25, 880.00, 1046.50];
         notas.forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq, ahora + i * 0.14);
-          gain.gain.setValueAtTime(0.28, ahora + i * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.002, ahora + i * 0.14 + 0.28);
+          osc.frequency.setValueAtTime(freq, ahora + i * 0.22);
+          gain.gain.setValueAtTime(0.45, ahora + i * 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.005, ahora + i * 0.22 + 0.42);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(ahora + i * 0.14);
-          osc.stop(ahora + i * 0.14 + 0.3);
+          osc.start(ahora + i * 0.22);
+          osc.stop(ahora + i * 0.22 + 0.45);
         });
       } catch (e) {}
     }
@@ -789,7 +789,8 @@
         coordsDestino: Array.isArray(row.coords_destino) ? row.coords_destino : null,
         codigoInicio: String(row.codigo_inicio || "0000"),
         montoArs: Number(row.monto_ars || 0),
-        estado: row.estado || "buscando"
+        estado: row.estado || "buscando",
+        createdAt: row.created_at || ""
       };
     }
 
@@ -861,15 +862,17 @@
         return;
       }
 
-      const pedidosZona = colaPedidos.filter(p =>
-        p.modalidad === modalidadActual &&
-        p.vehiculo === vehiculoChoferActual &&
-        coincideZona(p.zona, zonaLocalActual)
-      );
+      const pedidosZona = colaPedidos
+        .filter(p =>
+          p.modalidad === modalidadActual &&
+          p.vehiculo === vehiculoChoferActual &&
+          coincideZona(p.zona, zonaLocalActual)
+        )
+        .slice(0, 1);
 
       if (subRadar) {
         subRadar.textContent = pedidosZona.length > 0
-          ? ("Hay " + pedidosZona.length + " pedido(s) pidiendo en " + zonaLocalActual)
+          ? ("1 pedido activo en " + zonaLocalActual)
           : ("Sin pedidos activos en " + zonaLocalActual + " en este momento.");
       }
 
