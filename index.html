@@ -47,7 +47,8 @@
     .dedito-badge { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #fff; border: 1px solid #CBD5E1; color: #101742; }
     .ruta-box { background: #EEF2FF; border: 1.5px solid #C7D2FE; border-radius: 14px; padding: 12px; margin-top: 10px; display: none; }
     .region-box { background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
-    .viaje-pub-item { background: #fff; border: 1px solid #CBD5E1; border-radius: 12px; padding: 10px; margin-top: 8px; font-size: 12px; }
+    .viaje-pub-item { background: #fff; border: 1px solid #CBD5E1; border-radius: 12px; padding: 11px; margin-top: 8px; font-size: 12px; line-height: 1.45; }
+    .tramo-pill { display: inline-block; background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 700; color: #101742; margin-top: 5px; margin-right: 4px; }
     .codigo-viaje-box { background: #ECFDF5; border: 2px solid #16A34A; color: #064E3B; padding: 12px; border-radius: 12px; margin-top: 10px; display: none; }
     .codigo-entrega-box { background: #FEF3C7; border: 2px solid #F59E0B; color: #78350F; padding: 12px; border-radius: 12px; margin-top: 10px; display: none; }
     .codigo-boleto-box { background: #DBEAFE; border: 2px solid #2563EB; color: #1E3A8A; padding: 12px; border-radius: 12px; margin-top: 10px; display: none; }
@@ -203,19 +204,19 @@
     </div>
 
     <div id="bloqueRutaOpciones" class="ruta-box">
-      <strong style="font-size:13px; color:#101242; display:block;">👥👥 Viaje compartido · Reservas con código boleto</strong>
+      <strong style="font-size:13px; color:#101242; display:block;">👥👥 Viaje compartido / Larga distancia · Tramos, precios y asientos libres</strong>
       <span style="font-size:11px; color:#334155; display:block; margin-top:4px;">
-        Al reservar un viaje compartido se te entrega un <strong>código boleto</strong>. Cuando subís al vehículo, se lo das al chofer para confirmar que viajaste. <strong>Regla de asistencia:</strong> si reservás y no te presentás 3 veces, la cuenta se suspende hasta abonar una multa de <strong>$3.000 ARS</strong>.
+        Ves <strong>origen, parada intermedia y destino final</strong> (y regreso), el <strong>precio del boleto</strong> (parada intermedia o tramo completo) y los <strong>asientos libres reales por tramo</strong>. Si un pasajero sube en Tucumán y baja en Termas, desde Termas en adelante ese asiento vuelve a aparecer <strong>libre</strong> para otro pasajero (y lo mismo a la vuelta).
       </span>
 
-      <label for="rutaFiltroOrigen">Origen del viaje</label>
-      <input type="text" id="rutaFiltroOrigen" placeholder="Ej: Tucumán" />
+      <label for="rutaFiltroOrigen">Origen del viaje / Desde dónde subís</label>
+      <input type="text" id="rutaFiltroOrigen" placeholder="Ej: Tucumán o Termas" oninput="cargarViajesRutaPublicados()" />
 
-      <label for="rutaFiltroDestino">Destino del viaje</label>
-      <input type="text" id="rutaFiltroDestino" placeholder="Ej: Santiago del Estero" />
+      <label for="rutaFiltroDestino">Hasta dónde bajás (parada intermedia o destino final)</label>
+      <input type="text" id="rutaFiltroDestino" placeholder="Ej: Termas o Santiago del Estero" oninput="cargarViajesRutaPublicados()" />
 
       <label for="rutaFiltroFecha">Fecha de viaje</label>
-      <input type="date" id="rutaFiltroFecha" />
+      <input type="date" id="rutaFiltroFecha" onchange="cargarViajesRutaPublicados()" />
 
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
         <button type="button" class="btn-mini" onclick="cargarViajesRutaPublicados()">🔎 Ver viajes publicados</button>
@@ -309,8 +310,8 @@
       <p><strong>Distancia por mapa:</strong> <span id="lblKm">0</span> km</p>
       <p id="lblProximosDestinosResumen" style="font-size:12px; color:#334155; display:none;"></p>
       <p><strong>Servicio:</strong> <span id="lblServicio">Viaje urbano</span></p>
-      <p><strong>Vehículo / Modalidad:</strong> <span id="lblVeh">Auto</span> × <span id="lblCant">1</span></p>
-      <p style="font-size:12px; color:#475569;"><strong>Tarifa base:</strong> Bajada de bandera $1.500 + $600 por km (convertido a tu moneda seleccionada; cancelación libre sin costo en viaje urbano).</p>
+      <p><strong>Vehículo / Tramo:</strong> <span id="lblVeh">Auto</span> · <span id="lblCant">1</span></p>
+      <p style="font-size:12px; color:#475569;"><strong>Tarifa base:</strong> Bajada de bandera $1.500 + $600 por km (o tarifa publicada por el chofer en viaje compartido; cancelación libre sin costo en viaje urbano).</p>
 
       <label style="margin-top:8px;">¿Cómo arreglás el pago con el chofer?</label>
       <div class="vehiculos" style="margin-top:4px; margin-bottom:10px;">
@@ -321,7 +322,7 @@
 
       <p><strong>A abonar al chofer (100% directo):</strong> $<span id="lblChofer">0</span> <span class="lbl-moneda-cod">ARS</span></p>
       <p><strong>Cargo de pasarela / comisión en el viaje:</strong> $0 <span class="lbl-moneda-cod">ARS</span></p>
-      <div class="precio-big">Total del viaje: $<span id="lblTotal">0</span> <span class="lbl-moneda-cod">ARS</span></div>
+      <div class="precio-big">Total del boleto / viaje: $<span id="lblTotal">0</span> <span class="lbl-moneda-cod">ARS</span></div>
 
       <div id="notaMetodoPago" class="nota-pago">
         💵 Pagás directo al chofer en efectivo sin comisiones porcentuales agregadas ni penalidades.
@@ -372,7 +373,7 @@
       <div id="codigoBoletoCompartidoBox" class="codigo-boleto-box">
         <strong style="font-size:13px; display:block;">🎫 Tu Código Boleto · Viaje compartido</strong>
         <span style="font-size:12px; display:block; margin-top:4px; line-height:1.4;">
-          Presentá este código al chofer cuando subas al vehículo para confirmar tu asiento. Recordá: <strong>3 reservas sin presentarte suspenden tu cuenta</strong> hasta abonar la multa de <strong>$3.000 ARS</strong>.
+          Presentá este código al chofer cuando subas al vehículo para confirmar tu asiento. Si bajás en la parada intermedia, ese asiento queda libre desde ese tramo para otro pasajero. Recordá: <strong>3 reservas sin presentarte suspenden tu cuenta</strong> hasta abonar la multa de <strong>$3.000 ARS</strong>.
         </span>
         <div id="codigoBoletoValor" style="font-size:24px; font-weight:900; letter-spacing:4px; margin-top:6px;">----</div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
@@ -506,6 +507,7 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
     const KEY_REGISTRO_USUARIOS_ADMIN = "vixi_usuarios_moderacion_v1";
     const KEY_IDIOMA_APP = "vixi_idioma_seleccionado_v1";
     const KEY_ZONA_CONFIG = "vixi_zona_config_v1";
+    const KEY_RUTAS_COMPARTIDAS_ESTADO = "vixi_rutas_compartidas_estado_v1";
 
     const IDIOMAS_DISPONIBLES = [
       { code: "es", label: "Español" },
@@ -612,6 +614,102 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
       AU: { nombre: "🇦🇺 Australia", moneda: "AUD", idioma: "en", tasaPorMilArs: 1.52, zonaDefecto: "Sídney" },
       OTRO: { nombre: "🌐 Otro país / zona", moneda: "USD", idioma: "en", tasaPorMilArs: 1, zonaDefecto: "Local Zone" }
     };
+
+    const RUTAS_COMPARTIDAS_BASE = [
+      {
+        id: "RUTA-TUC-STGO-IDA",
+        chofer: "Chofer · Salida 08:00",
+        vehiculoLabel: "Vehículo 12 plazas",
+        pais: "AR",
+        zona: "Tucumán",
+        sentido: "Ida",
+        paradas: ["Tucumán", "Termas", "Santiago del Estero"],
+        asientosDeclarados: 4,
+        precioPorTramoArs: {
+          "0-1": 12000,
+          "1-2": 10000,
+          "0-2": 20000
+        },
+        reservasIniciales: [
+          { idxSubida: 0, idxBajada: 1, pasajero: "Pasajero #1 (Tucumán → Termas)" }
+        ],
+        fechaDefault: "Hoy / Próxima salida"
+      },
+      {
+        id: "RUTA-STGO-TUC-VUELTA",
+        chofer: "Chofer · Regreso 17:00",
+        vehiculoLabel: "Vehículo 12 plazas",
+        pais: "AR",
+        zona: "Tucumán",
+        sentido: "Vuelta (viceversa)",
+        paradas: ["Santiago del Estero", "Termas", "Tucumán"],
+        asientosDeclarados: 3,
+        precioPorTramoArs: {
+          "0-1": 10000,
+          "1-2": 12000,
+          "0-2": 20000
+        },
+        reservasIniciales: [
+          { idxSubida: 0, idxBajada: 1, pasajero: "Pasajero #4 (Santiago → Termas)" }
+        ],
+        fechaDefault: "Hoy / Regreso"
+      },
+      {
+        id: "RUTA-CL-VALPO",
+        chofer: "Chofer · Salida 09:00",
+        vehiculoLabel: "Vehículo 8 plazas",
+        pais: "CL",
+        zona: "Santiago de Chile",
+        sentido: "Ida",
+        paradas: ["Santiago", "Casablanca", "Valparaíso"],
+        asientosDeclarados: 4,
+        precioPorTramoArs: {
+          "0-1": 12000,
+          "1-2": 14000,
+          "0-2": 25000
+        },
+        reservasIniciales: [],
+        fechaDefault: "Hoy / Próxima salida"
+      }
+    ];
+
+    function obtenerEstadoRutasCompartidas() {
+      try {
+        const guardado = JSON.parse(localStorage.getItem(KEY_RUTAS_COMPARTIDAS_ESTADO) || "null");
+        if (Array.isArray(guardado) && guardado.length > 0) return guardado;
+      } catch (e) {}
+      const inicial = JSON.parse(JSON.stringify(RUTAS_COMPARTIDAS_BASE));
+      try { localStorage.setItem(KEY_RUTAS_COMPARTIDAS_ESTADO, JSON.stringify(inicial)); } catch (e) {}
+      return inicial;
+    }
+
+    function guardarEstadoRutasCompartidas(lista) {
+      try { localStorage.setItem(KEY_RUTAS_COMPARTIDAS_ESTADO, JSON.stringify(lista)); } catch (e) {}
+    }
+
+    function asientosLibresEnSegmento(ruta, segIdx) {
+      const total = Math.max(0, Number(ruta.asientosDeclarados || 0));
+      const reservas = Array.isArray(ruta.reservas) ? ruta.reservas : (ruta.reservasIniciales || []);
+      let ocupados = 0;
+      reservas.forEach(r => {
+        if (segIdx >= r.idxSubida && segIdx < r.idxBajada) {
+          ocupados += 1;
+        }
+      });
+      return Math.max(0, total - ocupados);
+    }
+
+    function calcularPrecioTramoArs(ruta, idxSubida, idxBajada) {
+      const clave = idxSubida + "-" + idxBajada;
+      if (ruta.precioPorTramoArs && ruta.precioPorTramoArs[clave] != null) {
+        return Number(ruta.precioPorTramoArs[clave]);
+      }
+      let suma = 0;
+      for (let i = idxSubida; i < idxBajada; i++) {
+        suma += Number(ruta.precioPorTramoArs?.[i + "-" + (i + 1)] || 10000);
+      }
+      return suma || 20000;
+    }
 
     function poblarSelectoresPaisesMonedasIdiomas() {
       const paisSel = document.getElementById("paisActual");
@@ -1623,44 +1721,167 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
       if (!cont) return;
       const pais = document.getElementById("paisActual")?.value || "AR";
       const zona = obtenerZonaActual();
-      const orig = (document.getElementById("rutaFiltroOrigen")?.value || "").trim() || zona;
-      const dest = (document.getElementById("rutaFiltroDestino")?.value || "").trim() || (pais === "AR" ? "Santiago del Estero" : "Destino local");
-      const fecha = (document.getElementById("rutaFiltroFecha")?.value || "").trim() || "Hoy / Próxima salida";
+      const origFiltro = (document.getElementById("rutaFiltroOrigen")?.value || "").trim().toLowerCase();
+      const destFiltro = (document.getElementById("rutaFiltroDestino")?.value || "").trim().toLowerCase();
+      const fechaFiltro = (document.getElementById("rutaFiltroFecha")?.value || "").trim();
       const mon = obtenerMonedaActual();
 
-      const viajesEjemplo = [
-        { chofer: "Chofer · Salida 08:00", pais: "AR", zona: "Tucumán", origen: "Tucumán", destino: "Santiago del Estero", fecha, precioArs: 20000, lugares: 3 },
-        { chofer: "Chofer · Salida 14:30", pais: "AR", zona: "Tucumán", origen: "Tucumán", destino: "Termas de Río Hondo", fecha, precioArs: 22000, lugares: 2 },
-        { chofer: "Chofer · Salida 09:00", pais: "CL", zona: "Santiago de Chile", origen: "Santiago", destino: "Valparaíso", fecha, precioArs: 25000, lugares: 3 },
-        { chofer: "Chofer · Salida 10:00", pais: "US", zona: "Miami", origen: "Miami", destino: "Orlando", fecha, precioArs: 45000, lugares: 4 }
-      ];
-
-      let filtrados = viajesEjemplo;
+      let rutas = obtenerEstadoRutasCompartidas();
       if (soloMiZonaActiva()) {
-        filtrados = viajesEjemplo.filter(v =>
-          v.pais === pais ||
-          v.zona.toLowerCase().includes(zona.toLowerCase().split(" ")[0]) ||
-          orig.toLowerCase().includes(v.origen.toLowerCase())
-        );
-        if (filtrados.length === 0) {
-          filtrados = [{ chofer: "Chofer local (" + zona + ")", pais, zona, origen: orig, destino: dest, fecha, precioArs: 20000, lugares: 3 }];
-        }
+        const porPais = rutas.filter(r => r.pais === pais);
+        if (porPais.length > 0) rutas = porPais;
+      }
+      if (origFiltro) {
+        const matchOrig = rutas.filter(r => r.paradas.some(p => p.toLowerCase().includes(origFiltro)));
+        if (matchOrig.length > 0) rutas = matchOrig;
+      }
+      if (destFiltro) {
+        const matchDest = rutas.filter(r => r.paradas.some(p => p.toLowerCase().includes(destFiltro)));
+        if (matchDest.length > 0) rutas = matchDest;
       }
 
       cont.innerHTML = "";
-      filtrados.forEach(v => {
-        const precioLocal = convertirMontoDesdeArs(v.precioArs);
+      rutas.forEach(ruta => {
+        const paradas = ruta.paradas || ["Origen", "Parada intermedia", "Destino"];
+        const origenGral = paradas[0];
+        const intermedia = paradas.length > 2 ? paradas[1] : "Sin parada intermedia";
+        const destinoFinal = paradas[paradas.length - 1];
+
+        let idxSubida = 0;
+        if (origFiltro) {
+          const foundSub = paradas.findIndex((p, i) => i < paradas.length - 1 && p.toLowerCase().includes(origFiltro));
+          if (foundSub >= 0) idxSubida = foundSub;
+        }
+
+        let idxBajada = paradas.length - 1;
+        if (destFiltro) {
+          const foundBaj = paradas.findIndex((p, i) => i > idxSubida && p.toLowerCase().includes(destFiltro));
+          if (foundBaj >= 0) idxBajada = foundBaj;
+        }
+
+        const precioElegidoArs = calcularPrecioTramoArs(ruta, idxSubida, idxBajada);
+        const precioElegidoLocal = convertirMontoDesdeArs(precioElegidoArs);
+        const precioCompletoArs = calcularPrecioTramoArs(ruta, 0, paradas.length - 1);
+        const precioCompletoLocal = convertirMontoDesdeArs(precioCompletoArs);
+
+        let asientosDisponiblesTramo = ruta.asientosDeclarados;
+        for (let s = idxSubida; s < idxBajada; s++) {
+          asientosDisponiblesTramo = Math.min(asientosDisponiblesTramo, asientosLibresEnSegmento(ruta, s));
+        }
+
+        const resumenSegmentosHtml = paradas.slice(0, -1).map((pDesde, sIdx) => {
+          const pHasta = paradas[sIdx + 1];
+          const libresSeg = asientosLibresEnSegmento(ruta, sIdx);
+          const tarifaSegLocal = formatearMontoLocal(convertirMontoDesdeArs(calcularPrecioTramoArs(ruta, sIdx, sIdx + 1)));
+          return "<span class='tramo-pill'>" + pDesde + " → " + pHasta + ": <strong>" + libresSeg + " libre(s)</strong> · $" + tarifaSegLocal + " " + mon + "</span>";
+        }).join("");
+
+        let optionsSubida = "";
+        paradas.slice(0, -1).forEach((p, i) => {
+          optionsSubida += "<option value='" + i + "'" + (i === idxSubida ? " selected" : "") + ">Sube en " + p + "</option>";
+        });
+
+        let optionsBajada = "";
+        paradas.forEach((p, i) => {
+          if (i > idxSubida) {
+            const pTramo = formatearMontoLocal(convertirMontoDesdeArs(calcularPrecioTramoArs(ruta, idxSubida, i)));
+            optionsBajada += "<option value='" + i + "'" + (i === idxBajada ? " selected" : "") + ">Baja en " + p + " ($" + pTramo + " " + mon + ")</option>";
+          }
+        });
+
+        const fechaTexto = fechaFiltro || ruta.fechaDefault || "Hoy";
         const div = document.createElement("div");
         div.className = "viaje-pub-item";
         div.innerHTML =
-          "<strong>" + v.chofer + "</strong> · [" + v.pais + " · " + v.zona + "] " + v.origen + " → " + v.destino + "<br>" +
-          "<span>Fecha: " + v.fecha + " · Lugares: " + v.lugares + " · Tarifa del chofer: <strong>$" + formatearMontoLocal(precioLocal) + " " + mon + "</strong></span>" +
+          "<strong>" + ruta.chofer + "</strong> · " + ruta.vehiculoLabel + " (" + ruta.sentido + ") · Fecha: " + fechaTexto + "<br>" +
+          "<span><strong>Sale de:</strong> " + origenGral + " · <strong>Parada intermedia:</strong> " + intermedia + " · <strong>Va hasta:</strong> " + destinoFinal + "</span><br>" +
+          "<span><strong>Boleto tramo elegido (" + paradas[idxSubida] + " → " + paradas[idxBajada] + "):</strong> $" + formatearMontoLocal(precioElegidoLocal) + " " + mon + " · <strong>Boleto viaje completo (" + origenGral + " → " + destinoFinal + "):</strong> $" + formatearMontoLocal(precioCompletoLocal) + " " + mon + "</span><br>" +
+          "<span><strong>Asientos libres en tu tramo:</strong> " + asientosDisponiblesTramo + " (declarados por chofer: " + ruta.asientosDeclarados + ")</span>" +
+          "<div style='margin-top:4px;'>" + resumenSegmentosHtml + "</div>" +
           "<div style='display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;'>" +
-          "<button type='button' class='btn-mini' onclick=\"consultarChoferViaje('" + v.chofer.replace(/'/g, "") + "')\">💬 Consultar</button>" +
-          "<button type='button' class='btn-primary' style='width:auto;padding:7px 12px;font-size:12px;margin-top:0;' onclick=\"tomarViajeCompartido('" + v.chofer.replace(/'/g, "") + "', '" + v.origen.replace(/'/g, "") + "', '" + v.destino.replace(/'/g, "") + "', " + v.precioArs + ")\">Reservar viaje</button>" +
+            "<select id='subida_" + ruta.id + "' style='flex:1;min-width:120px;padding:6px 8px;font-size:12px;' onchange=\"cargarViajesRutaPublicados()\">" + optionsSubida + "</select>" +
+            "<select id='bajada_" + ruta.id + "' style='flex:1;min-width:140px;padding:6px 8px;font-size:12px;' onchange=\"cargarViajesRutaPublicados()\">" + optionsBajada + "</select>" +
+          "</div>" +
+          "<div style='display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;'>" +
+            "<button type='button' class='btn-mini' onclick=\"consultarChoferViaje('" + ruta.chofer.replace(/'/g, "") + "')\">💬 Consultar</button>" +
+            "<button type='button' class='btn-primary' style='width:auto;padding:7px 12px;font-size:12px;margin-top:0;' " + (asientosDisponiblesTramo <= 0 ? "disabled" : "") + " onclick=\"reservarTramoCompartido('" + ruta.id + "')\">" + (asientosDisponiblesTramo <= 0 ? "Sin asientos en tramo" : "Reservar asiento ($" + formatearMontoLocal(precioElegidoLocal) + " " + mon + ")") + "</button>" +
           "</div>";
         cont.appendChild(div);
       });
+    }
+
+    function reservarTramoCompartido(rutaId) {
+      if (!verificarCuentaHabilitada()) return;
+
+      const rutas = obtenerEstadoRutasCompartidas();
+      const idxRuta = rutas.findIndex(r => r.id === rutaId);
+      if (idxRuta < 0) return;
+
+      const ruta = rutas[idxRuta];
+      const paradas = ruta.paradas;
+      const selSub = document.getElementById("subida_" + rutaId);
+      const selBaj = document.getElementById("bajada_" + rutaId);
+
+      const idxSubida = Math.max(0, Math.min(paradas.length - 2, Number(selSub ? selSub.value : 0)));
+      const idxBajada = Math.max(idxSubida + 1, Math.min(paradas.length - 1, Number(selBaj ? selBaj.value : paradas.length - 1)));
+
+      for (let s = idxSubida; s < idxBajada; s++) {
+        if (asientosLibresEnSegmento(ruta, s) <= 0) {
+          alert("No quedan asientos libres en el tramo " + paradas[s] + " → " + paradas[s + 1] + ".");
+          cargarViajesRutaPublicados();
+          return;
+        }
+      }
+
+      ruta.reservas = Array.isArray(ruta.reservas) ? ruta.reservas : JSON.parse(JSON.stringify(ruta.reservasIniciales || []));
+      ruta.reservas.push({
+        idxSubida,
+        idxBajada,
+        pasajero: "Vos (" + paradas[idxSubida] + " → " + paradas[idxBajada] + ")"
+      });
+      rutas[idxRuta] = ruta;
+      guardarEstadoRutasCompartidas(rutas);
+
+      const origenTramo = paradas[idxSubida];
+      const destinoTramo = paradas[idxBajada];
+      const precioTramoArs = calcularPrecioTramoArs(ruta, idxSubida, idxBajada);
+      const precioTramoLocal = convertirMontoDesdeArs(precioTramoArs);
+      const mon = obtenerMonedaActual();
+
+      dibujarMapaRecorridoCompartido(origenTramo, destinoTramo);
+      codigoBoletoRutaActual = String(Math.floor(1000 + Math.random() * 9000));
+      localStorage.setItem("vixi_codigo_boleto_ruta", codigoBoletoRutaActual);
+
+      const box = document.getElementById("resumenBox");
+      if (box) {
+        box.style.display = "block";
+        document.getElementById("lblServicio").textContent = "Viaje compartido (" + ruta.chofer + ")";
+        document.getElementById("lblVeh").textContent = origenTramo + " → " + destinoTramo;
+        document.getElementById("lblCant").textContent = "1 asiento";
+        document.getElementById("lblChofer").textContent = formatearMontoLocal(precioTramoLocal);
+        document.getElementById("lblTotal").textContent = formatearMontoLocal(precioTramoLocal);
+      }
+
+      const libresDesdeBajada = idxBajada < paradas.length - 1 ? asientosLibresEnSegmento(ruta, idxBajada) : null;
+      const avisoLiberacion = libresDesdeBajada !== null
+        ? (" Al bajar en " + destinoTramo + ", ese asiento vuelve a quedar libre (" + libresDesdeBajada + " libre(s) desde " + destinoTramo + " → " + paradas[idxBajada + 1] + ").")
+        : (" Viajás hasta el destino final (" + destinoTramo + ").");
+
+      const estadoCard = document.getElementById("estadoCard");
+      estadoCard.style.display = "block";
+      document.getElementById("tituloEstado").textContent = "Boleto reservado · " + origenTramo + " → " + destinoTramo;
+      document.getElementById("subEstado").textContent = "Recorrido total: " + paradas.join(" → ") + " · Precio del boleto: $" + formatearMontoLocal(precioTramoLocal) + " " + mon + "." + avisoLiberacion;
+      document.getElementById("infoRecorridoVivo").textContent = "Vehículo en ruta y recorrido visibles en el mapa.";
+
+      document.getElementById("codigoViajeInicioBox").style.display = "none";
+      document.getElementById("codigoEntregaBox").style.display = "none";
+      document.getElementById("retornoCadeteriaBox").style.display = "none";
+      document.getElementById("codigoBoletoValor").textContent = codigoBoletoRutaActual;
+      document.getElementById("codigoBoletoCompartidoBox").style.display = "block";
+
+      cargarViajesRutaPublicados();
+      estadoCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      tocarSonido("aviso");
     }
 
     function consultarChoferViaje(choferTxt) {
@@ -1685,40 +1906,6 @@ Al cargar las fotos obligatorias, marcar la casilla de aceptación y utilizar la
       }
       document.getElementById("vixiChatInput")?.focus();
       document.getElementById("vixiChatBox")?.scrollIntoView({ behavior: "smooth" });
-    }
-
-    function tomarViajeCompartido(choferTxt, origenTxt, destinoTxt, precioUnitArs) {
-      if (!verificarCuentaHabilitada()) return;
-
-      dibujarMapaRecorridoCompartido(origenTxt, destinoTxt);
-      codigoBoletoRutaActual = String(Math.floor(1000 + Math.random() * 9000));
-      localStorage.setItem("vixi_codigo_boleto_ruta", codigoBoletoRutaActual);
-      const montoLocal = convertirMontoDesdeArs(precioUnitArs);
-
-      const box = document.getElementById("resumenBox");
-      if (box) {
-        box.style.display = "block";
-        document.getElementById("lblServicio").textContent = "Viaje compartido (" + choferTxt + ")";
-        document.getElementById("lblVeh").textContent = origenTxt + " → " + destinoTxt;
-        document.getElementById("lblCant").textContent = "1 asiento";
-        document.getElementById("lblChofer").textContent = formatearMontoLocal(montoLocal);
-        document.getElementById("lblTotal").textContent = formatearMontoLocal(montoLocal);
-      }
-
-      const estadoCard = document.getElementById("estadoCard");
-      estadoCard.style.display = "block";
-      document.getElementById("tituloEstado").textContent = "Viaje compartido reservado · " + choferTxt;
-      document.getElementById("subEstado").textContent = origenTxt + " → " + destinoTxt + " · Presentá tu código boleto al chofer al subir.";
-      document.getElementById("infoRecorridoVivo").textContent = "Vehículo en ruta y recorrido visibles en el mapa.";
-
-      document.getElementById("codigoViajeInicioBox").style.display = "none";
-      document.getElementById("codigoEntregaBox").style.display = "none";
-      document.getElementById("retornoCadeteriaBox").style.display = "none";
-      document.getElementById("codigoBoletoValor").textContent = codigoBoletoRutaActual;
-      document.getElementById("codigoBoletoCompartidoBox").style.display = "block";
-
-      estadoCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      tocarSonido("aviso");
     }
 
     function enviarPedidoViajeMedida() {
