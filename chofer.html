@@ -97,6 +97,16 @@
       box-shadow: 0 0 12px #EF4444, 0 0 0 4px rgba(239,68,68,0.25);
     }
 
+    .alerta-morosidad-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #FEF2F2;
+      border: 1.5px solid #FCA5A5;
+      color: #7F1D1D;
+      font-size: 12px;
+    }
+
     .mapa-wrap {
       margin-top: 12px;
       border-radius: 16px;
@@ -174,6 +184,33 @@
 
     .calif-fin-box { background: #EEF2FF; border: 2px solid #3B82F6; color: #101742; border-radius: 14px; padding: 14px; margin-top: 12px; display: none; }
     .soporte-box { background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 12px; margin-top: 12px; }
+    .membresia-box {
+      background: #F8FAFC;
+      border: 2px solid #101242;
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+    .membresia-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #F59E0B;
+    }
+    .membresia-badge.activa {
+      background: #DCFCE7;
+      color: #166534;
+      border-color: #22C55E;
+    }
+    .membresia-badge.bloqueada {
+      background: #FEE2E2;
+      color: #991B1B;
+      border-color: #EF4444;
+    }
   </style>
 </head>
 <body>
@@ -201,12 +238,23 @@
         <span id="luzEstadoChofer" class="luz-indicador" aria-hidden="true"></span>
         <div>
           <strong id="estadoConexionChofer" style="font-size:14px; display:block;">⚪ Desconectado</strong>
-          <span id="subEstadoConexionChofer" style="font-size:12px; color:#64748B;">Activá tu disponibilidad para recibir viajes o cadetería.</span>
+          <span id="subEstadoConexionChofer" style="font-size:12px; color:#64748B;">Activá tu disponibilidad para encender la luz de libre.</span>
         </div>
       </div>
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
         <button type="button" id="btnSonidoChofer" class="btn-mini" onclick="alternarSonidoChofer()">🔊 Sonido ON</button>
+        <button type="button" class="btn-mini" onclick="probarSonidoChofer()">🔔 Probar audio</button>
         <button type="button" id="btnToggleDisponible" class="btn-mini" style="background:#16A34A; color:#fff; border-color:#15803D; padding:10px 14px;" onclick="alternarDisponibilidadChofer()">🟢 Conectarme</button>
+      </div>
+    </div>
+
+    <div id="alertaMorososSupabase" class="alerta-morosidad-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <strong id="tituloAlertaMorosos">🚨 Control de pagos y bloqueo automático (6 meses de gratuidad)</strong>
+        <button type="button" class="btn-mini" onclick="auditarMembresiasEnSupabase()">🔎 Verificar pagos en Supabase</button>
+      </div>
+      <div id="detalleAlertaMorosos" style="margin-top:6px; line-height:1.4;">
+        Verificando estado de membresías y vencimientos de gratuidad...
       </div>
     </div>
 
@@ -310,6 +358,36 @@
         <button type="button" class="btn-mini" style="background:#101242;color:#fff;font-weight:700;" onclick="choferEnviarMensaje()">Enviar</button>
       </div>
     </div>
+
+    <div id="membresiaVixiBox" class="membresia-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <strong style="font-size:14px; color:#101242;">💳 Membresía VIXI · Todas las modalidades y vehículos</strong>
+        <span id="badgeEstadoMembresia" class="membresia-badge">Gratuidad 6 meses</span>
+      </div>
+      <p style="font-size:12px; color:#475569; margin-top:6px; line-height:1.4;">
+        Válida para <strong>Auto</strong>, <strong>Moto</strong>, <strong>Cadetería</strong> y <strong>Larga distancia</strong>. Incluye <strong>6 meses de gratuidad</strong> desde el alta; si al vencer ese plazo no hay pago registrado, la base de datos marca impago y bloquea automáticamente.
+      </p>
+
+      <div id="vigenciaMembresiaInfo" style="font-size:12px; color:#334155; margin-top:6px; font-weight:700;"></div>
+
+      <label for="selectPlanMembresia">Plan / Rubro de membresía</label>
+      <select id="selectPlanMembresia" onchange="actualizarResumenMembresia()">
+        <option value="urbano_auto|15000">🚗 Viaje urbano · Auto ($15.000 ARS / mes)</option>
+        <option value="urbano_moto|10000">🛵 Viaje urbano · Moto ($10.000 ARS / mes)</option>
+        <option value="cadeteria_moto|12000">📦 Cadetería · Moto cadete ($12.000 ARS / mes)</option>
+        <option value="cadeteria_auto|16000">📦 Cadetería · Auto cadete ($16.000 ARS / mes)</option>
+        <option value="larga_distancia|22000">👥👥 Larga distancia · Auto / Moto ($22.000 ARS / mes)</option>
+        <option value="pase_completo|28000">⭐ Pase completo (Urbano + Cadetería + Larga distancia · $28.000 ARS / mes)</option>
+      </select>
+
+      <label for="inputComprobanteMembresia">N.º de comprobante / transferencia / alias o referencia</label>
+      <input type="text" id="inputComprobanteMembresia" placeholder="Ej: COMP-984321 o transferencia Mercado Pago" />
+
+      <div id="resumenMembresiaTxt" style="font-size:13px; font-weight:800; color:#101242; margin-top:10px;"></div>
+
+      <button type="button" class="btn btn-green" onclick="registrarPagoMembresia()">✅ Registrar pago y activar membresía</button>
+      <div id="estadoMembresiaTxt" style="font-size:12px; font-weight:700; color:#15803D; margin-top:8px;"></div>
+    </div>
   </div>
 
   <footer style="max-width:720px;margin:16px auto 24px;padding:14px;border-radius:16px;background:#101242;color:#fff;text-align:center;">
@@ -331,6 +409,7 @@
     const KEY_IDIOMA = "vixi_idioma_seleccionado_v1";
     const KEY_PAIS = "vixi_pais_seleccionado_v1";
     const KEY_CHOFER_REF = "vixi_chofer_ref_id_v1";
+    const KEY_MEMBRESIA_CHOFER = "vixi_membresia_chofer_v1";
 
     const PAISES_MONEDA_IDIOMA = {
       AR: { nombre: "🇦🇷 Argentina", moneda: "ARS", simbolo: "$", idioma: "es", tasaPorMilArs: 1, centro: [-26.8275, -65.1972], zona: "San Miguel de Tucumán, Tucumán, Argentina" },
@@ -370,6 +449,7 @@
     let paisActual = localStorage.getItem(KEY_PAIS) || "AR";
     let conectadoChofer = false;
     let sonidoHabilitado = true;
+    let audioCtxChofer = null;
     let ubicacionActualChofer = PAISES_MONEDA_IDIOMA[paisActual]?.centro || [-26.8275, -65.1972];
     let pedidosVistosIds = new Set();
     let modalidadChofer = "urbano";
@@ -377,10 +457,13 @@
     let dedoChofer = "arriba";
     let vistaSateliteChofer = false;
 
+    let choferBloqueadoPorFaltaPago = false;
+    let infoMembresiaActual = null;
+
     let operacionActiva = null;
     let trazoRetiro = [];
     let trazoRecorrido = [];
-    let faseActual = "retiro"; // "retiro" | "recorrido" | "retorno"
+    let faseActual = "retiro";
     let pasoActual = 0;
     const totalPasos = 10;
     let retornoSolicitadoChofer = false;
@@ -394,26 +477,54 @@
     capaCalleChofer.addTo(mapChofer);
     let capaMarcadoresChofer = L.layerGroup().addTo(mapChofer);
 
+    function asegurarAudioContext() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!audioCtxChofer) audioCtxChofer = new AudioCtx();
+      if (audioCtxChofer.state === "suspended") {
+        audioCtxChofer.resume().catch(() => {});
+      }
+      return audioCtxChofer;
+    }
+
     function reproducirSonidoAviso(tipo = "pedido") {
       if (!sonidoHabilitado) return;
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = tipo === "pedido" ? "triangle" : "sine";
-        osc.frequency.setValueAtTime(tipo === "pedido" ? 740 : 520, ctx.currentTime);
+        const ctx = asegurarAudioContext();
+        if (!ctx) return;
+        const ahora = ctx.currentTime;
+
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = "triangle";
+        osc1.frequency.setValueAtTime(tipo === "pedido" ? 880 : 587.33, ahora);
+        gain1.gain.setValueAtTime(0.25, ahora);
+        gain1.gain.exponentialRampToValueAtTime(0.001, ahora + 0.22);
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start(ahora);
+        osc1.stop(ahora + 0.23);
+
         if (tipo === "pedido") {
-          osc.frequency.setValueAtTime(980, ctx.currentTime + 0.12);
+          const osc2 = ctx.createOscillator();
+          const gain2 = ctx.createGain();
+          osc2.type = "triangle";
+          osc2.frequency.setValueAtTime(1174.66, ahora + 0.24);
+          gain2.gain.setValueAtTime(0.25, ahora + 0.24);
+          gain2.gain.exponentialRampToValueAtTime(0.001, ahora + 0.5);
+          osc2.connect(gain2);
+          gain2.connect(ctx.destination);
+          osc2.start(ahora + 0.24);
+          osc2.stop(ahora + 0.52);
         }
-        gain.gain.setValueAtTime(0.14, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.36);
       } catch (e) {}
+    }
+
+    function probarSonidoChofer() {
+      sonidoHabilitado = true;
+      const btn = document.getElementById("btnSonidoChofer");
+      if (btn) btn.textContent = "🔊 Sonido ON";
+      reproducirSonidoAviso("pedido");
     }
 
     function alternarSonidoChofer() {
@@ -431,6 +542,16 @@
       if (!luz || !st || !sub || !btn) return;
 
       luz.classList.remove("luz-libre", "luz-ocupado");
+
+      if (choferBloqueadoPorFaltaPago) {
+        conectadoChofer = false;
+        st.textContent = "⛔ Bloqueado por falta de pago";
+        sub.textContent = "Vencieron los 6 meses de gratuidad sin pago. Registrá el pago de membresía para habilitar.";
+        btn.textContent = "🔒 Bloqueado";
+        btn.style.background = "#991B1B";
+        btn.style.borderColor = "#7F1D1D";
+        return;
+      }
 
       if (!conectadoChofer) {
         st.textContent = "⚪ Desconectado";
@@ -565,6 +686,7 @@
       }
       cambiarIdiomaApp(cfg.idioma, true);
       actualizarMontoOperacionVista();
+      actualizarResumenMembresia();
     }
 
     function aplicarCookieTraduccion(lang) {
@@ -615,7 +737,13 @@
       return Number(monto || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 });
     }
 
-    function alternarDisponibilidadChofer() {
+    async function alternarDisponibilidadChofer() {
+      await auditarMembresiasEnSupabase();
+      if (choferBloqueadoPorFaltaPago) {
+        return alert("Tu cuenta está bloqueada por falta de pago luego de los 6 meses de gratuidad. Registrá el pago en Membresía VIXI para habilitar.");
+      }
+
+      asegurarAudioContext();
       conectadoChofer = !conectadoChofer;
       if (conectadoChofer && navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(pos => {
@@ -660,6 +788,24 @@
       document.getElementById("mapaInfoChoferTxt").textContent = "🗺️ Sin recorrido activo · Esperando pedido asignado";
     }
 
+    async function geocodificarSiFalta(texto, fallbackCoords) {
+      if (Array.isArray(fallbackCoords) && fallbackCoords.length === 2) return fallbackCoords;
+      const limp = String(texto || "").trim();
+      if (!limp) return PAISES_MONEDA_IDIOMA[paisActual]?.centro || [-26.8275, -65.1972];
+      try {
+        const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
+        const q = limp.toLowerCase().includes("tucum") || limp.toLowerCase().includes("argentina")
+          ? limp
+          : (limp + ", " + cfg.zona);
+        const resp = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q));
+        const arr = await resp.json();
+        if (Array.isArray(arr) && arr.length > 0) {
+          return [Number(arr[0].lat), Number(arr[0].lon)];
+        }
+      } catch (e) {}
+      return PAISES_MONEDA_IDIOMA[paisActual]?.centro || [-26.8275, -65.1972];
+    }
+
     async function calcularTramoOsrm(desdePt, hastaPt) {
       try {
         const url = "https://router.project-osrm.org/route/v1/driving/" + desdePt[1] + "," + desdePt[0] + ";" + hastaPt[1] + "," + hastaPt[0] + "?overview=full&geometries=geojson";
@@ -674,13 +820,12 @@
     }
 
     async function prepararRutasPedido(ped) {
-      const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
-      const pOrigen = Array.isArray(ped?.coords_origen) && ped.coords_origen.length === 2
-        ? ped.coords_origen
-        : cfg.centro;
-      const pDestino = Array.isArray(ped?.coords_destino) && ped.coords_destino.length === 2
-        ? ped.coords_destino
-        : [pOrigen[0] + 0.015, pOrigen[1] + 0.015];
+      const pOrigen = await geocodificarSiFalta(ped?.origen, ped?.coords_origen);
+      const destTxt = Array.isArray(ped?.paradas) && ped.paradas.length ? ped.paradas[ped.paradas.length - 1] : "";
+      const pDestino = await geocodificarSiFalta(destTxt, ped?.coords_destino);
+
+      operacionActiva.coords_origen = pOrigen;
+      operacionActiva.coords_destino = pDestino;
 
       const inicioChofer = Array.isArray(ubicacionActualChofer) && ubicacionActualChofer.length === 2
         ? ubicacionActualChofer
@@ -733,6 +878,7 @@
       } else {
         mapChofer.setView(baseCoords[0], 15);
       }
+      setTimeout(() => { try { mapChofer.invalidateSize(); } catch (e) {} }, 120);
     }
 
     function actualizarMontoOperacionVista() {
@@ -748,15 +894,43 @@
         "Monto del servicio: " + cfg.simbolo + montoLocal + " " + cfg.moneda + sufijo;
     }
 
+    function deduplicarPedidos(listaRaw) {
+      const vistosId = new Set();
+      const vistosFirma = new Set();
+      const limpios = [];
+
+      for (const p of listaRaw) {
+        if (!p || p.estado !== "buscando") continue;
+        const pid = String(p.id || "").trim();
+        if (pid && vistosId.has(pid)) continue;
+
+        const destStr = Array.isArray(p.paradas) ? p.paradas.join("->") : String(p.paradas || "");
+        const firma = [
+          String(p.origen || "").trim().toLowerCase(),
+          destStr.trim().toLowerCase(),
+          Number(p.monto_ars || 0),
+          String(p.modalidad || ""),
+          String(p.vehiculo || "")
+        ].join("|");
+
+        if (vistosFirma.has(firma)) continue;
+
+        if (pid) vistosId.add(pid);
+        vistosFirma.add(firma);
+        limpios.push(p);
+      }
+      return limpios;
+    }
+
     async function cargarPedidosDisponibles(emitirSonidoSiNuevo = true) {
-      if (operacionActiva || modalidadChofer === "larga") return;
+      if (operacionActiva || modalidadChofer === "larga" || choferBloqueadoPorFaltaPago) return;
       const cont = document.getElementById("listaPedidosChofer");
       if (!cont) return;
 
-      let pedidos = [];
+      let combinados = [];
       try {
         const locales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
-        if (Array.isArray(locales)) pedidos = locales.filter(p => p && p.estado === "buscando");
+        if (Array.isArray(locales)) combinados.push(...locales);
       } catch (e) {}
 
       if (supabaseClient) {
@@ -766,16 +940,14 @@
             .select("*")
             .eq("estado", "buscando")
             .order("created_at", { ascending: false })
-            .limit(10);
+            .limit(15);
           if (Array.isArray(data) && data.length) {
-            const mapaIds = new Map();
-            [...data, ...pedidos].forEach(item => {
-              if (item?.id && !mapaIds.has(item.id)) mapaIds.set(item.id, item);
-            });
-            pedidos = Array.from(mapaIds.values());
+            combinados = [...data, ...combinados];
           }
         } catch (e) {}
       }
+
+      const pedidos = deduplicarPedidos(combinados);
 
       if (!pedidos.length) {
         cont.innerHTML = "<div class='pedido-card' style='color:#64748B;'>No hay pedidos en espera en este momento.</div>";
@@ -811,6 +983,12 @@
     }
 
     async function aceptarPedidoChofer(pedidoId) {
+      await auditarMembresiasEnSupabase();
+      if (choferBloqueadoPorFaltaPago) {
+        return alert("No podés aceptar pedidos porque la membresía venció tras los 6 meses de gratuidad sin pago.");
+      }
+
+      asegurarAudioContext();
       let pedido = null;
       try {
         const locales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
@@ -1026,6 +1204,10 @@
         if (vivo.pedido_id === idCerrado) localStorage.removeItem("vixi_estado_viaje_vivo_v1");
         const ret = JSON.parse(localStorage.getItem("vixi_retorno_cadeteria_v1") || "{}");
         if (ret.pedido_id === idCerrado) localStorage.removeItem("vixi_retorno_cadeteria_v1");
+        const locales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
+        if (Array.isArray(locales)) {
+          localStorage.setItem("vixi_pedidos_vivos_v1", JSON.stringify(locales.filter(x => x.id !== idCerrado)));
+        }
       } catch (e) {}
 
       operacionActiva = null;
@@ -1126,6 +1308,207 @@
       }
     }
 
+    function actualizarResumenMembresia() {
+      const sel = document.getElementById("selectPlanMembresia");
+      const out = document.getElementById("resumenMembresiaTxt");
+      if (!sel || !out) return;
+      const [, montoArsRaw] = String(sel.value || "urbano_auto|15000").split("|");
+      const montoArs = Number(montoArsRaw || 15000);
+      const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
+      const montoLocal = formatearMonto(convertirArsAMonedaPais(montoArs));
+      out.textContent = "Valor mensual seleccionado: " + cfg.simbolo + montoLocal + " " + cfg.moneda;
+    }
+
+    function aplicarEstadoMembresiaEnUi(reg) {
+      infoMembresiaActual = reg;
+      const badge = document.getElementById("badgeEstadoMembresia");
+      const vigenciaEl = document.getElementById("vigenciaMembresiaInfo");
+      const estadoTxt = document.getElementById("estadoMembresiaTxt");
+      const alertaDet = document.getElementById("detalleAlertaMorosos");
+
+      const ahora = Date.now();
+      const graciaMs = reg?.gracia_hasta ? new Date(reg.gracia_hasta).getTime() : 0;
+      const venceMs = reg?.vencimiento_pago ? new Date(reg.vencimiento_pago).getTime() : 0;
+      const tienePagoVigente = Boolean(reg?.ultimo_pago_en) && (!venceMs || venceMs >= ahora);
+      const dentroGracia = graciaMs > 0 && ahora <= graciaMs;
+
+      choferBloqueadoPorFaltaPago = Boolean(reg?.bloqueado_auto) || (!tienePagoVigente && graciaMs > 0 && !dentroGracia);
+
+      if (badge) {
+        badge.classList.remove("activa", "bloqueada");
+        if (choferBloqueadoPorFaltaPago) {
+          badge.textContent = "Bloqueado · Sin pago";
+          badge.classList.add("bloqueada");
+        } else if (tienePagoVigente) {
+          badge.textContent = "Al día · Pagado";
+          badge.classList.add("activa");
+        } else {
+          badge.textContent = "Gratuidad 6 meses";
+        }
+      }
+
+      if (vigenciaEl && reg) {
+        const fGracia = reg.gracia_hasta ? new Date(reg.gracia_hasta).toLocaleDateString("es-AR") : "-";
+        const fPago = reg.ultimo_pago_en ? new Date(reg.ultimo_pago_en).toLocaleDateString("es-AR") : "Sin pago registrado";
+        vigenciaEl.textContent = "Fin gratuidad (6 meses): " + fGracia + " · Último pago: " + fPago;
+      }
+
+      if (estadoTxt && reg) {
+        if (choferBloqueadoPorFaltaPago) {
+          estadoTxt.style.color = "#B91C1C";
+          estadoTxt.textContent = "⛔ Bloqueo automático activo: vencieron los 6 meses de gratuidad sin pago vigente.";
+        } else if (tienePagoVigente) {
+          estadoTxt.style.color = "#15803D";
+          estadoTxt.textContent = "✅ Pago registrado y al día (" + (reg.plan_texto || "") + ") · Comprobante: " + (reg.comprobante || "-");
+        } else {
+          estadoTxt.style.color = "#92400E";
+          estadoTxt.textContent = "⏳ Dentro de los 6 meses de gratuidad sin pago registrado aún.";
+        }
+      }
+
+      if (alertaDet && reg) {
+        if (choferBloqueadoPorFaltaPago) {
+          alertaDet.innerHTML = "<strong>⛔ CHOFER BLOQUEADO (" + reg.chofer_ref + "):</strong> No registró pago antes del vencimiento de los 6 meses de gratuidad. Conexión y pedidos bloqueados automáticamente.";
+        } else if (!tienePagoVigente) {
+          alertaDet.innerHTML = "<strong>⚠️ SIN PAGO REGISTRADO (" + reg.chofer_ref + "):</strong> En período de gracia de 6 meses. Si vence sin pago, se bloqueará automáticamente en Supabase.";
+        } else {
+          alertaDet.innerHTML = "<strong>✅ PAGO REGISTRADO (" + reg.chofer_ref + "):</strong> Membresía al día (Comprobante: " + (reg.comprobante || "-") + ").";
+        }
+      }
+
+      actualizarLuzEstadoChofer();
+    }
+
+    async function auditarMembresiasEnSupabase() {
+      const ref = obtenerChoferRef();
+      const alertaDet = document.getElementById("detalleAlertaMorosos");
+
+      if (!supabaseClient) {
+        try {
+          const localReg = JSON.parse(localStorage.getItem(KEY_MEMBRESIA_CHOFER) || "null");
+          if (localReg) aplicarEstadoMembresiaEnUi(localReg);
+        } catch (e) {}
+        return;
+      }
+
+      try {
+        await supabaseClient.rpc("evaluar_y_bloquear_membresias_vixi");
+
+        let { data: fila } = await supabaseClient
+          .from("membresias_vixi")
+          .select("*")
+          .eq("chofer_ref", ref)
+          .maybeSingle();
+
+        if (!fila) {
+          const sel = document.getElementById("selectPlanMembresia");
+          const planValor = sel ? sel.value : "urbano_auto|15000";
+          const planTexto = sel?.options?.[sel.selectedIndex]?.textContent || "Viaje urbano · Auto ($15.000 ARS / mes)";
+          const [, montoRaw] = planValor.split("|");
+          const ahora = new Date();
+          const graciaHasta = new Date(ahora.getTime());
+          graciaHasta.setMonth(graciaHasta.getMonth() + 6);
+
+          const nuevoAlta = {
+            chofer_ref: ref,
+            plan_valor: planValor,
+            plan_texto: planTexto,
+            monto_ars: Number(montoRaw || 15000),
+            fecha_alta: ahora.toISOString(),
+            gracia_hasta: graciaHasta.toISOString(),
+            estado_membresia: "gracia",
+            bloqueado_auto: false
+          };
+
+          const { data: insertado } = await supabaseClient
+            .from("membresias_vixi")
+            .insert(nuevoAlta)
+            .select()
+            .single();
+          fila = insertado || nuevoAlta;
+        }
+
+        aplicarEstadoMembresiaEnUi(fila);
+
+        const { data: morosos } = await supabaseClient
+          .from("estado_pagos_membresia_vixi")
+          .select("chofer_ref, plan_texto, gracia_hasta, bloqueado_auto")
+          .or("situacion_cobro.eq.NO_PAGO_VENCIDO,bloqueado_auto.eq.true");
+
+        if (alertaDet && Array.isArray(morosos) && morosos.length > 0) {
+          const listaRefs = morosos.map(m => m.chofer_ref).join(", ");
+          alertaDet.innerHTML += "<br><strong>🚨 Impagos vencidos tras 6 meses (" + morosos.length + "):</strong> " + listaRefs;
+        }
+      } catch (e) {
+        try {
+          const localReg = JSON.parse(localStorage.getItem(KEY_MEMBRESIA_CHOFER) || "null");
+          if (localReg) aplicarEstadoMembresiaEnUi(localReg);
+        } catch (err) {}
+      }
+    }
+
+    async function registrarPagoMembresia() {
+      const sel = document.getElementById("selectPlanMembresia");
+      const compInput = document.getElementById("inputComprobanteMembresia");
+      const comprobante = compInput ? compInput.value.trim() : "";
+      if (!comprobante) {
+        return alert("Ingresá el número de comprobante o referencia de pago de tu membresía.");
+      }
+
+      const ref = obtenerChoferRef();
+      const planValor = sel ? sel.value : "urbano_auto|15000";
+      const planTexto = sel?.options?.[sel.selectedIndex]?.textContent || "Membresía VIXI";
+      const [, montoArsRaw] = planValor.split("|");
+      const montoArs = Number(montoArsRaw || 15000);
+
+      const ahora = new Date();
+      const vencimiento = new Date(ahora.getTime());
+      vencimiento.setDate(vencimiento.getDate() + 30);
+
+      const registro = {
+        chofer_ref: ref,
+        plan_valor: planValor,
+        plan_texto: planTexto,
+        monto_ars: montoArs,
+        comprobante: comprobante,
+        ultimo_pago_en: ahora.toISOString(),
+        vencimiento_pago: vencimiento.toISOString(),
+        estado_membresia: "al_dia",
+        bloqueado_auto: false,
+        motivo_bloqueo: null
+      };
+
+      try {
+        localStorage.setItem(KEY_MEMBRESIA_CHOFER, JSON.stringify({
+          ...registro,
+          gracia_hasta: infoMembresiaActual?.gracia_hasta || null
+        }));
+      } catch (e) {}
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("pagos_membresia_vixi").insert({
+            chofer_ref: ref,
+            plan_valor: planValor,
+            plan_texto: planTexto,
+            monto_ars: montoArs,
+            comprobante: comprobante,
+            pagado_en: ahora.toISOString()
+          });
+
+          await supabaseClient
+            .from("membresias_vixi")
+            .upsert(registro, { onConflict: "chofer_ref" });
+        } catch (e) {}
+      }
+
+      aplicarEstadoMembresiaEnUi({
+        ...infoMembresiaActual,
+        ...registro
+      });
+      reproducirSonidoAviso("estado");
+    }
+
     window.addEventListener("storage", e => {
       if (!operacionActiva) {
         if (conectadoChofer && e.key === "vixi_pedidos_vivos_v1") cargarPedidosDisponibles(true);
@@ -1146,7 +1529,9 @@
 
     setInterval(() => {
       if (!operacionActiva) {
-        if (conectadoChofer && modalidadChofer !== "larga") cargarPedidosDisponibles(true);
+        if (conectadoChofer && modalidadChofer !== "larga" && !choferBloqueadoPorFaltaPago) {
+          cargarPedidosDisponibles(true);
+        }
         return;
       }
       try {
@@ -1165,6 +1550,8 @@
     actualizarLuzEstadoChofer();
     poblarHeaderPaisIdioma();
     cargarGoogleTranslate();
+    actualizarResumenMembresia();
+    auditarMembresiasEnSupabase();
   </script>
 </body>
 </html>
