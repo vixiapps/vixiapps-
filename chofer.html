@@ -124,13 +124,24 @@
 
     .ruta-box { background: #EEF2FF; border: 1.5px solid #C7D2FE; border-radius: 14px; padding: 12px; margin-top: 12px; display: none; }
     .parada-extra-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+    .fecha-hora-grid { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .fecha-hora-grid select { padding: 10px 8px; font-size: 14px; width: auto; flex: 1; min-width: 72px; }
+
     .viaje-publicado-card {
       background: #fff; border: 1.5px solid #CBD5E1; border-radius: 12px;
-      padding: 11px; margin-top: 8px; font-size: 12px; color: #101742; line-height: 1.45;
+      padding: 12px; margin-top: 10px; font-size: 12px; color: #101742; line-height: 1.45;
+    }
+    .tramo-disponibilidad-box {
+      background: #F0FDF4; border: 1px solid #86EFAC; border-radius: 9px;
+      padding: 8px 10px; margin-top: 8px; font-size: 12px; color: #14532D;
     }
     .reserva-sub-item {
-      background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px;
-      padding: 8px; margin-top: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 10px;
+      padding: 10px; margin-top: 8px; font-size: 12px;
+    }
+    .calif-pasajero-ld-box {
+      background: #EEF2FF; border: 1.5px solid #2563EB; border-radius: 9px;
+      padding: 9px; margin-top: 8px;
     }
 
     .calif-banner-chico {
@@ -226,13 +237,13 @@
       </div>
     </div>
 
-    <!-- Cartelito tipo banner chico al finalizar viaje -->
+    <!-- Cartelito tipo banner chico al finalizar viaje urbano/cadetería -->
     <div id="calificacionFinalBox" class="calif-banner-chico">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
         <strong style="font-size:12px;">⭐ Calificá al pasajero:</strong>
         <div style="display:flex; gap:6px;">
           <button type="button" id="btnDedoArriba" class="btn-mini" style="background:#EEF2FF; border-color:#101242;" onclick="selDedoCalificacion('arriba')">👍 Arriba</button>
-          <button type="button" id="btnDedoAbajo" class="btn-mini" onclick="selDedoCalificacion('abajo')">👎 Abajo</button>
+          <button type="button" id="btnDedoAbajo" class="btn-mini" style="background:#EEF2FF; border-color:#101242;" onclick="selDedoCalificacion('abajo')">👎 Abajo</button>
         </div>
       </div>
       <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
@@ -241,7 +252,7 @@
       </div>
     </div>
 
-    <!-- Debajo del mapa: Viaje en curso -->
+    <!-- Debajo del mapa: Viaje en curso urbano/cadetería -->
     <div id="viajeActivoBox" class="viaje-activo-box">
       <strong id="tituloViajeActivo" style="font-size:15px; display:block;">🔴 Servicio en curso · Ocupado</strong>
       <div id="badgeCalifPasajeroEnViaje" class="pasajero-calif-tag">👍 0 · 👎 0</div>
@@ -290,10 +301,10 @@
       <strong style="font-size:14px; color:#101242; display:block;">🛣️ Larga distancia · Publicar tu viaje</strong>
 
       <label for="ldOrigen">Salida (¿De dónde salís?)</label>
-      <input type="text" id="ldOrigen" placeholder="Ej: San Miguel de Tucumán" onchange="actualizarMapaCompartido()" />
+      <input type="text" id="ldOrigen" placeholder="Ej: Brigido Terán 250, San Miguel de Tucumán" onchange="actualizarMapaCompartido()" />
 
       <label for="ldDestino">Destino final (¿A dónde vas?)</label>
-      <input type="text" id="ldDestino" placeholder="Ej: Santiago del Estero" onchange="actualizarMapaCompartido()" />
+      <input type="text" id="ldDestino" placeholder="Ej: Perú 636, Santiago del Estero" onchange="actualizarMapaCompartido()" />
 
       <label for="ldPrecioDestino">Valor por asiento hasta destino final ($ ARS)</label>
       <input type="number" id="ldPrecioDestino" value="20000" min="0" />
@@ -306,16 +317,23 @@
         <div id="contenedorParadasIntermedias"></div>
       </div>
 
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <div style="flex:1; min-width:140px;">
-          <label for="ldFecha">Fecha</label>
-          <input type="date" id="ldFecha" />
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
+        <div style="flex:1.4; min-width:220px;">
+          <label>Fecha (Día / Mes / Año)</label>
+          <div class="fecha-hora-grid">
+            <select id="ldDia" aria-label="Día"></select>
+            <select id="ldMes" aria-label="Mes"></select>
+            <select id="ldAnio" aria-label="Año"></select>
+          </div>
         </div>
-        <div style="flex:1; min-width:120px;">
-          <label for="ldHora">Hora de salida</label>
-          <input type="time" id="ldHora" value="14:00" />
+        <div style="flex:1; min-width:160px;">
+          <label>Hora de salida (24 hs)</label>
+          <div class="fecha-hora-grid">
+            <select id="ldHora24" aria-label="Hora 24hs"></select>
+            <select id="ldMinuto24" aria-label="Minutos"></select>
+          </div>
         </div>
-        <div style="flex:1; min-width:130px;">
+        <div style="flex:0.8; min-width:130px;">
           <label for="ldAsientosDisponibles">Asientos disponibles</label>
           <input type="number" id="ldAsientosDisponibles" value="4" min="1" max="60" />
         </div>
@@ -483,6 +501,67 @@
         evaluarAlertaConstantePedidos();
       }, { passive: true });
     });
+
+    function inicializarSelectoresFechaHora24() {
+      const selDia = document.getElementById("ldDia");
+      const selMes = document.getElementById("ldMes");
+      const selAnio = document.getElementById("ldAnio");
+      const selHora = document.getElementById("ldHora24");
+      const selMin = document.getElementById("ldMinuto24");
+      if (!selDia || !selMes || !selAnio || !selHora || !selMin) return;
+
+      const hoy = new Date();
+      selDia.innerHTML = "";
+      for (let d = 1; d <= 31; d++) {
+        const val = String(d).padStart(2, "0");
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = "Día " + val;
+        selDia.appendChild(opt);
+      }
+      selDia.value = String(hoy.getDate()).padStart(2, "0");
+
+      const nombresMes = ["01 - Ene", "02 - Feb", "03 - Mar", "04 - Abr", "05 - May", "06 - Jun", "07 - Jul", "08 - Ago", "09 - Sep", "10 - Oct", "11 - Nov", "12 - Dic"];
+      selMes.innerHTML = "";
+      nombresMes.forEach((nom, idx) => {
+        const val = String(idx + 1).padStart(2, "0");
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = nom;
+        selMes.appendChild(opt);
+      });
+      selMes.value = String(hoy.getMonth() + 1).padStart(2, "0");
+
+      selAnio.innerHTML = "";
+      const anioActual = hoy.getFullYear();
+      for (let y = anioActual; y <= anioActual + 2; y++) {
+        const opt = document.createElement("option");
+        opt.value = String(y);
+        opt.textContent = String(y);
+        selAnio.appendChild(opt);
+      }
+      selAnio.value = String(anioActual);
+
+      selHora.innerHTML = "";
+      for (let h = 0; h < 24; h++) {
+        const val = String(h).padStart(2, "0");
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = val + " hs";
+        selHora.appendChild(opt);
+      }
+      selHora.value = "14";
+
+      selMin.innerHTML = "";
+      for (let m = 0; m < 60; m += 5) {
+        const val = String(m).padStart(2, "0");
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = ":" + val;
+        selMin.appendChild(opt);
+      }
+      selMin.value = "00";
+    }
 
     function claveUnicaPedido(p) {
       const paradasNorm = (Array.isArray(p.paradas) ? p.paradas : [])
@@ -944,14 +1023,13 @@
       return null;
     }
 
-    async function obtenerRutaCallePorCalle(origenCoords, destinoCoords) {
-      const clave = origenCoords[0].toFixed(5) + "," + origenCoords[1].toFixed(5) + "->" + destinoCoords[0].toFixed(5) + "," + destinoCoords[1].toFixed(5);
+    async function obtenerRutaMultiTramo(listaCoords) {
+      if (!Array.isArray(listaCoords) || listaCoords.length < 2) return listaCoords || [];
+      const clave = listaCoords.map(c => c[0].toFixed(4) + "," + c[1].toFixed(4)).join("->");
       if (cacheRutaOSRM[clave]) return cacheRutaOSRM[clave];
 
-      const url = "https://router.project-osrm.org/route/v1/driving/" +
-        origenCoords[1] + "," + origenCoords[0] + ";" +
-        destinoCoords[1] + "," + destinoCoords[0] +
-        "?overview=full&geometries=geojson";
+      const coordsParam = listaCoords.map(c => c[1] + "," + c[0]).join(";");
+      const url = "https://router.project-osrm.org/route/v1/driving/" + coordsParam + "?overview=full&geometries=geojson";
       try {
         const res = await fetch(url);
         const data = await res.json();
@@ -962,7 +1040,7 @@
           return latLngs;
         }
       } catch (e) {}
-      return [origenCoords, destinoCoords];
+      return listaCoords;
     }
 
     function actualizarPieMapa(texto, direccionParaLink) {
@@ -976,30 +1054,41 @@
       }
     }
 
-    async function dibujarTrazaCallePorCalle(coordsInicio, coordsDestino, etiquetaInicio, etiquetaDestino, textoPie, direccionLink) {
+    async function dibujarRecorridoConParadasEnMapa(puntosConEtiqueta, textoPie, direccionLink, esEnCurso = false) {
       capaRutaCallejera.clearLayers();
       marcadorAutoMovil = null;
 
-      if (coordsInicio && coordsDestino) {
-        marcadorAutoMovil = L.circleMarker(coordsInicio, {
-          radius: 10, color: "#101242", weight: 3, fillColor: "#2563EB", fillOpacity: 0.95
-        }).addTo(capaRutaCallejera).bindPopup("<strong>Salida:</strong><br>" + etiquetaInicio);
+      const validos = (puntosConEtiqueta || []).filter(p => Array.isArray(p.coords) && p.coords.length === 2);
 
-        L.circleMarker(coordsDestino, {
-          radius: 10, color: "#101242", weight: 3, fillColor: "#16A34A", fillOpacity: 0.95
-        }).addTo(capaRutaCallejera).bindPopup("<strong>Destino / Recorrido:</strong><br>" + etiquetaDestino);
+      if (validos.length >= 2) {
+        validos.forEach((p, idx) => {
+          const esPrimero = idx === 0;
+          const esUltimo = idx === validos.length - 1;
+          const fill = esPrimero ? "#2563EB" : (esUltimo ? "#16A34A" : "#F59E0B");
+          const titulo = esPrimero ? "Salida" : (esUltimo ? "Destino final" : ("Parada " + idx));
+          const marker = L.circleMarker(p.coords, {
+            radius: esPrimero || esUltimo ? 10 : 9,
+            color: "#101242",
+            weight: 3,
+            fillColor: fill,
+            fillOpacity: 0.96
+          }).addTo(capaRutaCallejera).bindPopup("<strong>" + titulo + ":</strong><br>" + p.etiqueta);
+          if (esPrimero) marcadorAutoMovil = marker;
+        });
 
-        const puntosCalle = await obtenerRutaCallePorCalle(coordsInicio, coordsDestino);
-        L.polyline(puntosCalle, {
-          color: "#101242", weight: 5, opacity: 0.92
+        const rutaLatLngs = await obtenerRutaMultiTramo(validos.map(p => p.coords));
+        L.polyline(rutaLatLngs, {
+          color: esEnCurso ? "#DC2626" : "#101242",
+          weight: 5,
+          opacity: 0.92
         }).addTo(capaRutaCallejera);
 
-        map.fitBounds(L.latLngBounds(puntosCalle), { padding: [36, 36] });
-      } else if (coordsInicio) {
-        marcadorAutoMovil = L.circleMarker(coordsInicio, {
+        map.fitBounds(L.latLngBounds(rutaLatLngs), { padding: [36, 36] });
+      } else if (validos.length === 1) {
+        marcadorAutoMovil = L.circleMarker(validos[0].coords, {
           radius: 10, color: "#101242", weight: 3, fillColor: "#16A34A", fillOpacity: 0.95
-        }).addTo(capaRutaCallejera).bindPopup("<strong>Punto de salida:</strong><br>" + etiquetaInicio);
-        map.setView(coordsInicio, 15);
+        }).addTo(capaRutaCallejera).bindPopup("<strong>Punto de salida:</strong><br>" + validos[0].etiqueta);
+        map.setView(validos[0].coords, 15);
       } else {
         marcadorAutoMovil = L.circleMarker(posicionChoferCoords, {
           radius: 9, color: "#101242", weight: 2.5, fillColor: "#2563EB", fillOpacity: 0.95
@@ -1019,37 +1108,51 @@
         const origenLd = (document.getElementById("ldOrigen")?.value || "").trim() || viajeActivoLd?.origen || "";
         const destinoLd = (document.getElementById("ldDestino")?.value || "").trim() || viajeActivoLd?.destino || "";
 
-        if (!origenLd) {
-          await dibujarTrazaCallePorCalle(null, null, "", "", cfg.zona, cfg.zona);
+        const paradasForm = obtenerParadasIntermediasCargadas();
+        const paradasLista = paradasForm.length
+          ? paradasForm.map(p => p.parada)
+          : (Array.isArray(viajeActivoLd?.paradasIntermedias) ? viajeActivoLd.paradasIntermedias.map(p => p.parada) : []);
+
+        if (!origenLd && !destinoLd && paradasLista.length === 0) {
+          await dibujarRecorridoConParadasEnMapa([], cfg.zona, cfg.zona, false);
           return;
         }
 
-        const cOrigen = await geocodificarDireccionReal(origenLd);
-        if (viajeLdEnCursoId && origenLd && destinoLd) {
-          const cDestino = await geocodificarDireccionReal(destinoLd);
-          const textoRecorrido = "Recorrido iniciado: " + origenLd + " → " + destinoLd;
-          await dibujarTrazaCallePorCalle(cOrigen, cDestino, origenLd, destinoLd, textoRecorrido, origenLd + " a " + destinoLd);
-          return;
+        const secuencia = [];
+        if (origenLd) secuencia.push(origenLd);
+        paradasLista.forEach(p => { if (p) secuencia.push(p); });
+        if (destinoLd) secuencia.push(destinoLd);
+
+        const puntosResueltos = [];
+        for (const dir of secuencia) {
+          const c = await geocodificarDireccionReal(dir);
+          if (c) puntosResueltos.push({ coords: c, etiqueta: dir });
         }
 
-        await dibujarTrazaCallePorCalle(cOrigen, null, origenLd, "", "Salida: " + origenLd, origenLd);
+        const prefijo = viajeLdEnCursoId ? "Recorrido iniciado: " : "Recorrido: ";
+        const textoPie = prefijo + secuencia.join(" → ");
+        await dibujarRecorridoConParadasEnMapa(puntosResueltos, textoPie, secuencia.join(" a "), Boolean(viajeLdEnCursoId));
         return;
       }
 
       if (viajeActual) {
         const cBuscar = await geocodificarDireccionReal(viajeActual.origen);
-        await dibujarTrazaCallePorCalle(posicionChoferCoords, cBuscar, "Tu posición", viajeActual.origen, viajeActual.origen, viajeActual.origen);
+        const pts = [{ coords: posicionChoferCoords, etiqueta: "Tu posición" }];
+        if (cBuscar) pts.push({ coords: cBuscar, etiqueta: viajeActual.origen });
+        await dibujarRecorridoConParadasEnMapa(pts, viajeActual.origen, viajeActual.origen, true);
         return;
       }
 
       const lista = Array.isArray(pedidosVisibles) ? pedidosVisibles : colaPedidos;
       if (lista && lista.length > 0 && lista[0].origen) {
         const cBuscar = await geocodificarDireccionReal(lista[0].origen);
-        await dibujarTrazaCallePorCalle(posicionChoferCoords, cBuscar, "Tu posición", lista[0].origen, lista[0].origen, lista[0].origen);
+        const pts = [{ coords: posicionChoferCoords, etiqueta: "Tu posición" }];
+        if (cBuscar) pts.push({ coords: cBuscar, etiqueta: lista[0].origen });
+        await dibujarRecorridoConParadasEnMapa(pts, lista[0].origen, lista[0].origen, false);
         return;
       }
 
-      await dibujarTrazaCallePorCalle(null, null, "", "", cfg.zona, cfg.zona);
+      await dibujarRecorridoConParadasEnMapa([], cfg.zona, cfg.zona, false);
     }
 
     function centrarMapaEnPedidoActual() {
@@ -1521,9 +1624,9 @@
       const fila = document.createElement("div");
       fila.className = "parada-extra-row";
       fila.innerHTML =
-        "<input type='text' class='ld-parada-nombre' value='" + nombreInicial + "' placeholder='Parada intermedia (ej: Termas de Río Hondo)' style='flex:2; min-width:160px; padding:10px; font-size:13px;' />" +
+        "<input type='text' class='ld-parada-nombre' value='" + nombreInicial + "' placeholder='Parada intermedia (ej: Perú y Alberdi, Termas de Río Hondo)' onchange='actualizarMapaCompartido()' style='flex:2; min-width:160px; padding:10px; font-size:13px;' />" +
         "<input type='number' class='ld-parada-precio' value='" + precioInicial + "' placeholder='Precio asiento $' min='0' style='flex:1; min-width:110px; padding:10px; font-size:13px;' />" +
-        "<button type='button' class='btn-mini' style='background:#FEE2E2; color:#991B1B;' onclick='this.parentElement.remove()'>✕</button>";
+        "<button type='button' class='btn-mini' style='background:#FEE2E2; color:#991B1B;' onclick='this.parentElement.remove(); actualizarMapaCompartido();'>✕</button>";
       cont.appendChild(fila);
     }
 
@@ -1551,19 +1654,52 @@
       localStorage.setItem(KEY_VIAJES_LD_PUBLICADOS, JSON.stringify(viajesLargaDistanciaPublicados));
     }
 
+    function calcularAsientosPorTramo(viaje) {
+      const paradas = Array.isArray(viaje.paradasIntermedias) ? viaje.paradasIntermedias.map(p => p.parada) : [];
+      const nodos = [viaje.origen, ...paradas, viaje.destino];
+      const totales = Number(viaje.asientosTotales || 0);
+      const reservasActivas = (viaje.reservas || []).filter(r => r.estado !== "no_se_presento" && r.estado !== "cancelado");
+
+      const tramos = [];
+      for (let i = 0; i < nodos.length - 1; i++) {
+        let ocupadosEnTramo = 0;
+        reservasActivas.forEach(r => {
+          const idxSubida = typeof r.idxSubida === "number" ? r.idxSubida : 0;
+          const idxBajada = typeof r.idxBajada === "number" ? r.idxBajada : (nodos.length - 1);
+          if (idxSubida <= i && idxBajada > i) {
+            ocupadosEnTramo += Math.max(1, Number(r.asientos || 1));
+          }
+        });
+        const libres = Math.max(0, totales - ocupadosEnTramo);
+        tramos.push({
+          desde: nodos[i],
+          hasta: nodos[i + 1],
+          ocupados: ocupadosEnTramo,
+          libres
+        });
+      }
+      return tramos;
+    }
+
     function publicarViajeLargaDistancia() {
       const origen = (document.getElementById("ldOrigen")?.value || "").trim();
       const destino = (document.getElementById("ldDestino")?.value || "").trim();
       const precioDestino = Number(document.getElementById("ldPrecioDestino")?.value || 0);
-      const fecha = (document.getElementById("ldFecha")?.value || "").trim();
-      const hora = (document.getElementById("ldHora")?.value || "").trim();
+      const dia = document.getElementById("ldDia")?.value || "01";
+      const mes = document.getElementById("ldMes")?.value || "01";
+      const anio = document.getElementById("ldAnio")?.value || "2026";
+      const hora24 = document.getElementById("ldHora24")?.value || "14";
+      const min24 = document.getElementById("ldMinuto24")?.value || "00";
       const asientosTotales = Math.max(1, Number(document.getElementById("ldAsientosDisponibles")?.value || 1));
       const paradasIntermedias = obtenerParadasIntermediasCargadas();
 
-      if (!origen || !destino || !fecha || !hora || !precioDestino) {
-        document.getElementById("estadoPublicacionLd").textContent = "Completá salida, destino final, valor por asiento, fecha y hora.";
+      if (!origen || !destino || !precioDestino) {
+        document.getElementById("estadoPublicacionLd").textContent = "Completá salida, destino final y valor por asiento.";
         return;
       }
+
+      const fechaFormateada = dia + "/" + mes + "/" + anio;
+      const horaFormateada = hora24 + ":" + min24;
 
       const nuevoViaje = {
         id: "LD-" + Date.now().toString().slice(-6),
@@ -1572,8 +1708,8 @@
         destino,
         precioDestino,
         paradasIntermedias,
-        fecha,
-        hora,
+        fecha: fechaFormateada,
+        hora: horaFormateada,
         asientosTotales,
         asientosDisponibles: asientosTotales,
         estadoViaje: "publicado",
@@ -1585,10 +1721,92 @@
       guardarViajesLargaDistancia();
 
       document.getElementById("estadoPublicacionLd").textContent =
-        "✅ Viaje publicado: " + origen + " → " + destino + " ($" + formatearMonto(precioDestino) + " por asiento · " + asientosTotales + " asientos disponibles).";
+        "✅ Viaje publicado: " + origen + " → " + destino + " · " + fechaFormateada + " " + horaFormateada + " hs ($" + formatearMonto(precioDestino) + " por asiento · " + asientosTotales + " asientos).";
 
       renderMisViajesPublicados();
       actualizarMapaCompartido();
+    }
+
+    function validarBoletoPasajeroLd(viajeId, idxReserva) {
+      const viaje = viajesLargaDistanciaPublicados.find(v => v.id === viajeId);
+      if (!viaje || !viaje.reservas?.[idxReserva]) return;
+      const res = viaje.reservas[idxReserva];
+      const input = document.getElementById("inpBoleto_" + viajeId + "_" + idxReserva);
+      const codIngresado = (input?.value || "").trim();
+      if (!codIngresado) return;
+
+      if (res.boleto && codIngresado !== String(res.boleto)) {
+        alert("El código de boleto no coincide con la reserva del pasajero.");
+        return;
+      }
+
+      res.boleto = codIngresado;
+      res.boletoValidado = true;
+      res.estado = "abordado";
+      guardarViajesLargaDistancia();
+      renderMisViajesPublicados();
+    }
+
+    function marcarNoSePresentoLd(viajeId, idxReserva) {
+      const viaje = viajesLargaDistanciaPublicados.find(v => v.id === viajeId);
+      if (!viaje || !viaje.reservas?.[idxReserva]) return;
+      const res = viaje.reservas[idxReserva];
+      if (res.estado === "no_se_presento") return;
+      res.estado = "no_se_presento";
+      const tramos = calcularAsientosPorTramo(viaje);
+      viaje.asientosDisponibles = tramos.length ? Math.max(...tramos.map(t => t.libres)) : viaje.asientosTotales;
+      guardarViajesLargaDistancia();
+      renderMisViajesPublicados();
+    }
+
+    function finalizarTramoPasajeroLd(viajeId, idxReserva) {
+      const viaje = viajesLargaDistanciaPublicados.find(v => v.id === viajeId);
+      if (!viaje || !viaje.reservas?.[idxReserva]) return;
+      const res = viaje.reservas[idxReserva];
+      res.estado = "finalizado_pasajero";
+      res.mostrarCalificacion = true;
+      guardarViajesLargaDistancia();
+      renderMisViajesPublicados();
+    }
+
+    function selDedoPasajeroLd(viajeId, idxReserva, dedo) {
+      const viaje = viajesLargaDistanciaPublicados.find(v => v.id === viajeId);
+      if (!viaje || !viaje.reservas?.[idxReserva]) return;
+      viaje.reservas[idxReserva].dedoTemp = dedo;
+      guardarViajesLargaDistancia();
+      renderMisViajesPublicados();
+    }
+
+    async function enviarCalificacionPasajeroLd(viajeId, idxReserva) {
+      const viaje = viajesLargaDistanciaPublicados.find(v => v.id === viajeId);
+      if (!viaje || !viaje.reservas?.[idxReserva]) return;
+      const res = viaje.reservas[idxReserva];
+      const dedo = res.dedoTemp || "arriba";
+      const inpResena = document.getElementById("resenaPasLd_" + viajeId + "_" + idxReserva);
+      const textoResena = (inpResena?.value || "").trim();
+
+      if (dedo === "abajo" && !textoResena) {
+        alert("Ingresá una reseña para calificar con pulgar abajo.");
+        return;
+      }
+
+      res.calificadoPorChofer = true;
+      res.mostrarCalificacion = false;
+      res.califEnviada = { dedo, resena: textoResena };
+      guardarViajesLargaDistancia();
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("calificaciones_vixi").insert({
+            origen_rol: "chofer_larga_distancia",
+            autor_ref: obtenerChoferRef(),
+            dedo,
+            resena: textoResena || null
+          });
+        } catch (e) {}
+      }
+
+      renderMisViajesPublicados();
     }
 
     function iniciarRecorridoLargaDistancia(viajeId) {
@@ -1607,21 +1825,16 @@
       const viaje = viajesLargaDistanciaPublicados.find(v => v.id === viajeId);
       if (!viaje) return;
       viaje.estadoViaje = "finalizado";
+      (viaje.reservas || []).forEach(r => {
+        if (r.estado !== "no_se_presento" && !r.calificadoPorChofer) {
+          r.estado = "finalizado_pasajero";
+          r.mostrarCalificacion = true;
+        }
+      });
       if (viajeLdEnCursoId === viajeId) viajeLdEnCursoId = null;
       guardarViajesLargaDistancia();
       renderMisViajesPublicados();
       actualizarMapaCompartido();
-    }
-
-    function marcarNoSePresentoLd(viajeId, boleto) {
-      const viaje = viajesLargaDistanciaPublicados.find(v => v.id === viajeId);
-      if (!viaje) return;
-      const res = (viaje.reservas || []).find(r => r.boleto === boleto);
-      if (!res || res.estado === "no_se_presento") return;
-      res.estado = "no_se_presento";
-      viaje.asientosDisponibles = Math.min(viaje.asientosTotales, Number(viaje.asientosDisponibles || 0) + 1);
-      guardarViajesLargaDistancia();
-      renderMisViajesPublicados();
     }
 
     function renderMisViajesPublicados() {
@@ -1639,26 +1852,72 @@
           ? "<br><strong>Paradas intermedias:</strong> " + v.paradasIntermedias.map(p => p.parada + " (" + cfg.simbolo + formatearMonto(convertirArsAMonedaPais(p.precio)) + " " + cfg.moneda + ")").join(" · ")
           : "";
 
+        const tramosInfo = calcularAsientosPorTramo(v);
+        const tramosHtml = tramosInfo.length
+          ? "<div class='tramo-disponibilidad-box'><strong>💺 Disponibilidad por tramo:</strong><br>" +
+              tramosInfo.map(t =>
+                "• <strong>" + t.desde + " → " + t.hasta + ":</strong> " +
+                (t.libres > 0
+                  ? (t.libres + " asiento(s) vacío(s) disponible(s) de " + v.asientosTotales)
+                  : ("0 asientos vacíos (completo " + v.asientosTotales + "/" + v.asientosTotales + ")"))
+              ).join("<br>") +
+            "</div>"
+          : "";
+
         const reservasArr = Array.isArray(v.reservas) ? v.reservas : [];
         const reservasHtml = reservasArr.length
-          ? reservasArr.map(r => {
-              const estTxt = r.estado === "no_se_presento"
-                ? "<span style='color:#B91C1C; font-weight:800;'>No se presentó · Asiento liberado</span>"
-                : "<span style='color:#15803D; font-weight:700;'>Reservado · Boleto #" + r.boleto + "</span>";
+          ? reservasArr.map((r, idx) => {
+              const cal = r.calificaciones || { arriba: 0, abajo: 0 };
+              const nombrePas = r.pasajero || "Pasajero";
+              const tramoPas = r.tramo || (v.origen + " → " + v.destino);
+              const cantAsientos = Math.max(1, Number(r.asientos || 1));
+
+              let estadoBoletoHtml = "";
+              if (r.estado === "no_se_presento") {
+                estadoBoletoHtml = "<span style='color:#B91C1C; font-weight:800;'>No se presentó · Asiento(s) liberado(s)</span>";
+              } else if (r.boletoValidado) {
+                estadoBoletoHtml = "<span style='color:#15803D; font-weight:800;'>✅ Boleto #" + r.boleto + " validado · Abordado</span>";
+              } else {
+                estadoBoletoHtml =
+                  "<div style='display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;'>" +
+                    "<input type='text' id='inpBoleto_" + v.id + "_" + idx + "' placeholder='Ingresá código de boleto' style='flex:1; min-width:140px; padding:8px; font-size:12px; font-weight:800;' />" +
+                    "<button type='button' class='btn-mini' style='background:#16A34A; color:#fff;' onclick=\"validarBoletoPasajeroLd('" + v.id + "', " + idx + ")\">🎫 Validar boleto</button>" +
+                    "<button type='button' class='btn-mini' style='background:#FEE2E2; color:#7F1D1D;' onclick=\"marcarNoSePresentoLd('" + v.id + "', " + idx + ")\">🚫 No se presentó</button>" +
+                  "</div>";
+              }
+
+              const btnFinalizarPasajeroHtml = (r.estado !== "no_se_presento" && !r.calificadoPorChofer && !r.mostrarCalificacion)
+                ? "<div style='margin-top:6px;'><button type='button' class='btn-mini' style='background:#101242; color:#fff;' onclick=\"finalizarTramoPasajeroLd('" + v.id + "', " + idx + ")\">🏁 Finalizar viaje de este pasajero</button></div>"
+                : "";
+
+              const dedoSel = r.dedoTemp || "arriba";
+              const calificacionHtml = r.mostrarCalificacion
+                ? "<div class='calif-pasajero-ld-box'>" +
+                    "<strong style='font-size:12px; display:block;'>⭐ Calificar a " + nombrePas + " al finalizar su tramo:</strong>" +
+                    "<div style='display:flex; gap:6px; margin-top:6px;'>" +
+                      "<button type='button' class='btn-mini' style='" + (dedoSel === "arriba" ? "background:#101242;color:#fff;" : "") + "' onclick=\"selDedoPasajeroLd('" + v.id + "', " + idx + ", 'arriba')\">👍 Arriba</button>" +
+                      "<button type='button' class='btn-mini' style='" + (dedoSel === "abajo" ? "background:#DC2626;color:#fff;" : "") + "' onclick=\"selDedoPasajeroLd('" + v.id + "', " + idx + ", 'abajo')\">👎 Abajo</button>" +
+                    "</div>" +
+                    "<div style='display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;'>" +
+                      "<input type='text' id='resenaPasLd_" + v.id + "_" + idx + "' placeholder='Escribí una reseña sobre el pasajero...' style='flex:1; min-width:150px; padding:8px; font-size:12px;' />" +
+                      "<button type='button' class='btn-mini' style='background:#16A34A; color:#fff;' onclick=\"enviarCalificacionPasajeroLd('" + v.id + "', " + idx + ")\">Enviar calificación</button>" +
+                    "</div>" +
+                  "</div>"
+                : (r.calificadoPorChofer
+                    ? "<div style='margin-top:6px; color:#15803D; font-weight:700;'>⭐ Calificación enviada (" + (r.califEnviada?.dedo === "abajo" ? "👎" : "👍") + (r.califEnviada?.resena ? (" · " + r.califEnviada.resena) : "") + ")</div>"
+                    : "");
+
               return (
                 "<div class='reserva-sub-item'>" +
-                  "<div><strong>" + (r.pasajero || "Pasajero") + "</strong> · " + (r.tramo || (v.origen + " → " + v.destino)) + "<br>" + estTxt + "</div>" +
-                  (r.estado !== "no_se_presento"
-                    ? "<button type='button' class='btn-mini' style='background:#FEE2E2; color:#7F1D1D;' onclick=\"marcarNoSePresentoLd('" + v.id + "', '" + r.boleto + "')\">🚫 No se presentó</button>"
-                    : "") +
+                  "<div><strong>👤 " + nombrePas + "</strong> · 👍 " + (cal.arriba || 0) + " · 👎 " + (cal.abajo || 0) + " (" + cantAsientos + " asiento/s)<br>" +
+                  "<span>Tramo: " + tramoPas + "</span></div>" +
+                  estadoBoletoHtml +
+                  btnFinalizarPasajeroHtml +
+                  calificacionHtml +
                 "</div>"
               );
             }).join("")
           : "<div style='margin-top:6px; color:#64748B;'>Sin reservas por el momento.</div>";
-
-        const dispTxt = Number(v.asientosDisponibles || 0) > 0
-          ? ("<span style='color:#15803D; font-weight:800;'>" + v.asientosDisponibles + " de " + v.asientosTotales + " asientos disponibles</span>")
-          : "<span style='color:#B91C1C; font-weight:800;'>0 asientos disponibles (completo)</span>";
 
         const estadoViajeBadge = v.estadoViaje === "en_curso"
           ? "<span style='color:#1D4ED8; font-weight:800;'>🛣️ Recorrido iniciado</span>"
@@ -1673,11 +1932,12 @@
               estadoViajeBadge +
             "</div>" +
             "<div style='margin-top:4px;'>" +
-              "<strong>Fecha y hora:</strong> " + v.fecha + " · " + v.hora + "<br>" +
+              "<strong>Fecha y hora:</strong> " + v.fecha + " · " + v.hora + " hs<br>" +
               "<strong>Valor por asiento:</strong> " + cfg.simbolo + formatearMonto(convertirArsAMonedaPais(v.precioDestino)) + " " + cfg.moneda + "<br>" +
-              "<strong>Disponibilidad:</strong> " + dispTxt +
+              "<strong>Capacidad total:</strong> " + v.asientosTotales + " asiento(s)" +
               paradasHtml +
             "</div>" +
+            tramosHtml +
             "<div style='margin-top:8px;'>" +
               "<strong>Reservas (" + reservasArr.length + "):</strong>" +
               reservasHtml +
@@ -1687,7 +1947,7 @@
                 ? "<button type='button' class='btn-green' style='flex:1; margin-top:0; padding:10px; font-size:13px;' onclick=\"iniciarRecorridoLargaDistancia('" + v.id + "')\">▶️ Iniciar recorrido</button>"
                 : "") +
               (v.estadoViaje === "en_curso"
-                ? "<button type='button' class='btn-primary' style='flex:1; margin-top:0; padding:10px; font-size:13px;' onclick=\"finalizarRecorridoLargaDistancia('" + v.id + "')\">✅ Finalizar recorrido</button>"
+                ? "<button type='button' class='btn-primary' style='flex:1; margin-top:0; padding:10px; font-size:13px;' onclick=\"finalizarRecorridoLargaDistancia('" + v.id + "')\">✅ Finalizar recorrido completo</button>"
                 : "") +
             "</div>" +
           "</div>"
@@ -1781,6 +2041,7 @@
     setInterval(sincronizarPedidosEnVivo, 2500);
 
     poblarHeaderPaisIdioma();
+    inicializarSelectoresFechaHora24();
     cargarGoogleTranslate();
     iniciarGeolocalizacionChofer();
     actualizarEstadoMembresiaUI();
