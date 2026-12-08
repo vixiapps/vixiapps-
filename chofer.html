@@ -6,8 +6,6 @@
   <title>VIXI · App Chofer</title>
   <link rel="manifest" href="./manifest-chofer.json" />
   <meta name="theme-color" content="#101242" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -32,10 +30,14 @@
     .header-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .pill-header {
       background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.35);
-      color: #fff; padding: 6px 8px; border-radius: 10px;
-      font-size: 12px; font-weight: 700; width: auto; max-width: 185px;
+      color: #fff; padding: 6px 10px; border-radius: 10px;
+      font-size: 12px; font-weight: 700; width: auto; max-width: 195px; cursor: pointer;
     }
     .pill-header option { color: #101742; background: #fff; }
+    .btn-descargar-app {
+      background: #22C55E; color: #052E16; border: none;
+      padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
 
     .card { background: #fff; margin: 14px auto; max-width: 680px; padding: 16px; border-radius: 18px; box-shadow: 0 4px 14px rgba(16,23,66,0.06); }
     label { font-size: 12px; font-weight: 700; color: #64748B; display: block; margin-bottom: 5px; margin-top: 10px; }
@@ -54,16 +56,32 @@
     .btn-warn { background: #F59E0B; color: #101742; }
     .btn-mini { background: #F1F5F9; color: #101742; padding: 8px 12px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 12px; font-weight: 700; cursor: pointer; }
 
-    #map { width: 100%; height: 280px; border-radius: 14px; margin-top: 10px; z-index: 1; background: #E2E8F0; }
+    #map { width: 100%; height: 290px; border-radius: 14px; margin-top: 10px; z-index: 1; background: #E2E8F0; overflow: hidden; position: relative; }
 
     .radar-bar {
       margin-top: 10px; padding: 12px; border-radius: 14px;
       background: #F8FAFC; border: 1.5px solid #CBD5E1;
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-    .badge-estado { padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
-    .badge-libre { background: #DCFCE7; color: #14532D; }
-    .badge-ocupado { background: #FEF3C7; color: #78350F; }
+
+    @keyframes destelloLibre {
+      0%, 100% {
+        background: #DCFCE7;
+        color: #14532D;
+        box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.85);
+        transform: scale(1);
+      }
+      50% {
+        background: #22C55E;
+        color: #FFFFFF;
+        box-shadow: 0 0 14px 4px rgba(34, 197, 94, 0.75);
+        transform: scale(1.04);
+      }
+    }
+
+    .badge-estado { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; border: 1.5px solid #16A34A; }
+    .badge-libre { animation: destelloLibre 1.1s infinite ease-in-out; }
+    .badge-ocupado { background: #FEF3C7; color: #78350F; border-color: #F59E0B; }
 
     .pedido-card {
       background: #EFF6FF; border: 2px solid #2563EB; border-radius: 14px;
@@ -89,6 +107,8 @@
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
 
+    .calif-fin-box { background: #EEF2FF; border: 2px solid #3B82F6; color: #101742; border-radius: 14px; padding: 14px; margin-top: 12px; }
+
     .membresia-box {
       background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px;
       padding: 13px; margin-top: 14px;
@@ -102,7 +122,6 @@
       padding: 10px; margin-top: 8px; font-size: 12px; color: #101742; line-height: 1.45;
     }
 
-    .calif-fin-box { background: #EEF2FF; border: 2px solid #3B82F6; color: #101742; border-radius: 14px; padding: 14px; margin-top: 12px; display: none; }
     .soporte-box { background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 12px; margin-top: 12px; }
     .comercios-box { background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 12px; margin-top: 14px; }
     .comercio-item { background: #fff; border: 1px solid #CBD5E1; border-radius: 12px; padding: 10px; margin-top: 8px; font-size: 12px; }
@@ -121,6 +140,7 @@
     </div>
 
     <div class="header-controls">
+      <button type="button" id="btnDescargarApp" class="btn-descargar-app" onclick="descargarInstalarAppChofer()">⬇️ Descargar la app</button>
       <select id="paisHeaderSelect" class="pill-header" aria-label="País y moneda" onchange="onSeleccionarPaisHeader(this.value)"></select>
       <select id="idiomaHeaderSelect" class="pill-header" aria-label="Idioma" onchange="cambiarIdiomaApp(this.value)"></select>
     </div>
@@ -128,9 +148,9 @@
 
   <div class="card">
     <div id="bannerMembresiaBloqueada" class="membresia-bloqueo">
-      <strong style="font-size:14px; display:block;">🔒 Cuenta pausada · Membresía mensual vencida ($50.000 ARS)</strong>
+      <strong style="font-size:14px; display:block;">🔒 Cuenta pausada · Membresía mensual ($50.000 ARS)</strong>
       <p id="motivoBloqueoMembresia" style="font-size:12px; margin-top:4px; line-height:1.4;">
-        Se cumplieron los 6 meses gratuitos desde tu alta. La membresía es igual para todos ($50.000 ARS mensuales) y podés abonarla por transferencia a la cuenta de VIXI, dólares digitales o Bitcoin.
+        Tarifa única mensual para todos los servicios: $50.000 ARS (transferencia en pesos argentinos, dólares digitales o Bitcoin).
       </p>
       <div id="bloqueCobroMembresia"></div>
     </div>
@@ -153,12 +173,11 @@
     <div class="radar-bar">
       <div>
         <strong id="tituloRadarMapa" style="font-size:13px; display:block;">Radar de pedidos en tu zona</strong>
-        <span id="subRadarMapa" style="font-size:11px; color:#475569;">Detectando zona y pedidos activos...</span>
+        <span id="subRadarMapa" style="font-size:11px; color:#475569;">Buscando pedidos activos en tu zona...</span>
       </div>
       <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-        <span id="badgeEstadoChofer" class="badge-estado badge-libre">🟢 Libre</span>
+        <button type="button" id="badgeEstadoChofer" class="badge-estado badge-libre" onclick="alternarLibreSonidoChofer()">🟢 Libre en zona</button>
         <button type="button" id="btnToggleSonido" class="btn-mini" onclick="toggleSonidoChofer()">🔔 Sonido: ON</button>
-        <button type="button" class="btn-mini" onclick="simularNuevoPedidoZona()">➕ Nuevo pedido en zona</button>
       </div>
     </div>
 
@@ -208,13 +227,13 @@
     <div id="bloqueLargaDistanciaChofer" class="ruta-box">
       <strong style="font-size:14px; color:#101242; display:block;">🛣️ Larga distancia · Publicar tu viaje</strong>
       <label for="ldOrigen">¿De dónde salís?</label>
-      <input type="text" id="ldOrigen" placeholder="Ej: Brígido Terán 250 · Terminal Tucumán" />
+      <input type="text" id="ldOrigen" placeholder="Ej: Brígido Terán / Jorge Newbery · San Miguel de Tucumán" />
 
       <label for="ldDestino">¿A dónde vas? (Destino final)</label>
       <input type="text" id="ldDestino" placeholder="Ej: Santiago del Estero" />
 
       <label for="ldParadasPrecios">Paradas intermedias y precios (ej: Termas de Río Hondo - $15000)</label>
-      <input type="text" id="ldParadasPrecios" placeholder="Ej: Terminal Termas de Río Hondo (Ruta 9) - $15000" />
+      <input type="text" id="ldParadasPrecios" placeholder="Ej: Terminal Termas de Río Hondo - $15000" />
 
       <div style="display:flex; gap:8px;">
         <div style="flex:1;">
@@ -240,7 +259,7 @@
     </div>
 
     <div id="calificacionFinalBox" class="calif-fin-box">
-      <strong style="font-size:14px; color:#101242; display:block;">⭐ Calificá al pasajero / remitente</strong>
+      <strong style="font-size:14px; color:#101242; display:block;">⭐ Calificar pasajero</strong>
       <div style="display:flex; gap:8px; margin-top:8px;">
         <button type="button" id="btnDedoArriba" class="veh-btn active" onclick="selDedoCalificacion('arriba')">👍 Dedito arriba</button>
         <button type="button" id="btnDedoAbajo" class="veh-btn" onclick="selDedoCalificacion('abajo')">👎 Dedito abajo</button>
@@ -252,11 +271,10 @@
     </div>
 
     <div class="membresia-box">
-      <strong style="font-size:13px; color:#101242; display:block;">💳 Membresía Chofer · $50.000 ARS / mes (igual para todos · 6 meses gratis desde el alta)</strong>
+      <strong style="font-size:13px; color:#101242; display:block;">💳 Membresía Chofer · Tarifa única para todos los servicios por mes ($50.000 ARS)</strong>
       <p id="infoEstadoMembresia" style="font-size:12px; color:#334155; margin-top:6px; line-height:1.45;"></p>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-        <button type="button" class="btn-mini" onclick="abrirPanelPagoMembresia(false)">💰 Abonar membresía ($50.000 ARS · ARS / Dólares digitales / BTC)</button>
-        <button type="button" class="btn-mini" onclick="simularVencimientoSeisMeses()">⏳ Probar vencimiento a los 6 meses</button>
+        <button type="button" class="btn-mini" onclick="abrirPanelPagoMembresia(false)">💰 Abonar membresía ($50.000 ARS · ARS / Dólares digitales / Bitcoin)</button>
       </div>
       <div id="panelPagoMembresiaInline" style="display:none; margin-top:10px;"></div>
     </div>
@@ -301,36 +319,38 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
+    // Completá con tu clave de Google Maps JS API cuando la tengas activa en Google Cloud Console
+    const GOOGLE_MAPS_API_KEY = window.VIXI_GOOGLE_MAPS_API_KEY || "";
+
     const CUENTA_COBRO_RESPALDO = {
       id: "e8a1840f-3f13-4160-b798-281026aa7d43",
       etiqueta: "Cuenta Principal VIXI (Lemon)",
       alias: "njv2026",
       cvu: "0000168300000015976372",
-      monedas_habilitadas: ["ARS (Transferencia)", "Dólares digitales (USDT/USDC)", "Bitcoin (BTC)"]
+      monedas_habilitadas: ["Transferencia en pesos argentinos", "Dólares digitales", "Bitcoin"]
     };
 
     const CORREO_SOPORTE_VIXI = "vixiapps@gmail.com";
-    const MEMBRESIA_ARS = 50000; // Tarifa única e igual para todos los choferes por mes
-    const MESES_GRACIA_CHOFER = 6;
+    const MEMBRESIA_ARS = 50000;
     const LIMITE_PULGARES_ABAJO = 20;
 
     const PAISES_MONEDA_IDIOMA = {
-      AR: { nombre: "🇦🇷 Argentina", moneda: "ARS", simbolo: "$", idioma: "es", tasaPorMilArs: 1, centro: [-26.8275, -65.1972], zona: "San Miguel de Tucumán, Tucumán, Argentina" },
-      CL: { nombre: "🇨🇱 Chile", moneda: "CLP", simbolo: "$", idioma: "es", tasaPorMilArs: 950, centro: [-33.4489, -70.6693], zona: "Santiago, Chile" },
-      DE: { nombre: "🇩🇪 Alemania", moneda: "EUR", simbolo: "€", idioma: "de", tasaPorMilArs: 0.92, centro: [52.52, 13.405], zona: "Berlin, Germany" },
-      ES: { nombre: "🇪🇸 España", moneda: "EUR", simbolo: "€", idioma: "es", tasaPorMilArs: 0.92, centro: [40.4168, -3.7038], zona: "Madrid, Spain" },
-      FR: { nombre: "🇫🇷 Francia", moneda: "EUR", simbolo: "€", idioma: "fr", tasaPorMilArs: 0.92, centro: [48.8566, 2.3522], zona: "Paris, France" },
-      IT: { nombre: "🇮🇹 Italia", moneda: "EUR", simbolo: "€", idioma: "it", tasaPorMilArs: 0.92, centro: [41.9028, 12.4964], zona: "Roma, Italia" },
-      BR: { nombre: "🇧🇷 Brasil", moneda: "BRL", simbolo: "R$", idioma: "pt", tasaPorMilArs: 5.5, centro: [-23.5505, -46.6333], zona: "São Paulo, Brasil" },
-      US: { nombre: "🇺🇸 Estados Unidos", moneda: "USD", simbolo: "$", idioma: "en", tasaPorMilArs: 1, centro: [25.7617, -80.1918], zona: "United States" },
-      GB: { nombre: "🇬🇧 Reino Unido", moneda: "GBP", simbolo: "£", idioma: "en", tasaPorMilArs: 0.8, centro: [51.5074, -0.1278], zona: "United Kingdom" },
-      RU: { nombre: "🇷🇺 Rusia", moneda: "RUB", simbolo: "₽", idioma: "ru", tasaPorMilArs: 95, centro: [55.7558, 37.6173], zona: "Russia" },
-      UA: { nombre: "🇺🇦 Ucrania", moneda: "UAH", simbolo: "₴", idioma: "uk", tasaPorMilArs: 41, centro: [50.4501, 30.5234], zona: "Ukraine" },
-      UY: { nombre: "🇺🇾 Uruguay", moneda: "UYU", simbolo: "$U", idioma: "es", tasaPorMilArs: 42, centro: [-34.9011, -56.1645], zona: "Montevideo, Uruguay" },
-      PY: { nombre: "🇵🇾 Paraguay", moneda: "PYG", simbolo: "₲", idioma: "es", tasaPorMilArs: 7600, centro: [-25.2637, -57.5759], zona: "Asunción, Paraguay" },
-      BO: { nombre: "🇧🇴 Bolivia", moneda: "BOB", simbolo: "Bs", idioma: "es", tasaPorMilArs: 7, centro: [-16.5, -68.15], zona: "Bolivia" },
-      PE: { nombre: "🇵🇪 Perú", moneda: "PEN", simbolo: "S/", idioma: "es", tasaPorMilArs: 3.75, centro: [-12.0464, -77.0428], zona: "Lima, Perú" },
-      MX: { nombre: "🇲🇽 México", moneda: "MXN", simbolo: "$", idioma: "es", tasaPorMilArs: 20, centro: [19.4326, -99.1332], zona: "México" }
+      AR: { nombre: "🇦🇷 Argentina", moneda: "ARS", simbolo: "$", idioma: "es", tasaPorMilArs: 1, centro: { lat: -26.8275, lng: -65.1972 }, zona: "San Miguel de Tucumán, Tucumán, Argentina" },
+      CL: { nombre: "🇨🇱 Chile", moneda: "CLP", simbolo: "$", idioma: "es", tasaPorMilArs: 950, centro: { lat: -33.4489, lng: -70.6693 }, zona: "Santiago, Chile" },
+      DE: { nombre: "🇩🇪 Alemania", moneda: "EUR", simbolo: "€", idioma: "de", tasaPorMilArs: 0.92, centro: { lat: 52.52, lng: 13.405 }, zona: "Berlin, Germany" },
+      ES: { nombre: "🇪🇸 España", moneda: "EUR", simbolo: "€", idioma: "es", tasaPorMilArs: 0.92, centro: { lat: 40.4168, lng: -3.7038 }, zona: "Madrid, Spain" },
+      FR: { nombre: "🇫🇷 Francia", moneda: "EUR", simbolo: "€", idioma: "fr", tasaPorMilArs: 0.92, centro: { lat: 48.8566, lng: 2.3522 }, zona: "Paris, France" },
+      IT: { nombre: "🇮🇹 Italia", moneda: "EUR", simbolo: "€", idioma: "it", tasaPorMilArs: 0.92, centro: { lat: 41.9028, lng: 12.4964 }, zona: "Roma, Italia" },
+      BR: { nombre: "🇧🇷 Brasil", moneda: "BRL", simbolo: "R$", idioma: "pt", tasaPorMilArs: 5.5, centro: { lat: -23.5505, lng: -46.6333 }, zona: "São Paulo, Brasil" },
+      US: { nombre: "🇺🇸 Estados Unidos", moneda: "USD", simbolo: "$", idioma: "en", tasaPorMilArs: 1, centro: { lat: 25.7617, lng: -80.1918 }, zona: "United States" },
+      GB: { nombre: "🇬🇧 Reino Unido", moneda: "GBP", simbolo: "£", idioma: "en", tasaPorMilArs: 0.8, centro: { lat: 51.5074, lng: -0.1278 }, zona: "United Kingdom" },
+      RU: { nombre: "🇷🇺 Rusia", moneda: "RUB", simbolo: "₽", idioma: "ru", tasaPorMilArs: 95, centro: { lat: 55.7558, lng: 37.6173 }, zona: "Russia" },
+      UA: { nombre: "🇺🇦 Ucrania", moneda: "UAH", simbolo: "₴", idioma: "uk", tasaPorMilArs: 41, centro: { lat: 50.4501, lng: 30.5234 }, zona: "Ukraine" },
+      UY: { nombre: "🇺🇾 Uruguay", moneda: "UYU", simbolo: "$U", idioma: "es", tasaPorMilArs: 42, centro: { lat: -34.9011, lng: -56.1645 }, zona: "Montevideo, Uruguay" },
+      PY: { nombre: "🇵🇾 Paraguay", moneda: "PYG", simbolo: "₲", idioma: "es", tasaPorMilArs: 7600, centro: { lat: -25.2637, lng: -57.5759 }, zona: "Asunción, Paraguay" },
+      BO: { nombre: "🇧🇴 Bolivia", moneda: "BOB", simbolo: "Bs", idioma: "es", tasaPorMilArs: 7, centro: { lat: -16.5, lng: -68.15 }, zona: "Bolivia" },
+      PE: { nombre: "🇵🇪 Perú", moneda: "PEN", simbolo: "S/", idioma: "es", tasaPorMilArs: 3.75, centro: { lat: -12.0464, lng: -77.0428 }, zona: "Lima, Perú" },
+      MX: { nombre: "🇲🇽 México", moneda: "MXN", simbolo: "$", idioma: "es", tasaPorMilArs: 20, centro: { lat: 19.4326, lng: -99.1332 }, zona: "México" }
     };
 
     const IDIOMAS_APP = [
@@ -350,8 +370,7 @@
 
     const KEY_IDIOMA = "vixi_idioma_seleccionado_v1";
     const KEY_PAIS = "vixi_pais_seleccionado_v1";
-    const KEY_ALTA_CHOFER = "vixi_chofer_fecha_alta_docs_v1";
-    const KEY_MEMBRESIA_PAGADA = "vixi_chofer_membresia_pagada_v1";
+    const KEY_ESTADO_MEMBRESIA = "vixi_chofer_estado_membresia_v1"; // Vacío hasta que se registre pago
     const KEY_COD_MEMBRESIA = "vixi_chofer_cod_membresia_v1";
     const KEY_DEDITOS_CHOFER = "vixi_deditos_chofer_v1";
     const KEY_CHOFER_REF = "vixi_chofer_ref_id_v1";
@@ -366,24 +385,169 @@
     let dedoSeleccionado = "arriba";
     let viajeActual = null;
     let indiceParadaActual = 0;
-    let contadorSimulacion = 1;
+    let deferredInstallPrompt = null;
 
     let pedidosRechazadosIds = new Set();
     let pedidosAvisadosSonidoIds = new Set();
     let colaPedidos = [];
 
     let reservasLargaDistancia = [
-      { boleto: "2001", pasajero: "Pasajero #1", tramo: "Brígido Terán 250 → Termas de Río Hondo", estado: "reservado", asientoLibreDesdeParada: false },
-      { boleto: "2002", pasajero: "Pasajero #2", tramo: "Brígido Terán 250 → Santiago del Estero", estado: "reservado", asientoLibreDesdeParada: false }
+      { boleto: "2001", pasajero: "Pasajero #1", tramo: "Jorge Newbery / Brígido Terán → Termas de Río Hondo", estado: "reservado", asientoLibreDesdeParada: false },
+      { boleto: "2002", pasajero: "Pasajero #2", tramo: "Piedrabuena 1300 / Av. Alem → Santiago del Estero", estado: "reservado", asientoLibreDesdeParada: false }
     ];
 
-    const centroInicial = PAISES_MONEDA_IDIOMA[paisActual]?.centro || [-26.8275, -65.1972];
-    const map = L.map("map").setView(centroInicial, 13);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
-    let capaMarcadores = L.layerGroup().addTo(map);
+    // Estado del mapa (Google Maps real cuando hay API key + geocoder)
+    let gmap = null;
+    let ggeocoder = null;
+    let gmarkers = [];
+    let gpolyline = null;
+    let ultimoPedidoEnMapaKey = "";
 
-    function refrescarMapa() {
-      setTimeout(() => { try { map.invalidateSize(); } catch (e) {} }, 120);
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    async function descargarInstalarAppChofer() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice.catch(() => {});
+        deferredInstallPrompt = null;
+        return;
+      }
+      alert("Para instalar VIXI Chofer en tu teléfono o PC: abrí el menú del navegador (⋮ o compartir) y tocá 'Agregar a pantalla principal' / 'Instalar aplicación'.");
+    }
+
+    function initGoogleMaps() {
+      const mapDiv = document.getElementById("map");
+      if (!mapDiv) return;
+      if (!GOOGLE_MAPS_API_KEY) {
+        renderRespaldoMapaSinKey(mapDiv);
+        return;
+      }
+      if (document.getElementById("gmaps-script-vixi")) return;
+      const script = document.createElement("script");
+      script.id = "gmaps-script-vixi";
+      script.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(GOOGLE_MAPS_API_KEY) + "&callback=onGoogleMapsReady";
+      script.async = true;
+      script.defer = true;
+      document.body.appendChild(script);
+    }
+
+    function renderRespaldoMapaSinKey(mapDiv) {
+      const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
+      const dirActual = (viajeActual && viajeActual.origen) || (colaPedidos[0] && colaPedidos[0].origen) || cfg.zona;
+      const q = encodeURIComponent(dirActual + ", " + cfg.zona);
+      mapDiv.innerHTML =
+        "<div style='width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;background:#E2E8F0;padding:12px;'>" +
+          "<div style='background:#fff;padding:10px 12px;border-radius:10px;border:1px solid #CBD5E1;font-size:12px;'>" +
+            "<strong>🗺️ Google Maps · Ubicación del pedido:</strong><br>" +
+            "<span style='color:#101242;font-weight:700;'>" + dirActual + "</span>" +
+          "</div>" +
+          "<div style='text-align:center;font-size:12px;color:#334155;padding:8px;'>" +
+            "Configurá <code>VIXI_GOOGLE_MAPS_API_KEY</code> para renderizar el mapa interactivo de Google Maps embebido con pines en vivo." +
+          "</div>" +
+          "<div style='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;'>" +
+            "<a href='https://www.google.com/maps/search/?api=1&query=" + q + "' target='_blank' rel='noopener' style='background:#101242;color:#fff;text-decoration:none;padding:9px 14px;border-radius:10px;font-size:12px;font-weight:800;'>📍 Ver dirección en Google Maps</a>" +
+          "</div>" +
+        "</div>";
+    }
+
+    window.onGoogleMapsReady = function () {
+      const mapDiv = document.getElementById("map");
+      if (!mapDiv || !window.google?.maps) return;
+      mapDiv.innerHTML = "";
+      const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
+      gmap = new window.google.maps.Map(mapDiv, {
+        center: cfg.centro,
+        zoom: 15,
+        mapTypeControl: true,
+        streetViewControl: true
+      });
+      ggeocoder = new window.google.maps.Geocoder();
+      actualizarMapaGoogle(colaPedidos);
+    };
+
+    function limpiarMarcadoresGoogle() {
+      gmarkers.forEach(m => m.setMap(null));
+      gmarkers = [];
+      if (gpolyline) {
+        gpolyline.setMap(null);
+        gpolyline = null;
+      }
+    }
+
+    function geocodificarDireccion(direccion, callback) {
+      if (!ggeocoder || !window.google?.maps) return callback(null);
+      const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
+      const consulta = direccion.toLowerCase().includes("tucuman") || direccion.toLowerCase().includes("tucumán")
+        ? direccion
+        : (direccion + ", " + cfg.zona);
+      ggeocoder.geocode({ address: consulta }, (results, status) => {
+        if (status === "OK" && results && results[0] && results[0].geometry?.location) {
+          const loc = results[0].geometry.location;
+          callback({ lat: loc.lat(), lng: loc.lng() });
+        } else {
+          callback(null);
+        }
+      });
+    }
+
+    function actualizarMapaGoogle(pedidosVisibles) {
+      const mapDiv = document.getElementById("map");
+      if (!GOOGLE_MAPS_API_KEY) {
+        if (mapDiv) renderRespaldoMapaSinKey(mapDiv);
+        return;
+      }
+      if (!gmap || !window.google?.maps) return;
+
+      const firma = JSON.stringify({
+        estadoVehiculo,
+        viaje: viajeActual ? viajeActual.id + "|" + viajeActual.origen : "",
+        pedidos: (pedidosVisibles || []).map(p => p.id + "|" + p.origen)
+      });
+      if (firma === ultimoPedidoEnMapaKey) return;
+      ultimoPedidoEnMapaKey = firma;
+
+      limpiarMarcadoresGoogle();
+
+      if (estadoVehiculo === "ocupado" && viajeActual) {
+        geocodificarDireccion(viajeActual.origen, posOrigen => {
+          if (!posOrigen) return;
+          gmap.setCenter(posOrigen);
+          gmap.setZoom(16);
+          const m = new window.google.maps.Marker({
+            position: posOrigen,
+            map: gmap,
+            title: "Domicilio del pedido: " + viajeActual.origen
+          });
+          gmarkers.push(m);
+        });
+        return;
+      }
+
+      if (!Array.isArray(pedidosVisibles) || pedidosVisibles.length === 0) return;
+
+      const bounds = new window.google.maps.LatLngBounds();
+      let resueltos = 0;
+
+      pedidosVisibles.forEach(ped => {
+        geocodificarDireccion(ped.origen, pos => {
+          resueltos++;
+          if (pos) {
+            const m = new window.google.maps.Marker({
+              position: pos,
+              map: gmap,
+              title: "Pedido " + ped.id + ": " + ped.origen
+            });
+            gmarkers.push(m);
+            bounds.extend(pos);
+          }
+          if (resueltos === pedidosVisibles.length && !bounds.isEmpty()) {
+            gmap.fitBounds(bounds);
+          }
+        });
+      });
     }
 
     function obtenerChoferRef() {
@@ -396,10 +560,10 @@
     }
 
     function formatearCuentaCobro(c) {
-      const monedas = Array.isArray(c.monedas_habilitadas) && c.monedas_habilitadas.length
+      const medios = Array.isArray(c.monedas_habilitadas) && c.monedas_habilitadas.length
         ? (" · Medios: " + c.monedas_habilitadas.join(", "))
         : "";
-      return [c.etiqueta, c.alias ? ("Alias: " + c.alias) : "", c.cvu ? ("CVU: " + c.cvu) : ""].filter(Boolean).join(" · ") + monedas;
+      return [c.etiqueta, c.alias ? ("Alias: " + c.alias) : "", c.cvu ? ("CVU: " + c.cvu) : ""].filter(Boolean).join(" · ") + medios;
     }
 
     async function obtenerTextoCuentaCobro() {
@@ -446,8 +610,11 @@
       localStorage.setItem(KEY_PAIS, paisActual);
       const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
       zonaLocalActual = cfg.zona;
-      map.setView(cfg.centro, 13);
-      refrescarMapa();
+      if (gmap) {
+        gmap.setCenter(cfg.centro);
+        gmap.setZoom(14);
+      }
+      ultimoPedidoEnMapaKey = "";
       actualizarEstadoMembresiaUI();
       cambiarIdiomaApp(cfg.idioma, true);
       sincronizarPedidosEnVivo();
@@ -517,83 +684,58 @@
       if (!sonidoHabilitado || estadoVehiculo !== "libre") return;
       if (modalidadActual !== "urbano" && modalidadActual !== "cadeteria") return;
       try {
-        if (navigator.vibrate) navigator.vibrate([120, 90, 120]);
+        if (navigator.vibrate) navigator.vibrate([180, 90, 180, 90, 220]);
       } catch (e) {}
       try {
         const ctx = asegurarAudioContext();
         if (!ctx) return;
-        const notas = [523.25, 659.25, 783.99];
+        const notas = [587.33, 783.99, 987.77];
         notas.forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
-          gain.gain.setValueAtTime(0.06, ctx.currentTime + i * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.25);
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.13);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.13);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.13 + 0.28);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.14);
-          osc.stop(ctx.currentTime + i * 0.14 + 0.26);
+          osc.start(ctx.currentTime + i * 0.13);
+          osc.stop(ctx.currentTime + i * 0.13 + 0.3);
         });
       } catch (e) {}
     }
 
+    function alternarLibreSonidoChofer() {
+      asegurarAudioContext();
+      if (estadoVehiculo === "libre") {
+        reproducirAvisoSuaveYVibrar();
+      }
+      actualizarBadgeEstado();
+    }
+
     function toggleSonidoChofer() {
       sonidoHabilitado = !sonidoHabilitado;
-      if (sonidoHabilitado) asegurarAudioContext();
+      if (sonidoHabilitado) {
+        asegurarAudioContext();
+        reproducirAvisoSuaveYVibrar();
+      }
       const btn = document.getElementById("btnToggleSonido");
       if (btn) btn.textContent = sonidoHabilitado ? "🔔 Sonido: ON" : "🔕 Sonido: OFF";
     }
 
-    function obtenerFechaAltaChofer() {
-      let alta = localStorage.getItem(KEY_ALTA_CHOFER);
-      if (!alta) {
-        alta = new Date().toISOString();
-        localStorage.setItem(KEY_ALTA_CHOFER, alta);
-      }
-      return new Date(alta);
+    function obtenerEstadoMembresiaRegistrado() {
+      return localStorage.getItem(KEY_ESTADO_MEMBRESIA) || "";
     }
 
-    function calcularFechaVencimientoGracia(fechaAlta) {
-      const f = new Date(fechaAlta.getTime());
-      f.setMonth(f.getMonth() + MESES_GRACIA_CHOFER);
-      return f;
-    }
-
-    function estaMembresiaBloqueada() {
-      const pagada = localStorage.getItem(KEY_MEMBRESIA_PAGADA) === "1";
-      if (pagada) return false;
-      const alta = obtenerFechaAltaChofer();
-      const venc = calcularFechaVencimientoGracia(alta);
-      return new Date() >= venc;
-    }
-
-    function simularVencimientoSeisMeses() {
-      const hace7Meses = new Date();
-      hace7Meses.setMonth(hace7Meses.getMonth() - (MESES_GRACIA_CHOFER + 1));
-      localStorage.setItem(KEY_ALTA_CHOFER, hace7Meses.toISOString());
-      localStorage.removeItem(KEY_MEMBRESIA_PAGADA);
-      actualizarEstadoMembresiaUI();
-      abrirPanelPagoMembresia(true);
-    }
-
-    async function actualizarEstadoMembresiaUI() {
-      const alta = obtenerFechaAltaChofer();
-      const venc = calcularFechaVencimientoGracia(alta);
-      const pagada = localStorage.getItem(KEY_MEMBRESIA_PAGADA) === "1";
-      const bloqueada = estaMembresiaBloqueada();
-
+    function actualizarEstadoMembresiaUI() {
+      const estadoRegistrado = obtenerEstadoMembresiaRegistrado();
       const infoEl = document.getElementById("infoEstadoMembresia");
       if (infoEl) {
         infoEl.textContent =
-          "Alta de documentación: " + alta.toLocaleDateString("es-AR") +
-          " · Gratuidad hasta: " + venc.toLocaleDateString("es-AR") +
-          " · Tarifa única para todos: $" + formatearMonto(MEMBRESIA_ARS) + " ARS/mes (transferencia ARS, dólares digitales o Bitcoin)" +
-          (pagada ? " · Estado: Al día / Pagada" : (bloqueada ? " · Estado: Vencida (bloqueada)" : " · Estado: En período de gracia"));
+          "Tarifa única para todos los servicios por mes: $" + formatearMonto(MEMBRESIA_ARS) + " ARS · Medios: transferencia en pesos argentinos, dólares digitales o Bitcoin · Estado: " + estadoRegistrado;
       }
-
       const banner = document.getElementById("bannerMembresiaBloqueada");
-      if (banner) banner.style.display = bloqueada ? "block" : "none";
+      if (banner) banner.style.display = estadoRegistrado === "impago" ? "block" : "none";
     }
 
     async function abrirPanelPagoMembresia(forzarBloqueo = false) {
@@ -602,17 +744,17 @@
 
       const html =
         "<div class='datos-cobro-box'>" +
-          "<strong>Membresía mensual única: $" + formatearMonto(MEMBRESIA_ARS) + " ARS</strong><br>" +
+          "<strong>Tarifa única mensual para todos los servicios: $" + formatearMonto(MEMBRESIA_ARS) + " ARS</strong><br>" +
           "<span>" + cuentaTxt + "</span>" +
         "</div>" +
-        "<label for='selMedioPagoMembresia' style='margin-top:8px;'>Medio de pago utilizado</label>" +
+        "<label for='selMedioPagoMembresia' style='margin-top:8px;'>Medio de pago</label>" +
         "<select id='selMedioPagoMembresia' style='padding:9px; font-size:13px;'>" +
           "<option value='transferencia_ars'>Transferencia en pesos argentinos ($50.000 ARS)</option>" +
-          "<option value='dolares_digitales'>Dólares digitales (USDT / USDC)</option>" +
-          "<option value='bitcoin'>Bitcoin (BTC)</option>" +
+          "<option value='dolares_digitales'>Dólares digitales</option>" +
+          "<option value='bitcoin'>Bitcoin</option>" +
         "</select>" +
         "<p style='font-size:12px; margin-top:8px; font-weight:700;'>" +
-          (codGuardado ? ("Código de validación generado: " + codGuardado) : "Generá o ingresá el código de validación para registrar el pago.") +
+          (codGuardado ? ("Código de validación generado: " + codGuardado) : "Ingresá o generá el código de validación para registrar el pago.") +
         "</p>" +
         "<div style='display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;'>" +
           "<input type='text' id='inputCodMembresia' value='" + codGuardado + "' placeholder='Código de validación' style='flex:1; min-width:140px; padding:9px; font-size:13px; font-weight:800;' />" +
@@ -647,7 +789,7 @@
       if (!cod) return alert("Ingresá el código de validación.");
       if (esp && cod !== esp) return alert("El código de validación no coincide.");
 
-      localStorage.setItem(KEY_MEMBRESIA_PAGADA, "1");
+      localStorage.setItem(KEY_ESTADO_MEMBRESIA, "al_dia");
       if (supabaseClient) {
         try {
           await supabaseClient.from("pagos_membresia_chofer").insert({
@@ -655,22 +797,12 @@
             monto_ars: MEMBRESIA_ARS,
             medio_pago: medio,
             codigo_validacion: cod,
-            estado: "pagado"
+            estado: "al_dia"
           });
         } catch (e) {}
       }
       actualizarEstadoMembresiaUI();
-      alert("Membresía de $50.000 ARS registrada correctamente.");
-    }
-
-    function puedeTrabajarChofer() {
-      if (estaMembresiaBloqueada()) {
-        actualizarEstadoMembresiaUI();
-        abrirPanelPagoMembresia(true);
-        alert("Tu período de 6 meses gratuitos finalizó. Aboná la membresía de $50.000 ARS para continuar.");
-        return false;
-      }
-      return true;
+      alert("Pago registrado.");
     }
 
     function selModalidadChofer(mod) {
@@ -689,7 +821,6 @@
       } else {
         sincronizarPedidosEnVivo();
       }
-      refrescarMapa();
     }
 
     function selVehiculoChofer(veh) {
@@ -712,37 +843,6 @@
       }
     }
 
-    function dibujarMapaPedidosZona(pedidosVisibles) {
-      capaMarcadores.clearLayers();
-      const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
-      const centro = cfg.centro;
-
-      if (estadoVehiculo === "ocupado" && viajeActual) {
-        const pO = viajeActual.coordsOrigen || centro;
-        const pD = viajeActual.coordsDestino || [centro[0] + 0.015, centro[1] + 0.015];
-        L.circleMarker(pO, { radius: 8, color: "#15803D", fillColor: "#22C55E", fillOpacity: 0.95 }).addTo(capaMarcadores).bindPopup("Origen activo: " + viajeActual.origen);
-        L.circleMarker(pD, { radius: 8, color: "#B91C1C", fillColor: "#EF4444", fillOpacity: 0.95 }).addTo(capaMarcadores).bindPopup("Destino activo");
-        L.polyline([pO, pD], { color: "#101242", weight: 4 }).addTo(capaMarcadores);
-        map.fitBounds(L.latLngBounds([pO, pD]), { padding: [24, 24] });
-        return;
-      }
-
-      if (!Array.isArray(pedidosVisibles) || pedidosVisibles.length === 0) {
-        map.setView(centro, 13);
-        return;
-      }
-
-      const pts = [];
-      pedidosVisibles.forEach((ped, i) => {
-        const coords = ped.coordsOrigen || [centro[0] + i * 0.006, centro[1] - i * 0.005];
-        pts.push(coords);
-        L.circleMarker(coords, {
-          radius: 9, color: "#1D4ED8", fillColor: "#38BDF8", fillOpacity: 0.95
-        }).addTo(capaMarcadores).bindPopup("Pedido #" + ped.id + ": " + ped.origen);
-      });
-      if (pts.length > 0) map.fitBounds(L.latLngBounds(pts), { padding: [26, 26] });
-    }
-
     function normalizarZona(z) {
       return String(z || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
     }
@@ -756,16 +856,30 @@
       return a.includes(ciudadB) || b.includes(ciudadA);
     }
 
+    function esPedidoFalsoOPrueba(ped) {
+      const texto = [
+        ped.id || "",
+        ped.origen || "",
+        ...(Array.isArray(ped.paradas) ? ped.paradas : [])
+      ].join(" ").toLowerCase();
+
+      return (
+        texto.includes("punto de salida #") ||
+        texto.includes("parada 1 #") ||
+        texto.includes("destino final #") ||
+        texto.includes("1796750695272") ||
+        texto.includes("1796750696823")
+      );
+    }
+
     function mapearPedidoRemoto(row) {
       return {
         id: row.id,
         modalidad: row.modalidad || "urbano",
         vehiculo: row.vehiculo || "auto",
         zona: row.zona || zonaLocalActual,
-        origen: row.origen || "Origen",
+        origen: row.origen || "",
         paradas: Array.isArray(row.paradas) ? row.paradas : [],
-        coordsOrigen: Array.isArray(row.coords_origen) ? row.coords_origen : null,
-        coordsDestino: Array.isArray(row.coords_destino) ? row.coords_destino : null,
         codigoInicio: String(row.codigo_inicio || "0000"),
         montoArs: Number(row.monto_ars || 0)
       };
@@ -800,10 +914,10 @@
         });
       } catch (e) {}
 
-      // Evitar duplicados por ID y filtrar rechazados o de otra zona
       const vistosIds = new Set();
       colaPedidos = listaUnificada.filter(p => {
-        if (!p.id || vistosIds.has(p.id) || pedidosRechazadosIds.has(p.id)) return false;
+        if (!p.id || !p.origen || vistosIds.has(p.id) || pedidosRechazadosIds.has(p.id)) return false;
+        if (esPedidoFalsoOPrueba(p)) return false;
         vistosIds.add(p.id);
         return coincideZona(p.zona, zonaLocalActual);
       });
@@ -825,7 +939,7 @@
       if (estadoVehiculo === "ocupado") {
         cont.innerHTML = "";
         if (subRadar) subRadar.textContent = "Estás ocupado en un viaje: no se muestran otros pedidos hasta finalizar.";
-        dibujarMapaPedidosZona([]);
+        actualizarMapaGoogle([]);
         return;
       }
 
@@ -841,7 +955,7 @@
           : ("Sin pedidos activos en " + zonaLocalActual + " en este momento.");
       }
 
-      dibujarMapaPedidosZona(pedidosZona);
+      actualizarMapaGoogle(pedidosZona);
 
       if (pedidosZona.length === 0) {
         cont.innerHTML =
@@ -877,38 +991,6 @@
       }
     }
 
-    async function simularNuevoPedidoZona() {
-      asegurarAudioContext();
-      if (!puedeTrabajarChofer()) return;
-      if (modalidadActual === "larga") return alert("Cambiá a Viaje urbano o Cadetería para probar pedidos en el radar.");
-      const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
-      const id = (modalidadActual === "cadeteria" ? "CAD-" : "URB-") + Date.now() + "-" + contadorSimulacion;
-      const cod = String(Math.floor(1000 + Math.random() * 9000));
-      const nuevo = {
-        id,
-        modalidad: modalidadActual,
-        vehiculo: vehiculoChoferActual,
-        zona: zonaLocalActual,
-        origen: "Punto de salida #" + contadorSimulacion + " (" + cfg.nombre + ")",
-        paradas: ["Parada 1 #" + contadorSimulacion, "Destino final #" + contadorSimulacion],
-        coords_origen: [cfg.centro[0] + (contadorSimulacion % 3) * 0.004, cfg.centro[1] - (contadorSimulacion % 2) * 0.004],
-        coords_destino: [cfg.centro[0] - 0.008, cfg.centro[1] + 0.008],
-        codigo_inicio: cod,
-        monto_ars: 3600 + contadorSimulacion * 650,
-        estado: "buscando"
-      };
-      contadorSimulacion++;
-      if (supabaseClient) {
-        try { await supabaseClient.from("pedidos_viaje_vixi").insert(nuevo); } catch (e) {}
-      }
-      try {
-        const actuales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
-        actuales.unshift(nuevo);
-        localStorage.setItem("vixi_pedidos_vivos_v1", JSON.stringify(actuales));
-      } catch (e) {}
-      sincronizarPedidosEnVivo();
-    }
-
     async function rechazarPedido(pedidoId) {
       pedidosRechazadosIds.add(pedidoId);
       colaPedidos = colaPedidos.filter(p => p.id !== pedidoId);
@@ -917,7 +999,6 @@
 
     async function tomarPedido(pedidoId) {
       asegurarAudioContext();
-      if (!puedeTrabajarChofer()) return;
       const ped = colaPedidos.find(p => p.id === pedidoId);
       if (!ped) return;
 
@@ -947,8 +1028,7 @@
       const box = document.getElementById("viajeActivoBox");
       box.style.display = "block";
       document.getElementById("cobroFinalBox").style.display = "none";
-      document.getElementById("calificacionFinalBox").style.display = "none";
-      document.getElementById("estadoInicioViajeTxt").textContent = "Código de referencia para prueba: " + ped.codigoInicio;
+      document.getElementById("estadoInicioViajeTxt").textContent = "Código de referencia: " + ped.codigoInicio;
       document.getElementById("inputCodigoPasajero").value = "";
       document.getElementById("panelAccionesCadeteria").style.display = ped.modalidad === "cadeteria" ? "block" : "none";
       document.getElementById("estadoCadeteriaTxt").textContent = "";
@@ -1019,7 +1099,6 @@
       indiceParadaActual = 0;
       estadoVehiculo = "libre";
       sincronizarPedidosEnVivo();
-      document.getElementById("calificacionFinalBox").style.display = "block";
       document.getElementById("estadoCalifChofer").textContent = "";
       document.getElementById("calificacionFinalBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
@@ -1066,7 +1145,6 @@
     }
 
     function publicarViajeLargaDistancia() {
-      if (!puedeTrabajarChofer()) return;
       const o = (document.getElementById("ldOrigen")?.value || "").trim();
       const d = (document.getElementById("ldDestino")?.value || "").trim();
       const paradas = (document.getElementById("ldParadasPrecios")?.value || "").trim();
@@ -1086,7 +1164,7 @@
       if (!cont) return;
       cont.innerHTML = reservasLargaDistancia.map(r => {
         const estadoTxt = r.estado === "no_se_presento"
-          ? "<span style='color:#B91C1C; font-weight:800;'>No se presentó · Asiento liberado (incluso en tramo intermedio)</span>"
+          ? "<span style='color:#B91C1C; font-weight:800;'>No se presentó · Asiento liberado</span>"
           : "<span style='color:#15803D; font-weight:700;'>Reservado · Boleto #" + r.boleto + "</span>";
         return (
           "<div class='pasajero-reserva-item'>" +
@@ -1114,7 +1192,7 @@
           });
         } catch (e) {}
       }
-      alert("Boleto #" + boleto + " marcado como No se presentó. El asiento queda disponible para otro pasajero (y a la 3.ª falta se bloquea la cuenta del pasajero).");
+      alert("Boleto #" + boleto + " marcado como No se presentó.");
     }
 
     function selDedoCalificacion(dedo) {
@@ -1150,7 +1228,7 @@
       }
 
       document.getElementById("resenaDedoChofer").value = "";
-      document.getElementById("estadoCalifChofer").textContent = "Calificación registrada (total deditos abajo: " + raw.abajo + ").";
+      document.getElementById("estadoCalifChofer").textContent = "Calificación registrada (deditos abajo: " + raw.abajo + ").";
 
       if (dedoSeleccionado === "abajo" && raw.abajo >= LIMITE_PULGARES_ABAJO) {
         const asunto = encodeURIComponent("[VIXI] Alerta: 20 pulgares abajo");
@@ -1202,11 +1280,10 @@
 
     poblarHeaderPaisIdioma();
     cargarGoogleTranslate();
-    obtenerFechaAltaChofer();
+    initGoogleMaps();
     actualizarEstadoMembresiaUI();
     sincronizarPedidosEnVivo();
     renderReservasLargaDistancia();
-    refrescarMapa();
   </script>
 </body>
 </html>
