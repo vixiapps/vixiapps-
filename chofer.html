@@ -424,6 +424,19 @@
     capaCalle.addTo(map);
     let capaMarcadores = L.layerGroup().addTo(map);
 
+    function limpiarEstadoLocalPedido(idCerrado) {
+      try {
+        const vivo = JSON.parse(localStorage.getItem("vixi_estado_viaje_vivo_v1") || "{}");
+        if (!idCerrado || vivo.pedido_id === idCerrado) {
+          localStorage.removeItem("vixi_estado_viaje_vivo_v1");
+        }
+        const ret = JSON.parse(localStorage.getItem("vixi_retorno_cadeteria_v1") || "{}");
+        if (!idCerrado || ret.pedido_id === idCerrado) {
+          localStorage.removeItem("vixi_retorno_cadeteria_v1");
+        }
+      } catch (e) {}
+    }
+
     function obtenerPasajeroRef() {
       let ref = localStorage.getItem(KEY_PASAJERO_REF);
       if (!ref) {
@@ -764,7 +777,7 @@
         return alert("Completá el origen y el destino antes de pedir.");
       }
 
-      if (montoIdaArsCalculado <= 0 || rutaActualCoords.length === 0) {
+      if (distanciaKmCalculada <= 0 || rutaActualCoords.length < 2) {
         await calcularRutaYPrecio();
       }
 
@@ -781,6 +794,7 @@
 
       const pedidoObj = {
         id: pedidoId,
+        pasajero_ref: obtenerPasajeroRef(),
         modalidad: modalidadActual,
         vehiculo: vehiculoActual,
         zona: zonaLocalActual,
@@ -799,6 +813,12 @@
       pedidoActivoActual = pedidoObj;
 
       try {
+        localStorage.setItem("vixi_estado_viaje_vivo_v1", JSON.stringify({
+          pedido_id: pedidoId,
+          pasajero_ref: obtenerPasajeroRef(),
+          estado_pedido: "buscando",
+          actualizado_en: Date.now()
+        }));
         const actuales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
         localStorage.setItem("vixi_pedidos_vivos_v1", JSON.stringify([pedidoObj, ...actuales].slice(0, 20)));
       } catch (e) {}
@@ -834,26 +854,9 @@
     }
 
     async function activarAvisoRetornoEnCliente(pedidoData) {
+      if (!pedidoActivoActual) return;
       const pid = typeof pedidoData === "string" ? pedidoData : pedidoData?.id;
-      if (!pid) return;
-
-      if (!pedidoActivoActual) {
-        const baseIda = Number(pedidoData?.monto_ida_ars || pedidoData?.monto_ars || montoIdaArsCalculado || 3060);
-        montoIdaArsCalculado = baseIda;
-        pedidoActivoActual = {
-          id: pid,
-          modalidad: pedidoData?.modalidad || "cadeteria",
-          vehiculo: pedidoData?.vehiculo || vehiculoActual,
-          origen: pedidoData?.origen || (document.getElementById("inputOrigen")?.value || "Tu domicilio"),
-          paradas: Array.isArray(pedidoData?.paradas) ? pedidoData.paradas : [],
-          coords_origen: pedidoData?.coords_origen || coordsOrigenActual,
-          coords_destino: pedidoData?.coords_destino || coordsDestinoActual,
-          monto_ars: baseIda
-        };
-        document.getElementById("panelViajeActivoPasajero").style.display = "block";
-      }
-
-      if (pedidoActivoActual.id !== pid) return;
+      if (!pid || pedidoActivoActual.id !== pid) return;
       if (pedidoActivoActual.modalidad !== "cadeteria") return;
 
       const cajaRet = document.getElementById("cajaRetornoCadeteriaPasajero");
@@ -863,8 +866,8 @@
       cajaRet.style.display = "block";
       if (!codigoRetornoGenerado) {
         codigoRetornoGenerado = String(Math.floor(1000 + Math.random() * 9000));
-        codEl.textContent = codigoRetornoGenerado;
       }
+      codEl.textContent = codigoRetornoGenerado;
 
       if (!retornoConfirmadoPorCliente) {
         document.getElementById("tituloEstadoPedidoPasajero").textContent =
@@ -905,6 +908,7 @@
 
       const payloadRetorno = {
         pedido_id: pedidoActivoActual.id,
+        pasajero_ref: obtenerPasajeroRef(),
         retorno_solicitado: true,
         retorno_autorizado: true,
         retorno_iniciado: false,
@@ -917,6 +921,7 @@
         localStorage.setItem("vixi_retorno_cadeteria_v1", JSON.stringify(payloadRetorno));
         localStorage.setItem("vixi_estado_viaje_vivo_v1", JSON.stringify({
           pedido_id: pedidoActivoActual.id,
+          pasajero_ref: obtenerPasajeroRef(),
           modalidad: pedidoActivoActual.modalidad,
           vehiculo: pedidoActivoActual.vehiculo,
           origen: pedidoActivoActual.origen,
@@ -970,10 +975,13 @@
 
     function culminarViajePasajero() {
       if (timerSimulacionRetorno) clearInterval(timerSimulacionRetorno);
+      const idCerrado = pedidoActivoActual?.id;
       document.getElementById("panelViajeActivoPasajero").style.display = "none";
+      document.getElementById("cajaRetornoCadeteriaPasajero").style.display = "none";
       pedidoActivoActual = null;
       retornoConfirmadoPorCliente = false;
       codigoRetornoGenerado = "";
+      limpiarEstadoLocalPedido(idCerrado);
       document.getElementById("calificacionFinalBox").style.display = "block";
       document.getElementById("estadoCalifPasajero").textContent = "";
       document.getElementById("calificacionFinalBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -981,15 +989,18 @@
 
     async function cancelarPedidoPasajero() {
       if (timerSimulacionRetorno) clearInterval(timerSimulacionRetorno);
-      if (pedidoActivoActual?.id && supabaseClient) {
+      const idCerrado = pedidoActivoActual?.id;
+      if (idCerrado && supabaseClient) {
         try {
-          await supabaseClient.from("pedidos_viaje_vixi").update({ estado: "cancelado" }).eq("id", pedidoActivoActual.id);
+          await supabaseClient.from("pedidos_viaje_vixi").update({ estado: "cancelado" }).eq("id", idCerrado);
         } catch (e) {}
       }
       document.getElementById("panelViajeActivoPasajero").style.display = "none";
+      document.getElementById("cajaRetornoCadeteriaPasajero").style.display = "none";
       pedidoActivoActual = null;
       retornoConfirmadoPorCliente = false;
       codigoRetornoGenerado = "";
+      limpiarEstadoLocalPedido(idCerrado);
     }
 
     function buscarViajesLargaDistancia() {
@@ -1103,33 +1114,17 @@
     }
 
     async function sincronizarEstadoPedidoPasajero(row) {
-      if (!row) return;
+      if (!row || !pedidoActivoActual) return;
       const pid = row.id || row.pedido_id;
-      if (!pid) return;
-
-      if (!pedidoActivoActual && (
-        row.estado === "asignado" || row.estado === "en_curso" || row.estado === "llegado" ||
-        row.estado_pedido === "asignado" || row.estado_pedido === "en_curso" || row.estado_pedido === "llegado" ||
-        row.estado_pedido === "retorno_autorizado" || row.estado_pedido === "retornando" ||
-        row.retorno_solicitado
-      )) {
-        pedidoActivoActual = {
-          id: pid,
-          modalidad: row.modalidad || modalidadActual,
-          vehiculo: row.vehiculo || vehiculoActual,
-          origen: row.origen || (document.getElementById("inputOrigen")?.value || "Origen"),
-          paradas: Array.isArray(row.paradas) ? row.paradas : [],
-          coords_origen: row.coords_origen || coordsOrigenActual,
-          coords_destino: row.coords_destino || coordsDestinoActual,
-          monto_ida_ars: Number(row.monto_ida_ars || row.monto_ars || montoIdaArsCalculado || 0),
-          monto_ars: Number(row.monto_total_ars || row.monto_ars || montoIdaArsCalculado || 0)
-        };
-        document.getElementById("panelViajeActivoPasajero").style.display = "block";
-      }
-
-      if (!pedidoActivoActual || pid !== pedidoActivoActual.id) return;
+      if (!pid || pid !== pedidoActivoActual.id) return;
+      if (row.pasajero_ref && row.pasajero_ref !== obtenerPasajeroRef()) return;
 
       const estadoActual = row.estado_pedido || row.estado || "";
+      if (estadoActual === "cancelado" || estadoActual === "finalizado" || estadoActual === "culminado") {
+        culminarViajePasajero();
+        return;
+      }
+
       const vehTipo = row.vehiculo || pedidoActivoActual.vehiculo || vehiculoActual;
       const vehEmoji = obtenerEmojiVehiculo(vehTipo);
       const esCad = (row.modalidad || pedidoActivoActual.modalidad) === "cadeteria";
@@ -1198,21 +1193,22 @@
       supabaseClient
         .channel("vixi-pasajero-vivo")
         .on("postgres_changes", { event: "*", schema: "public", table: "pedidos_viaje_vixi" }, payload => {
-          if (payload?.new) sincronizarEstadoPedidoPasajero(payload.new);
+          if (payload?.new && pedidoActivoActual) sincronizarEstadoPedidoPasajero(payload.new);
         })
         .subscribe();
     }
 
     window.addEventListener("storage", e => {
-      if (e.key === "vixi_estado_viaje_vivo_v1" && e.newValue) {
+      if (e.key === "vixi_estado_viaje_vivo_v1" && e.newValue && pedidoActivoActual) {
         try { sincronizarEstadoPedidoPasajero(JSON.parse(e.newValue)); } catch (err) {}
       }
     });
 
     setInterval(async () => {
+      if (!pedidoActivoActual) return;
       try {
         const vivo = JSON.parse(localStorage.getItem("vixi_estado_viaje_vivo_v1") || "{}");
-        if (vivo.pedido_id) {
+        if (vivo.pedido_id && vivo.pedido_id === pedidoActivoActual.id) {
           await sincronizarEstadoPedidoPasajero(vivo);
         }
       } catch (e) {}
@@ -1229,6 +1225,8 @@
       }
     }, 1500);
 
+    // Al cargar la app pasajero, arranca limpia sin abrir viajes ni retornos previos
+    limpiarEstadoLocalPedido(null);
     poblarHeaderPaisIdioma();
     cargarGoogleTranslate();
     actualizarVistaMonto();
