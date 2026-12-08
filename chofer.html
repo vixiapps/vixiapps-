@@ -79,6 +79,23 @@
       background: #F8FAFC;
       border: 1.5px solid #E2E8F0;
     }
+    .luz-estado-wrap { display: flex; align-items: center; gap: 10px; }
+    .luz-indicador {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #94A3B8;
+      box-shadow: 0 0 0 3px rgba(148,163,184,0.25);
+      transition: all 0.25s ease;
+    }
+    .luz-libre {
+      background: #22C55E;
+      box-shadow: 0 0 12px #22C55E, 0 0 0 4px rgba(34,197,94,0.25);
+    }
+    .luz-ocupado {
+      background: #EF4444;
+      box-shadow: 0 0 12px #EF4444, 0 0 0 4px rgba(239,68,68,0.25);
+    }
 
     .mapa-wrap {
       margin-top: 12px;
@@ -180,11 +197,17 @@
 
   <div class="card">
     <div class="estado-barra">
-      <div>
-        <strong id="estadoConexionChofer" style="font-size:14px; display:block;">🔴 Desconectado</strong>
-        <span id="subEstadoConexionChofer" style="font-size:12px; color:#64748B;">Activá tu disponibilidad para recibir viajes o cadetería.</span>
+      <div class="luz-estado-wrap">
+        <span id="luzEstadoChofer" class="luz-indicador" aria-hidden="true"></span>
+        <div>
+          <strong id="estadoConexionChofer" style="font-size:14px; display:block;">⚪ Desconectado</strong>
+          <span id="subEstadoConexionChofer" style="font-size:12px; color:#64748B;">Activá tu disponibilidad para recibir viajes o cadetería.</span>
+        </div>
       </div>
-      <button type="button" id="btnToggleDisponible" class="btn-mini" style="background:#16A34A; color:#fff; border-color:#15803D; padding:10px 14px;" onclick="alternarDisponibilidadChofer()">🟢 Conectarme</button>
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <button type="button" id="btnSonidoChofer" class="btn-mini" onclick="alternarSonidoChofer()">🔊 Sonido ON</button>
+        <button type="button" id="btnToggleDisponible" class="btn-mini" style="background:#16A34A; color:#fff; border-color:#15803D; padding:10px 14px;" onclick="alternarDisponibilidadChofer()">🟢 Conectarme</button>
+      </div>
     </div>
 
     <label style="margin-top:12px;">Modalidad de trabajo</label>
@@ -225,7 +248,7 @@
     <div id="bloquePedidosEsperaChofer" style="margin-top:14px;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <strong style="font-size:14px; color:#101242;">📥 Pedidos disponibles</strong>
-        <button type="button" class="btn-mini" onclick="cargarPedidosDisponibles()">🔄 Actualizar</button>
+        <button type="button" class="btn-mini" onclick="cargarPedidosDisponibles(true)">🔄 Actualizar</button>
       </div>
       <div id="listaPedidosChofer">
         <div class="pedido-card" style="color:#64748B;">No hay pedidos activos en este momento.</div>
@@ -289,6 +312,14 @@
     </div>
   </div>
 
+  <footer style="max-width:720px;margin:16px auto 24px;padding:14px;border-radius:16px;background:#101242;color:#fff;text-align:center;">
+    <strong style="font-size:14px;display:block;">📲 Seguinos en nuestras redes</strong>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;">
+      <a href="https://www.instagram.com/vixiapps" target="_blank" rel="noopener" style="flex:1;min-width:130px;padding:10px 12px;border-radius:10px;background:#E1306C;color:#fff;text-decoration:none;font-weight:700;font-size:13px;">📸 Instagram</a>
+      <a href="https://www.facebook.com/share/1ACkCe6Sqm/" target="_blank" rel="noopener" style="flex:1;min-width:130px;padding:10px 12px;border-radius:10px;background:#1877F2;color:#fff;text-decoration:none;font-weight:700;font-size:13px;">📘 Facebook</a>
+    </div>
+  </footer>
+
   <script>
     const SUPABASE_URL = window.VIXI_SUPABASE_URL || "https://tfgpbrqmvfhfasjqufkwe.supabase.co";
     const SUPABASE_ANON_KEY = window.VIXI_SUPABASE_ANON_KEY || "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
@@ -338,13 +369,18 @@
     let deferredPromptChofer = null;
     let paisActual = localStorage.getItem(KEY_PAIS) || "AR";
     let conectadoChofer = false;
+    let sonidoHabilitado = true;
+    let ubicacionActualChofer = PAISES_MONEDA_IDIOMA[paisActual]?.centro || [-26.8275, -65.1972];
+    let pedidosVistosIds = new Set();
     let modalidadChofer = "urbano";
     let vehiculoChofer = "auto";
     let dedoChofer = "arriba";
     let vistaSateliteChofer = false;
 
     let operacionActiva = null;
-    let trazoOperacion = [];
+    let trazoRetiro = [];
+    let trazoRecorrido = [];
+    let faseActual = "retiro"; // "retiro" | "recorrido" | "retorno"
     let pasoActual = 0;
     const totalPasos = 10;
     let retornoSolicitadoChofer = false;
@@ -352,12 +388,75 @@
     let retornoIniciadoChofer = false;
     let marcadorChofer = null;
 
-    const centroInicial = PAISES_MONEDA_IDIOMA[paisActual]?.centro || [-26.8275, -65.1972];
-    const mapChofer = L.map("mapChofer", { zoomControl: true }).setView(centroInicial, 14);
+    const mapChofer = L.map("mapChofer", { zoomControl: true }).setView(ubicacionActualChofer, 14);
     const capaCalleChofer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" });
     const capaSateliteChofer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { attribution: "© Esri World Imagery" });
     capaCalleChofer.addTo(mapChofer);
     let capaMarcadoresChofer = L.layerGroup().addTo(mapChofer);
+
+    function reproducirSonidoAviso(tipo = "pedido") {
+      if (!sonidoHabilitado) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = tipo === "pedido" ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(tipo === "pedido" ? 740 : 520, ctx.currentTime);
+        if (tipo === "pedido") {
+          osc.frequency.setValueAtTime(980, ctx.currentTime + 0.12);
+        }
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.36);
+      } catch (e) {}
+    }
+
+    function alternarSonidoChofer() {
+      sonidoHabilitado = !sonidoHabilitado;
+      const btn = document.getElementById("btnSonidoChofer");
+      if (btn) btn.textContent = sonidoHabilitado ? "🔊 Sonido ON" : "🔇 Sonido OFF";
+      if (sonidoHabilitado) reproducirSonidoAviso("estado");
+    }
+
+    function actualizarLuzEstadoChofer() {
+      const luz = document.getElementById("luzEstadoChofer");
+      const st = document.getElementById("estadoConexionChofer");
+      const sub = document.getElementById("subEstadoConexionChofer");
+      const btn = document.getElementById("btnToggleDisponible");
+      if (!luz || !st || !sub || !btn) return;
+
+      luz.classList.remove("luz-libre", "luz-ocupado");
+
+      if (!conectadoChofer) {
+        st.textContent = "⚪ Desconectado";
+        sub.textContent = "Activá tu disponibilidad para encender la luz de libre.";
+        btn.textContent = "🟢 Conectarme";
+        btn.style.background = "#16A34A";
+        btn.style.borderColor = "#15803D";
+        return;
+      }
+
+      if (operacionActiva) {
+        luz.classList.add("luz-ocupado");
+        st.textContent = "🔴 Ocupado · En viaje / entrega";
+        sub.textContent = "Se pondrá en verde (Libre) al finalizar la operación.";
+        btn.textContent = "🔴 Desconectarme";
+        btn.style.background = "#EF4444";
+        btn.style.borderColor = "#DC2626";
+      } else {
+        luz.classList.add("luz-libre");
+        st.textContent = "🟢 Libre · Escuchando pedidos";
+        sub.textContent = "Luz libre activa. Sonará un aviso cuando entre un pedido.";
+        btn.textContent = "🔴 Desconectarme";
+        btn.style.background = "#EF4444";
+        btn.style.borderColor = "#DC2626";
+      }
+    }
 
     window.addEventListener("beforeinstallprompt", e => {
       e.preventDefault();
@@ -460,6 +559,7 @@
       paisActual = nuevoPais || "AR";
       localStorage.setItem(KEY_PAIS, paisActual);
       const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
+      ubicacionActualChofer = cfg.centro;
       if (!operacionActiva) {
         mapChofer.setView(cfg.centro, 14);
       }
@@ -517,23 +617,15 @@
 
     function alternarDisponibilidadChofer() {
       conectadoChofer = !conectadoChofer;
-      const st = document.getElementById("estadoConexionChofer");
-      const sub = document.getElementById("subEstadoConexionChofer");
-      const btn = document.getElementById("btnToggleDisponible");
-      if (conectadoChofer) {
-        st.textContent = "🟢 Conectado y disponible";
-        sub.textContent = "Escuchando pedidos en tiempo real.";
-        btn.textContent = "🔴 Desconectarme";
-        btn.style.background = "#EF4444";
-        btn.style.borderColor = "#DC2626";
-        cargarPedidosDisponibles();
-      } else {
-        st.textContent = "🔴 Desconectado";
-        sub.textContent = "Activá tu disponibilidad para recibir viajes o cadetería.";
-        btn.textContent = "🟢 Conectarme";
-        btn.style.background = "#16A34A";
-        btn.style.borderColor = "#15803D";
+      if (conectadoChofer && navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(pos => {
+          ubicacionActualChofer = [pos.coords.latitude, pos.coords.longitude];
+          if (!operacionActiva) mapChofer.setView(ubicacionActualChofer, 15);
+        }, () => {});
       }
+      actualizarLuzEstadoChofer();
+      reproducirSonidoAviso("estado");
+      if (conectadoChofer) cargarPedidosDisponibles(true);
     }
 
     function selModalidadChofer(mod) {
@@ -545,7 +637,7 @@
       const esLarga = mod === "larga";
       document.getElementById("bloqueLargaDistanciaChofer").style.display = esLarga ? "block" : "none";
       document.getElementById("bloquePedidosEsperaChofer").style.display = esLarga ? "none" : "block";
-      if (!esLarga) cargarPedidosDisponibles();
+      if (!esLarga) cargarPedidosDisponibles(false);
     }
 
     function selVehiculoChofer(veh) {
@@ -555,28 +647,22 @@
       if (marcadorChofer) {
         marcadorChofer.setIcon(crearIconoChoferDiv(vehiculoChofer));
       }
-      if (modalidadChofer !== "larga") cargarPedidosDisponibles();
+      if (modalidadChofer !== "larga") cargarPedidosDisponibles(false);
     }
 
     function limpiarMapaOperacion() {
       capaMarcadoresChofer.clearLayers();
       marcadorChofer = null;
-      trazoOperacion = [];
+      trazoRetiro = [];
+      trazoRecorrido = [];
+      faseActual = "retiro";
       pasoActual = 0;
       document.getElementById("mapaInfoChoferTxt").textContent = "🗺️ Sin recorrido activo · Esperando pedido asignado";
     }
 
-    async function construirTrazoParaPedido(ped) {
-      const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
-      const pO = Array.isArray(ped?.coords_origen) && ped.coords_origen.length === 2
-        ? ped.coords_origen
-        : cfg.centro;
-      const pD = Array.isArray(ped?.coords_destino) && ped.coords_destino.length === 2
-        ? ped.coords_destino
-        : [pO[0] + 0.015, pO[1] + 0.015];
-
+    async function calcularTramoOsrm(desdePt, hastaPt) {
       try {
-        const url = "https://router.project-osrm.org/route/v1/driving/" + pO[1] + "," + pO[0] + ";" + pD[1] + "," + pD[0] + "?overview=full&geometries=geojson";
+        const url = "https://router.project-osrm.org/route/v1/driving/" + desdePt[1] + "," + desdePt[0] + ";" + hastaPt[1] + "," + hastaPt[0] + "?overview=full&geometries=geojson";
         const resp = await fetch(url);
         const data = await resp.json();
         const coords = data?.routes?.[0]?.geometry?.coordinates;
@@ -584,25 +670,59 @@
           return coords.map(c => [Number(c[1]), Number(c[0])]);
         }
       } catch (e) {}
-      return [pO, pD];
+      return [desdePt, hastaPt];
     }
 
-    function dibujarMapaOperacion(baseCoords, idx, veh = vehiculoChofer, esRetorno = false) {
+    async function prepararRutasPedido(ped) {
+      const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
+      const pOrigen = Array.isArray(ped?.coords_origen) && ped.coords_origen.length === 2
+        ? ped.coords_origen
+        : cfg.centro;
+      const pDestino = Array.isArray(ped?.coords_destino) && ped.coords_destino.length === 2
+        ? ped.coords_destino
+        : [pOrigen[0] + 0.015, pOrigen[1] + 0.015];
+
+      const inicioChofer = Array.isArray(ubicacionActualChofer) && ubicacionActualChofer.length === 2
+        ? ubicacionActualChofer
+        : [pOrigen[0] - 0.008, pOrigen[1] - 0.008];
+
+      trazoRetiro = await calcularTramoOsrm(inicioChofer, pOrigen);
+      trazoRecorrido = await calcularTramoOsrm(pOrigen, pDestino);
+    }
+
+    function dibujarMapaFase(idx, veh = vehiculoChofer) {
+      let baseCoords = trazoRecorrido;
+      let colorTrazo = "#2563EB";
+      let etiquetaInicio = "Origen / Retiro";
+      let etiquetaFin = "Destino";
+
+      if (faseActual === "retiro") {
+        baseCoords = trazoRetiro;
+        colorTrazo = "#F59E0B";
+        etiquetaInicio = "Tu ubicación actual";
+        etiquetaFin = "Ir a buscar el pedido / pasajero";
+      } else if (faseActual === "retorno") {
+        baseCoords = [...trazoRecorrido].reverse();
+        colorTrazo = "#16A34A";
+        etiquetaInicio = "Destino actual (inicio del retorno)";
+        etiquetaFin = "Domicilio del cliente (retorno)";
+      }
+
       if (!Array.isArray(baseCoords) || baseCoords.length === 0) return;
       capaMarcadoresChofer.clearLayers();
 
       if (baseCoords.length > 1) {
         L.polyline(baseCoords, { color: "#0F172A", weight: 8, opacity: 0.22 }).addTo(capaMarcadoresChofer);
-        L.polyline(baseCoords, { color: esRetorno ? "#16A34A" : "#2563EB", weight: 5, opacity: 0.95 }).addTo(capaMarcadoresChofer);
+        L.polyline(baseCoords, { color: colorTrazo, weight: 5, opacity: 0.95 }).addTo(capaMarcadoresChofer);
       }
 
       L.circleMarker(baseCoords[0], { radius: 8, color: "#15803D", fillColor: "#22C55E", fillOpacity: 0.95 })
         .addTo(capaMarcadoresChofer)
-        .bindPopup(esRetorno ? "Destino actual (inicio del retorno)" : "Origen / Retiro");
+        .bindPopup(etiquetaInicio);
 
       L.circleMarker(baseCoords[baseCoords.length - 1], { radius: 8, color: "#B91C1C", fillColor: "#EF4444", fillOpacity: 0.95 })
         .addTo(capaMarcadoresChofer)
-        .bindPopup(esRetorno ? "Domicilio del cliente (retorno)" : "Destino de entrega");
+        .bindPopup(etiquetaFin);
 
       const safeIdx = Math.max(0, Math.min(baseCoords.length - 1, Number(idx || 0)));
       marcadorChofer = L.marker(baseCoords[safeIdx], { icon: crearIconoChoferDiv(veh), zIndexOffset: 1000 })
@@ -628,7 +748,7 @@
         "Monto del servicio: " + cfg.simbolo + montoLocal + " " + cfg.moneda + sufijo;
     }
 
-    async function cargarPedidosDisponibles() {
+    async function cargarPedidosDisponibles(emitirSonidoSiNuevo = true) {
       if (operacionActiva || modalidadChofer === "larga") return;
       const cont = document.getElementById("listaPedidosChofer");
       if (!cont) return;
@@ -660,6 +780,17 @@
       if (!pedidos.length) {
         cont.innerHTML = "<div class='pedido-card' style='color:#64748B;'>No hay pedidos en espera en este momento.</div>";
         return;
+      }
+
+      let hayPedidoNuevo = false;
+      pedidos.forEach(p => {
+        if (p?.id && !pedidosVistosIds.has(p.id)) {
+          pedidosVistosIds.add(p.id);
+          hayPedidoNuevo = true;
+        }
+      });
+      if (conectadoChofer && emitirSonidoSiNuevo && hayPedidoNuevo) {
+        reproducirSonidoAviso("pedido");
       }
 
       const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
@@ -703,10 +834,14 @@
       retornoSolicitadoChofer = false;
       retornoAutorizadoCliente = false;
       retornoIniciadoChofer = false;
+      faseActual = "retiro";
       pasoActual = 1;
 
-      trazoOperacion = await construirTrazoParaPedido(operacionActiva);
-      dibujarMapaOperacion(trazoOperacion, 1, operacionActiva.vehiculo || vehiculoChofer, false);
+      actualizarLuzEstadoChofer();
+      reproducirSonidoAviso("estado");
+
+      await prepararRutasPedido(operacionActiva);
+      dibujarMapaFase(1, operacionActiva.vehiculo || vehiculoChofer);
 
       document.getElementById("panelOperacionChofer").style.display = "block";
       document.getElementById("calificacionChoferBox").style.display = "none";
@@ -718,9 +853,9 @@
       document.getElementById("tituloOperacionChofer").textContent =
         (esCad ? "📦 Cadetería asignada" : "🚗 Viaje urbano asignado") + " · #" + operacionActiva.id;
       document.getElementById("detalleOperacionChofer").textContent =
-        "Retiro/Origen: " + (operacionActiva.origen || "-") + " · Destino: " + (Array.isArray(operacionActiva.paradas) ? operacionActiva.paradas.join(" → ") : "-");
+        "Ir a buscar a: " + (operacionActiva.origen || "-") + " · Luego hacia: " + (Array.isArray(operacionActiva.paradas) ? operacionActiva.paradas.join(" → ") : "-");
       document.getElementById("mapaInfoChoferTxt").textContent =
-        obtenerEmojiVehiculo(operacionActiva.vehiculo || vehiculoChofer) + " Pedido asignado · Pedí el código para iniciar";
+        obtenerEmojiVehiculo(operacionActiva.vehiculo || vehiculoChofer) + " Ruta marcada hacia retiro/origen: " + (operacionActiva.origen || "-");
 
       actualizarMontoOperacionVista();
       publicarEstadoVivoChofer("asignado");
@@ -737,27 +872,56 @@
       }
 
       operacionActiva.estado = "en_curso";
-      pasoActual = Math.max(pasoActual, 4);
-      dibujarMapaOperacion(trazoOperacion, pasoActual, operacionActiva.vehiculo || vehiculoChofer, false);
+      faseActual = "recorrido";
+      pasoActual = 2;
+      const idx = Math.min(trazoRecorrido.length - 1, Math.floor((pasoActual / totalPasos) * (trazoRecorrido.length - 1)));
+      dibujarMapaFase(idx, operacionActiva.vehiculo || vehiculoChofer);
+
+      const destTxt = Array.isArray(operacionActiva.paradas) && operacionActiva.paradas.length
+        ? operacionActiva.paradas.join(" → ")
+        : "destino";
       document.getElementById("mapaInfoChoferTxt").textContent =
-        obtenerEmojiVehiculo(operacionActiva.vehiculo || vehiculoChofer) + " En camino hacia destino...";
+        obtenerEmojiVehiculo(operacionActiva.vehiculo || vehiculoChofer) + " Recorrido en mapa hacia: " + destTxt;
       publicarEstadoVivoChofer("en_curso");
     }
 
     async function avanzarRecorridoChofer() {
-      if (!operacionActiva || !trazoOperacion.length) return;
+      if (!operacionActiva) return;
+
+      if (faseActual === "retiro") {
+        if (pasoActual < totalPasos) {
+          pasoActual += 3;
+          if (pasoActual >= totalPasos) {
+            pasoActual = totalPasos;
+            const idxFinRetiro = Math.max(0, trazoRetiro.length - 1);
+            dibujarMapaFase(idxFinRetiro, operacionActiva.vehiculo || vehiculoChofer);
+            document.getElementById("mapaInfoChoferTxt").textContent =
+              obtenerEmojiVehiculo(operacionActiva.vehiculo || vehiculoChofer) + " Llegaste al punto de retiro/origen · Pedí el código para iniciar";
+            publicarEstadoVivoChofer("asignado");
+            return;
+          }
+        }
+        const idxRet = Math.min(trazoRetiro.length - 1, Math.floor((pasoActual / totalPasos) * (trazoRetiro.length - 1)));
+        dibujarMapaFase(idxRet, operacionActiva.vehiculo || vehiculoChofer);
+        document.getElementById("mapaInfoChoferTxt").textContent =
+          obtenerEmojiVehiculo(operacionActiva.vehiculo || vehiculoChofer) + " Yendo a buscar el pedido / pasajero...";
+        publicarEstadoVivoChofer("asignado");
+        return;
+      }
+
+      const base = faseActual === "retorno" ? [...trazoRecorrido].reverse() : trazoRecorrido;
+      if (!base.length) return;
+
       if (pasoActual < totalPasos) {
         pasoActual += 2;
         if (pasoActual > totalPasos) pasoActual = totalPasos;
       }
 
-      const esRet = retornoIniciadoChofer;
-      const base = esRet ? [...trazoOperacion].reverse() : trazoOperacion;
       const idx = Math.min(base.length - 1, Math.floor((pasoActual / totalPasos) * (base.length - 1)));
-      dibujarMapaOperacion(base, idx, operacionActiva.vehiculo || vehiculoChofer, esRet);
+      dibujarMapaFase(idx, operacionActiva.vehiculo || vehiculoChofer);
 
       const estadoNext = pasoActual >= totalPasos ? "llegado" : "en_curso";
-      document.getElementById("mapaInfoChoferTxt").textContent = esRet
+      document.getElementById("mapaInfoChoferTxt").textContent = faseActual === "retorno"
         ? (obtenerEmojiVehiculo(operacionActiva.vehiculo || vehiculoChofer) + " Retornando al domicilio del cliente...")
         : (obtenerEmojiVehiculo(operacionActiva.vehiculo || vehiculoChofer) + (estadoNext === "llegado" ? " Llegada a destino" : " Recorriendo hacia destino..."));
 
@@ -767,8 +931,9 @@
     async function notificarNoHayNadieEnDestino() {
       if (!operacionActiva || operacionActiva.modalidad !== "cadeteria") return;
       retornoSolicitadoChofer = true;
+      faseActual = "recorrido";
       pasoActual = totalPasos;
-      dibujarMapaOperacion(trazoOperacion, trazoOperacion.length - 1, operacionActiva.vehiculo || vehiculoChofer, false);
+      dibujarMapaFase(Math.max(0, trazoRecorrido.length - 1), operacionActiva.vehiculo || vehiculoChofer);
       document.getElementById("estadoRetornoChoferTxt").textContent =
         "⚠️ Aviso enviado al cliente: se solicitó autorización de retorno a su domicilio.";
       publicarEstadoVivoChofer("llegado");
@@ -791,10 +956,11 @@
       }
 
       retornoIniciadoChofer = true;
+      faseActual = "retorno";
       pasoActual = 3;
-      const vuelta = [...trazoOperacion].reverse();
+      const vuelta = [...trazoRecorrido].reverse();
       const idx = Math.min(vuelta.length - 1, Math.floor((pasoActual / totalPasos) * (vuelta.length - 1)));
-      dibujarMapaOperacion(vuelta, idx, operacionActiva.vehiculo || vehiculoChofer, true);
+      dibujarMapaFase(idx, operacionActiva.vehiculo || vehiculoChofer);
       actualizarMontoOperacionVista();
 
       document.getElementById("estadoRetornoChoferTxt").textContent =
@@ -867,11 +1033,14 @@
       retornoAutorizadoCliente = false;
       retornoIniciadoChofer = false;
 
+      actualizarLuzEstadoChofer();
+      reproducirSonidoAviso("estado");
+
       document.getElementById("panelOperacionChofer").style.display = "none";
       document.getElementById("calificacionChoferBox").style.display = "block";
       document.getElementById("estadoCalifChofer").textContent = "";
       limpiarMapaOperacion();
-      cargarPedidosDisponibles();
+      cargarPedidosDisponibles(false);
     }
 
     async function cancelarOperacionChofer() {
@@ -889,9 +1058,12 @@
       retornoAutorizadoCliente = false;
       retornoIniciadoChofer = false;
 
+      actualizarLuzEstadoChofer();
+      reproducirSonidoAviso("estado");
+
       document.getElementById("panelOperacionChofer").style.display = "none";
       limpiarMapaOperacion();
-      cargarPedidosDisponibles();
+      cargarPedidosDisponibles(false);
     }
 
     function publicarViajeLdChofer() {
@@ -955,7 +1127,10 @@
     }
 
     window.addEventListener("storage", e => {
-      if (!operacionActiva) return;
+      if (!operacionActiva) {
+        if (conectadoChofer && e.key === "vixi_pedidos_vivos_v1") cargarPedidosDisponibles(true);
+        return;
+      }
       if (e.key === "vixi_retorno_cadeteria_v1" && e.newValue) {
         try {
           const ret = JSON.parse(e.newValue);
@@ -971,7 +1146,7 @@
 
     setInterval(() => {
       if (!operacionActiva) {
-        if (conectadoChofer && modalidadChofer !== "larga") cargarPedidosDisponibles();
+        if (conectadoChofer && modalidadChofer !== "larga") cargarPedidosDisponibles(true);
         return;
       }
       try {
@@ -985,8 +1160,9 @@
       } catch (e) {}
     }, 1500);
 
-    // Al abrir chofer.html arranca sin viajes marcados ni rutas fantasma
+    // Al abrir chofer.html arranca limpio sin viajes marcados ni rutas fantasma
     limpiarMapaOperacion();
+    actualizarLuzEstadoChofer();
     poblarHeaderPaisIdioma();
     cargarGoogleTranslate();
   </script>
