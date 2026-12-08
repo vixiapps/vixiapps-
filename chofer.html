@@ -1,24 +1,100 @@
-async function enviarPedidoASupabase(pedidoObj) {
-  try {
-    const actuales = JSON.parse(localStorage.getItem("vixi_pedidos_vivos_v1") || "[]");
-    localStorage.setItem("vixi_pedidos_vivos_v1", JSON.stringify([pedidoObj, ...actuales].slice(0, 20)));
-  } catch (e) {}
+<div id="panelRetornoClienteVixi" style="display:none; margin-top:12px; padding:14px; border-radius:14px; background:#FEF3C7; border:2px solid #F59E0B; color:#101742;">
+  <strong style="display:block; font-size:14px;">📦 No había nadie en destino · Autorizá el retorno</strong>
+  <p style="font-size:12px; margin-top:4px; line-height:1.4;">
+    Tu código de retorno (visible solo para vos): <strong id="codigoRetornoGeneradoCliente" style="font-size:15px; letter-spacing:2px;">----</strong>
+  </p>
+  <label for="inputCodigoRetornoCliente" style="display:block; font-size:12px; font-weight:700; margin-top:8px;">Ingresá tu código de retorno para que vuelva a tu domicilio:</label>
+  <div style="display:flex; gap:8px; margin-top:6px;">
+    <input id="inputCodigoRetornoCliente" type="text" maxlength="6" placeholder="Ingresá el código" style="flex:1; padding:10px; border-radius:10px; border:1.5px solid #94A3B8; font-weight:800;" />
+    <button type="button" onclick="confirmarRetornoClienteVixi()" style="padding:10px 14px; border:none; border-radius:10px; background:#16A34A; color:#fff; font-weight:800; cursor:pointer;">↩️ Autorizar vuelta</button>
+  </div>
+  <div id="estadoRetornoClienteTxt" style="font-size:12px; font-weight:700; margin-top:8px; color:#065F46;"></div>
+</div>
 
-  if (typeof supabaseClient !== "undefined" && supabaseClient) {
-    try {
-      await supabaseClient.from("pedidos_viaje_vixi").insert({
-        id: pedidoObj.id,
-        modalidad: pedidoObj.modalidad || "cadeteria",
-        vehiculo: pedidoObj.vehiculo || "moto",
-        zona: pedidoObj.zona || "San Miguel de Tucumán, Tucumán, Argentina",
-        origen: pedidoObj.origen,
-        paradas: pedidoObj.paradas || [],
-        coords_origen: pedidoObj.coordsOrigen || null,
-        coords_destino: pedidoObj.coordsDestino || null,
-        codigo_inicio: String(pedidoObj.codigoInicio || "1256"),
-        monto_ars: Number(pedidoObj.montoArs || 3060),
-        estado: "buscando"
-      });
-    } catch (e) {}
+<script>
+  function prepararRetornoEnCliente(pedidoId, montoIdaArs) {
+    const panel = document.getElementById("panelRetornoClienteVixi");
+    const codEl = document.getElementById("codigoRetornoGeneradoCliente");
+    if (!panel || !codEl) return;
+    panel.style.display = "block";
+
+    let codigo = codEl.dataset.codigo || "";
+    if (!codigo) {
+      codigo = String(Math.floor(1000 + Math.random() * 9000));
+      codEl.dataset.codigo = codigo;
+      codEl.textContent = codigo;
+    }
+
+    const baseIda = Number(montoIdaArs || window.vixiMontoIdaActual || 3060);
+    localStorage.setItem("vixi_retorno_cadeteria_v1", JSON.stringify({
+      pedido_id: pedidoId,
+      codigo_retorno: codigo,
+      monto_ida_ars: baseIda,
+      monto_total_ars: baseIda,
+      retorno_solicitado: true,
+      retorno_autorizado: false,
+      actualizado_en: Date.now()
+    }));
   }
-}
+
+  async function confirmarRetornoClienteVixi() {
+    const codEl = document.getElementById("codigoRetornoGeneradoCliente");
+    const inp = document.getElementById("inputCodigoRetornoCliente");
+    const ingresado = (inp?.value || "").trim();
+    const esperado = (codEl?.dataset?.codigo || "").trim();
+
+    if (!ingresado) return alert("Ingresá el código de retorno que figura en tu pantalla.");
+    if (esperado && ingresado !== esperado) return alert("El código ingresado no coincide.");
+
+    let actual = {};
+    try { actual = JSON.parse(localStorage.getItem("vixi_retorno_cadeteria_v1") || "{}"); } catch (e) {}
+    const montoIda = Number(actual.monto_ida_ars || window.vixiMontoIdaActual || 3060);
+    const montoIdaYVuelta = montoIda * 2;
+
+    const actualizado = {
+      ...actual,
+      codigo_retorno: esperado || ingresado,
+      monto_ida_ars: montoIda,
+      monto_total_ars: montoIdaYVuelta,
+      retorno_solicitado: true,
+      retorno_autorizado: true,
+      actualizado_en: Date.now()
+    };
+    localStorage.setItem("vixi_retorno_cadeteria_v1", JSON.stringify(actualizado));
+
+    const txtMonto = document.getElementById("estadoRetornoClienteTxt");
+    if (txtMonto) {
+      txtMonto.textContent = "✅ Retorno autorizado · Monto ida y vuelta: $" + montoIdaYVuelta.toLocaleString("es-AR") + " ARS · El vehículo está volviendo a tu domicilio.";
+    }
+
+    document.querySelectorAll("#montoAbonarTxt, .monto-viaje-pasajero").forEach(el => {
+      el.textContent = "$" + montoIdaYVuelta.toLocaleString("es-AR") + " ARS (Ida y vuelta)";
+    });
+
+    if (typeof supabaseClient !== "undefined" && supabaseClient && actual.pedido_id) {
+      try {
+        await supabaseClient
+          .from("pedidos_viaje_vixi")
+          .update({
+            retorno_autorizado: true,
+            monto_ars: montoIdaYVuelta
+          })
+          .eq("id", actual.pedido_id);
+      } catch (e) {}
+    }
+  }
+
+  setInterval(() => {
+    try {
+      const vivo = JSON.parse(localStorage.getItem("vixi_estado_viaje_vivo_v1") || "{}");
+      if (vivo.retorno_solicitado && vivo.pedido_id) {
+        prepararRetornoEnCliente(vivo.pedido_id, vivo.monto_ida_ars);
+      }
+      if (vivo.retorno_autorizado && vivo.monto_total_ars) {
+        document.querySelectorAll("#montoAbonarTxt, .monto-viaje-pasajero").forEach(el => {
+          el.textContent = "$" + Number(vivo.monto_total_ars).toLocaleString("es-AR") + " ARS (Ida y vuelta)";
+        });
+      }
+    } catch (e) {}
+  }, 1500);
+</script>
