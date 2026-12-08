@@ -63,8 +63,18 @@
     }
     .badge-estado { padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
     .badge-libre { background: #DCFCE7; color: #14532D; }
-    .badge-ocupado { background: #FEF3C7; color: #78350F; }
-    .badge-pausado { background: #FEE2E2; color: #7F1D1D; }
+    .badge-libre.destellando {
+      background: #22C55E;
+      color: #FFFFFF;
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.85);
+      animation: destelloVerde 0.65s infinite alternate;
+    }
+    @keyframes destelloVerde {
+      0% { transform: scale(1); background: #16A34A; box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.9); }
+      100% { transform: scale(1.06); background: #4ADE80; color: #052E16; box-shadow: 0 0 14px 4px rgba(34, 197, 94, 0.85); }
+    }
+    .badge-ocupado { background: #DC2626; color: #FFFFFF; }
+    .badge-pausado { background: #DC2626; color: #FFFFFF; }
 
     .pedido-card {
       background: #EFF6FF; border: 2px solid #2563EB; border-radius: 14px;
@@ -367,9 +377,10 @@
     let viajeActual = null;
     let indiceParadaActual = 0;
     let audioCtxGlobal = null;
+    let intervaloAlertaConstante = null;
+    let hayPedidoActivoLibre = false;
 
     let pedidosRechazadosIds = new Set();
-    let pedidosVistosIds = new Set();
     let colaPedidos = [];
 
     let reservasLargaDistancia = [
@@ -510,39 +521,67 @@
       return audioCtxGlobal;
     }
 
-    function reproducirAvisoSuaveYVibrar(forzarPrueba = false) {
-      if (!forzarPrueba) {
-        if (!sonidoHabilitado || estadoVehiculo !== "libre") return;
-        if (modalidadActual !== "urbano" && modalidadActual !== "cadeteria") return;
-      }
+    function emitirPulsoSonoro() {
       try {
-        if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]);
+        if (navigator.vibrate) navigator.vibrate([220, 100, 220]);
       } catch (e) {}
       try {
         const ctx = asegurarAudioContext();
         if (!ctx) return;
         const ahora = ctx.currentTime;
-        const notas = [659.25, 880.00, 1046.50];
-        notas.forEach((freq, i) => {
+        const tonos = [880, 1046.5];
+        tonos.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq, ahora + i * 0.22);
-          gain.gain.setValueAtTime(0.45, ahora + i * 0.22);
-          gain.gain.exponentialRampToValueAtTime(0.005, ahora + i * 0.22 + 0.42);
+          osc.type = "square";
+          osc.frequency.setValueAtTime(freq, ahora + idx * 0.16);
+          gain.gain.setValueAtTime(0.35, ahora + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.01, ahora + idx * 0.16 + 0.15);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(ahora + i * 0.22);
-          osc.stop(ahora + i * 0.22 + 0.45);
+          osc.start(ahora + idx * 0.16);
+          osc.stop(ahora + idx * 0.16 + 0.16);
         });
       } catch (e) {}
+    }
+
+    function detenerAlertaConstante() {
+      if (intervaloAlertaConstante) {
+        clearInterval(intervaloAlertaConstante);
+        intervaloAlertaConstante = null;
+      }
+    }
+
+    function sincronizarAlertaConstante() {
+      const debeSonar = sonidoHabilitado && estadoVehiculo === "libre" && hayPedidoActivoLibre && (modalidadActual === "urbano" || modalidadActual === "cadeteria");
+      if (!debeSonar) {
+        detenerAlertaConstante();
+        return;
+      }
+      if (!intervaloAlertaConstante) {
+        emitirPulsoSonoro();
+        intervaloAlertaConstante = setInterval(() => {
+          const sigueActivo = sonidoHabilitado && estadoVehiculo === "libre" && hayPedidoActivoLibre && (modalidadActual === "urbano" || modalidadActual === "cadeteria");
+          if (!sigueActivo) {
+            detenerAlertaConstante();
+            return;
+          }
+          emitirPulsoSonoro();
+        }, 1400);
+      }
     }
 
     function toggleSonidoChofer() {
       sonidoHabilitado = !sonidoHabilitado;
       const btn = document.getElementById("btnToggleSonido");
       if (btn) btn.textContent = sonidoHabilitado ? "🔔 Sonido: ON" : "🔕 Sonido: OFF";
-      if (sonidoHabilitado) reproducirAvisoSuaveYVibrar(true);
+      if (sonidoHabilitado) {
+        asegurarAudioContext();
+        emitirPulsoSonoro();
+        sincronizarAlertaConstante();
+      } else {
+        detenerAlertaConstante();
+      }
     }
 
     function alternarLibrePausado() {
@@ -552,6 +591,8 @@
         asegurarAudioContext();
         sincronizarPedidosEnVivo();
       } else {
+        hayPedidoActivoLibre = false;
+        detenerAlertaConstante();
         renderColaPedidos();
       }
     }
@@ -691,6 +732,8 @@
       document.getElementById("contenedorColaPedidos").style.display = mod === "larga" ? "none" : "block";
 
       if (mod === "larga") {
+        hayPedidoActivoLibre = false;
+        detenerAlertaConstante();
         renderReservasLargaDistancia();
       } else {
         sincronizarPedidosEnVivo();
@@ -710,24 +753,24 @@
       const btnBandera = document.getElementById("btnToggleBandera");
       if (!badge) return;
       if (estadoVehiculo === "libre") {
-        badge.className = "badge-estado badge-libre";
-        badge.textContent = "🟢 Libre en zona";
+        badge.className = hayPedidoActivoLibre ? "badge-estado badge-libre destellando" : "badge-estado badge-libre";
+        badge.textContent = hayPedidoActivoLibre ? "🟢 ¡Viaje pidiendo! Libre en zona" : "🟢 Libre en zona";
         if (btnBandera) {
           btnBandera.textContent = "⏸️ Pausar (Ocupado)";
           btnBandera.disabled = false;
         }
       } else if (estadoVehiculo === "pausado") {
         badge.className = "badge-estado badge-pausado";
-        badge.textContent = "⏸️ Pausado / Fuera de servicio";
+        badge.textContent = "🔴 Pausado / Fuera de servicio";
         if (btnBandera) {
           btnBandera.textContent = "🟢 Pasar a Libre";
           btnBandera.disabled = false;
         }
       } else {
         badge.className = "badge-estado badge-ocupado";
-        badge.textContent = "🟡 Ocupado en viaje";
+        badge.textContent = "🔴 Ocupado en viaje";
         if (btnBandera) {
-          btnBandera.textContent = "🟡 En viaje";
+          btnBandera.textContent = "🔴 En viaje";
           btnBandera.disabled = true;
         }
       }
@@ -834,17 +877,22 @@
     }
 
     function renderColaPedidos() {
-      actualizarBadgeEstado();
       const cont = document.getElementById("contenedorColaPedidos");
       const subRadar = document.getElementById("subRadarMapa");
       if (!cont) return;
 
       if (modalidadActual === "larga") {
+        hayPedidoActivoLibre = false;
+        detenerAlertaConstante();
+        actualizarBadgeEstado();
         cont.innerHTML = "";
         return;
       }
 
       if (estadoVehiculo === "ocupado") {
+        hayPedidoActivoLibre = false;
+        detenerAlertaConstante();
+        actualizarBadgeEstado();
         cont.innerHTML = "";
         if (subRadar) subRadar.textContent = "Estás ocupado en un viaje: no se muestran otros pedidos hasta finalizar.";
         dibujarMapaPedidosZona([]);
@@ -852,9 +900,12 @@
       }
 
       if (estadoVehiculo === "pausado") {
+        hayPedidoActivoLibre = false;
+        detenerAlertaConstante();
+        actualizarBadgeEstado();
         cont.innerHTML =
           "<div class='pedido-card' style='background:#FEF2F2; border-color:#FCA5A5;'>" +
-            "<strong>⏸️ Modo pausado (no recibís pedidos)</strong>" +
+            "<strong>🔴 Modo pausado (no recibís pedidos)</strong>" +
             "<p style='color:#7F1D1D;'>Tocá <strong>🟢 Pasar a Libre</strong> cuando vuelvas a estar disponible para tomar viajes.</p>" +
           "</div>";
         if (subRadar) subRadar.textContent = "En pausa · Tocá Pasar a Libre para recibir pedidos en " + zonaLocalActual + ".";
@@ -869,6 +920,10 @@
           coincideZona(p.zona, zonaLocalActual)
         )
         .slice(0, 1);
+
+      hayPedidoActivoLibre = pedidosZona.length > 0;
+      actualizarBadgeEstado();
+      sincronizarAlertaConstante();
 
       if (subRadar) {
         subRadar.textContent = pedidosZona.length > 0
@@ -887,9 +942,6 @@
         return;
       }
 
-      const hayNuevo = pedidosZona.some(p => !pedidosVistosIds.has(p.id));
-      pedidosZona.forEach(p => pedidosVistosIds.add(p.id));
-
       const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
       cont.innerHTML = pedidosZona.map(ped => {
         const montoLocal = formatearMonto(convertirArsAMonedaPais(ped.montoArs));
@@ -907,8 +959,6 @@
           "</div>"
         );
       }).join("");
-
-      if (hayNuevo) reproducirAvisoSuaveYVibrar(false);
     }
 
     async function rechazarPedido(pedidoId) {
@@ -937,6 +987,8 @@
       if (!ped) return;
 
       estadoVehiculo = "ocupado";
+      hayPedidoActivoLibre = false;
+      detenerAlertaConstante();
       colaPedidos = [];
       viajeActual = ped;
       indiceParadaActual = 0;
