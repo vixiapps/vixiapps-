@@ -125,7 +125,12 @@
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
 
-    .calif-fin-box { background: #EEF2FF; border: 2px solid #3B82F6; color: #101742; border-radius: 14px; padding: 14px; margin-top: 12px; }
+    /* Solo visible al finalizar el viaje */
+    .calif-fin-box {
+      display: none;
+      background: #EEF2FF; border: 2px solid #3B82F6; color: #101742;
+      border-radius: 14px; padding: 12px; margin-top: 12px;
+    }
 
     .membresia-box {
       background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 14px;
@@ -191,12 +196,13 @@
     <div class="radar-bar">
       <div>
         <strong id="tituloRadarMapa" style="font-size:13px; display:block;">Radar de pedidos en tu zona</strong>
-        <span id="subRadarMapa" style="font-size:11px; color:#475569;">Buscando pedidos activos en tu zona...</span>
+        <span id="subRadarMapa" style="font-size:11px; color:#475569;">Sin viajes activos en tu zona.</span>
       </div>
       <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
         <button type="button" id="badgeEstadoChofer" class="badge-estado badge-libre" onclick="reproducirAvisoSuaveYVibrar()">🟢 Libre en zona</button>
         <button type="button" id="btnPausarChofer" class="btn-mini" onclick="alternarPausaChofer()">⏸️ Pausar</button>
         <button type="button" id="btnToggleSonido" class="btn-mini" onclick="toggleSonidoChofer()">🔔 Sonido: ON</button>
+        <button type="button" class="btn-mini" onclick="limpiarPedidosColgados()">🧹 Limpiar viajes</button>
       </div>
     </div>
 
@@ -209,12 +215,24 @@
       </div>
       <div id="map"></div>
       <div class="mapa-info-pie">
-        <span id="mapaDireccionActivaTxt">📍 Ubicación del pedido en mapa</span>
+        <span id="mapaDireccionActivaTxt">📍 San Miguel de Tucumán, Tucumán, Argentina</span>
         <a id="mapaEnlaceExterno" href="https://www.google.com/maps" target="_blank" rel="noopener" style="color:#38BDF8; font-weight:800; text-decoration:none; font-size:11px;">Abrir en Google Maps ↗</a>
       </div>
     </div>
 
     <div id="contenedorColaPedidos"></div>
+
+    <!-- Cartelito de calificación: solo aparece cuando finaliza el viaje -->
+    <div id="calificacionFinalBox" class="calif-fin-box">
+      <strong style="font-size:13px; color:#101242; display:block;">⭐ Calificar pasajero · Viaje finalizado</strong>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button type="button" id="btnDedoArriba" class="veh-btn active" style="padding:8px;" onclick="selDedoCalificacion('arriba')">👍 Dedito arriba</button>
+        <button type="button" id="btnDedoAbajo" class="veh-btn" style="padding:8px;" onclick="selDedoCalificacion('abajo')">👎 Dedito abajo</button>
+      </div>
+      <label for="resenaDedoChofer" style="margin-top:8px;">Breve referencia (para administración)</label>
+      <textarea id="resenaDedoChofer" rows="2" maxlength="200" placeholder="Breve motivo de la calificación..." style="padding:8px; font-size:13px;"></textarea>
+      <button type="button" class="btn btn-primary" style="margin-top:8px; padding:10px; font-size:13px;" onclick="enviarCalificacionChofer()">Enviar</button>
+    </div>
 
     <div id="viajeActivoBox" class="viaje-activo-box">
       <strong id="tituloViajeActivo" style="font-size:15px; display:block;">🔴 Servicio en curso · Ocupado</strong>
@@ -252,7 +270,7 @@
       <div id="cobroFinalBox" class="cobro-box">
         <strong style="font-size:14px; display:block;">💵 Viaje finalizado · Cobro al pasajero</strong>
         <p id="montoCobrarTxt" style="font-size:18px; font-weight:900; margin-top:4px;"></p>
-        <button type="button" class="btn btn-primary" style="margin-top:8px; padding:11px;" onclick="confirmarCobroYLiberarChofer()">✅ Cobrado · Volver a libre (verde) y calificar</button>
+        <button type="button" class="btn btn-primary" style="margin-top:8px; padding:11px;" onclick="confirmarCobroYLiberarChofer()">✅ Cobrado · Finalizar y calificar</button>
       </div>
     </div>
 
@@ -288,18 +306,6 @@
         <strong style="font-size:13px; color:#101242; display:block;">🎫 Pasajeros con reserva · Control de asistencia y boletos</strong>
         <div id="listaPasajerosReservaLd"></div>
       </div>
-    </div>
-
-    <div id="calificacionFinalBox" class="calif-fin-box">
-      <strong style="font-size:14px; color:#101242; display:block;">⭐ Calificar pasajero</strong>
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <button type="button" id="btnDedoArriba" class="veh-btn active" onclick="selDedoCalificacion('arriba')">👍 Dedito arriba</button>
-        <button type="button" id="btnDedoAbajo" class="veh-btn" onclick="selDedoCalificacion('abajo')">👎 Dedito abajo</button>
-      </div>
-      <label for="resenaDedoChofer" style="margin-top:8px;">Reseña breve (para administración)</label>
-      <textarea id="resenaDedoChofer" rows="2" maxlength="200" placeholder="Escribí una breve referencia..." style="padding:9px; font-size:13px;"></textarea>
-      <button type="button" class="btn btn-primary" style="margin-top:8px; padding:11px; font-size:14px;" onclick="enviarCalificacionChofer()">Enviar calificación</button>
-      <div id="estadoCalifChofer" style="font-size:12px; color:#15803D; font-weight:700; margin-top:6px;"></div>
     </div>
 
     <div class="membresia-box">
@@ -406,10 +412,9 @@
 
     let paisActual = localStorage.getItem(KEY_PAIS) || "AR";
     let zonaLocalActual = PAISES_MONEDA_IDIOMA[paisActual]?.zona || "San Miguel de Tucumán, Tucumán, Argentina";
-    let modalidadActual = "urbano"; // "urbano" | "cadeteria" | "larga"
+    let modalidadActual = "urbano";
     let vehiculoChoferActual = "auto";
-    // Estados bandera tipo taxi: "libre" (verde destellando) | "ocupado" (rojo) | "pausado"
-    let estadoVehiculo = "libre";
+    let estadoVehiculo = "libre"; // "libre" | "ocupado" | "pausado"
     let sonidoHabilitado = true;
     let audioCtxVixi = null;
     let dedoSeleccionado = "arriba";
@@ -426,12 +431,12 @@
       { boleto: "2002", pasajero: "Pasajero #2", tramo: "Piedrabuena 1300 / Av. Alem → Santiago del Estero", estado: "reservado", asientoLibreDesdeParada: false }
     ];
 
-    // Mapa único compartido para las 3 categorías
+    // Mapa único compartido usando OpenStreetMap estándar (sin marca de agua de API key)
     const centroInicial = PAISES_MONEDA_IDIOMA[paisActual]?.centro || [-26.8275, -65.1972];
     const map = L.map("map", { zoomControl: true }).setView(centroInicial, 15);
-    const capaCalles = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-      attribution: "© OpenStreetMap · CARTO",
-      maxZoom: 20
+    const capaCalles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "© OpenStreetMap",
+      maxZoom: 19
     });
     const capaSatelite = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
       attribution: "© Esri",
@@ -646,6 +651,12 @@
       renderColaPedidos();
     }
 
+    function limpiarPedidosColgados() {
+      localStorage.removeItem("vixi_pedidos_vivos_v1");
+      colaPedidos = [];
+      renderColaPedidos();
+    }
+
     function obtenerEstadoMembresiaRegistrado() {
       return localStorage.getItem(KEY_ESTADO_MEMBRESIA) || "";
     }
@@ -776,7 +787,6 @@
       }
     }
 
-    // Coordenadas de referencia en San Miguel de Tucumán para respuestas rápidas + Nominatim
     function buscarCoordsConocidas(direccion) {
       const d = String(direccion || "").toLowerCase();
       if (d.includes("piedrabuena 1300") || d.includes("piedrabuena")) return [-26.8355, -65.2225];
@@ -941,22 +951,6 @@
       return a.includes(ciudadB) || b.includes(ciudadA);
     }
 
-    function esPedidoFalsoOPrueba(ped) {
-      const texto = [
-        ped.id || "",
-        ped.origen || "",
-        ...(Array.isArray(ped.paradas) ? ped.paradas : [])
-      ].join(" ").toLowerCase();
-
-      return (
-        texto.includes("punto de salida #") ||
-        texto.includes("parada 1 #") ||
-        texto.includes("destino final #") ||
-        texto.includes("1796750695272") ||
-        texto.includes("1796750696823")
-      );
-    }
-
     function mapearPedidoRemoto(row) {
       return {
         id: row.id,
@@ -1002,7 +996,6 @@
       const vistosIds = new Set();
       colaPedidos = listaUnificada.filter(p => {
         if (!p.id || !p.origen || vistosIds.has(p.id) || pedidosRechazadosIds.has(p.id)) return false;
-        if (esPedidoFalsoOPrueba(p)) return false;
         vistosIds.add(p.id);
         return coincideZona(p.zona, zonaLocalActual);
       });
@@ -1049,17 +1042,13 @@
       if (subRadar) {
         subRadar.textContent = pedidosZona.length > 0
           ? ("Hay " + pedidosZona.length + " pedido(s) pidiendo en " + zonaLocalActual)
-          : ("Sin pedidos activos en " + zonaLocalActual + " en este momento.");
+          : ("Sin viajes activos en " + zonaLocalActual + ".");
       }
 
       dibujarMapaCompartido(pedidosZona);
 
       if (pedidosZona.length === 0) {
-        cont.innerHTML =
-          "<div class='pedido-card' style='background:#F8FAFC; border-color:#CBD5E1;'>" +
-            "<strong>Sin viajes pidiendo en tu zona</strong>" +
-            "<p style='color:#475569;'>Cuando un pasajero o remitente pida en tu zona te aparecerá acá para aceptar o rechazar.</p>" +
-          "</div>";
+        cont.innerHTML = "";
         return;
       }
 
@@ -1099,7 +1088,6 @@
       const ped = colaPedidos.find(p => p.id === pedidoId);
       if (!ped) return;
 
-      // Al tomar pedido pasa a rojo (ocupado) como bandera de taxi
       estadoVehiculo = "ocupado";
       colaPedidos = [];
       viajeActual = ped;
@@ -1126,6 +1114,7 @@
       const box = document.getElementById("viajeActivoBox");
       box.style.display = "block";
       document.getElementById("cobroFinalBox").style.display = "none";
+      document.getElementById("calificacionFinalBox").style.display = "none";
       document.getElementById("estadoInicioViajeTxt").textContent = "Código de referencia: " + ped.codigoInicio;
       document.getElementById("inputCodigoPasajero").value = "";
       document.getElementById("panelAccionesCadeteria").style.display = ped.modalidad === "cadeteria" ? "block" : "none";
@@ -1195,11 +1184,15 @@
       document.getElementById("viajeActivoBox").style.display = "none";
       viajeActual = null;
       indiceParadaActual = 0;
-      // Al finalizar el viaje recién vuelve a libre (destellando en verde)
       estadoVehiculo = "libre";
       sincronizarPedidosEnVivo();
-      document.getElementById("estadoCalifChofer").textContent = "";
-      document.getElementById("calificacionFinalBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      // Recién al finalizar el viaje aparece el cartelito de calificación
+      const califBox = document.getElementById("calificacionFinalBox");
+      if (califBox) {
+        califBox.style.display = "block";
+        califBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
     }
 
     async function cancelarServicioChofer() {
@@ -1210,6 +1203,7 @@
       }
       document.getElementById("viajeActivoBox").style.display = "none";
       document.getElementById("cobroFinalBox").style.display = "none";
+      document.getElementById("calificacionFinalBox").style.display = "none";
       viajeActual = null;
       indiceParadaActual = 0;
       estadoVehiculo = "libre";
@@ -1304,7 +1298,7 @@
     async function enviarCalificacionChofer() {
       const resena = (document.getElementById("resenaDedoChofer")?.value || "").trim();
       if (dedoSeleccionado === "abajo" && !resena) {
-        return alert("Escribí una breve reseña cuando pongas dedito abajo.");
+        return alert("Escribí una breve referencia cuando pongas dedito abajo.");
       }
 
       let raw = { arriba: 0, abajo: 0, resenas: [] };
@@ -1328,7 +1322,7 @@
       }
 
       document.getElementById("resenaDedoChofer").value = "";
-      document.getElementById("estadoCalifChofer").textContent = "Calificación registrada (deditos abajo: " + raw.abajo + ").";
+      document.getElementById("calificacionFinalBox").style.display = "none";
 
       if (dedoSeleccionado === "abajo" && raw.abajo >= LIMITE_PULGARES_ABAJO) {
         const asunto = encodeURIComponent("[VIXI] Alerta: 20 pulgares abajo");
