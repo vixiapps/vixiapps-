@@ -360,7 +360,6 @@
     const PRECIO_POR_KM_ARS = 600;
     const LIMITE_PULGARES_ABAJO = 20;
 
-    // Puntos de referencia solo para geocodificación de tramos interprovinciales cuando se usa larga distancia
     const PUNTOS_LARGA_DISTANCIA = {
       "brigido teran 250": { lat: -26.8275, lng: -65.1972 },
       "terminal tucuman": { lat: -26.8275, lng: -65.1972 },
@@ -373,7 +372,6 @@
       "la banda": { lat: -27.7314, lng: -64.2439 }
     };
 
-    // Viajes publicados de prueba (sin nombres ficticios quemados)
     const VIAJES_PUBLICADOS_MUESTRA = [
       {
         id: "PUB-LD-1",
@@ -764,6 +762,10 @@
       document.getElementById("bloqueUrbanoCadeteria").style.display = esRuta ? "none" : "block";
       document.getElementById("btnAccionMapa").textContent = esRuta ? "Ver recorrido larga distancia en mapa" : "Calcular ruta y precio";
 
+      if (esRuta) {
+        document.getElementById("retornoCadeteriaBox").style.display = "none";
+      }
+
       refrescarMapa();
 
       if (esRuta) {
@@ -853,7 +855,6 @@
       return null;
     }
 
-    // Geocodificación estricta para urbano/cadetería (zona local) o larga distancia (interprovincial)
     async function geocodificar(texto, referenciaPunto = null, esLargaDistancia = false) {
       const c = parseCoords(texto);
       if (c) return c;
@@ -941,7 +942,6 @@
       }, 220);
     }
 
-    // Mapa exclusivo para Viaje urbano y Cadetería
     function dibujarMapaUrbanoCadeteria(pOrigen, secDestinos, coordsRuta, mostrarRadar = false) {
       limpiarMapa();
       const allPts = [pOrigen, ...secDestinos.map(s => s.punto)].filter(Boolean);
@@ -986,7 +986,6 @@
       if (mostrarRadar) iniciarRadarBusqueda(pOrigen);
     }
 
-    // Mapa exclusivo para Larga distancia
     async function dibujarMapaLargaDistancia(coordsOrig = null, coordsDest = null, origTxt = null, destTxt = null) {
       limpiarMapa();
       const oTexto = (origTxt || document.getElementById("rutaFiltroOrigen")?.value || "").trim() || "Brígido Terán 250";
@@ -1100,11 +1099,13 @@
       ultimaReservaActiva = null;
       document.getElementById("estadoCard").style.display = "none";
       document.getElementById("choferAsignadoBox").style.display = "none";
+      document.getElementById("retornoCadeteriaBox").style.display = "none";
     }
 
     function finalizarViajeYCalificar() {
       if (radarTimer) { clearInterval(radarTimer); radarTimer = null; }
       if (radarCirculo) { try { map.removeLayer(radarCirculo); } catch (e) {} radarCirculo = null; }
+      document.getElementById("retornoCadeteriaBox").style.display = "none";
       document.getElementById("estadoCard").style.display = "none";
       document.getElementById("calificacionFinalBox").style.display = "block";
       document.getElementById("estadoCalifChofer").textContent = "";
@@ -1219,6 +1220,7 @@
         : "Asiento reservado · Larga distancia";
       document.getElementById("subEstado").textContent = "Fecha: " + viaje.fecha + " · Hora: " + viaje.hora + " · " + descTramo;
       document.getElementById("infoRecorridoVivo").textContent = "Tarifa fijada: " + cfg.simbolo + montoLocal + " " + cfg.moneda;
+      document.getElementById("infoEstacionamientoVehiculo").style.display = "none";
 
       document.getElementById("choferAsignadoBox").style.display = "block";
       document.getElementById("nombreChoferAsignado").textContent = viaje.publicadoPor;
@@ -1228,6 +1230,8 @@
       document.getElementById("codigoBoletoCompartidoBox").style.display = "block";
       document.getElementById("codigoViajeInicioBox").style.display = "none";
       document.getElementById("codigoEntregaBox").style.display = "none";
+      // Exclusivo de cadetería: nunca mostrar retorno ida y vuelta en larga distancia
+      document.getElementById("retornoCadeteriaBox").style.display = "none";
       estadoCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
@@ -1247,6 +1251,7 @@
     }
 
     function activarRetornoCadeteria() {
+      if (tipoServicioActual !== "cadeteria") return;
       const baseArs = cotizacion ? cotizacion.precioArs : 3500;
       const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
       const codRet = String(Math.floor(1000 + Math.random() * 9000));
