@@ -622,7 +622,7 @@
           linkManifest.setAttribute("href", "./manifest-pasajero.json");
         }
         if ("serviceWorker" in navigator) {
-          navigator.serviceWorker.register("./sw-pasajero.js").catch(() => {});
+          navigator.serviceWorker.register("./sw-pasajero.js", { scope: "./" }).catch(() => {});
         }
       } catch (e) {}
       actualizarEstadoBotonInstalacion();
@@ -659,7 +659,7 @@
       if (esIos) {
         alert("En iPhone/iPad: tocá el botón Compartir y luego 'Agregar a inicio' para que quede el ícono de VIXI en el teléfono.");
       } else {
-        alert("Tocá los tres puntos arriba a la derecha en Chrome y elegí 'Instalar aplicación' o 'Agregar a la pantalla principal'.");
+        alert("Tocá los tres puntos arriba a la derecha en Chrome y elegí 'Instalar aplicación'. Si solo crea acceso directo, verificá que manifest-pasajero.json, sw-pasajero.js y los íconos PNG existan en el servidor.");
       }
     }
 
