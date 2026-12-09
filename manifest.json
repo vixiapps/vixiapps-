@@ -9,16 +9,16 @@
   "theme_color": "#101242",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "./logopasajero.jpeg",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/jpeg",
+      "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./logopasajero.jpeg",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }
