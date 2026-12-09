@@ -77,7 +77,6 @@
       justify-content: center;
     }
 
-    /* Banner / Modal frontal obligatorio de Condiciones de Uso + DNI frente/dorso + Foto de perfil */
     .onboarding-overlay {
       position: fixed;
       inset: 0;
@@ -246,7 +245,6 @@
 <body>
   <div id="google_translate_element" style="display:none;"></div>
 
-  <!-- BANNER / MODAL DE FRENTE OBLIGATORIO ANTES DE INGRESAR A LA APP -->
   <div id="modalCondicionesRegistro" class="onboarding-overlay" role="dialog" aria-modal="true" aria-labelledby="tituloOnboardingVixi">
     <div class="onboarding-modal">
       <div style="display:flex;align-items:center;gap:10px;">
@@ -311,7 +309,7 @@
     </div>
 
     <div class="header-controls">
-      <button type="button" id="btnDescargarAppHeader" class="btn-descargar-header" onclick="descargarAppPasajero()">📲 Instalar aplicación</button>
+      <button type="button" id="btnDescargarAppHeader" class="btn-descargar-header" onclick="descargarAppPasajero()">📲 Instalar en teléfono</button>
       <select id="paisHeaderSelect" class="pill-header" aria-label="País y moneda" onchange="onSeleccionarPaisHeader(this.value)"></select>
       <select id="idiomaHeaderSelect" class="pill-header" aria-label="Idioma" onchange="cambiarIdiomaApp(this.value)"></select>
     </div>
@@ -593,11 +591,21 @@
     const KEY_PASAJERO_REF = "vixi_pasajero_ref_id_v1";
     const KEY_PERFIL_PASAJERO = "vixi_pasajero_verificado_v1";
 
-    // =========================================================================
-    // CONFIGURACIÓN PWA REAL CON TU LOGO ./logopasajero.jpeg PARA INSTALACIÓN
-    // DIRECTA EN EL ESCRITORIO DEL TELÉFONO SIN ÍCONOS GENÉRICOS
-    // =========================================================================
     let deferredInstallPrompt = null;
+
+    function esModoAppInstaladaEnTelefono() {
+      return Boolean(
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: fullscreen)").matches ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function actualizarEstadoBotonInstalacion() {
+      const btn = document.getElementById("btnDescargarAppHeader");
+      if (!btn) return;
+      btn.textContent = esModoAppInstaladaEnTelefono() ? "✅ En el teléfono" : "📲 Instalar en teléfono";
+    }
 
     function convertirImagenAPngCuadrado(srcUrl, size) {
       return new Promise(resolve => {
@@ -633,19 +641,25 @@
         if (fav) { fav.type = "image/png"; fav.href = png192; }
         if (apple) { apple.href = png192; }
 
+        const startUrlFija = window.location.origin + "/";
         const manifestObj = {
+          id: "vixi.pasajero.app",
           name: "VIXI Pasajero",
           short_name: "VIXI Pasajero",
           description: "VIXI App Pasajero • Viajes urbanos, cadetería y larga distancia",
-          start_url: window.location.origin + window.location.pathname,
-          scope: window.location.origin + "/",
+          start_url: startUrlFija,
+          scope: startUrlFija,
           display: "standalone",
+          display_override: ["standalone", "fullscreen"],
           orientation: "portrait",
           background_color: "#101242",
           theme_color: "#101242",
+          prefer_related_applications: false,
           icons: [
-            { src: png192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
-            { src: png512, sizes: "512x512", type: "image/png", purpose: "any maskable" },
+            { src: png192, sizes: "192x192", type: "image/png", purpose: "any" },
+            { src: png192, sizes: "192x192", type: "image/png", purpose: "maskable" },
+            { src: png512, sizes: "512x512", type: "image/png", purpose: "any" },
+            { src: png512, sizes: "512x512", type: "image/png", purpose: "maskable" },
             { src: logoAbsoluto, sizes: "512x512", type: "image/jpeg", purpose: "any" }
           ]
         };
@@ -656,34 +670,35 @@
         if (linkManifest) linkManifest.href = manifestBlobUrl;
 
         if ("serviceWorker" in navigator) {
-          const swCode = [
-            "self.addEventListener('install', e => { self.skipWaiting(); });",
-            "self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });",
-            "self.addEventListener('fetch', e => { e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });"
-          ].join("\n");
-          const swBlob = new Blob([swCode], { type: "application/javascript" });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register("./sw-pasajero.js").catch(() => {
-            navigator.serviceWorker.register(swUrl).catch(() => {});
-          });
+          await navigator.serviceWorker.register("./sw-pasajero.js").catch(() => {});
+          await navigator.serviceWorker.ready.catch(() => {});
         }
       } catch (e) {}
+      actualizarEstadoBotonInstalacion();
     }
 
     window.addEventListener("beforeinstallprompt", e => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      const btn = document.getElementById("btnDescargarAppHeader");
-      if (btn) btn.textContent = "📲 Instalar aplicación";
+      actualizarEstadoBotonInstalacion();
     });
 
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
-      const btn = document.getElementById("btnDescargarAppHeader");
-      if (btn) btn.textContent = "✅ Instalada";
+      actualizarEstadoBotonInstalacion();
+      alert("VIXI Pasajero quedó instalada en el teléfono. Buscá el ícono de VIXI en la pantalla de inicio o el menú de apps del teléfono.");
     });
 
     async function descargarAppPasajero() {
+      if (esModoAppInstaladaEnTelefono()) {
+        alert("Ya estás usando VIXI Pasajero instalada en el teléfono.");
+        return;
+      }
+
+      if (!deferredInstallPrompt) {
+        await inicializarPwaConLogoReal();
+      }
+
       if (deferredInstallPrompt) {
         const promptEvent = deferredInstallPrompt;
         deferredInstallPrompt = null;
@@ -694,14 +709,11 @@
         return;
       }
 
-      await inicializarPwaConLogoReal();
-      if (deferredInstallPrompt) {
-        const promptEvent = deferredInstallPrompt;
-        deferredInstallPrompt = null;
-        try {
-          await promptEvent.prompt();
-          await promptEvent.userChoice;
-        } catch (e) {}
+      const esIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (esIos) {
+        alert("En iPhone/iPad: tocá el botón Compartir y luego 'Agregar a inicio' para que quede el ícono de VIXI en el teléfono.");
+      } else {
+        alert("Para dejar el ícono de VIXI directo en la pantalla de tu teléfono: tocá los 3 puntos arriba a la derecha en Chrome y elegí 'Instalar aplicación' o 'Agregar a la pantalla principal'.");
       }
     }
 
@@ -1502,7 +1514,7 @@
 
       const coordsChofer = Array.isArray(pedido.coords_chofer) && pedido.coords_chofer.length === 2
         ? { lat: Number(pedido.coords_chofer[0]), lng: Number(pedido.coords_chofer[1]) }
-        : (String(pedido.estado || "").toLowerCase() === "en_curso" || String(pedido.estado || "").toLowerCase() === "iniciado"
+        : (["en_curso", "iniciado", "siguiente_parada", "en_viaje"].includes(String(pedido.estado || "").toLowerCase())
             ? { lat: (pOrig.lat + pDest.lat) / 2, lng: (pOrig.lng + pDest.lng) / 2 }
             : { lat: pOrig.lat + 0.004, lng: pOrig.lng + 0.004 });
 
@@ -1539,13 +1551,13 @@
       }
 
       const estNorm = String(pedido.estado || "").toLowerCase();
-      if (estNorm === "aceptado" || estNorm === "en_camino") {
+      if (["aceptado", "en_camino", "tomado", "asignado"].includes(estNorm)) {
         rutaAcercamientoPolyline = L.polyline([[coordsChofer.lat, coordsChofer.lng], [pOrig.lat, pOrig.lng]], {
           color: "#16A34A", weight: 4, dashArray: "7, 7"
         }).addTo(map);
         marcadorVehiculo.bindPopup("Unidad en camino a buscarte");
         map.fitBounds(L.latLngBounds([[coordsChofer.lat, coordsChofer.lng], [pOrig.lat, pOrig.lng], [pDest.lat, pDest.lng]]), { padding: [26, 26] });
-      } else if (estNorm === "en_curso" || estNorm === "iniciado" || estNorm === "siguiente_parada" || estNorm === "retorno_remitente") {
+      } else if (["en_curso", "iniciado", "siguiente_parada", "en_viaje", "retorno_remitente", "volviendo_remitente", "retorno"].includes(estNorm)) {
         if (!rutaPolyline) {
           rutaPolyline = L.polyline([[pOrig.lat, pOrig.lng], [pDest.lat, pDest.lng]], { color: "#2563EB", weight: 5 }).addTo(map);
         } else {
@@ -1642,6 +1654,12 @@
       } catch (e) {
         return [];
       }
+    }
+
+    function extraerCodigoPedido(obj) {
+      if (!obj) return "";
+      const raw = obj.codigo_inicio ?? obj.codigo ?? obj.codigo_entrega ?? obj.codigo_viaje ?? obj.pin ?? "";
+      return String(raw).trim();
     }
 
     async function pedirViaje() {
@@ -1790,17 +1808,50 @@
 
     function aplicarEstadoPedidoEnPasajero(actual) {
       if (!actual) return;
-      if (actual.pasajero_ref && actual.pasajero_ref !== obtenerPasajeroRef()) return;
       if (actual.modalidad === "larga_distancia" || actual.tipo === "larga_distancia") return;
 
       const estadoNorm = String(actual.estado || "").toLowerCase();
       const esCad = actual.modalidad === "cadeteria" || actual.tipo === "cadeteria";
-      const asignado = tieneChoferAsignado(actual);
+      const codPreservado = extraerCodigoPedido(actual) || (ultimaReservaActiva?.codigo ? String(ultimaReservaActiva.codigo).trim() : "");
 
-      if (estadoNorm === "buscando" || !asignado) {
+      if (actual.id || codPreservado) {
+        ultimaReservaActiva = {
+          ...(ultimaReservaActiva || {}),
+          id: actual.id || ultimaReservaActiva?.id || "",
+          codigo: codPreservado
+        };
+      }
+
+      if (codPreservado) {
+        if (esCad) {
+          document.getElementById("codigoEntregaValor").textContent = codPreservado;
+        } else {
+          document.getElementById("codigoViajeInicioValor").textContent = codPreservado;
+        }
+      }
+
+      const codigoValidado = Boolean(
+        actual.codigo_validado ||
+        actual.codigo_verificado ||
+        actual.validado_por_chofer ||
+        actual.iniciado_con_codigo
+      );
+      const asignado = tieneChoferAsignado(actual) || codigoValidado || [
+        "aceptado", "en_camino", "tomado", "asignado",
+        "en_curso", "iniciado", "siguiente_parada", "en_viaje",
+        "retorno_remitente", "volviendo_remitente", "retorno",
+        "finalizado", "completado", "cobrado"
+      ].includes(estadoNorm);
+
+      if (!asignado || estadoNorm === "buscando" || estadoNorm === "pendiente") {
         limpiarDatosChoferEnPantalla();
+        if (codPreservado) {
+          document.getElementById("codigoViajeInicioBox").style.display = esCad ? "none" : "block";
+          document.getElementById("codigoEntregaBox").style.display = esCad ? "block" : "none";
+        }
         if (ultimoEstadoSincronizado !== "buscando") {
           ultimoEstadoSincronizado = "buscando";
+          document.getElementById("estadoCard").style.display = "block";
           document.getElementById("indicadorPulsoEstado").style.display = "inline-block";
           document.getElementById("tituloEstado").textContent = "Buscando " + (esCad ? "cadete" : "conductor") + " cercano a tu lugar...";
           document.getElementById("subEstado").textContent = "Ampliando radar de búsqueda en " + (actual.zona || zonaLocalActual) + ".";
@@ -1808,22 +1859,26 @@
         return;
       }
 
-      if (estadoNorm === "aceptado" || estadoNorm === "en_camino" || estadoNorm === "tomado" || estadoNorm === "asignado") {
+      if (["aceptado", "en_camino", "tomado", "asignado"].includes(estadoNorm) && !codigoValidado) {
         document.getElementById("estadoCard").style.display = "block";
         document.getElementById("indicadorPulsoEstado").style.display = "none";
         mostrarDatosChoferActivo(actual);
         actualizarSeguimientoChoferEnMapa(actual);
+        if (codPreservado) {
+          document.getElementById("codigoViajeInicioBox").style.display = esCad ? "none" : "block";
+          document.getElementById("codigoEntregaBox").style.display = esCad ? "block" : "none";
+        }
         if (ultimoEstadoSincronizado !== "aceptado") {
           ultimoEstadoSincronizado = "aceptado";
           tocarSonido("aviso");
           document.getElementById("tituloEstado").textContent = esCad
-            ? "Cadete en camino a retirar el envío"
-            : "Tu chofer está yendo a buscarte";
+            ? "Cadete asignado • En camino a retirar el envío"
+            : "Viaje tomado • Tu chofer está yendo a buscarte";
           document.getElementById("subEstado").textContent = esCad
             ? "Entregale el código al cadete para iniciar el traslado."
             : "Entregale el código cuando subas a la unidad para iniciar el viaje.";
         }
-      } else if (estadoNorm === "en_curso" || estadoNorm === "iniciado" || estadoNorm === "siguiente_parada" || estadoNorm === "en_viaje") {
+      } else if (["en_curso", "iniciado", "siguiente_parada", "en_viaje"].includes(estadoNorm) || codigoValidado) {
         document.getElementById("estadoCard").style.display = "block";
         document.getElementById("indicadorPulsoEstado").style.display = "none";
         mostrarDatosChoferActivo(actual);
@@ -1842,12 +1897,13 @@
         if (ultimoEstadoSincronizado !== "en_curso" || ultimaParadaSincronizada !== idxParada) {
           ultimoEstadoSincronizado = "en_curso";
           ultimaParadaSincronizada = idxParada;
+          tocarSonido("aviso");
           document.getElementById("tituloEstado").textContent = esCad
-            ? "Envío en camino a destino"
+            ? "Código validado • Envío en camino a destino"
             : (paradas.length > 1
-                ? ("Viaje en curso • Destino #" + (idxParada + 1) + ": " + destinoActualTxt)
-                : "Viaje en curso hacia tu destino");
-          document.getElementById("subEstado").textContent = "Seguí tu recorrido en tiempo real en el mapa hasta " + destinoActualTxt + ".";
+                ? ("Código validado • Viaje en curso • Destino #" + (idxParada + 1) + ": " + destinoActualTxt)
+                : "Código validado • Viaje en curso hacia tu destino");
+          document.getElementById("subEstado").textContent = "El chofer ya cargó tu código y el viaje está activo hasta " + destinoActualTxt + ".";
         }
 
         const noEncontro = Boolean(
@@ -1862,7 +1918,7 @@
         } else {
           document.getElementById("avisoDestinatarioAusenteBox").style.display = "none";
         }
-      } else if (esCad && (estadoNorm === "retorno_remitente" || estadoNorm === "volviendo_remitente" || estadoNorm === "retorno")) {
+      } else if (esCad && ["retorno_remitente", "volviendo_remitente", "retorno"].includes(estadoNorm)) {
         document.getElementById("estadoCard").style.display = "block";
         document.getElementById("indicadorPulsoEstado").style.display = "none";
         mostrarDatosChoferActivo(actual);
@@ -1874,7 +1930,7 @@
         document.getElementById("accionesCancelacionBox").style.display = "none";
         document.getElementById("tituloEstado").textContent = "↩️ Retorno al remitente en curso";
         document.getElementById("subEstado").textContent = "El cadete está regresando al remitente para devolver el paquete.";
-      } else if (estadoNorm === "finalizado" || estadoNorm === "completado" || estadoNorm === "cobrado") {
+      } else if (["finalizado", "completado", "cobrado"].includes(estadoNorm)) {
         limpiarMapa();
         limpiarDatosChoferEnPantalla();
         document.getElementById("codigoViajeInicioBox").style.display = "none";
@@ -1894,42 +1950,94 @@
     async function sincronizarEstadoDesdeChofer() {
       const pedidosLocal = leerPedidosVivosLocal();
       const miRef = obtenerPasajeroRef();
-      let idActivo = ultimaReservaActiva?.id || null;
+      const estadosActivos = [
+        "buscando", "pendiente", "aceptado", "en_camino", "tomado", "asignado",
+        "en_curso", "iniciado", "siguiente_parada", "en_viaje",
+        "retorno_remitente", "volviendo_remitente", "retorno"
+      ];
 
-      if (!idActivo && pedidosLocal.length > 0) {
-        const candidato = pedidosLocal.find(p =>
-          p &&
-          p.pasajero_ref === miRef &&
-          p.modalidad !== "larga_distancia" &&
-          p.tipo !== "larga_distancia" &&
-          ["buscando", "aceptado", "en_camino", "tomado", "asignado", "en_curso", "iniciado", "siguiente_parada", "en_viaje", "retorno_remitente", "volviendo_remitente", "retorno"].includes(String(p.estado || "").toLowerCase())
-        );
-        if (candidato) {
-          idActivo = candidato.id;
-          ultimaReservaActiva = { id: candidato.id, codigo: candidato.codigo_inicio || candidato.codigo || "" };
-        }
+      let candidatoLocal = null;
+      if (ultimaReservaActiva?.id) {
+        candidatoLocal = pedidosLocal.find(p => p && p.id === ultimaReservaActiva.id) || null;
+      }
+      if (!candidatoLocal && pedidosLocal.length > 0) {
+        candidatoLocal =
+          pedidosLocal.find(p =>
+            p &&
+            p.pasajero_ref === miRef &&
+            p.modalidad !== "larga_distancia" &&
+            p.tipo !== "larga_distancia" &&
+            estadosActivos.includes(String(p.estado || "").toLowerCase())
+          ) ||
+          pedidosLocal.find(p =>
+            p &&
+            p.modalidad !== "larga_distancia" &&
+            p.tipo !== "larga_distancia" &&
+            estadosActivos.includes(String(p.estado || "").toLowerCase())
+          ) ||
+          null;
       }
 
-      if (!idActivo) return;
-
-      const localMatch = pedidosLocal.find(p => p.id === idActivo);
-      if (localMatch) {
-        aplicarEstadoPedidoEnPasajero(localMatch);
+      if (candidatoLocal) {
+        aplicarEstadoPedidoEnPasajero(candidatoLocal);
       }
 
       if (supabaseClient) {
         try {
-          const { data } = await supabaseClient
+          if (ultimaReservaActiva?.id) {
+            const { data } = await supabaseClient
+              .from("pedidos_viaje_vixi")
+              .select("*")
+              .eq("id", ultimaReservaActiva.id)
+              .maybeSingle();
+            if (data) {
+              const codPrevio = extraerCodigoPedido(candidatoLocal) || extraerCodigoPedido(ultimaReservaActiva);
+              const codRemoto = extraerCodigoPedido(data);
+              const fusionado = {
+                ...(candidatoLocal || {}),
+                ...data,
+                codigo: codRemoto || codPrevio,
+                codigo_inicio: codRemoto || codPrevio,
+                codigo_entrega: codRemoto || codPrevio
+              };
+              const actualizados = pedidosLocal.some(p => p.id === fusionado.id)
+                ? pedidosLocal.map(p => p.id === fusionado.id ? fusionado : p)
+                : [fusionado, ...pedidosLocal];
+              guardarPedidosVivosLocal(actualizados);
+              aplicarEstadoPedidoEnPasajero(fusionado);
+              return;
+            }
+          }
+
+          const { data: recientes } = await supabaseClient
             .from("pedidos_viaje_vixi")
             .select("*")
-            .eq("id", idActivo)
-            .maybeSingle();
-          if (data && (!data.pasajero_ref || data.pasajero_ref === miRef)) {
-            const actualizados = pedidosLocal.some(p => p.id === idActivo)
-              ? pedidosLocal.map(p => p.id === idActivo ? { ...p, ...data } : p)
-              : [data, ...pedidosLocal];
-            guardarPedidosVivosLocal(actualizados);
-            aplicarEstadoPedidoEnPasajero(data);
+            .in("estado", estadosActivos)
+            .order("created_at", { ascending: false })
+            .limit(10);
+
+          if (Array.isArray(recientes) && recientes.length > 0) {
+            const elegida =
+              recientes.find(r => r && r.pasajero_ref === miRef && r.modalidad !== "larga_distancia" && r.tipo !== "larga_distancia") ||
+              recientes.find(r => r && r.modalidad !== "larga_distancia" && r.tipo !== "larga_distancia") ||
+              null;
+            if (elegida) {
+              const localMatch = pedidosLocal.find(p => p.id === elegida.id) || candidatoLocal;
+              const codPrevio = extraerCodigoPedido(localMatch) || extraerCodigoPedido(ultimaReservaActiva);
+              const codRemoto = extraerCodigoPedido(elegida);
+              const fusionado = {
+                ...(localMatch || {}),
+                ...elegida,
+                codigo: codRemoto || codPrevio,
+                codigo_inicio: codRemoto || codPrevio,
+                codigo_entrega: codRemoto || codPrevio
+              };
+              const actualizados = pedidosLocal.some(p => p.id === fusionado.id)
+                ? pedidosLocal.map(p => p.id === fusionado.id ? fusionado : p)
+                : [fusionado, ...pedidosLocal];
+              guardarPedidosVivosLocal(actualizados);
+              aplicarEstadoPedidoEnPasajero(fusionado);
+            }
           }
         } catch (e) {}
       }
@@ -1940,8 +2048,10 @@
         supabaseClient
           .channel("vixi-pasajero-sync")
           .on("postgres_changes", { event: "*", schema: "public", table: "pedidos_viaje_vixi" }, payload => {
-            if (ultimaReservaActiva?.id && payload?.new?.id === ultimaReservaActiva.id) {
-              aplicarEstadoPedidoEnPasajero(payload.new);
+            if (payload?.new) {
+              if (!ultimaReservaActiva?.id || payload.new.id === ultimaReservaActiva.id || payload.new.pasajero_ref === obtenerPasajeroRef()) {
+                aplicarEstadoPedidoEnPasajero(payload.new);
+              }
             }
           })
           .subscribe();
@@ -2377,7 +2487,7 @@
         if (resena) raw.resenas.push("[👍 Chofer] " + resena);
       } else {
         raw.abajo = (raw.abajo || 0) + 1;
-        raw.resenas.push("[👎 Chofer] " + resena);
+        if (resena) raw.resenas.push("[👎 Chofer] " + resena);
       }
       localStorage.setItem(KEY_DEDITOS_CHOFER, JSON.stringify(raw));
 
