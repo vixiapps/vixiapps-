@@ -607,71 +607,22 @@
       btn.textContent = esModoAppInstaladaEnTelefono() ? "✅ En el teléfono" : "📲 Instalar en teléfono";
     }
 
-    function convertirImagenAPngCuadrado(srcUrl, size) {
-      return new Promise(resolve => {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => {
-          try {
-            const canvas = document.createElement("canvas");
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext("2d");
-            ctx.fillStyle = "#101242";
-            ctx.fillRect(0, 0, size, size);
-            ctx.drawImage(img, 0, 0, size, size);
-            resolve(canvas.toDataURL("image/png"));
-          } catch (e) {
-            resolve(new URL(srcUrl, window.location.href).href);
-          }
-        };
-        img.onerror = () => resolve(new URL(srcUrl, window.location.href).href);
-        img.src = srcUrl;
-      });
-    }
-
-    async function inicializarPwaConLogoReal() {
+    function inicializarPwaConLogoReal() {
       try {
-        const logoAbsoluto = new URL("./logopasajero.jpeg", window.location.href).href;
-        const png192 = await convertirImagenAPngCuadrado("./logopasajero.jpeg", 192);
-        const png512 = await convertirImagenAPngCuadrado("./logopasajero.jpeg", 512);
-
         const fav = document.getElementById("vixiFaviconLink");
         const apple = document.getElementById("vixiAppleIconLink");
-        if (fav) { fav.type = "image/png"; fav.href = png192; }
-        if (apple) { apple.href = png192; }
-
-        const startUrlFija = window.location.origin + "/";
-        const manifestObj = {
-          id: "vixi.pasajero.app",
-          name: "VIXI Pasajero",
-          short_name: "VIXI Pasajero",
-          description: "VIXI App Pasajero • Viajes urbanos, cadetería y larga distancia",
-          start_url: startUrlFija,
-          scope: startUrlFija,
-          display: "standalone",
-          display_override: ["standalone", "fullscreen"],
-          orientation: "portrait",
-          background_color: "#101242",
-          theme_color: "#101242",
-          prefer_related_applications: false,
-          icons: [
-            { src: png192, sizes: "192x192", type: "image/png", purpose: "any" },
-            { src: png192, sizes: "192x192", type: "image/png", purpose: "maskable" },
-            { src: png512, sizes: "512x512", type: "image/png", purpose: "any" },
-            { src: png512, sizes: "512x512", type: "image/png", purpose: "maskable" },
-            { src: logoAbsoluto, sizes: "512x512", type: "image/jpeg", purpose: "any" }
-          ]
-        };
-
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-        const manifestBlobUrl = URL.createObjectURL(manifestBlob);
         const linkManifest = document.getElementById("vixiManifestLink");
-        if (linkManifest) linkManifest.href = manifestBlobUrl;
-
+        if (fav && (!fav.getAttribute("href") || fav.getAttribute("href").startsWith("data:"))) {
+          fav.setAttribute("href", "./logopasajero.jpeg");
+        }
+        if (apple && (!apple.getAttribute("href") || apple.getAttribute("href").startsWith("data:"))) {
+          apple.setAttribute("href", "./logopasajero.jpeg");
+        }
+        if (linkManifest && (!linkManifest.getAttribute("href") || linkManifest.getAttribute("href").startsWith("blob:"))) {
+          linkManifest.setAttribute("href", "./manifest-pasajero.json");
+        }
         if ("serviceWorker" in navigator) {
-          await navigator.serviceWorker.register("./sw-pasajero.js").catch(() => {});
-          await navigator.serviceWorker.ready.catch(() => {});
+          navigator.serviceWorker.register("./sw-pasajero.js").catch(() => {});
         }
       } catch (e) {}
       actualizarEstadoBotonInstalacion();
@@ -686,17 +637,12 @@
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
       actualizarEstadoBotonInstalacion();
-      alert("VIXI Pasajero quedó instalada en el teléfono. Buscá el ícono de VIXI en la pantalla de inicio o el menú de apps del teléfono.");
     });
 
     async function descargarAppPasajero() {
       if (esModoAppInstaladaEnTelefono()) {
         alert("Ya estás usando VIXI Pasajero instalada en el teléfono.");
         return;
-      }
-
-      if (!deferredInstallPrompt) {
-        await inicializarPwaConLogoReal();
       }
 
       if (deferredInstallPrompt) {
@@ -713,7 +659,7 @@
       if (esIos) {
         alert("En iPhone/iPad: tocá el botón Compartir y luego 'Agregar a inicio' para que quede el ícono de VIXI en el teléfono.");
       } else {
-        alert("Para dejar el ícono de VIXI directo en la pantalla de tu teléfono: tocá los 3 puntos arriba a la derecha en Chrome y elegí 'Instalar aplicación' o 'Agregar a la pantalla principal'.");
+        alert("Tocá los tres puntos arriba a la derecha en Chrome y elegí 'Instalar aplicación' o 'Agregar a la pantalla principal'.");
       }
     }
 
@@ -948,9 +894,17 @@
     let rutaPolyline = null;
     let rutaAcercamientoPolyline = null;
     let ultimaReservaActiva = null;
+    let viajeSolicitadoActivo = false;
     let codigoRetornoActivo = null;
     let ultimoEstadoSincronizado = "";
     let ultimaParadaSincronizada = -1;
+
+    function ocultarTarjetaEstadoPorCompleto() {
+      if (radarTimer) { clearInterval(radarTimer); radarTimer = null; }
+      if (radarCirculo) { try { map.removeLayer(radarCirculo); } catch (e) {} radarCirculo = null; }
+      const el = document.getElementById("estadoCard");
+      if (el) el.style.display = "none";
+    }
 
     function obtenerCantidadAsientosLd() {
       const raw = Number(document.getElementById("cantAsientosLd")?.value || 1);
@@ -1277,6 +1231,12 @@
         document.getElementById("codigoEntregaBox").style.display = "none";
       }
 
+      if (esRuta && (!viajeSolicitadoActivo || ultimaReservaActiva?.modalidad !== "larga_distancia")) {
+        ocultarTarjetaEstadoPorCompleto();
+      } else if (!esRuta && (!viajeSolicitadoActivo || ultimaReservaActiva?.modalidad === "larga_distancia")) {
+        ocultarTarjetaEstadoPorCompleto();
+      }
+
       refrescarMapa();
 
       if (esRuta) {
@@ -1435,7 +1395,7 @@
     }
 
     function iniciarRadarBusqueda(centroRadar) {
-      if (!centroRadar) return;
+      if (!centroRadar || !viajeSolicitadoActivo || tipoServicioActual === "ruta") return;
       if (radarCirculo) { try { map.removeLayer(radarCirculo); } catch (e) {} }
       if (radarTimer) { clearInterval(radarTimer); }
       let radio = 250;
@@ -1448,6 +1408,12 @@
       }).addTo(map);
 
       radarTimer = setInterval(() => {
+        if (!viajeSolicitadoActivo || tipoServicioActual === "ruta") {
+          clearInterval(radarTimer);
+          radarTimer = null;
+          if (radarCirculo) { try { map.removeLayer(radarCirculo); } catch (e) {} radarCirculo = null; }
+          return;
+        }
         radio += 350;
         if (radio > 2600) radio = 250;
         if (radarCirculo) radarCirculo.setRadius(radio);
@@ -1495,11 +1461,11 @@
       }).addTo(map).bindPopup(tipoServicioActual === "cadeteria" ? "Cadete" : "Unidad");
 
       refrescarMapa();
-      if (mostrarRadar) iniciarRadarBusqueda(pOrigen);
+      if (mostrarRadar && viajeSolicitadoActivo) iniciarRadarBusqueda(pOrigen);
     }
 
     function actualizarSeguimientoChoferEnMapa(pedido) {
-      if (!pedido) return;
+      if (!pedido || !viajeSolicitadoActivo) return;
       if (radarTimer) { clearInterval(radarTimer); radarTimer = null; }
       if (radarCirculo) { try { map.removeLayer(radarCirculo); } catch (e) {} radarCirculo = null; }
 
@@ -1668,6 +1634,7 @@
       tocarSonido("pedir");
 
       const perfilPasajero = obtenerPerfilPasajero();
+      viajeSolicitadoActivo = true;
 
       document.getElementById("calificacionFinalBox").style.display = "none";
       document.getElementById("choferAsignadoBox").style.display = "none";
@@ -1729,7 +1696,7 @@
         created_at: new Date().toISOString()
       };
 
-      ultimaReservaActiva = { id: pedidoId, codigo: cod };
+      ultimaReservaActiva = { id: pedidoId, codigo: cod, modalidad: payloadPedido.modalidad };
 
       const actuales = leerPedidosVivosLocal();
       actuales.unshift(payloadPedido);
@@ -1807,10 +1774,21 @@
     }
 
     function aplicarEstadoPedidoEnPasajero(actual) {
-      if (!actual) return;
+      if (!actual || !viajeSolicitadoActivo) {
+        ocultarTarjetaEstadoPorCompleto();
+        return;
+      }
       if (actual.modalidad === "larga_distancia" || actual.tipo === "larga_distancia") return;
+      if (tipoServicioActual === "ruta") return;
 
       const estadoNorm = String(actual.estado || "").toLowerCase();
+      if (["cancelado", "rechazado", "anulado"].includes(estadoNorm)) {
+        viajeSolicitadoActivo = false;
+        ultimaReservaActiva = null;
+        ocultarTarjetaEstadoPorCompleto();
+        return;
+      }
+
       const esCad = actual.modalidad === "cadeteria" || actual.tipo === "cadeteria";
       const codPreservado = extraerCodigoPedido(actual) || (ultimaReservaActiva?.codigo ? String(ultimaReservaActiva.codigo).trim() : "");
 
@@ -1818,7 +1796,8 @@
         ultimaReservaActiva = {
           ...(ultimaReservaActiva || {}),
           id: actual.id || ultimaReservaActiva?.id || "",
-          codigo: codPreservado
+          codigo: codPreservado,
+          modalidad: actual.modalidad || actual.tipo || (esCad ? "cadeteria" : "urbano")
         };
       }
 
@@ -1931,6 +1910,7 @@
         document.getElementById("tituloEstado").textContent = "↩️ Retorno al remitente en curso";
         document.getElementById("subEstado").textContent = "El cadete está regresando al remitente para devolver el paquete.";
       } else if (["finalizado", "completado", "cobrado"].includes(estadoNorm)) {
+        viajeSolicitadoActivo = false;
         limpiarMapa();
         limpiarDatosChoferEnPantalla();
         document.getElementById("codigoViajeInicioBox").style.display = "none";
@@ -1948,96 +1928,66 @@
     }
 
     async function sincronizarEstadoDesdeChofer() {
+      if (!viajeSolicitadoActivo || !ultimaReservaActiva?.id || tipoServicioActual === "ruta") {
+        ocultarTarjetaEstadoPorCompleto();
+        return;
+      }
+
       const pedidosLocal = leerPedidosVivosLocal();
-      const miRef = obtenerPasajeroRef();
       const estadosActivos = [
         "buscando", "pendiente", "aceptado", "en_camino", "tomado", "asignado",
         "en_curso", "iniciado", "siguiente_parada", "en_viaje",
         "retorno_remitente", "volviendo_remitente", "retorno"
       ];
 
-      let candidatoLocal = null;
-      if (ultimaReservaActiva?.id) {
-        candidatoLocal = pedidosLocal.find(p => p && p.id === ultimaReservaActiva.id) || null;
-      }
-      if (!candidatoLocal && pedidosLocal.length > 0) {
-        candidatoLocal =
-          pedidosLocal.find(p =>
-            p &&
-            p.pasajero_ref === miRef &&
-            p.modalidad !== "larga_distancia" &&
-            p.tipo !== "larga_distancia" &&
-            estadosActivos.includes(String(p.estado || "").toLowerCase())
-          ) ||
-          pedidosLocal.find(p =>
-            p &&
-            p.modalidad !== "larga_distancia" &&
-            p.tipo !== "larga_distancia" &&
-            estadosActivos.includes(String(p.estado || "").toLowerCase())
-          ) ||
-          null;
+      const candidatoLocal = pedidosLocal.find(p =>
+        p &&
+        p.id === ultimaReservaActiva.id &&
+        p.modalidad !== "larga_distancia" &&
+        p.tipo !== "larga_distancia" &&
+        estadosActivos.includes(String(p.estado || "").toLowerCase())
+      ) || null;
+
+      if (!candidatoLocal && !supabaseClient) {
+        viajeSolicitadoActivo = false;
+        ultimaReservaActiva = null;
+        ocultarTarjetaEstadoPorCompleto();
+        return;
       }
 
       if (candidatoLocal) {
         aplicarEstadoPedidoEnPasajero(candidatoLocal);
       }
 
-      if (supabaseClient) {
+      if (supabaseClient && ultimaReservaActiva?.id) {
         try {
-          if (ultimaReservaActiva?.id) {
-            const { data } = await supabaseClient
-              .from("pedidos_viaje_vixi")
-              .select("*")
-              .eq("id", ultimaReservaActiva.id)
-              .maybeSingle();
-            if (data) {
-              const codPrevio = extraerCodigoPedido(candidatoLocal) || extraerCodigoPedido(ultimaReservaActiva);
-              const codRemoto = extraerCodigoPedido(data);
-              const fusionado = {
-                ...(candidatoLocal || {}),
-                ...data,
-                codigo: codRemoto || codPrevio,
-                codigo_inicio: codRemoto || codPrevio,
-                codigo_entrega: codRemoto || codPrevio
-              };
-              const actualizados = pedidosLocal.some(p => p.id === fusionado.id)
-                ? pedidosLocal.map(p => p.id === fusionado.id ? fusionado : p)
-                : [fusionado, ...pedidosLocal];
-              guardarPedidosVivosLocal(actualizados);
-              aplicarEstadoPedidoEnPasajero(fusionado);
-              return;
-            }
-          }
-
-          const { data: recientes } = await supabaseClient
+          const { data } = await supabaseClient
             .from("pedidos_viaje_vixi")
             .select("*")
-            .in("estado", estadosActivos)
-            .order("created_at", { ascending: false })
-            .limit(10);
-
-          if (Array.isArray(recientes) && recientes.length > 0) {
-            const elegida =
-              recientes.find(r => r && r.pasajero_ref === miRef && r.modalidad !== "larga_distancia" && r.tipo !== "larga_distancia") ||
-              recientes.find(r => r && r.modalidad !== "larga_distancia" && r.tipo !== "larga_distancia") ||
-              null;
-            if (elegida) {
-              const localMatch = pedidosLocal.find(p => p.id === elegida.id) || candidatoLocal;
-              const codPrevio = extraerCodigoPedido(localMatch) || extraerCodigoPedido(ultimaReservaActiva);
-              const codRemoto = extraerCodigoPedido(elegida);
-              const fusionado = {
-                ...(localMatch || {}),
-                ...elegida,
-                codigo: codRemoto || codPrevio,
-                codigo_inicio: codRemoto || codPrevio,
-                codigo_entrega: codRemoto || codPrevio
-              };
-              const actualizados = pedidosLocal.some(p => p.id === fusionado.id)
-                ? pedidosLocal.map(p => p.id === fusionado.id ? fusionado : p)
-                : [fusionado, ...pedidosLocal];
-              guardarPedidosVivosLocal(actualizados);
-              aplicarEstadoPedidoEnPasajero(fusionado);
+            .eq("id", ultimaReservaActiva.id)
+            .maybeSingle();
+          if (data) {
+            const estRem = String(data.estado || "").toLowerCase();
+            if (["cancelado", "rechazado", "anulado"].includes(estRem)) {
+              viajeSolicitadoActivo = false;
+              ultimaReservaActiva = null;
+              ocultarTarjetaEstadoPorCompleto();
+              return;
             }
+            const codPrevio = extraerCodigoPedido(candidatoLocal) || extraerCodigoPedido(ultimaReservaActiva);
+            const codRemoto = extraerCodigoPedido(data);
+            const fusionado = {
+              ...(candidatoLocal || {}),
+              ...data,
+              codigo: codRemoto || codPrevio,
+              codigo_inicio: codRemoto || codPrevio,
+              codigo_entrega: codRemoto || codPrevio
+            };
+            const actualizados = pedidosLocal.some(p => p.id === fusionado.id)
+              ? pedidosLocal.map(p => p.id === fusionado.id ? fusionado : p)
+              : [fusionado, ...pedidosLocal];
+            guardarPedidosVivosLocal(actualizados);
+            aplicarEstadoPedidoEnPasajero(fusionado);
           }
         } catch (e) {}
       }
@@ -2048,10 +1998,8 @@
         supabaseClient
           .channel("vixi-pasajero-sync")
           .on("postgres_changes", { event: "*", schema: "public", table: "pedidos_viaje_vixi" }, payload => {
-            if (payload?.new) {
-              if (!ultimaReservaActiva?.id || payload.new.id === ultimaReservaActiva.id || payload.new.pasajero_ref === obtenerPasajeroRef()) {
-                aplicarEstadoPedidoEnPasajero(payload.new);
-              }
+            if (payload?.new && viajeSolicitadoActivo && ultimaReservaActiva?.id && payload.new.id === ultimaReservaActiva.id) {
+              aplicarEstadoPedidoEnPasajero(payload.new);
             }
           })
           .subscribe();
@@ -2059,7 +2007,7 @@
     }
 
     window.addEventListener("storage", e => {
-      if (e.key === KEY_PEDIDOS_VIVOS) {
+      if (e.key === KEY_PEDIDOS_VIVOS && viajeSolicitadoActivo) {
         sincronizarEstadoDesdeChofer();
       } else if (e.key === KEY_VIAJES_LD_PUBLICADOS && tipoServicioActual === "ruta") {
         renderizarViajesLargaDistancia(obtenerCatalogoViajesLargaDistancia());
@@ -2068,21 +2016,23 @@
     setInterval(sincronizarEstadoDesdeChofer, 900);
 
     async function cancelarViaje() {
-      if (ultimaReservaActiva?.id && supabaseClient) {
+      const idActual = ultimaReservaActiva?.id || "";
+      if (idActual && supabaseClient) {
         try {
-          await supabaseClient.from("pedidos_viaje_vixi").update({ estado: "cancelado" }).eq("id", ultimaReservaActiva.id);
+          await supabaseClient.from("pedidos_viaje_vixi").update({ estado: "cancelado" }).eq("id", idActual);
         } catch (e) {}
       }
-      if (ultimaReservaActiva?.id) {
-        const lista = leerPedidosVivosLocal().map(p => p.id === ultimaReservaActiva.id ? { ...p, estado: "cancelado" } : p);
+      if (idActual) {
+        const lista = leerPedidosVivosLocal().filter(p => p && p.id !== idActual);
         guardarPedidosVivosLocal(lista);
       }
+      viajeSolicitadoActivo = false;
       limpiarMapa();
       limpiarDatosChoferEnPantalla();
       ultimaReservaActiva = null;
       ultimoEstadoSincronizado = "";
       ultimaParadaSincronizada = -1;
-      document.getElementById("estadoCard").style.display = "none";
+      ocultarTarjetaEstadoPorCompleto();
       document.getElementById("retornoCadeteriaBox").style.display = "none";
       document.getElementById("avisoDestinatarioAusenteBox").style.display = "none";
     }
@@ -2302,12 +2252,14 @@
         }
       } catch (e) {}
 
+      viajeSolicitadoActivo = true;
       tocarSonido("pedir");
       await dibujarMapaLargaDistancia(origCoords, destCoords, origNombre, destNombre);
       renderizarViajesLargaDistancia(obtenerCatalogoViajesLargaDistancia());
 
       ultimaReservaActiva = {
         codigo: cod,
+        modalidad: "larga_distancia",
         origen: origNombre,
         destino: destNombre,
         fecha: viaje.fecha,
@@ -2539,7 +2491,7 @@
       document.getElementById("modalCondicionesRegistro").style.display = "none";
     }
     actualizarUISuspension();
-    sincronizarEstadoDesdeChofer();
+    ocultarTarjetaEstadoPorCompleto();
     detectarUbicacionAutomatica(false);
     refrescarMapa();
 
