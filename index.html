@@ -4,8 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VIXI • App Pasajero</title>
-  <link rel="manifest" href="./manifest-pasajero.json" />
+  <link id="vixiManifestLink" rel="manifest" href="./manifest-pasajero.json" />
+  <link id="vixiFaviconLink" rel="icon" type="image/jpeg" href="./logopasajero.jpeg" />
+  <link id="vixiAppleIconLink" rel="apple-touch-icon" href="./logopasajero.jpeg" />
   <meta name="theme-color" content="#101242" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VIXI Pasajero" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -17,29 +23,161 @@
     .header {
       background: #101242;
       color: #fff;
-      padding: 14px 16px;
+      padding: 12px 14px;
       border-bottom-left-radius: 22px;
       border-bottom-right-radius: 22px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
       gap: 10px;
-      flex-wrap: wrap;
     }
     .header-brand { display: flex; align-items: center; gap: 10px; }
     .header h1 { font-size: 19px; font-weight: 800; line-height: 1.1; }
     .header .sub-brand { font-size: 11px; opacity: 0.88; display: block; }
-    .header-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .header-controls::-webkit-scrollbar { display: none; }
     .pill-header {
-      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.35);
-      color: #fff; padding: 6px 8px; border-radius: 10px;
-      font-size: 12px; font-weight: 700; width: auto; max-width: 185px; cursor: pointer;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #fff;
+      padding: 6px 7px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: none;
+      height: 32px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-overflow: ellipsis;
     }
     .pill-header option { color: #101742; background: #fff; }
     .btn-descargar-header {
-      background: #22C55E; color: #052E16; border: none;
-      padding: 6px 10px; border-radius: 10px; font-size: 12px;
-      font-weight: 800; cursor: pointer; white-space: nowrap;
+      background: #22C55E;
+      color: #052E16;
+      border: none;
+      padding: 6px 9px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      height: 32px;
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Banner / Modal frontal obligatorio de Condiciones de Uso + DNI frente/dorso + Foto de perfil */
+    .onboarding-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 18, 66, 0.92);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .onboarding-modal {
+      background: #fff;
+      color: #101742;
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      border: 2px solid #38BDF8;
+    }
+    .terminos-box {
+      background: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #334155;
+      max-height: 135px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    @media (max-width: 520px) {
+      .doc-grid { grid-template-columns: 1fr; }
+    }
+    .doc-card {
+      border: 1.5px dashed #94A3B8;
+      border-radius: 12px;
+      padding: 8px;
+      background: #F8FAFC;
+      text-align: center;
+      font-size: 11px;
+    }
+    .doc-preview {
+      width: 100%;
+      height: 76px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-top: 6px;
+      display: none;
+      border: 1px solid #CBD5E1;
+    }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #101742;
+      cursor: pointer;
+    }
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      flex: 0 0 auto;
+      cursor: pointer;
+    }
+
+    .pasajero-verificado-bar {
+      background: #ECFDF5;
+      border: 1.5px solid #86EFAC;
+      color: #064E3B;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .pasajero-verificado-left { display: flex; align-items: center; gap: 8px; }
+    .pasajero-avatar-mini {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #16A34A;
+      background: #fff;
     }
 
     .card { background: #fff; margin: 14px auto; max-width: 680px; padding: 16px; border-radius: 18px; box-shadow: 0 4px 14px rgba(16,23,66,0.06); }
@@ -108,9 +246,64 @@
 <body>
   <div id="google_translate_element" style="display:none;"></div>
 
+  <!-- BANNER / MODAL DE FRENTE OBLIGATORIO ANTES DE INGRESAR A LA APP -->
+  <div id="modalCondicionesRegistro" class="onboarding-overlay" role="dialog" aria-modal="true" aria-labelledby="tituloOnboardingVixi">
+    <div class="onboarding-modal">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img src="./logopasajero.jpeg" alt="VIXI Pasajero" style="width:44px;height:44px;border-radius:12px;object-fit:cover;border:2px solid #101242;" onerror="this.style.display='none'" />
+        <div>
+          <h2 id="tituloOnboardingVixi" style="font-size:18px;font-weight:900;color:#101242;">Condiciones de Uso y Verificación de Pasajero</h2>
+          <p style="font-size:12px;color:#475569;">Completá tu registro para ingresar a VIXI y mostrar tu identidad verificada al chofer.</p>
+        </div>
+      </div>
+
+      <div class="terminos-box">
+        <strong>Condiciones de Uso — VIXI App Pasajero:</strong><br />
+        1. Declarás que los datos personales, DNI (frente y dorso) y foto de perfil cargados son reales y corresponden a tu identidad.<br />
+        2. Tu nombre y foto de perfil verificados se compartirán con el conductor o cadete asignado para seguridad mutua durante el servicio.<br />
+        3. En viajes urbanos y cadetería debés entregar el código de 4 dígitos correspondiente al inicio del traslado o retiro; en larga distancia debés respetar horarios y reservas.<br />
+        4. El uso indebido, inasistencias reiteradas o falta de pago de retornos habilitados puede suspender temporalmente la cuenta hasta su regularización.
+      </div>
+
+      <label for="regNombrePasajero">Nombre y apellido completo</label>
+      <input type="text" id="regNombrePasajero" placeholder="Ej: Juan Pérez" />
+
+      <label for="regDniNumero">Número de DNI</label>
+      <input type="text" id="regDniNumero" placeholder="Ej: 30123456" />
+
+      <label style="margin-top:10px;">Documentación obligatoria (DNI frente, DNI dorso y foto de perfil)</label>
+      <div class="doc-grid">
+        <div class="doc-card">
+          <strong>DNI Frente</strong>
+          <input type="file" id="fileDniFrente" accept="image/*" style="margin-top:6px;padding:6px;font-size:11px;" onchange="previsualizarDoc('fileDniFrente', 'prevDniFrente', 'dniFrente')" />
+          <img id="prevDniFrente" class="doc-preview" alt="DNI Frente" />
+        </div>
+        <div class="doc-card">
+          <strong>DNI Dorso</strong>
+          <input type="file" id="fileDniDorso" accept="image/*" style="margin-top:6px;padding:6px;font-size:11px;" onchange="previsualizarDoc('fileDniDorso', 'prevDniDorso', 'dniDorso')" />
+          <img id="prevDniDorso" class="doc-preview" alt="DNI Dorso" />
+        </div>
+        <div class="doc-card">
+          <strong>Foto de perfil</strong>
+          <input type="file" id="fileFotoPerfil" accept="image/*" style="margin-top:6px;padding:6px;font-size:11px;" onchange="previsualizarDoc('fileFotoPerfil', 'prevFotoPerfil', 'fotoPerfil')" />
+          <img id="prevFotoPerfil" class="doc-preview" alt="Foto de perfil" />
+        </div>
+      </div>
+
+      <label class="check-row" for="chkAceptaCondiciones">
+        <input type="checkbox" id="chkAceptaCondiciones" />
+        <span>Acepto las Condiciones de Uso de VIXI y autorizo mostrar mi nombre y foto de perfil verificados al chofer asignado.</span>
+      </label>
+
+      <div id="errorRegistroPasajero" style="color:#DC2626;font-size:12px;font-weight:700;margin-top:8px;min-height:16px;"></div>
+
+      <button type="button" class="btn btn-primary" onclick="completarRegistroPasajero()">✅ Aceptar condiciones e ingresar a VIXI</button>
+    </div>
+  </div>
+
   <div class="header">
     <div class="header-brand">
-      <img src="./logopasajero.jpeg" alt="VIXI" style="width:40px;height:40px;border-radius:50%;object-fit:cover;background:#fff;" onerror="this.style.display='none'" />
+      <img src="./logopasajero.jpeg" alt="VIXI Pasajero" style="width:42px;height:42px;border-radius:12px;object-fit:cover;background:#101242;" onerror="this.style.display='none'" />
       <div>
         <h1>VIXI</h1>
         <span class="sub-brand">App Pasajero</span>
@@ -118,13 +311,24 @@
     </div>
 
     <div class="header-controls">
-      <button type="button" id="btnDescargarAppHeader" class="btn-descargar-header" onclick="descargarAppPasajero()">📲 Descargar App</button>
+      <button type="button" id="btnDescargarAppHeader" class="btn-descargar-header" onclick="descargarAppPasajero()">📲 Instalar aplicación</button>
       <select id="paisHeaderSelect" class="pill-header" aria-label="País y moneda" onchange="onSeleccionarPaisHeader(this.value)"></select>
       <select id="idiomaHeaderSelect" class="pill-header" aria-label="Idioma" onchange="cambiarIdiomaApp(this.value)"></select>
     </div>
   </div>
 
   <div class="card" id="formCard">
+    <div id="barraPasajeroVerificado" class="pasajero-verificado-bar" style="display:none;">
+      <div class="pasajero-verificado-left">
+        <img id="avatarPasajeroVerificado" class="pasajero-avatar-mini" src="./logopasajero.jpeg" alt="Perfil" onerror="this.style.display='none'" />
+        <div>
+          <strong id="nombrePasajeroVerificadoLbl" style="color:#064E3B;">Pasajero verificado</strong><br />
+          <span id="dniPasajeroVerificadoLbl" style="color:#047857;font-size:11px;">DNI frente/dorso y condiciones aceptadas</span>
+        </div>
+      </div>
+      <button type="button" class="btn-mini" onclick="abrirModalCondicionesRegistro()">🪪 Mi registro</button>
+    </div>
+
     <div id="bannerSuspensionPasajero" class="bloqueo-cuenta-box">
       <strong style="font-size:14px; display:block;">🔒 Cuenta bloqueada para reservar o pedir viajes</strong>
       <p id="motivoSuspensionPasajero" style="font-size:12px; margin-top:4px; line-height:1.4;">
@@ -249,7 +453,6 @@
       <p id="infoRecorridoVivo" style="font-size:12px; margin-top:6px; color:#A7F3D0;"></p>
       <p id="infoEstacionamientoVehiculo" style="font-size:12px; margin-top:6px; color:#FDE68A; display:none;"></p>
 
-      <!-- Datos temporales del chofer: solo visibles mientras el viaje está activo -->
       <div id="choferAsignadoBox" class="chofer-asignado-card">
         <div class="chofer-fotos-row">
           <img id="fotoPerfilChoferImg" class="chofer-foto-perfil" src="./logopasajero.jpeg" alt="Chofer" onerror="this.style.display='none'" />
@@ -262,19 +465,16 @@
         </div>
       </div>
 
-      <!-- Código para iniciar viaje: desaparece automáticamente al cargarlo el chofer -->
       <div id="codigoViajeInicioBox" class="codigo-viaje-box">
         <strong style="font-size:13px; display:block;">🔐 Entregale al chofer cuando subas a la unidad, es la referencia de tu viaje</strong>
         <div id="codigoViajeInicioValor" style="font-size:26px; font-weight:900; letter-spacing:5px; margin-top:6px;">----</div>
       </div>
 
-      <!-- Código de cadetería: solo para que lo cargue el cadete e inicie el viaje -->
       <div id="codigoEntregaBox" class="codigo-entrega-box">
         <strong style="font-size:13px; display:block;">📦 Código para el cadete (entregalo para iniciar el traslado)</strong>
         <div id="codigoEntregaValor" style="font-size:24px; font-weight:900; letter-spacing:4px; margin-top:6px;">----</div>
       </div>
 
-      <!-- Aviso que solo salta cuando el cadete envía que no encontró a nadie en destino -->
       <div id="avisoDestinatarioAusenteBox" class="aviso-ausente-cadete-box">
         <strong style="font-size:13px; display:block;">⚠️ El cadete avisó que no encontró a nadie en destino</strong>
         <p style="font-size:12px; margin-top:4px; line-height:1.4;">
@@ -285,7 +485,6 @@
         </button>
       </div>
 
-      <!-- Orden de retorno al remitente generada por el pasajero -->
       <div id="retornoCadeteriaBox" class="retorno-box">
         <strong style="font-size:13px; display:block;">↩️ Retorno al remitente (Cobro ida y vuelta)</strong>
         <p id="codigoRetornoGeneradoTexto" style="font-size:12px; margin-top:4px;"></p>
@@ -297,7 +496,6 @@
         </div>
       </div>
 
-      <!-- Boleto de Larga Distancia -->
       <div id="codigoBoletoCompartidoBox" class="codigo-boleto-box">
         <strong style="font-size:13px; display:block;">🎫 Reserva confirmada • Código de boleto</strong>
         <div id="codigoBoletoValor" style="font-size:24px; font-weight:900; letter-spacing:4px; margin-top:6px;">----</div>
@@ -309,7 +507,6 @@
       </div>
     </div>
 
-    <!-- Cartelito de calificación que aparece automáticamente al finalizar el chofer/cadete -->
     <div id="calificacionFinalBox" class="calif-fin-box">
       <strong style="font-size:14px; color:#101242; display:block;">⭐ Viaje culminado • Calificá al chofer / cadete</strong>
       <div style="display:flex; gap:8px; margin-top:8px;">
@@ -383,7 +580,6 @@
     const PRECIO_POR_KM_ARS = 600;
     const LIMITE_PULGARES_ABAJO = 20;
 
-    // Claves compartidas con App Chofer para sincronización en espejo
     const KEY_PEDIDOS_VIVOS = "vixi_pedidos_vivos_v1";
     const KEY_VIAJES_LD_PUBLICADOS = "vixi_viajes_larga_distancia_v1";
     const KEY_PEDIDOS_ABIERTOS_LD = "vixi_pedidos_abiertos_ld_v1";
@@ -395,6 +591,246 @@
     const KEY_IDIOMA = "vixi_idioma_seleccionado_v1";
     const KEY_PAIS = "vixi_pais_seleccionado_v1";
     const KEY_PASAJERO_REF = "vixi_pasajero_ref_id_v1";
+    const KEY_PERFIL_PASAJERO = "vixi_pasajero_verificado_v1";
+
+    // =========================================================================
+    // CONFIGURACIÓN PWA REAL CON TU LOGO ./logopasajero.jpeg PARA INSTALACIÓN
+    // DIRECTA EN EL ESCRITORIO DEL TELÉFONO SIN ÍCONOS GENÉRICOS
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    function convertirImagenAPngCuadrado(srcUrl, size) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#101242";
+            ctx.fillRect(0, 0, size, size);
+            ctx.drawImage(img, 0, 0, size, size);
+            resolve(canvas.toDataURL("image/png"));
+          } catch (e) {
+            resolve(new URL(srcUrl, window.location.href).href);
+          }
+        };
+        img.onerror = () => resolve(new URL(srcUrl, window.location.href).href);
+        img.src = srcUrl;
+      });
+    }
+
+    async function inicializarPwaConLogoReal() {
+      try {
+        const logoAbsoluto = new URL("./logopasajero.jpeg", window.location.href).href;
+        const png192 = await convertirImagenAPngCuadrado("./logopasajero.jpeg", 192);
+        const png512 = await convertirImagenAPngCuadrado("./logopasajero.jpeg", 512);
+
+        const fav = document.getElementById("vixiFaviconLink");
+        const apple = document.getElementById("vixiAppleIconLink");
+        if (fav) { fav.type = "image/png"; fav.href = png192; }
+        if (apple) { apple.href = png192; }
+
+        const manifestObj = {
+          name: "VIXI Pasajero",
+          short_name: "VIXI Pasajero",
+          description: "VIXI App Pasajero • Viajes urbanos, cadetería y larga distancia",
+          start_url: window.location.origin + window.location.pathname,
+          scope: window.location.origin + "/",
+          display: "standalone",
+          orientation: "portrait",
+          background_color: "#101242",
+          theme_color: "#101242",
+          icons: [
+            { src: png192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+            { src: png512, sizes: "512x512", type: "image/png", purpose: "any maskable" },
+            { src: logoAbsoluto, sizes: "512x512", type: "image/jpeg", purpose: "any" }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        const manifestBlobUrl = URL.createObjectURL(manifestBlob);
+        const linkManifest = document.getElementById("vixiManifestLink");
+        if (linkManifest) linkManifest.href = manifestBlobUrl;
+
+        if ("serviceWorker" in navigator) {
+          const swCode = [
+            "self.addEventListener('install', e => { self.skipWaiting(); });",
+            "self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });",
+            "self.addEventListener('fetch', e => { e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });"
+          ].join("\n");
+          const swBlob = new Blob([swCode], { type: "application/javascript" });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register("./sw-pasajero.js").catch(() => {
+            navigator.serviceWorker.register(swUrl).catch(() => {});
+          });
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("btnDescargarAppHeader");
+      if (btn) btn.textContent = "📲 Instalar aplicación";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById("btnDescargarAppHeader");
+      if (btn) btn.textContent = "✅ Instalada";
+    });
+
+    async function descargarAppPasajero() {
+      if (deferredInstallPrompt) {
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        try {
+          await promptEvent.prompt();
+          await promptEvent.userChoice;
+        } catch (e) {}
+        return;
+      }
+
+      await inicializarPwaConLogoReal();
+      if (deferredInstallPrompt) {
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        try {
+          await promptEvent.prompt();
+          await promptEvent.userChoice;
+        } catch (e) {}
+      }
+    }
+
+    const docsTemp = { dniFrente: "", dniDorso: "", fotoPerfil: "" };
+
+    function obtenerPerfilPasajero() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEY_PERFIL_PASAJERO) || "null");
+        if (raw && raw.nombre && raw.dni && raw.dniFrente && raw.dniDorso && raw.fotoPerfil && raw.aceptoCondiciones) {
+          return raw;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function abrirModalCondicionesRegistro() {
+      const actual = obtenerPerfilPasajero();
+      if (actual) {
+        document.getElementById("regNombrePasajero").value = actual.nombre || "";
+        document.getElementById("regDniNumero").value = actual.dni || "";
+        document.getElementById("chkAceptaCondiciones").checked = Boolean(actual.aceptoCondiciones);
+        docsTemp.dniFrente = actual.dniFrente || "";
+        docsTemp.dniDorso = actual.dniDorso || "";
+        docsTemp.fotoPerfil = actual.fotoPerfil || "";
+        if (docsTemp.dniFrente) {
+          const p = document.getElementById("prevDniFrente");
+          p.src = docsTemp.dniFrente;
+          p.style.display = "block";
+        }
+        if (docsTemp.dniDorso) {
+          const p = document.getElementById("prevDniDorso");
+          p.src = docsTemp.dniDorso;
+          p.style.display = "block";
+        }
+        if (docsTemp.fotoPerfil) {
+          const p = document.getElementById("prevFotoPerfil");
+          p.src = docsTemp.fotoPerfil;
+          p.style.display = "block";
+        }
+      }
+      document.getElementById("errorRegistroPasajero").textContent = "";
+      document.getElementById("modalCondicionesRegistro").style.display = "flex";
+    }
+
+    function previsualizarDoc(inputId, previewId, claveDoc) {
+      const input = document.getElementById(inputId);
+      const prev = document.getElementById(previewId);
+      const file = input?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const dataUrl = String(ev.target?.result || "");
+        docsTemp[claveDoc] = dataUrl;
+        if (prev) {
+          prev.src = dataUrl;
+          prev.style.display = "block";
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderizarBarraPasajeroVerificado() {
+      const perfil = obtenerPerfilPasajero();
+      const barra = document.getElementById("barraPasajeroVerificado");
+      if (!barra) return;
+      if (!perfil) {
+        barra.style.display = "none";
+        return;
+      }
+      barra.style.display = "flex";
+      document.getElementById("nombrePasajeroVerificadoLbl").textContent = "✅ " + perfil.nombre + " (Verificado)";
+      document.getElementById("dniPasajeroVerificadoLbl").textContent = "DNI " + perfil.dni + " • Frente/Dorso y condiciones aceptadas";
+      if (perfil.fotoPerfil) {
+        document.getElementById("avatarPasajeroVerificado").src = perfil.fotoPerfil;
+      }
+    }
+
+    function completarRegistroPasajero() {
+      const nombre = (document.getElementById("regNombrePasajero")?.value || "").trim();
+      const dni = (document.getElementById("regDniNumero")?.value || "").trim();
+      const acepto = Boolean(document.getElementById("chkAceptaCondiciones")?.checked);
+      const errEl = document.getElementById("errorRegistroPasajero");
+
+      if (!nombre) {
+        errEl.textContent = "Ingresá tu nombre y apellido completo.";
+        return;
+      }
+      if (!dni) {
+        errEl.textContent = "Ingresá tu número de DNI.";
+        return;
+      }
+      if (!docsTemp.dniFrente || !docsTemp.dniDorso || !docsTemp.fotoPerfil) {
+        errEl.textContent = "Debés subir DNI frente, DNI dorso y tu foto de perfil para continuar.";
+        return;
+      }
+      if (!acepto) {
+        errEl.textContent = "Debés aceptar las Condiciones de Uso para ingresar a la aplicación.";
+        return;
+      }
+
+      const perfil = {
+        pasajero_ref: obtenerPasajeroRef(),
+        nombre,
+        dni,
+        dniFrente: docsTemp.dniFrente,
+        dniDorso: docsTemp.dniDorso,
+        fotoPerfil: docsTemp.fotoPerfil,
+        aceptoCondiciones: true,
+        verificado: true,
+        fecha_registro: new Date().toISOString()
+      };
+
+      try {
+        localStorage.setItem(KEY_PERFIL_PASAJERO, JSON.stringify(perfil));
+      } catch (e) {}
+
+      errEl.textContent = "";
+      document.getElementById("modalCondicionesRegistro").style.display = "none";
+      renderizarBarraPasajeroVerificado();
+      refrescarMapa();
+    }
+
+    function exigirVerificacionPasajero() {
+      if (!obtenerPerfilPasajero()) {
+        abrirModalCondicionesRegistro();
+        return false;
+      }
+      return true;
+    }
 
     const PUNTOS_LARGA_DISTANCIA = {
       "brigido teran 250": { lat: -26.8275, lng: -65.1972 },
@@ -503,21 +939,6 @@
     let codigoRetornoActivo = null;
     let ultimoEstadoSincronizado = "";
     let ultimaParadaSincronizada = -1;
-    let deferredInstallPrompt = null;
-
-    window.addEventListener("beforeinstallprompt", e => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-    });
-
-    function descargarAppPasajero() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
-        return;
-      }
-      alert("Para instalar VIXI App Pasajero en tu celular:\n• Android (Chrome): tocá los 3 puntos arriba a la derecha → 'Instalar aplicación' o 'Agregar a pantalla principal'.\n• iPhone (Safari): tocá 'Compartir' → 'Agregar a inicio'.");
-    }
 
     function obtenerCantidadAsientosLd() {
       const raw = Number(document.getElementById("cantAsientosLd")?.value || 1);
@@ -816,6 +1237,7 @@
     }
 
     function puedeOperar() {
+      if (!exigirVerificacionPasajero()) return false;
       const est = obtenerSuspension();
       if (est.suspendido) {
         actualizarUISuspension();
@@ -837,9 +1259,10 @@
       document.getElementById("bloqueUrbanoCadeteria").style.display = esRuta ? "none" : "block";
       document.getElementById("btnAccionMapa").textContent = esRuta ? "Ver recorrido larga distancia en mapa" : "Calcular ruta y precio";
 
-      if (esRuta) {
+      if (serv !== "cadeteria") {
         document.getElementById("retornoCadeteriaBox").style.display = "none";
         document.getElementById("avisoDestinatarioAusenteBox").style.display = "none";
+        document.getElementById("codigoEntregaBox").style.display = "none";
       }
 
       refrescarMapa();
@@ -1226,6 +1649,8 @@
       if (!cotizacion && tipoServicioActual !== "ruta") await cotizarViaje();
       tocarSonido("pedir");
 
+      const perfilPasajero = obtenerPerfilPasajero();
+
       document.getElementById("calificacionFinalBox").style.display = "none";
       document.getElementById("choferAsignadoBox").style.display = "none";
       document.getElementById("infoEstacionamientoVehiculo").style.display = "none";
@@ -1269,6 +1694,16 @@
         monto_ars: montoArsFinal,
         precio_ars: montoArsFinal,
         pasajero_ref: obtenerPasajeroRef(),
+        pasajero_nombre: perfilPasajero?.nombre || "",
+        pasajero_dni: perfilPasajero?.dni || "",
+        pasajero_foto: perfilPasajero?.fotoPerfil || "",
+        pasajero_verificado: Boolean(perfilPasajero?.verificado),
+        pasajero: {
+          nombre: perfilPasajero?.nombre || "",
+          dni: perfilPasajero?.dni || "",
+          foto_perfil: perfilPasajero?.fotoPerfil || "",
+          verificado: Boolean(perfilPasajero?.verificado)
+        },
         pasajero_calif: obtenerCalificacionesPasajero(),
         destinatario_ausente: false,
         retorno_confirmado: false,
@@ -1319,11 +1754,23 @@
       document.getElementById("fotoFrenteAutoImg").src = "./logopasajero.jpeg";
     }
 
+    function tieneChoferAsignado(pedido) {
+      if (!pedido) return false;
+      const c = pedido.chofer_asignado;
+      return Boolean(
+        (c && (c.nombre || c.id || c.chofer_id)) ||
+        pedido.chofer_nombre ||
+        pedido.chofer_id ||
+        pedido.conductor_nombre ||
+        pedido.conductor_id
+      );
+    }
+
     function mostrarDatosChoferActivo(pedido) {
       const box = document.getElementById("choferAsignadoBox");
-      if (!box || !pedido) return;
+      if (!box || !pedido || !tieneChoferAsignado(pedido)) return;
       const chofer = pedido.chofer_asignado || {};
-      const nombre = chofer.nombre || pedido.chofer_nombre || "Conductor VIXI";
+      const nombre = chofer.nombre || pedido.chofer_nombre || pedido.conductor_nombre || "Conductor VIXI";
       const vehiculoTxt = chofer.vehiculo || pedido.chofer_vehiculo || (pedido.vehiculo === "moto" ? "Moto habilitada" : "Auto habilitado");
       const arriba = Number(chofer.deditos_arriba ?? pedido.chofer_deditos_arriba ?? 0);
       const abajo = Number(chofer.deditos_abajo ?? pedido.chofer_deditos_abajo ?? 0);
@@ -1343,8 +1790,23 @@
 
     function aplicarEstadoPedidoEnPasajero(actual) {
       if (!actual) return;
+      if (actual.pasajero_ref && actual.pasajero_ref !== obtenerPasajeroRef()) return;
+      if (actual.modalidad === "larga_distancia" || actual.tipo === "larga_distancia") return;
+
       const estadoNorm = String(actual.estado || "").toLowerCase();
       const esCad = actual.modalidad === "cadeteria" || actual.tipo === "cadeteria";
+      const asignado = tieneChoferAsignado(actual);
+
+      if (estadoNorm === "buscando" || !asignado) {
+        limpiarDatosChoferEnPantalla();
+        if (ultimoEstadoSincronizado !== "buscando") {
+          ultimoEstadoSincronizado = "buscando";
+          document.getElementById("indicadorPulsoEstado").style.display = "inline-block";
+          document.getElementById("tituloEstado").textContent = "Buscando " + (esCad ? "cadete" : "conductor") + " cercano a tu lugar...";
+          document.getElementById("subEstado").textContent = "Ampliando radar de búsqueda en " + (actual.zona || zonaLocalActual) + ".";
+        }
+        return;
+      }
 
       if (estadoNorm === "aceptado" || estadoNorm === "en_camino" || estadoNorm === "tomado" || estadoNorm === "asignado") {
         document.getElementById("estadoCard").style.display = "block";
@@ -1397,8 +1859,10 @@
         );
         if (esCad && noEncontro && !actual.retorno_confirmado) {
           document.getElementById("avisoDestinatarioAusenteBox").style.display = "block";
+        } else {
+          document.getElementById("avisoDestinatarioAusenteBox").style.display = "none";
         }
-      } else if (estadoNorm === "retorno_remitente" || estadoNorm === "volviendo_remitente" || estadoNorm === "retorno") {
+      } else if (esCad && (estadoNorm === "retorno_remitente" || estadoNorm === "volviendo_remitente" || estadoNorm === "retorno")) {
         document.getElementById("estadoCard").style.display = "block";
         document.getElementById("indicadorPulsoEstado").style.display = "none";
         mostrarDatosChoferActivo(actual);
@@ -1429,12 +1893,15 @@
 
     async function sincronizarEstadoDesdeChofer() {
       const pedidosLocal = leerPedidosVivosLocal();
+      const miRef = obtenerPasajeroRef();
       let idActivo = ultimaReservaActiva?.id || null;
 
       if (!idActivo && pedidosLocal.length > 0) {
         const candidato = pedidosLocal.find(p =>
           p &&
+          p.pasajero_ref === miRef &&
           p.modalidad !== "larga_distancia" &&
+          p.tipo !== "larga_distancia" &&
           ["buscando", "aceptado", "en_camino", "tomado", "asignado", "en_curso", "iniciado", "siguiente_parada", "en_viaje", "retorno_remitente", "volviendo_remitente", "retorno"].includes(String(p.estado || "").toLowerCase())
         );
         if (candidato) {
@@ -1457,7 +1924,7 @@
             .select("*")
             .eq("id", idActivo)
             .maybeSingle();
-          if (data) {
+          if (data && (!data.pasajero_ref || data.pasajero_ref === miRef)) {
             const actualizados = pedidosLocal.some(p => p.id === idActivo)
               ? pedidosLocal.map(p => p.id === idActivo ? { ...p, ...data } : p)
               : [data, ...pedidosLocal];
@@ -1510,7 +1977,6 @@
       document.getElementById("avisoDestinatarioAusenteBox").style.display = "none";
     }
 
-    // Espejo de viajes de Larga Distancia publicados en App Chofer (soporta auto, combi o colectivo)
     function normalizarViajeChoferParaPasajero(v) {
       if (!v) return null;
       const capacidadTotal = Math.max(1, Number(v.asientosTotales || v.capacidad || v.asientos || 4));
@@ -1669,6 +2135,7 @@
 
     async function reservarLargaDistancia(viajeId, tramoIdx = -1, modalidadReserva = "compartido") {
       if (!puedeOperar()) return;
+      const perfilPasajero = obtenerPerfilPasajero();
       const catalogo = obtenerCatalogoViajesLargaDistancia();
       const viaje = catalogo.find(x => x.id === viajeId) || catalogo[0];
       const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
@@ -1701,7 +2168,7 @@
 
       const montoLocal = formatearMonto(convertirArsAMonedaPais(montoArs));
       const cod = String(Math.floor(1000 + Math.random() * 9000));
-      const identificadorPasajero = "Pasajero #" + obtenerPasajeroRef().slice(-4).toUpperCase();
+      const identificadorPasajero = perfilPasajero?.nombre || ("Pasajero #" + obtenerPasajeroRef().slice(-4).toUpperCase());
 
       try {
         const publicados = JSON.parse(localStorage.getItem(KEY_VIAJES_LD_PUBLICADOS) || "[]");
@@ -1711,6 +2178,8 @@
           publicados[targetIdx].reservas = Array.isArray(publicados[targetIdx].reservas) ? publicados[targetIdx].reservas : [];
           publicados[targetIdx].reservas.push({
             pasajero: identificadorPasajero,
+            pasajero_dni: perfilPasajero?.dni || "",
+            pasajero_foto: perfilPasajero?.fotoPerfil || "",
             boleto: cod,
             asientos: cantAsientos,
             tramo: descTramo,
@@ -1765,6 +2234,7 @@
 
     async function enviarPedidoATodosLosChoferes() {
       if (!puedeOperar()) return;
+      const perfilPasajero = obtenerPerfilPasajero();
       const dia = (document.getElementById("solicitudDia")?.value || document.getElementById("rutaFiltroFecha")?.value || "").trim();
       const hora = (document.getElementById("solicitudHora")?.value || document.getElementById("rutaFiltroHora")?.value || "").trim();
       const sale = (document.getElementById("solicitudLugarSale")?.value || document.getElementById("rutaFiltroOrigen")?.value || "").trim();
@@ -1784,6 +2254,9 @@
           destino: va,
           asientos,
           pasajero_ref: obtenerPasajeroRef(),
+          pasajero_nombre: perfilPasajero?.nombre || "",
+          pasajero_dni: perfilPasajero?.dni || "",
+          pasajero_foto: perfilPasajero?.fotoPerfil || "",
           created_at: new Date().toISOString()
         });
         localStorage.setItem(KEY_PEDIDOS_ABIERTOS_LD, JSON.stringify(abiertos));
@@ -1795,7 +2268,6 @@
       document.getElementById("estadoPedidoChoferes").textContent = "Enviado a todos los choferes: \"" + texto + "\"";
     }
 
-    // Cadetería: retorno al remitente generado por el pasajero tras aviso del cadete
     function activarRetornoCadeteria() {
       if (tipoServicioActual !== "cadeteria") return;
       const baseArs = cotizacion ? cotizacion.precioArs : 3500;
@@ -1809,6 +2281,7 @@
     }
 
     async function confirmarCodigoRetornoCliente() {
+      if (tipoServicioActual !== "cadeteria") return;
       const ing = (document.getElementById("inputCodigoRetornoCliente")?.value || "").trim();
       if (!ing) return alert("Ingresá el código de retorno.");
       if (codigoRetornoActivo && ing !== codigoRetornoActivo) {
@@ -1849,6 +2322,7 @@
     }
 
     function rechazarPagoIdaVuelta() {
+      if (tipoServicioActual !== "cadeteria") return;
       localStorage.setItem(KEY_SUSPENSION, JSON.stringify({
         activo: true,
         motivo: "Cuenta suspendida por no abonar el retorno (ida y vuelta) de cadetería. Hasta que no abone se suspende la cuenta."
@@ -1942,11 +2416,18 @@
       }
     }
 
+    inicializarPwaConLogoReal();
     poblarHeaderPaisIdioma();
     poblarReloj24Horas();
     actualizarEtiquetasPaisMoneda();
     cargarGoogleTranslate();
     renderizarViajesLargaDistancia(obtenerCatalogoViajesLargaDistancia());
+    renderizarBarraPasajeroVerificado();
+    if (!obtenerPerfilPasajero()) {
+      abrirModalCondicionesRegistro();
+    } else {
+      document.getElementById("modalCondicionesRegistro").style.display = "none";
+    }
     actualizarUISuspension();
     sincronizarEstadoDesdeChofer();
     detectarUbicacionAutomatica(false);
