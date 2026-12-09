@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VIXI · App Chofer</title>
+  <title>VIXI • App Chofer</title>
   <link rel="manifest" href="./manifest-chofer.json" />
+  <link rel="icon" href="./logochofer.jpeg" />
+  <link rel="apple-touch-icon" href="./logochofer.jpeg" />
   <meta name="theme-color" content="#101242" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -189,7 +191,7 @@
 
   <div class="card">
     <div id="bannerMembresiaBloqueada" class="membresia-bloqueo">
-      <strong style="font-size:14px; display:block;">🔒 Cuenta pausada · Membresía mensual ($50.000 ARS)</strong>
+      <strong style="font-size:14px; display:block;">🔒 Cuenta pausada • Membresía mensual ($50.000 ARS)</strong>
       <p id="motivoBloqueoMembresia" style="font-size:12px; margin-top:4px; line-height:1.4;">
         Tarifa única mensual para todos los servicios: $50.000 ARS (transferencia en pesos argentinos, dólares digitales o Bitcoin).
       </p>
@@ -223,7 +225,6 @@
       </div>
     </div>
 
-    <!-- Mapa único compartido -->
     <div class="mapa-wrap">
       <div class="mapa-capas-bar">
         <button type="button" id="btnCapaCalles" class="capa-btn active" onclick="cambiarCapaMapa('calles')">🗺️ Calles</button>
@@ -237,7 +238,6 @@
       </div>
     </div>
 
-    <!-- Cartelito tipo banner chico al finalizar viaje urbano/cadetería -->
     <div id="calificacionFinalBox" class="calif-banner-chico">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
         <strong style="font-size:12px;">⭐ Calificá al pasajero:</strong>
@@ -252,10 +252,9 @@
       </div>
     </div>
 
-    <!-- Debajo del mapa: Viaje en curso urbano/cadetería -->
     <div id="viajeActivoBox" class="viaje-activo-box">
-      <strong id="tituloViajeActivo" style="font-size:15px; display:block;">🔴 Servicio en curso · Ocupado</strong>
-      <div id="badgeCalifPasajeroEnViaje" class="pasajero-calif-tag">👍 0 · 👎 0</div>
+      <strong id="tituloViajeActivo" style="font-size:15px; display:block;">🔴 Servicio en curso • Ocupado</strong>
+      <div id="badgeCalifPasajeroEnViaje" class="pasajero-calif-tag">👍 0 • 👎 0</div>
       <p id="detalleViajeActivo"></p>
       <p id="progresoParadasTxt" style="color:#A7F3D0; font-weight:700;"></p>
 
@@ -287,18 +286,16 @@
       </div>
 
       <div id="cobroFinalBox" class="cobro-box">
-        <strong style="font-size:14px; display:block;">💵 Viaje finalizado · Cobro</strong>
+        <strong style="font-size:14px; display:block;">💵 Viaje finalizado • Cobro</strong>
         <p id="montoCobrarTxt" style="font-size:18px; font-weight:900; margin-top:4px;"></p>
-        <button type="button" class="btn btn-primary" style="margin-top:8px; padding:11px;" onclick="confirmarCobroYLiberarChofer()">✅ Cobrado · Cerrar viaje</button>
+        <button type="button" class="btn btn-primary" style="margin-top:8px; padding:11px;" onclick="confirmarCobroYLiberarChofer()">✅ Cobrado • Cerrar viaje</button>
       </div>
     </div>
 
-    <!-- Debajo del mapa / viaje en curso: Pedidos urbanos / cadetería -->
     <div id="contenedorColaPedidos"></div>
 
-    <!-- Bloque Larga Distancia -->
     <div id="bloqueLargaDistanciaChofer" class="ruta-box">
-      <strong style="font-size:14px; color:#101242; display:block;">🛣️ Larga distancia · Publicar tu viaje</strong>
+      <strong style="font-size:14px; color:#101242; display:block;">🛣️ Larga distancia • Publicar tu viaje</strong>
 
       <label for="ldOrigen">Salida (¿De dónde salís?)</label>
       <input type="text" id="ldOrigen" placeholder="Ej: Brigido Terán 250, San Miguel de Tucumán" onchange="actualizarMapaCompartido()" />
@@ -348,9 +345,8 @@
       </div>
     </div>
 
-    <!-- Mensajero por debajo de los pedidos publicados -->
     <div class="soporte-box">
-      <strong style="font-size:13px; color:#101242; display:block;">💬 Mensajero VIXI · Pasajero / Remitente y Soporte</strong>
+      <strong style="font-size:13px; color:#101242; display:block;">💬 Mensajero VIXI • Pasajero / Remitente y Soporte</strong>
       <select id="vixiChatCanal" style="margin-top:8px; padding:9px; font-size:13px;">
         <option value="pasajero_remitente">📦 Mensajero de servicio</option>
         <option value="larga_distancia">🛣️ Mensajero Pasajeros Larga Distancia</option>
@@ -363,7 +359,6 @@
       </div>
     </div>
 
-    <!-- Comercios adheridos -->
     <div class="comercios-box">
       <strong style="font-size:13px; color:#101242; display:block;">🏪 Comercios adheridos</strong>
       <div id="listaComerciosChofer">
@@ -374,18 +369,16 @@
       </div>
     </div>
 
-    <!-- Membresía -->
     <div class="membresia-box">
-      <strong style="font-size:13px; color:#101242; display:block;">💳 Membresía Chofer · Tarifa única para todos los servicios por mes ($50.000 ARS)</strong>
+      <strong style="font-size:13px; color:#101242; display:block;">💳 Membresía Chofer • Tarifa única para todos los servicios por mes ($50.000 ARS)</strong>
       <p id="infoEstadoMembresia" style="font-size:12px; color:#334155; margin-top:6px; line-height:1.45;"></p>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-        <button type="button" class="btn-mini" onclick="abrirPanelPagoMembresia(false)">💰 Abonar membresía ($50.000 ARS · ARS / Dólares digitales / Bitcoin)</button>
+        <button type="button" class="btn-mini" onclick="abrirPanelPagoMembresia(false)">💰 Abonar membresía ($50.000 ARS • ARS / Dólares digitales / Bitcoin)</button>
       </div>
       <div id="panelPagoMembresiaInline" style="display:none; margin-top:10px;"></div>
     </div>
   </div>
 
-  <!-- Redes sociales al final -->
   <footer style="max-width:680px;margin:16px auto 24px;padding:14px;border-radius:16px;background:#101242;color:#fff;text-align:center;">
     <strong style="font-size:14px;display:block;">📲 Seguinos en nuestras redes</strong>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;">
@@ -648,9 +641,9 @@
 
     function formatearCuentaCobro(c) {
       const medios = Array.isArray(c.monedas_habilitadas) && c.monedas_habilitadas.length
-        ? (" · Medios: " + c.monedas_habilitadas.join(", "))
+        ? (" • Medios: " + c.monedas_habilitadas.join(", "))
         : "";
-      return [c.etiqueta, c.alias ? ("Alias: " + c.alias) : "", c.cvu ? ("CVU: " + c.cvu) : ""].filter(Boolean).join(" · ") + medios;
+      return [c.etiqueta, c.alias ? ("Alias: " + c.alias) : "", c.cvu ? ("CVU: " + c.cvu) : ""].filter(Boolean).join(" • ") + medios;
     }
 
     async function obtenerTextoCuentaCobro() {
@@ -873,7 +866,7 @@
       const infoEl = document.getElementById("infoEstadoMembresia");
       if (infoEl) {
         infoEl.textContent =
-          "Tarifa única para todos los servicios por mes: $" + formatearMonto(MEMBRESIA_ARS) + " ARS · Medios: transferencia en pesos argentinos, dólares digitales o Bitcoin · Estado: " + estadoRegistrado;
+          "Tarifa única para todos los servicios por mes: $" + formatearMonto(MEMBRESIA_ARS) + " ARS • Medios: transferencia en pesos argentinos, dólares digitales o Bitcoin • Estado: " + estadoRegistrado;
       }
       const banner = document.getElementById("bannerMembresiaBloqueada");
       if (banner) banner.style.display = estadoRegistrado === "impago" ? "block" : "none";
@@ -1359,7 +1352,7 @@
         const pCal = ped.pasajeroCalif || { arriba: 0, abajo: 0 };
         return (
           "<div class='pedido-card'>" +
-            "<strong>🔔 Pedido " + (ped.modalidad === "cadeteria" ? "Cadetería" : "Urbano") + " · " + ped.id + " · 👤 👍 " + (pCal.arriba || 0) + " · 👎 " + (pCal.abajo || 0) + "</strong>" +
+            "<strong>🔔 Pedido " + (ped.modalidad === "cadeteria" ? "Cadetería" : "Urbano") + " • " + ped.id + " • 👤 👍 " + (pCal.arriba || 0) + " • 👎 " + (pCal.abajo || 0) + "</strong>" +
             "<p><strong>Origen:</strong> " + ped.origen + "<br>" +
             "<strong>Recorrido / paradas:</strong> " + paradasTxt + "<br>" +
             "<strong>Monto estimado:</strong> " + cfg.simbolo + montoLocal + " " + cfg.moneda + "</p>" +
@@ -1430,7 +1423,7 @@
 
       const pCal = ped.pasajeroCalif || { arriba: 0, abajo: 0 };
       const tagPas = document.getElementById("badgeCalifPasajeroEnViaje");
-      if (tagPas) tagPas.textContent = "👍 " + (pCal.arriba || 0) + " · 👎 " + (pCal.abajo || 0);
+      if (tagPas) tagPas.textContent = "👍 " + (pCal.arriba || 0) + " • 👎 " + (pCal.abajo || 0);
 
       renderColaPedidos();
 
@@ -1458,20 +1451,20 @@
 
       document.getElementById("tituloViajeActivo").textContent =
         viajeActual.modalidad === "cadeteria"
-          ? "🔴 Cadetería en curso · " + viajeActual.id
-          : "🔴 Viaje urbano en curso · " + viajeActual.id;
+          ? "🔴 Cadetería en curso • " + viajeActual.id
+          : "🔴 Viaje urbano en curso • " + viajeActual.id;
 
       document.getElementById("detalleViajeActivo").textContent =
-        "Origen: " + viajeActual.origen + " · Tramos: " + stops.join(" → ");
+        "Origen: " + viajeActual.origen + " • Tramos: " + stops.join(" → ");
 
       document.getElementById("progresoParadasTxt").textContent = retornoSolicitadoCadeteria
-        ? ("Devolución al origen (" + viajeActual.origen + ") · Confirmá el código de retorno")
+        ? ("Devolución al origen (" + viajeActual.origen + ") • Confirmá el código de retorno")
         : ("Tramo actual (" + (indiceParadaActual + 1) + "/" + stops.length + "): " + actualStop);
 
       const btnAv = document.getElementById("btnSiguienteParada");
       if (btnAv) {
         btnAv.textContent = (esUltima || retornoSolicitadoCadeteria)
-          ? "✅ Llegué al último destino · Finalizar viaje"
+          ? "✅ Llegué al último destino • Finalizar viaje"
           : "➡️ Continuar a siguiente parada";
       }
     }
@@ -1485,7 +1478,7 @@
         return;
       }
       viajeIniciadoConCodigo = true;
-      if (estadoTxt) estadoTxt.textContent = "✅ Código validado · Viaje iniciado.";
+      if (estadoTxt) estadoTxt.textContent = "✅ Código validado • Viaje iniciado.";
     }
 
     function onInputCodigoRetorno() {
@@ -1721,7 +1714,7 @@
       guardarViajesLargaDistancia();
 
       document.getElementById("estadoPublicacionLd").textContent =
-        "✅ Viaje publicado: " + origen + " → " + destino + " · " + fechaFormateada + " " + horaFormateada + " hs ($" + formatearMonto(precioDestino) + " por asiento · " + asientosTotales + " asientos).";
+        "✅ Viaje publicado: " + origen + " → " + destino + " • " + fechaFormateada + " " + horaFormateada + " hs ($" + formatearMonto(precioDestino) + " por asiento • " + asientosTotales + " asientos).";
 
       renderMisViajesPublicados();
       actualizarMapaCompartido();
@@ -1849,7 +1842,7 @@
       const cfg = PAISES_MONEDA_IDIOMA[paisActual] || PAISES_MONEDA_IDIOMA.AR;
       cont.innerHTML = viajesLargaDistanciaPublicados.map(v => {
         const paradasHtml = Array.isArray(v.paradasIntermedias) && v.paradasIntermedias.length
-          ? "<br><strong>Paradas intermedias:</strong> " + v.paradasIntermedias.map(p => p.parada + " (" + cfg.simbolo + formatearMonto(convertirArsAMonedaPais(p.precio)) + " " + cfg.moneda + ")").join(" · ")
+          ? "<br><strong>Paradas intermedias:</strong> " + v.paradasIntermedias.map(p => p.parada + " (" + cfg.simbolo + formatearMonto(convertirArsAMonedaPais(p.precio)) + " " + cfg.moneda + ")").join(" • ")
           : "";
 
         const tramosInfo = calcularAsientosPorTramo(v);
@@ -1874,9 +1867,9 @@
 
               let estadoBoletoHtml = "";
               if (r.estado === "no_se_presento") {
-                estadoBoletoHtml = "<span style='color:#B91C1C; font-weight:800;'>No se presentó · Asiento(s) liberado(s)</span>";
+                estadoBoletoHtml = "<span style='color:#B91C1C; font-weight:800;'>No se presentó • Asiento(s) liberado(s)</span>";
               } else if (r.boletoValidado) {
-                estadoBoletoHtml = "<span style='color:#15803D; font-weight:800;'>✅ Boleto #" + r.boleto + " validado · Abordado</span>";
+                estadoBoletoHtml = "<span style='color:#15803D; font-weight:800;'>✅ Boleto #" + r.boleto + " validado • Abordado</span>";
               } else {
                 estadoBoletoHtml =
                   "<div style='display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;'>" +
@@ -1904,12 +1897,12 @@
                     "</div>" +
                   "</div>"
                 : (r.calificadoPorChofer
-                    ? "<div style='margin-top:6px; color:#15803D; font-weight:700;'>⭐ Calificación enviada (" + (r.califEnviada?.dedo === "abajo" ? "👎" : "👍") + (r.califEnviada?.resena ? (" · " + r.califEnviada.resena) : "") + ")</div>"
+                    ? "<div style='margin-top:6px; color:#15803D; font-weight:700;'>⭐ Calificación enviada (" + (r.califEnviada?.dedo === "abajo" ? "👎" : "👍") + (r.califEnviada?.resena ? (" • " + r.califEnviada.resena) : "") + ")</div>"
                     : "");
 
               return (
                 "<div class='reserva-sub-item'>" +
-                  "<div><strong>👤 " + nombrePas + "</strong> · 👍 " + (cal.arriba || 0) + " · 👎 " + (cal.abajo || 0) + " (" + cantAsientos + " asiento/s)<br>" +
+                  "<div><strong>👤 " + nombrePas + "</strong> • 👍 " + (cal.arriba || 0) + " • 👎 " + (cal.abajo || 0) + " (" + cantAsientos + " asiento/s)<br>" +
                   "<span>Tramo: " + tramoPas + "</span></div>" +
                   estadoBoletoHtml +
                   btnFinalizarPasajeroHtml +
@@ -1932,7 +1925,7 @@
               estadoViajeBadge +
             "</div>" +
             "<div style='margin-top:4px;'>" +
-              "<strong>Fecha y hora:</strong> " + v.fecha + " · " + v.hora + " hs<br>" +
+              "<strong>Fecha y hora:</strong> " + v.fecha + " • " + v.hora + " hs<br>" +
               "<strong>Valor por asiento:</strong> " + cfg.simbolo + formatearMonto(convertirArsAMonedaPais(v.precioDestino)) + " " + cfg.moneda + "<br>" +
               "<strong>Capacidad total:</strong> " + v.asientosTotales + " asiento(s)" +
               paradasHtml +
@@ -2015,7 +2008,7 @@
         ? "Soporte (Email)"
         : (canal === "larga_distancia" ? "Pasajeros Larga Distancia" : "Pasajero / Remitente");
 
-      vixiAgregarMensajeLog(etiqueta + " · Vos", texto);
+      vixiAgregarMensajeLog(etiqueta + " • Vos", texto);
       inp.value = "";
 
       if (canal === "soporte") {
