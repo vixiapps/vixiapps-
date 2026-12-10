@@ -526,7 +526,7 @@
 
     const BANDERA_ARS = 1500;
     const POR_KM_ARS = 600;
-    const FACTOR_CALLE_URBANA = 1.75;
+    const FACTOR_CALLE_URBANA = 1;
     const TASAS = { ARS: 1, USD: 0.00095, BRL: 0.0054, EUR: 0.00088 };
 
     let rol = "pasajero";
@@ -761,7 +761,13 @@
         ...extra
       };
       try {
-        await sb.from("perfiles").upsert(payload, { onConflict: "id" });
+        const { error } = await sb.from("perfiles").upsert(payload, { onConflict: "id" });
+        if (error) {
+          await sb.from("perfiles").upsert({
+            id: usuarioActual.id,
+            nombre: usuarioActual.nombre || "Usuario Vixi Urbano"
+          }, { onConflict: "id" });
+        }
       } catch (e) {}
     }
 
