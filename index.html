@@ -353,7 +353,7 @@
       <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI frente:</label>
       <input type="file" id="docDniFrente" class="campo-form" accept="image/*,.pdf" />
 
-      <div id="bloqueDniDorsoChofer" class="oculto">
+      <div id="bloqueDniDorso">
         <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI dorso:</label>
         <input type="file" id="docDniDorso" class="campo-form" accept="image/*,.pdf" />
       </div>
@@ -383,7 +383,7 @@
     </div>
   </div>
 
-  <!-- PANEL MENSAJES (PASAJERO <-> CHOFER + SOPORTE GMAIL) -->
+  <!-- PANEL MENSAJES -->
   <div id="panelMensajes" class="panel-drawer">
     <div class="panel-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -714,7 +714,6 @@
       document.getElementById("tituloPanelCuenta").textContent = esChofer
         ? "Habilitación de cuenta • Chofer"
         : "Habilitación de cuenta • Pasajero";
-      document.getElementById("bloqueDniDorsoChofer").classList.toggle("oculto", !esChofer);
       document.getElementById("docsChoferExtra").classList.toggle("oculto", !esChofer);
       document.getElementById("btnCerrarPanelCuenta").style.display = cuentaHabilitada ? "inline-block" : "none";
     }
@@ -907,22 +906,22 @@
       const dni = document.getElementById("docDni").value.trim();
       const foto = document.getElementById("docFoto").files.length > 0;
       const frente = document.getElementById("docDniFrente").files.length > 0;
+      const dorso = document.getElementById("docDniDorso").files.length > 0;
 
       if (!nom || !dni) {
         alert("Completá nombre y apellido y DNI.");
         return;
       }
-      if (!foto || !frente) {
-        alert("Cargá foto de perfil y DNI frente.");
+      if (!foto || !frente || !dorso) {
+        alert("Cargá foto de perfil, DNI frente y DNI dorso.");
         return;
       }
       if (rol === "chofer") {
-        const dorso = document.getElementById("docDniDorso").files.length > 0;
         const ced = document.getElementById("docCedula").files.length > 0;
         const lic = document.getElementById("docLicencia").files.length > 0;
         const seg = document.getElementById("docSeguro").files.length > 0;
-        if (!dorso || !ced || !lic || !seg) {
-          alert("Para chofer cargá DNI dorso, cédula del automotor, licencia y seguro.");
+        if (!ced || !lic || !seg) {
+          alert("Para chofer cargá cédula del automotor, licencia y seguro.");
           return;
         }
       }
