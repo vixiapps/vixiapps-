@@ -110,7 +110,6 @@
     .tramo-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
     .tramo-item + .tramo-item { border-top: 1px solid rgba(255,255,255,0.08); }
     .punto-pin { width: 9px; height: 9px; border-radius: 50%; border: 2px solid #38BDF8; flex-shrink: 0; }
-    .parada-pin { width: 9px; height: 9px; border-radius: 50%; border: 2px solid #F59E0B; flex-shrink: 0; }
     .cuadrado-pin { width: 9px; height: 9px; border-radius: 2px; border: 2px solid #22C55E; flex-shrink: 0; }
     .input-dir {
       flex: 1; background: transparent; border: none; color: #F8FAFC;
@@ -203,13 +202,13 @@
         <div class="giro-ico">⑂</div>
         <div class="giro-txt">
           <strong id="txtBannerTop">Vixi Urbano • Listo</strong>
-          <span id="txtBannerSub">Cargá origen, paradas y destino, luego Calcular viaje</span>
+          <span id="txtBannerSub">Indicá dónde te pasamos y a dónde vas</span>
         </div>
       </div>
 
       <div id="mapaReal"></div>
 
-      <div class="badge-km-float" id="badgeDistancia">4,5 km • ~9 min</div>
+      <div class="badge-km-float" id="badgeDistancia">0,0 km • ~0 min</div>
       <button type="button" class="btn-gps-float" title="Mi ubicación GPS" onclick="centrarEnMiGps()">◎</button>
     </section>
 
@@ -229,8 +228,8 @@
         <div id="pasPedir">
           <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px;">
             <div>
-              <span class="monto-principal" id="pasMonto">ARS 4.200</span>
-              <span class="sub-tarifa" id="pasSubKm">4,5 km • Sin comisión</span>
+              <span class="monto-principal" id="pasMonto">ARS 0</span>
+              <span class="sub-tarifa" id="pasSubKm">Sin comisión</span>
             </div>
             <div style="display:flex; gap:6px;">
               <button type="button" id="btnTipoAuto" class="chip-rol activo" onclick="setVehiculo('auto')">Auto</button>
@@ -241,7 +240,7 @@
           <div class="caja-rutas">
             <div class="tramo-item">
               <span class="punto-pin"></span>
-              <input type="text" id="inpOrigen" class="input-dir" placeholder="Subida (ej: Virgilio Terán 250)" value="Virgilio Terán 250, San Miguel de Tucumán" />
+              <input type="text" id="inpOrigen" class="input-dir" placeholder="¿Dónde te pasamos a buscar?" />
               <button type="button" class="btn-mini" onclick="usarGpsComoOrigen()">GPS</button>
             </div>
 
@@ -249,8 +248,8 @@
 
             <div class="tramo-item">
               <span class="cuadrado-pin"></span>
-              <input type="text" id="inpDestino" class="input-dir" placeholder="Destino (ej: Las Piedras 1600)" value="Las Piedras 1600, San Miguel de Tucumán" />
-              <button type="button" class="btn-mini" onclick="agregarParada()">+ Parada</button>
+              <input type="text" id="inpDestino" class="input-dir" placeholder="¿A dónde vas?" />
+              <button type="button" class="btn-mini" onclick="agregarSiguienteParada()">+ Siguiente parada</button>
             </div>
           </div>
 
@@ -265,13 +264,13 @@
 
         <div id="pasEsperando" class="oculto">
           <div style="font-size:14px; font-weight:800; color:#38BDF8;">Buscando chofer cercano...</div>
-          <div style="font-size:24px; font-weight:900; color:#22C55E; margin:8px 0;" id="pasCodigo">Código: 4829</div>
+          <div style="font-size:24px; font-weight:900; color:#22C55E; margin:8px 0;" id="pasCodigo">Código: 0000</div>
           <div style="font-size:12px; color:#CBD5E1;" id="pasRutaConfirmada"></div>
         </div>
 
         <!-- PASAJERO EN CURSO: SIN BOTÓN FINALIZAR -->
         <div id="pasEnCurso" class="oculto">
-          <div style="font-size:15px; font-weight:900; color:#4ADE80;">🟢 Viaje en curso • Siguiendo calle por calle</div>
+          <div style="font-size:15px; font-weight:900; color:#4ADE80;">🟢 Viaje en curso</div>
           <div style="font-size:13px; color:#CBD5E1; margin-top:6px;" id="pasDetalleCurso"></div>
           <div style="font-size:11px; color:#94A3B8; margin-top:4px;">Se cerrará automáticamente cuando el chofer finalice el viaje.</div>
         </div>
@@ -285,7 +284,7 @@
             <span style="font-size:12px; color:#94A3B8;" id="choContador">Solicitudes: 0</span>
           </div>
           <div style="font-size:12px; color:#94A3B8; margin-top:4px;">Alerta sonora + destello automático • 3 meses gratis.</div>
-          <button type="button" class="btn-accion-azul" onclick="activarOfertaConAlerta()">Simular pedido con sonido</button>
+          <button type="button" class="btn-accion-azul" onclick="tomarPedidoChofer()">Tomar pedido</button>
         </div>
 
         <div id="choOferta" class="oculto">
@@ -293,7 +292,7 @@
             <span class="badge-timer" id="choTimer">Aceptar en 20s</span>
             <button type="button" class="btn-x-oferta" title="Rechazar" onclick="rechazarPedido()">✕</button>
           </div>
-          <div class="monto-principal" style="margin-top:6px;" id="choMontoOferta">ARS 4.200</div>
+          <div class="monto-principal" style="margin-top:6px;" id="choMontoOferta">ARS 0</div>
           <div style="font-size:12px; color:#7DD3FC; margin-top:2px;" id="choKmOferta"></div>
           <div class="caja-rutas" id="choListaTramosOferta"></div>
           <button type="button" class="btn-accion-verde" onclick="aceptarPedidoChofer()">Aceptar viaje</button>
@@ -316,8 +315,9 @@
           </div>
 
           <div id="choPasoCobrar" class="oculto">
-            <div class="monto-principal" style="margin-bottom:8px;" id="choMontoCobro">ARS 4.200</div>
-            <button type="button" class="btn-accion-verde" onclick="choFinalizarYCobrar()">Finalizar viaje y cobrar</button>
+            <div class="monto-principal" style="margin-bottom:8px;" id="choMontoCobro">ARS 0</div>
+            <button type="button" id="btnChoSiguienteDestino" class="btn-accion-azul oculto" onclick="choAvanzarSiguienteDestino()">Siguiente destino</button>
+            <button type="button" class="btn-accion-verde" style="margin-top:8px;" onclick="choFinalizarYCobrar()">Finalizar viaje y cobrar</button>
           </div>
         </div>
       </div>
@@ -395,19 +395,18 @@
   </div>
 
   <script>
-    // TARIFA OCULTA: $1.500 ARS bajada de bandera + $600 ARS por km (sobre todos los tramos/paradas)
     const BANDERA_ARS = 1500;
     const POR_KM_ARS = 600;
     const TASAS = { ARS: 1, USD: 0.00095, BRL: 0.0054, EUR: 0.00088 };
 
     let rol = "pasajero";
     let vehiculo = "auto";
-    let distanciaKm = 4.5;
+    let distanciaKm = 0;
     let viaje = null;
+    let indiceDestinoActual = 1;
     let pedidoPendienteParaChofer = false;
     let intervalo20s = null;
     let intervaloSonido = null;
-    let intervaloAuto = null;
     let segs = 20;
     let puntosRutaActual = [];
     let audioCtxGlobal = null;
@@ -433,13 +432,20 @@
     });
     let marcadorAuto = L.marker([-26.832, -65.208], { icon: iconoFlechaAuto, zIndexOffset: 900 }).addTo(mapa);
 
-    function agregarParada(valorInicial = "") {
+    function limpiarMapaMarcadores() {
+      marcadoresPuntos.forEach(m => mapa.removeLayer(m));
+      marcadoresPuntos = [];
+      lineaRuta.setLatLngs([]);
+      puntosRutaActual = [];
+    }
+
+    function agregarSiguienteParada(valorInicial = "") {
       const cont = document.getElementById("listaParadasExtra");
       const fila = document.createElement("div");
       fila.className = "tramo-item parada-extra-fila";
       fila.innerHTML = `
-        <span class="parada-pin"></span>
-        <input type="text" class="input-dir inp-parada" placeholder="Parada intermedia (ej: Monteagudo y Colón)" value="${valorInicial}" />
+        <span class="punto-pin"></span>
+        <input type="text" class="input-dir inp-parada" placeholder="Siguiente parada" value="${valorInicial}" />
         <button type="button" class="btn-quitar" onclick="this.parentElement.remove()">✕</button>
       `;
       cont.appendChild(fila);
@@ -459,9 +465,9 @@
     }
 
     function calcArs(km) {
-      const dist = Math.max(0.5, Number(km) || 1);
+      if (!km || km <= 0) return 0;
       const mult = vehiculo === "moto" ? 0.75 : 1;
-      return Math.round((BANDERA_ARS + dist * POR_KM_ARS) * mult);
+      return Math.round((BANDERA_ARS + km * POR_KM_ARS) * mult);
     }
 
     function fmtMoneda(ars) {
@@ -474,9 +480,9 @@
     function refrescarTarifas() {
       const total = fmtMoneda(calcArs(distanciaKm));
       const kmTxt = distanciaKm.toFixed(1).replace(".", ",");
-      const mins = Math.max(3, Math.round(distanciaKm * 2.2));
+      const mins = Math.max(0, Math.round(distanciaKm * 2.2));
       document.getElementById("pasMonto").textContent = total;
-      document.getElementById("pasSubKm").textContent = kmTxt + " km • Sin comisión";
+      document.getElementById("pasSubKm").textContent = distanciaKm > 0 ? (kmTxt + " km • Sin comisión") : "Sin comisión";
       document.getElementById("badgeDistancia").textContent = kmTxt + " km • ~" + mins + " min";
       if (viaje) {
         const tViaje = fmtMoneda(viaje.montoArs);
@@ -518,24 +524,28 @@
     async function calcularViajeCompleto() {
       const dirs = obtenerListaDirecciones();
       if (dirs.length < 2) {
-        alert("Ingresá origen y destino para calcular el viaje.");
+        alert("Ingresá dónde te pasamos a buscar y a dónde vas.");
         return;
       }
-      document.getElementById("txtBannerTop").textContent = "Calculando tramos...";
+      document.getElementById("txtBannerTop").textContent = "Calculando viaje...";
       const coords = [];
       for (let i = 0; i < dirs.length; i++) {
         const c = await geocodificar(dirs[i]);
-        coords.push(c || [-26.832 - i * 0.008, -65.208 + i * 0.007]);
+        if (c) coords.push(c);
+      }
+      if (coords.length < 2) {
+        alert("No se pudieron ubicar los puntos ingresados.");
+        document.getElementById("txtBannerTop").textContent = "Vixi Urbano • Listo";
+        return;
       }
 
-      marcadoresPuntos.forEach(m => mapa.removeLayer(m));
-      marcadoresPuntos = [];
+      limpiarMapaMarcadores();
       coords.forEach((c, idx) => {
         const esFin = idx === coords.length - 1;
         const m = L.circleMarker(c, {
           radius: 7,
-          color: esFin ? "#22C55E" : (idx === 0 ? "#38BDF8" : "#F59E0B"),
-          fillColor: esFin ? "#22C55E" : (idx === 0 ? "#38BDF8" : "#F59E0B"),
+          color: esFin ? "#22C55E" : "#38BDF8",
+          fillColor: esFin ? "#22C55E" : "#38BDF8",
           fillOpacity: 1
         }).addTo(mapa);
         marcadoresPuntos.push(m);
@@ -573,7 +583,7 @@
       if (!navigator.geolocation) return;
       navigator.geolocation.getCurrentPosition(pos => {
         document.getElementById("inpOrigen").value = pos.coords.latitude.toFixed(5) + ", " + pos.coords.longitude.toFixed(5);
-        calcularViajeCompleto();
+        if (document.getElementById("inpDestino").value.trim()) calcularViajeCompleto();
       });
     }
 
@@ -619,11 +629,15 @@
       document.getElementById("choOferta").classList.remove("destello-activo");
     }
 
-    function activarOfertaConAlerta() {
+    function tomarPedidoChofer() {
       if (!viaje) {
         const dirs = obtenerListaDirecciones();
+        if (dirs.length < 2) {
+          alert("No hay pedidos cargados todavía.");
+          return;
+        }
         viaje = {
-          tramos: dirs.length >= 2 ? dirs : ["Virgilio Terán 250", "Las Piedras 1600"],
+          tramos: dirs,
           km: distanciaKm,
           montoArs: calcArs(distanciaKm),
           codigo: String(Math.floor(1000 + Math.random() * 9000))
@@ -643,7 +657,7 @@
       viaje.tramos.forEach((d, i) => {
         const div = document.createElement("div");
         div.className = "tramo-item";
-        const pinCls = i === 0 ? "punto-pin" : (i === viaje.tramos.length - 1 ? "cuadrado-pin" : "parada-pin");
+        const pinCls = i === 0 ? "punto-pin" : "cuadrado-pin";
         div.innerHTML = `<span class="${pinCls}"></span><span style="font-size:13px;">${d}</span>`;
         caja.appendChild(div);
       });
@@ -664,7 +678,7 @@
       document.getElementById("docsChoferExtra").classList.toggle("oculto", esPas);
 
       if (!esPas && pedidoPendienteParaChofer) {
-        activarOfertaConAlerta();
+        tomarPedidoChofer();
       }
     }
 
@@ -678,6 +692,8 @@
     async function pedirViaje() {
       await calcularViajeCompleto();
       const dirs = obtenerListaDirecciones();
+      if (dirs.length < 2 || distanciaKm <= 0) return;
+
       viaje = {
         tramos: dirs,
         km: distanciaKm,
@@ -736,43 +752,29 @@
       document.getElementById("choEstadoViaje").textContent = "Pedí el código de 4 dígitos";
     }
 
-    function iniciarRecorridoAnimado() {
-      clearInterval(intervaloAuto);
-      const pts = puntosRutaActual.length >= 2 ? puntosRutaActual : [[-26.832, -65.208], [-26.838, -65.195]];
-      let idx = 0;
-      marcadorAuto.setLatLng(pts[0]);
-
-      intervaloAuto = setInterval(() => {
-        idx += 1;
-        if (idx >= pts.length) {
-          clearInterval(intervaloAuto);
-          marcadorAuto.setLatLng(pts[pts.length - 1]);
-          document.getElementById("txtBannerTop").textContent = "Vixi Urbano • Llegaste a destino";
-          return;
-        }
-        const prev = pts[idx - 1];
-        const curr = pts[idx];
-        marcadorAuto.setLatLng(curr);
-        lineaRuta.setLatLngs(pts.slice(idx));
-        mapa.panTo(curr, { animate: true, duration: 0.35 });
-
-        const angulo = Math.atan2(curr[1] - prev[1], curr[0] - prev[0]) * (180 / Math.PI);
-        const el = document.getElementById("flechaGpsEl");
-        if (el) el.style.transform = "rotate(" + Math.round(angulo) + "deg)";
-      }, 550);
+    function actualizarBotonSiguienteDestino() {
+      const btnSig = document.getElementById("btnChoSiguienteDestino");
+      if (!viaje || indiceDestinoActual >= viaje.tramos.length - 1) {
+        btnSig.classList.add("oculto");
+      } else {
+        btnSig.classList.remove("oculto");
+        btnSig.textContent = "Siguiente destino (" + viaje.tramos[indiceDestinoActual + 1] + ")";
+      }
     }
 
     function choIniciarViaje() {
       const cod = (document.getElementById("choInputCod").value || "").trim();
-      const esp = viaje ? viaje.codigo : "4829";
-      if (cod !== esp) {
-        alert("Código incorrecto. Esperado: " + esp);
+      const esp = viaje ? viaje.codigo : "";
+      if (!esp || cod !== esp) {
+        alert("Código incorrecto.");
         return;
       }
+      indiceDestinoActual = 1;
       document.getElementById("choPasoCodigo").classList.add("oculto");
       document.getElementById("choPasoCobrar").classList.remove("oculto");
-      document.getElementById("choEstadoViaje").textContent = "Viaje en curso • Siguiendo ruta";
+      document.getElementById("choEstadoViaje").textContent = "En viaje hacia: " + viaje.tramos[indiceDestinoActual];
       document.getElementById("choMontoCobro").textContent = fmtMoneda(viaje.montoArs);
+      actualizarBotonSiguienteDestino();
 
       document.getElementById("pasPedir").classList.add("oculto");
       document.getElementById("pasEsperando").classList.add("oculto");
@@ -781,7 +783,15 @@
         viaje.tramos.join(" → ") + " • Total: " + fmtMoneda(viaje.montoArs);
 
       document.getElementById("txtBannerTop").textContent = "Vixi Urbano • En viaje";
-      iniciarRecorridoAnimado();
+    }
+
+    function choAvanzarSiguienteDestino() {
+      if (!viaje || indiceDestinoActual >= viaje.tramos.length - 1) return;
+      indiceDestinoActual += 1;
+      const destActual = viaje.tramos[indiceDestinoActual];
+      document.getElementById("choEstadoViaje").textContent = "Siguiente destino: " + destActual;
+      document.getElementById("txtBannerSub").textContent = "Hacia: " + destActual;
+      actualizarBotonSiguienteDestino();
     }
 
     function choFinalizarYCobrar() {
@@ -791,10 +801,13 @@
 
     function resetearTodo() {
       clearInterval(intervalo20s);
-      clearInterval(intervaloAuto);
       detenerAlertaChofer();
+      limpiarMapaMarcadores();
       viaje = null;
+      indiceDestinoActual = 1;
+      distanciaKm = 0;
       pedidoPendienteParaChofer = false;
+      document.getElementById("btnChoSiguienteDestino").classList.add("oculto");
       document.getElementById("choInputCod").value = "";
       document.getElementById("choContador").textContent = "Solicitudes: 0";
       document.getElementById("pasEsperando").classList.add("oculto");
@@ -804,6 +817,7 @@
       document.getElementById("choEnViaje").classList.add("oculto");
       document.getElementById("choRadar").classList.remove("oculto");
       document.getElementById("txtBannerTop").textContent = "Vixi Urbano • Listo";
+      document.getElementById("txtBannerSub").textContent = "Indicá dónde te pasamos y a dónde vas";
       refrescarTarifas();
     }
 
@@ -842,10 +856,10 @@
     }
 
     function instalarApp() {
-      alert("El instalador directo de Vixi Urbano se generará una vez que confirmes este mapa oscuro, las paradas y la conexión con Supabase.");
+      alert("El instalador directo de Vixi Urbano se generará una vez que confirmes este flujo y la conexión con Supabase.");
     }
 
-    calcularViajeCompleto();
+    refrescarTarifas();
   </script>
 </body>
 </html>
