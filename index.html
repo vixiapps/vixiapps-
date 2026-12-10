@@ -237,20 +237,20 @@
             </div>
           </div>
 
-          <div class="caja-rutas">
-            <div class="tramo-item">
+          <div class="caja-rutas" id="cajaRutasPasajero">
+            <div class="tramo-item" id="filaOrigen">
               <span class="punto-pin"></span>
               <input type="text" id="inpOrigen" class="input-dir" placeholder="¿Dónde te pasamos a buscar?" />
               <button type="button" class="btn-mini" onclick="usarGpsComoOrigen()">GPS</button>
             </div>
 
-            <div id="listaParadasExtra"></div>
-
-            <div class="tramo-item">
+            <div class="tramo-item" id="filaDestinoPrincipal">
               <span class="cuadrado-pin"></span>
               <input type="text" id="inpDestino" class="input-dir" placeholder="¿A dónde vas?" />
               <button type="button" class="btn-mini" onclick="agregarSiguienteParada()">+ Siguiente parada</button>
             </div>
+
+            <div id="listaParadasExtra"></div>
           </div>
 
           <div class="fila-botones-viaje">
@@ -268,7 +268,6 @@
           <div style="font-size:12px; color:#CBD5E1;" id="pasRutaConfirmada"></div>
         </div>
 
-        <!-- PASAJERO EN CURSO: SIN BOTÓN FINALIZAR -->
         <div id="pasEnCurso" class="oculto">
           <div style="font-size:15px; font-weight:900; color:#4ADE80;">🟢 Viaje en curso</div>
           <div style="font-size:13px; color:#CBD5E1; margin-top:6px;" id="pasDetalleCurso"></div>
@@ -439,6 +438,7 @@
       puntosRutaActual = [];
     }
 
+    // Agrega Siguiente parada DESPUÉS del destino principal para mantener el orden: Origen -> Destino -> Siguiente parada
     function agregarSiguienteParada(valorInicial = "") {
       const cont = document.getElementById("listaParadasExtra");
       const fila = document.createElement("div");
@@ -451,16 +451,17 @@
       cont.appendChild(fila);
     }
 
+    // Orden estricto: 1) Origen, 2) Destino principal, 3) Siguiente(s) parada(s)
     function obtenerListaDirecciones() {
       const lista = [];
       const ori = document.getElementById("inpOrigen").value.trim();
       if (ori) lista.push(ori);
+      const des = document.getElementById("inpDestino").value.trim();
+      if (des) lista.push(des);
       document.querySelectorAll(".inp-parada").forEach(inp => {
         const v = inp.value.trim();
         if (v) lista.push(v);
       });
-      const des = document.getElementById("inpDestino").value.trim();
-      if (des) lista.push(des);
       return lista;
     }
 
@@ -541,11 +542,11 @@
 
       limpiarMapaMarcadores();
       coords.forEach((c, idx) => {
-        const esFin = idx === coords.length - 1;
+        const esDestinoPrincipal = idx === 1;
         const m = L.circleMarker(c, {
           radius: 7,
-          color: esFin ? "#22C55E" : "#38BDF8",
-          fillColor: esFin ? "#22C55E" : "#38BDF8",
+          color: esDestinoPrincipal ? "#22C55E" : "#38BDF8",
+          fillColor: esDestinoPrincipal ? "#22C55E" : "#38BDF8",
           fillOpacity: 1
         }).addTo(mapa);
         marcadoresPuntos.push(m);
@@ -657,7 +658,7 @@
       viaje.tramos.forEach((d, i) => {
         const div = document.createElement("div");
         div.className = "tramo-item";
-        const pinCls = i === 0 ? "punto-pin" : "cuadrado-pin";
+        const pinCls = i === 1 ? "cuadrado-pin" : "punto-pin";
         div.innerHTML = `<span class="${pinCls}"></span><span style="font-size:13px;">${d}</span>`;
         caja.appendChild(div);
       });
