@@ -6,6 +6,7 @@
   <title>Vixi Urbano</title>
   <meta name="theme-color" content="#101242" />
   <link rel="icon" href="./logourbano.jpeg" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
@@ -1034,6 +1035,10 @@
 
     function instalarApp() {
       alert("El instalador directo de Vixi Urbano se generará una vez que confirmes este flujo y la conexión con Supabase.");
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js");
     }
 
     refrescarTarifas();
