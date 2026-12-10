@@ -1,0 +1,21 @@
+{
+  "name": "Vixi Urbano",
+  "short_name": "Vixi Urbano",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0B0F19",
+  "theme_color": "#101242",
+  "icons": [
+    {
+      "src": "./logourbano.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "./logourbano.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
