@@ -12,7 +12,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #0B0F19; color: #F8FAFC; min-height: 100vh; overflow-x: hidden; }
 
-    /* BARRA SUPERIOR */
     .topbar {
       position: sticky; top: 0; z-index: 1000;
       background: #101242; padding: 10px 12px;
@@ -37,12 +36,12 @@
 
     .app-shell { max-width: 560px; margin: 0 auto; min-height: calc(100vh - 54px); display: flex; flex-direction: column; background: #0D121D; }
 
-    /* MAPA INTERACTIVO REAL */
     .mapa-wrap { position: relative; height: 360px; width: 100%; background: #0F172A; }
     #mapaReal { height: 100%; width: 100%; z-index: 1; }
-    .leaflet-control-attribution { font-size: 9px !important; opacity: 0.6; }
+    /* Estilo oscuro suave sobre mapa libre de calles reales */
+    .leaflet-tile-pane { filter: brightness(0.72) contrast(1.12) saturate(0.85); }
+    .leaflet-control-attribution { font-size: 9px !important; opacity: 0.65; }
 
-    /* HUD FLOTANTE SOBRE EL MAPA */
     .hud-top-overlay {
       position: absolute; top: 10px; left: 10px; right: 10px; z-index: 500;
       background: rgba(16, 22, 34, 0.92); backdrop-filter: blur(8px);
@@ -67,7 +66,6 @@
       border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 900; color: #F8FAFC;
     }
 
-    /* TARJETA INFERIOR */
     .bottom-sheet {
       position: relative; z-index: 600; margin-top: -14px;
       background: #101622; border-top: 1px solid rgba(255,255,255,0.15);
@@ -93,7 +91,7 @@
     .tramo-item { display: flex; align-items: center; gap: 9px; padding: 6px 0; }
     .tramo-item + .tramo-item { border-top: 1px solid rgba(255,255,255,0.08); }
     .punto-pin { width: 9px; height: 9px; border-radius: 50%; border: 2px solid #38BDF8; flex-shrink: 0; }
-    .cuadrado-pin { width: 9px; height: 9px; border: 2px solid #22C55E; flex-shrink: 0; }
+    .cuadrado-pin { width: 9px; height: 9px; border-radius: 2px; border: 2px solid #22C55E; flex-shrink: 0; }
     .input-dir {
       flex: 1; background: transparent; border: none; color: #F8FAFC;
       font-size: 13px; font-weight: 600; outline: none;
@@ -127,7 +125,6 @@
     .fila-usuario { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
     .avatar-cir { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,0.2); }
 
-    /* PANELES MI CUENTA Y MENSAJES */
     .panel-drawer {
       display: none; position: fixed; inset: 0; z-index: 1200;
       background: rgba(2,6,23,0.85); padding: 14px; overflow-y: auto;
@@ -172,7 +169,6 @@
   </header>
 
   <div class="app-shell">
-    <!-- MAPA REAL OSCURO -->
     <section class="mapa-wrap">
       <div class="hud-top-overlay">
         <div class="giro-ico">⑂</div>
@@ -188,7 +184,6 @@
       <button type="button" class="btn-gps-float" title="Mi ubicación GPS" onclick="centrarEnMiGps()">◎</button>
     </section>
 
-    <!-- TARJETA INFERIOR -->
     <section class="bottom-sheet">
       <div class="handle-bar"></div>
 
@@ -200,7 +195,6 @@
         <button type="button" class="chip-rol" onclick="abrirPanel('cuenta')">☰ Mi cuenta</button>
       </div>
 
-      <!-- PASAJERO -->
       <div id="bloquePasajero">
         <div id="pasPedir">
           <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px;">
@@ -247,7 +241,6 @@
         </div>
       </div>
 
-      <!-- CHOFER -->
       <div id="bloqueChofer" class="oculto">
         <div id="choRadar">
           <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -307,7 +300,6 @@
     </section>
   </div>
 
-  <!-- PANEL MI CUENTA -->
   <div id="panelCuenta" class="panel-drawer">
     <div class="panel-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -345,7 +337,6 @@
     </div>
   </div>
 
-  <!-- PANEL MENSAJES -->
   <div id="panelMensajes" class="panel-drawer">
     <div class="panel-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -367,7 +358,6 @@
   </div>
 
   <script>
-    // TARIFA EXACTA: $1.500 ARS bajada de bandera + $600 ARS por km
     const BANDERA_ARS = 1500;
     const POR_KM_ARS = 600;
     const TASAS = { ARS: 1, USD: 0.00095, BRL: 0.0054, EUR: 0.00088 };
@@ -379,21 +369,19 @@
     let intervalo20s = null;
     let segs = 20;
 
-    // Coordenadas iniciales: San Miguel de Tucumán -> Banda del Río Salí
     let coordOrigen = [-26.8305, -65.2038];
     let coordDestino = [-26.8428, -65.1632];
 
     const mapa = L.map("mapaReal", { zoomControl: false }).setView([-26.8365, -65.1835], 13);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
-      attribution: "© OpenStreetMap © CARTO"
+      attribution: "© OpenStreetMap"
     }).addTo(mapa);
 
     let marcadorOrigen = L.circleMarker(coordOrigen, { radius: 8, color: "#38BDF8", fillColor: "#38BDF8", fillOpacity: 1 }).addTo(mapa);
     let marcadorDestino = L.circleMarker(coordDestino, { radius: 8, color: "#22C55E", fillColor: "#22C55E", fillOpacity: 1 }).addTo(mapa);
     let lineaRuta = L.polyline([coordOrigen, coordDestino], { color: "#38BDF8", weight: 5 }).addTo(mapa);
 
-    // Tocar el mapa fija destino rápido
     mapa.on("click", function(e) {
       coordDestino = [e.latlng.lat, e.latlng.lng];
       marcadorDestino.setLatLng(coordDestino);
@@ -453,7 +441,6 @@
           return;
         }
       } catch (e) {}
-      // Respaldo por distancia directa si no responde el ruteador
       const metros = mapa.distance(coordOrigen, coordDestino);
       distanciaKm = Math.max(0.5, (metros / 1000) * 1.25);
       lineaRuta.setLatLngs([coordOrigen, coordDestino]);
