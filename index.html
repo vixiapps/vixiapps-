@@ -155,7 +155,7 @@
 
     .panel-drawer {
       display: none; position: fixed; inset: 0; z-index: 1200;
-      background: rgba(2,6,23,0.85); padding: 14px; overflow-y: auto;
+      background: rgba(2,6,23,0.92); padding: 14px; overflow-y: auto;
     }
     .panel-card {
       max-width: 520px; margin: 18px auto; background: #141A26;
@@ -326,7 +326,7 @@
           <img src="./logourbano.jpeg" alt="Perfil" class="avatar-cir" />
           <div>
             <div style="font-size:14px; font-weight:800;" id="lblPerfilNombre">Usuario Vixi Urbano</div>
-            <div style="font-size:11px; color:#94A3B8;" id="lblPerfilEstado">3 meses gratis activos • 0% comisión</div>
+            <div style="font-size:11px; color:#94A3B8;" id="lblPerfilEstado">Cuenta sin habilitar</div>
           </div>
         </div>
         <button type="button" class="chip-rol" onclick="abrirPanel('mensajes')">✉ Mensajes</button>
@@ -334,39 +334,47 @@
     </section>
   </div>
 
-  <!-- PANEL MI CUENTA -->
+  <!-- PANEL MI CUENTA (OBLIGATORIO AL INICIO HASTA HABILITAR; LUEGO ACCESIBLE DESDE MI CUENTA) -->
   <div id="panelCuenta" class="panel-drawer">
     <div class="panel-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:16px;">Mi cuenta • Vixi Urbano</strong>
-        <button type="button" class="btn-x-oferta" onclick="cerrarPaneles()">✕</button>
+        <strong style="font-size:16px;" id="tituloPanelCuenta">Habilitación de cuenta • Pasajero</strong>
+        <button type="button" id="btnCerrarPanelCuenta" class="btn-x-oferta" onclick="intentarCerrarPanelCuenta()">✕</button>
       </div>
 
       <input type="text" id="docNombre" class="campo-form" placeholder="Nombre y apellido" />
       <input type="text" id="docDni" class="campo-form" placeholder="DNI" />
+
       <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Foto de perfil:</label>
       <input type="file" id="docFoto" class="campo-form" accept="image/*" />
 
-      <div id="docsChoferExtra">
+      <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI frente:</label>
+      <input type="file" id="docDniFrente" class="campo-form" accept="image/*,.pdf" />
+
+      <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI dorso:</label>
+      <input type="file" id="docDniDorso" class="campo-form" accept="image/*,.pdf" />
+
+      <!-- EXCLUSIVO CHOFER -->
+      <div id="docsChoferExtra" class="oculto">
         <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Cédula del automotor:</label>
         <input type="file" id="docCedula" class="campo-form" accept="image/*,.pdf" />
         <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Licencia de conducir:</label>
         <input type="file" id="docLicencia" class="campo-form" accept="image/*,.pdf" />
         <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Seguro de responsabilidad civil:</label>
         <input type="file" id="docSeguro" class="campo-form" accept="image/*,.pdf" />
+
+        <div style="background:#0B0F19; border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:10px; margin-top:10px; font-size:12px;">
+          <strong>Membresía chofer:</strong> 3 meses gratis • Luego $50.000 ARS/mes (ARS, USD digital, Bitcoin).
+        </div>
       </div>
 
       <div class="legal-scroll">
-        Condiciones de uso de Vixi Urbano: plataforma de movilidad urbana sin comisiones por viaje. Incluye 3 meses bonificados iniciales y luego membresía mensual fija de $50.000 ARS (o equivalente en moneda seleccionada). El usuario declara la veracidad de los datos y documentación cargados.
+        Condiciones y términos de uso de Vixi Urbano: el usuario declara la veracidad de su identidad, datos personales y documentación cargada, y acepta el uso de la plataforma conforme a las políticas vigentes.
       </div>
       <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:12px; font-weight:700;">
         <input type="checkbox" id="chkLegal" />
-        <span>Acepto las condiciones de uso</span>
+        <span>Acepto las condiciones y términos de uso</span>
       </label>
-
-      <div style="background:#0B0F19; border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:10px; margin-top:10px; font-size:12px;">
-        <strong>Membresía:</strong> 3 meses gratis • Luego $50.000 ARS/mes (ARS, USD digital, Bitcoin).
-      </div>
 
       <button type="button" class="btn-accion-verde" style="margin-top:12px;" onclick="guardarCuenta()">Guardar y habilitar</button>
     </div>
@@ -396,6 +404,7 @@
   <script>
     const BANDERA_ARS = 1500;
     const POR_KM_ARS = 600;
+    const FACTOR_CALLE_URBANA = 1.75;
     const TASAS = { ARS: 1, USD: 0.00095, BRL: 0.0054, EUR: 0.00088 };
 
     let rol = "pasajero";
@@ -404,6 +413,7 @@
     let viaje = null;
     let indiceDestinoActual = 1;
     let pedidoPendienteParaChofer = false;
+    let cuentaHabilitada = false;
     let intervalo20s = null;
     let intervaloSonido = null;
     let segs = 20;
@@ -438,7 +448,6 @@
       puntosRutaActual = [];
     }
 
-    // Agrega Siguiente parada DESPUÉS del destino principal para mantener el orden: Origen -> Destino -> Siguiente parada
     function agregarSiguienteParada(valorInicial = "") {
       const cont = document.getElementById("listaParadasExtra");
       const fila = document.createElement("div");
@@ -451,7 +460,6 @@
       cont.appendChild(fila);
     }
 
-    // Orden estricto: 1) Origen, 2) Destino principal, 3) Siguiente(s) parada(s)
     function obtenerListaDirecciones() {
       const lista = [];
       const ori = document.getElementById("inpOrigen").value.trim();
@@ -481,7 +489,7 @@
     function refrescarTarifas() {
       const total = fmtMoneda(calcArs(distanciaKm));
       const kmTxt = distanciaKm.toFixed(1).replace(".", ",");
-      const mins = Math.max(0, Math.round(distanciaKm * 2.2));
+      const mins = Math.max(0, Math.round(distanciaKm * 2.5));
       document.getElementById("pasMonto").textContent = total;
       document.getElementById("pasSubKm").textContent = distanciaKm > 0 ? (kmTxt + " km • Sin comisión") : "Sin comisión";
       document.getElementById("badgeDistancia").textContent = kmTxt + " km • ~" + mins + " min";
@@ -510,14 +518,14 @@
         const data = await r.json();
         if (data.routes && data.routes.length > 0) {
           return {
-            km: data.routes[0].distance / 1000,
+            km: (data.routes[0].distance / 1000) * FACTOR_CALLE_URBANA,
             pts: data.routes[0].geometry.coordinates.map(c => [c[1], c[0]])
           };
         }
       } catch (e) {}
       const metros = mapa.distance(cA, cB);
       return {
-        km: (metros / 1000) * 1.25,
+        km: ((metros / 1000) * 1.25) * FACTOR_CALLE_URBANA,
         pts: [cA, cB]
       };
     }
@@ -560,7 +568,7 @@
         todosPts = todosPts.concat(i > 0 ? tramo.pts.slice(1) : tramo.pts);
       }
 
-      distanciaKm = Math.max(0.5, totalKm);
+      distanciaKm = Number(Math.max(0.5, totalKm).toFixed(1));
       puntosRutaActual = todosPts;
       lineaRuta.setLatLngs(puntosRutaActual);
       marcadorAuto.setLatLng(puntosRutaActual[0]);
@@ -669,6 +677,15 @@
       arrancar20s();
     }
 
+    function sincronizarCamposCuentaPorRol() {
+      const esChofer = rol === "chofer";
+      document.getElementById("tituloPanelCuenta").textContent = esChofer
+        ? "Habilitación de cuenta • Chofer"
+        : "Habilitación de cuenta • Pasajero";
+      document.getElementById("docsChoferExtra").classList.toggle("oculto", !esChofer);
+      document.getElementById("btnCerrarPanelCuenta").style.display = cuentaHabilitada ? "inline-block" : "none";
+    }
+
     function cambiarRol(nuevoRol) {
       rol = nuevoRol;
       const esPas = rol === "pasajero";
@@ -676,7 +693,7 @@
       document.getElementById("tabChofer").classList.toggle("activo", !esPas);
       document.getElementById("bloquePasajero").classList.toggle("oculto", !esPas);
       document.getElementById("bloqueChofer").classList.toggle("oculto", esPas);
-      document.getElementById("docsChoferExtra").classList.toggle("oculto", esPas);
+      sincronizarCamposCuentaPorRol();
 
       if (!esPas && pedidoPendienteParaChofer) {
         tomarPedidoChofer();
@@ -691,6 +708,10 @@
     }
 
     async function pedirViaje() {
+      if (!cuentaHabilitada) {
+        abrirPanel("cuenta");
+        return;
+      }
       await calcularViajeCompleto();
       const dirs = obtenerListaDirecciones();
       if (dirs.length < 2 || distanciaKm <= 0) return;
@@ -824,8 +845,19 @@
 
     function abrirPanel(cual) {
       cerrarPaneles();
-      if (cual === "cuenta") document.getElementById("panelCuenta").style.display = "block";
+      if (cual === "cuenta") {
+        sincronizarCamposCuentaPorRol();
+        document.getElementById("panelCuenta").style.display = "block";
+      }
       if (cual === "mensajes") document.getElementById("panelMensajes").style.display = "block";
+    }
+
+    function intentarCerrarPanelCuenta() {
+      if (!cuentaHabilitada) {
+        alert("Completá tus datos y aceptá las condiciones para habilitar tu cuenta.");
+        return;
+      }
+      cerrarPaneles();
     }
 
     function cerrarPaneles() {
@@ -834,13 +866,39 @@
     }
 
     function guardarCuenta() {
-      if (!document.getElementById("chkLegal").checked) {
-        alert("Aceptá las condiciones de uso para continuar.");
+      const nom = document.getElementById("docNombre").value.trim();
+      const dni = document.getElementById("docDni").value.trim();
+      const foto = document.getElementById("docFoto").files.length > 0;
+      const frente = document.getElementById("docDniFrente").files.length > 0;
+      const dorso = document.getElementById("docDniDorso").files.length > 0;
+
+      if (!nom || !dni) {
+        alert("Completá nombre y apellido y DNI.");
         return;
       }
-      const nom = document.getElementById("docNombre").value.trim();
-      if (nom) document.getElementById("lblPerfilNombre").textContent = nom;
-      document.getElementById("lblPerfilEstado").textContent = "Habilitado • 3 meses gratis ($50.000 ARS/mes luego)";
+      if (!foto || !frente || !dorso) {
+        alert("Cargá foto de perfil, DNI frente y DNI dorso.");
+        return;
+      }
+      if (rol === "chofer") {
+        const ced = document.getElementById("docCedula").files.length > 0;
+        const lic = document.getElementById("docLicencia").files.length > 0;
+        const seg = document.getElementById("docSeguro").files.length > 0;
+        if (!ced || !lic || !seg) {
+          alert("Para chofer cargá cédula del automotor, licencia y seguro.");
+          return;
+        }
+      }
+      if (!document.getElementById("chkLegal").checked) {
+        alert("Aceptá las condiciones y términos de uso para continuar.");
+        return;
+      }
+
+      cuentaHabilitada = true;
+      document.getElementById("lblPerfilNombre").textContent = nom;
+      document.getElementById("lblPerfilEstado").textContent = rol === "chofer"
+        ? "Chofer habilitado • 3 meses gratis ($50.000 ARS/mes luego)"
+        : "Pasajero habilitado • DNI verificado";
       cerrarPaneles();
     }
 
@@ -861,6 +919,7 @@
     }
 
     refrescarTarifas();
+    abrirPanel("cuenta");
   </script>
 </body>
 </html>
