@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vixi Urbano</title>
+  <meta name="theme-color" content="#101242" />
+  <link rel="icon" href="./logovixi.jpeg" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0B0F19; color: #F8FAFC; min-height: 100vh; padding-bottom: 40px; }
+
+    /* ENCABEZADO SUPERIOR */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: linear-gradient(180deg, #101242 0%, #0B0D2E 100%);
+      padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand img { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; background: #1E293B; }
+    .brand strong { font-size: 17px; font-weight: 900; }
+    .top-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    select, .btn-top {
+      background: rgba(255,255,255,0.12); color: #fff;
+      border: 1px solid rgba(255,255,255,0.22); border-radius: 999px;
+      padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    select option { background: #101242; color: #fff; }
+    .btn-instalar { background: #22C55E; color: #052E16; border: none; }
+
+    .wrap { max-width: 680px; margin: 0 auto; padding: 12px 14px; }
+
+    /* BARRA DE ROL Y ACCESO A MI CUENTA */
+    .role-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .role-btn {
+      flex: 1; padding: 11px; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.14); background: #141A26;
+      color: #94A3B8; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .role-btn.activo { background: #2563EB; color: #fff; border-color: #60A5FA; }
+    .btn-cuenta {
+      padding: 11px 14px; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.18); background: #1E2534;
+      color: #F8FAFC; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+
+    /* MAPA OSCURO ESTILO NAVEGACIÓN */
+    .mapa-panel {
+      position: relative;
+      background: radial-gradient(circle at 50% 35%, #1E293B 0%, #0F172A 70%, #090D16 100%);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 22px; padding: 18px 16px; margin-bottom: 14px;
+      min-height: 170px; overflow: hidden;
+    }
+    .mapa-hud-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pill-dark {
+      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 900;
+    }
+    .pill-dark span { color: #22C55E; }
+    .mapa-centro { text-align: center; margin: 18px 0 10px; }
+    .flecha-nav {
+      width: 44px; height: 44px; border-radius: 50%; margin: 0 auto 8px;
+      background: #0F172A; border: 3px solid #fff; color: #38BDF8;
+      display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900;
+    }
+    .mapa-sub { font-size: 13px; color: #CBD5E1; font-weight: 700; }
+
+    /* TARJETAS */
+    .tarjeta {
+      background: #141A26; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 22px; padding: 16px; margin-bottom: 14px;
+    }
+    .titulo-sec { font-size: 16px; font-weight: 900; margin-bottom: 10px; }
+    .campo {
+      width: 100%; background: #0E131D; border: 1px solid rgba(255,255,255,0.14);
+      color: #F8FAFC; border-radius: 13px; padding: 11px 13px; font-size: 14px; margin-top: 8px;
+    }
+    .fila-veh { display: flex; gap: 8px; margin-top: 8px; }
+    .chip-veh {
+      flex: 1; padding: 10px; border-radius: 13px; background: #0E131D;
+      border: 1px solid rgba(255,255,255,0.12); color: #CBD5E1; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .chip-veh.activo { background: rgba(37,99,235,0.25); border-color: #38BDF8; color: #fff; }
+
+    .btn {
+      width: 100%; padding: 14px; border: none; border-radius: 15px;
+      font-size: 15px; font-weight: 900; margin-top: 10px; cursor: pointer;
+    }
+    .btn-verde { background: #22C55E; color: #052E16; }
+    .btn-azul { background: #2563EB; color: #fff; }
+    .btn-claro { background: #F8FAFC; color: #0F172A; }
+    .btn-x {
+      width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(239,68,68,0.45);
+      background: rgba(239,68,68,0.18); color: #FCA5A5; font-size: 16px; font-weight: 900; cursor: pointer;
+    }
+    .fila-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .precio-grande { font-size: 30px; font-weight: 900; margin-top: 6px; }
+    .detalle-gris { font-size: 13px; color: #94A3B8; margin-top: 4px; }
+    .ruta-box { margin-top: 10px; padding-left: 12px; border-left: 2px solid #38BDF8; font-size: 13px; color: #E2E8F0; }
+    .codigo-box { font-size: 24px; font-weight: 900; color: #22C55E; letter-spacing: 3px; margin-top: 6px; }
+
+    /* MODAL MI CUENTA */
+    .modal-cuenta {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(2, 6, 23, 0.85); padding: 16px; overflow-y: auto;
+    }
+    .modal-caja {
+      max-width: 560px; margin: 20px auto; background: #141A26;
+      border: 1px solid rgba(255,255,255,0.16); border-radius: 22px; padding: 18px;
+    }
+    .legal-box {
+      background: #0E131D; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px; padding: 10px; font-size: 12px; color: #CBD5E1;
+      max-height: 110px; overflow-y: auto; margin-top: 8px; line-height: 1.45;
+    }
+    .check-fila { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 700; }
+
+    /* MENSAJERO Y REDES */
+    .chat-box {
+      height: 95px; overflow-y: auto; background: #0E131D;
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 12px;
+      padding: 8px 10px; font-size: 12px; color: #CBD5E1; margin-top: 8px;
+    }
+    .redes-fila { display: flex; gap: 10px; margin-top: 10px; }
+    .red-link {
+      flex: 1; text-align: center; padding: 11px; border-radius: 12px;
+      text-decoration: none; color: #fff; font-weight: 800; font-size: 13px;
+    }
+    .oculto { display: none; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="./logovixi.jpeg" alt="Vixi Urbano" />
+      <strong>Vixi Urbano</strong>
+    </div>
+    <div class="top-controls">
+      <button type="button" class="btn-top btn-instalar" onclick="descargarApp()">⬇️ Bajar app</button>
+      <select id="selMoneda" onchange="actualizarVistaTarifas()">
+        <option value="ARS">🇦🇷 ARS</option>
+        <option value="USD">🇺🇸 USD</option>
+        <option value="BRL">🇧🇷 BRL</option>
+        <option value="EUR">🇪🇸 EUR</option>
+      </select>
+      <select id="selIdioma" onchange="cambiarIdioma(this.value)">
+        <option value="es">🌐 ES</option>
+        <option value="en">🌐 EN</option>
+        <option value="pt">🌐 PT</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="role-row">
+      <button type="button" id="btnRolPasajero" class="role-btn activo" onclick="seleccionarRol('pasajero')">🧍 Pasajero</button>
+      <button type="button" id="btnRolChofer" class="role-btn" onclick="seleccionarRol('chofer')">🚘 Chofer</button>
+      <button type="button" class="btn-cuenta" onclick="abrirCuenta()">☰ Mi cuenta</button>
+    </div>
+
+    <section class="mapa-panel">
+      <div class="mapa-hud-top">
+        <div class="pill-dark"><span id="lblMonedaHud">ARS</span> <strong id="lblTarifaHud">0</strong></div>
+        <div class="pill-dark" id="lblEstadoHud">● Listo</div>
+      </div>
+      <div class="mapa-centro">
+        <div class="flecha-nav">▲</div>
+        <div class="mapa-sub" id="lblDetalleMapa">Vixi Urbano • Modo Pasajero</div>
+      </div>
+    </section>
+
+    <!-- VISTA EXCLUSIVA PASAJERO -->
+    <section id="vistaPasajero" class="tarjeta">
+      <div class="titulo-sec">Pedir viaje urbano</div>
+
+      <div id="pEtapaPedir">
+        <div class="fila-veh">
+          <button type="button" id="pChipAuto" class="chip-veh activo" onclick="elegirVehiculo('auto')">🚗 Auto</button>
+          <button type="button" id="pChipMoto" class="chip-veh" onclick="elegirVehiculo('moto')">🛵 Moto</button>
+        </div>
+        <input type="text" id="pOrigen" class="campo" value="24 de Septiembre 1812, San Miguel de Tucumán" />
+        <input type="text" id="pDestino" class="campo" value="Dominga de Corbalán 1100, Banda del Río Salí" />
+        <input type="number" id="pKm" class="campo" value="9.4" step="0.1" min="0.5" oninput="actualizarVistaTarifas()" />
+        <div class="detalle-gris">Distancia estimada (km) • Sin comisiones por viaje</div>
+        <div class="precio-grande" id="pMontoEstimado">ARS 7.140</div>
+        <button type="button" class="btn btn-verde" onclick="pedirViajePasajero()">Pedir viaje</button>
+      </div>
+
+      <div id="pEtapaEsperando" class="oculto">
+        <div class="detalle-gris">Buscando chofer en la zona...</div>
+        <div class="codigo-box" id="pCodigoMostrado">Código: 1234</div>
+        <button type="button" class="btn btn-azul" onclick="simularChoferTomaPedido()">Simular que el chofer toma el pedido</button>
+      </div>
+
+      <div id="pEtapaEnCurso" class="oculto">
+        <div class="titulo-sec">Viaje en curso</div>
+        <div class="ruta-box" id="pResumenCurso"></div>
+        <button type="button" class="btn btn-verde" onclick="cerrarViajeCompleto()">Finalizar y cerrar viaje</button>
+      </div>
+    </section>
+
+    <!-- VISTA EXCLUSIVA CHOFER -->
+    <section id="vistaChofer" class="tarjeta oculto">
+      <div id="cEtapaRadar">
+        <div class="fila-top">
+          <strong class="titulo-sec" style="margin:0;">Estás conectado</strong>
+          <span class="detalle-gris" id="cContadorPedidos">Solicitudes: 0</span>
+        </div>
+        <div class="detalle-gris">Esperando pedidos urbanos cercanos con alerta sonora.</div>
+        <button type="button" class="btn btn-azul" onclick="lanzarSolicitudDemo()">Simular pedido entrante</button>
+      </div>
+
+      <div id="cEtapaOferta" class="oculto">
+        <div class="fila-top">
+          <span class="pill-dark" id="cTiempoRestante">Aceptar en 20s</span>
+          <button type="button" class="btn-x" title="Rechazar viaje" onclick="rechazarOfertaChofer()">✕</button>
+        </div>
+        <div class="precio-grande" id="cOfertaMonto">ARS 7.140</div>
+        <div class="detalle-gris" id="cOfertaKm">9,4 km • ⭐ 4,95</div>
+        <div class="ruta-box" id="cOfertaRuta"></div>
+        <button type="button" class="btn btn-claro" onclick="aceptarOfertaChofer()">Aceptar viaje</button>
+      </div>
+
+      <div id="cEtapaViaje" class="oculto">
+        <div class="titulo-sec" id="cEstadoViajeTitulo">En camino al pasajero</div>
+        <div class="ruta-box" id="cViajeDetalle"></div>
+
+        <div id="cPasoLlegue">
+          <button type="button" class="btn btn-verde" onclick="marcarLlegueChofer()">Llegué por el usuario</button>
+        </div>
+
+        <div id="cPasoCodigo" class="oculto">
+          <input type="text" id="cInputCodigo" class="campo" placeholder="Ingresá el código de 4 dígitos" maxlength="4" />
+          <button type="button" class="btn btn-azul" onclick="validarCodigoEIniciar()">Iniciar viaje</button>
+        </div>
+
+        <div id="cPasoCobrar" class="oculto">
+          <div class="precio-grande" id="cMontoACobrar">ARS 7.140</div>
+          <button type="button" class="btn btn-verde" onclick="finalizarYCobrarChofer()">Finalizar viaje y cobrar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENSAJERO Y REDES -->
+    <section class="tarjeta">
+      <div class="titulo-sec">Mensajero Vixi Urbano</div>
+      <div id="chatMensajes" class="chat-box">
+        <div><strong>[Vixi]</strong> Mensajería interna lista.</div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <input type="text" id="chatTexto" class="campo" style="margin-top:0;" placeholder="Escribí un mensaje..." />
+        <button type="button" class="btn btn-azul" style="width:auto; margin-top:0; padding:0 16px;" onclick="enviarMensaje()">Enviar</button>
+      </div>
+      <div class="redes-fila">
+        <a href="https://www.instagram.com/vixiapps" target="_blank" rel="noopener" class="red-link" style="background:#E1306C;">Instagram</a>
+        <a href="https://www.facebook.com/share/1ACkCe6Sqm/" target="_blank" rel="noopener" class="red-link" style="background:#1877F2;">Facebook</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- VENTANA MI CUENTA (DOCUMENTACIÓN, CONDICIONES Y MEMBRESÍA) -->
+  <div id="modalCuenta" class="modal-cuenta">
+    <div class="modal-caja">
+      <div class="fila-top">
+        <strong class="titulo-sec" style="margin:0;">Mi cuenta • Vixi Urbano</strong>
+        <button type="button" class="btn-x" onclick="cerrarCuenta()">✕</button>
+      </div>
+      <div class="detalle-gris" style="margin-top:6px;">
+        Promoción inicial: <strong>3 meses gratis</strong>. Luego membresía mensual fija de <strong>$50.000 ARS</strong> (sin comisiones por viaje).
+      </div>
+
+      <input type="text" id="ctaNombre" class="campo" placeholder="Nombre y apellido" />
+      <input type="text" id="ctaDni" class="campo" placeholder="DNI" />
+      <label class="detalle-gris" style="display:block; margin-top:8px;">Foto de perfil (pasajero y chofer):</label>
+      <input type="file" id="ctaFotoPerfil" class="campo" accept="image/*" />
+
+      <div id="bloqueDocsChofer">
+        <label class="detalle-gris" style="display:block; margin-top:8px;">Cédula del vehículo:</label>
+        <input type="file" id="ctaCedula" class="campo" accept="image/*,.pdf" />
+        <label class="detalle-gris" style="display:block; margin-top:8px;">Licencia de conducir:</label>
+        <input type="file" id="ctaLicencia" class="campo" accept="image/*,.pdf" />
+        <label class="detalle-gris" style="display:block; margin-top:8px;">Seguro de responsabilidad civil:</label>
+        <input type="file" id="ctaSeguro" class="campo" accept="image/*,.pdf" />
+      </div>
+
+      <div class="legal-box">
+        Condiciones de uso de Vixi Urbano: el servicio conecta usuarios para traslados urbanos sin comisiones por viaje. Tras los 3 meses iniciales bonificados, la membresía mensual es de $50.000 ARS (o equivalente en moneda habilitada). Cada usuario declara la veracidad de su documentación y acepta las normas operativas de la plataforma.
+      </div>
+      <label class="check-fila">
+        <input type="checkbox" id="ctaAceptaLegal" />
+        <span>Acepto las condiciones de uso de Vixi Urbano</span>
+      </label>
+
+      <div class="tarjeta" style="margin-top:12px; margin-bottom:0; padding:12px;">
+        <div style="font-size:13px; font-weight:800;">Membresía y pagos</div>
+        <div class="detalle-gris">Estado actual: 3 meses gratis activos • Mensualidad posterior: $50.000 ARS (ARS, USD digital, Bitcoin).</div>
+      </div>
+
+      <button type="button" class="btn btn-verde" onclick="guardarCuenta()">Guardar datos y habilitar</button>
+    </div>
+  </div>
+
+  <script>
+    // TARIFA BASE OCULTA: $1.500 ARS bajada de bandera + $600 ARS por km
+    const BANDERA_ARS = 1500;
+    const PRECIO_KM_ARS = 600;
+    const TASAS = { ARS: 1, USD: 0.00095, BRL: 0.0054, EUR: 0.00088 };
+
+    let rolActual = "pasajero";
+    let vehiculoActual = "auto";
+    let pedidoActivo = null;
+    let timerOferta = null;
+    let segundosOferta = 20;
+
+    function calcularTarifaArs(km) {
+      const dist = Math.max(0.5, Number(km) || 1);
+      const factorVehiculo = vehiculoActual === "moto" ? 0.75 : 1;
+      return Math.round((BANDERA_ARS + dist * PRECIO_KM_ARS) * factorVehiculo);
+    }
+
+    function formatearMoneda(montoArs) {
+      const mon = document.getElementById("selMoneda").value;
+      const convertido = montoArs * (TASAS[mon] || 1);
+      if (mon === "ARS") return "ARS " + Math.round(convertido).toLocaleString("es-AR");
+      return mon + " " + convertido.toFixed(2);
+    }
+
+    function actualizarVistaTarifas() {
+      const km = Number(document.getElementById("pKm").value) || 1;
+      const totalArs = calcularTarifaArs(km);
+      const texto = formatearMoneda(totalArs);
+      document.getElementById("pMontoEstimado").textContent = texto;
+      document.getElementById("lblMonedaHud").textContent = document.getElementById("selMoneda").value;
+      document.getElementById("lblTarifaHud").textContent = texto.replace(/^[A-Z]+\s*/, "");
+      if (pedidoActivo) {
+        const totalPedido = formatearMoneda(pedidoActivo.montoArs);
+        document.getElementById("cOfertaMonto").textContent = totalPedido;
+        document.getElementById("cMontoACobrar").textContent = totalPedido;
+      }
+    }
+
+    function cambiarIdioma(lang) {
+      const esPas = rolActual === "pasajero";
+      if (lang === "en") {
+        document.getElementById("lblDetalleMapa").textContent = esPas ? "Vixi Urbano • Passenger Mode" : "Vixi Urbano • Driver Mode";
+      } else if (lang === "pt") {
+        document.getElementById("lblDetalleMapa").textContent = esPas ? "Vixi Urbano • Modo Passageiro" : "Vixi Urbano • Modo Motorista";
+      } else {
+        document.getElementById("lblDetalleMapa").textContent = esPas ? "Vixi Urbano • Modo Pasajero" : "Vixi Urbano • Modo Chofer";
+      }
+    }
+
+    function seleccionarRol(rol) {
+      rolActual = rol;
+      const esPas = rol === "pasajero";
+      document.getElementById("btnRolPasajero").classList.toggle("activo", esPas);
+      document.getElementById("btnRolChofer").classList.toggle("activo", !esPas);
+      document.getElementById("vistaPasajero").classList.toggle("oculto", !esPas);
+      document.getElementById("vistaChofer").classList.toggle("oculto", esPas);
+      document.getElementById("bloqueDocsChofer").classList.toggle("oculto", esPas);
+      cambiarIdioma(document.getElementById("selIdioma").value);
+    }
+
+    function elegirVehiculo(tipo) {
+      vehiculoActual = tipo;
+      document.getElementById("pChipAuto").classList.toggle("activo", tipo === "auto");
+      document.getElementById("pChipMoto").classList.toggle("activo", tipo === "moto");
+      actualizarVistaTarifas();
+    }
+
+    function sonarAlertaPedido() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    function pedirViajePasajero() {
+      const km = Math.max(0.5, Number(document.getElementById("pKm").value) || 1);
+      pedidoActivo = {
+        origen: document.getElementById("pOrigen").value.trim() || "Origen",
+        destino: document.getElementById("pDestino").value.trim() || "Destino",
+        km,
+        montoArs: calcularTarifaArs(km),
+        codigo: String(Math.floor(1000 + Math.random() * 9000)),
+        estado: "buscando"
+      };
+      document.getElementById("pCodigoMostrado").textContent = "Código: " + pedidoActivo.codigo;
+      document.getElementById("pEtapaPedir").classList.add("oculto");
+      document.getElementById("pEtapaEsperando").classList.remove("oculto");
+      document.getElementById("cContadorPedidos").textContent = "Solicitudes: 1";
+      document.getElementById("lblEstadoHud").textContent = "● Buscando";
+    }
+
+    function simularChoferTomaPedido() {
+      if (!pedidoActivo) return;
+      pedidoActivo.estado = "asignado";
+      document.getElementById("pEtapaEsperando").classList.add("oculto");
+      document.getElementById("pEtapaEnCurso").classList.remove("oculto");
+      document.getElementById("pResumenCurso").innerHTML =
+        "<div><strong>Chofer asignado</strong> • Código: <strong>" + pedidoActivo.codigo + "</strong></div>" +
+        "<div>Destino: " + pedidoActivo.destino + "</div>" +
+        "<div>Tarifa: " + formatearMoneda(pedidoActivo.montoArs) + "</div>";
+    }
+
+    function lanzarSolicitudDemo() {
+      if (!pedidoActivo) {
+        const km = Math.max(0.5, Number(document.getElementById("pKm").value) || 9.4);
+        pedidoActivo = {
+          origen: document.getElementById("pOrigen").value.trim() || "24 de Septiembre 1812",
+          destino: document.getElementById("pDestino").value.trim() || "Dominga de Corbalán 1100",
+          km,
+          montoArs: calcularTarifaArs(km),
+          codigo: "4829",
+          estado: "oferta"
+        };
+      }
+      sonarAlertaPedido();
+      document.getElementById("cEtapaRadar").classList.add("oculto");
+      document.getElementById("cEtapaOferta").classList.remove("oculto");
+      document.getElementById("cOfertaMonto").textContent = formatearMoneda(pedidoActivo.montoArs);
+      document.getElementById("cOfertaKm").textContent = pedidoActivo.km + " km • ⭐ 4,95";
+      document.getElementById("cOfertaRuta").innerHTML =
+        "<div><strong>Retiro:</strong> " + pedidoActivo.origen + "</div>" +
+        "<div style='margin-top:4px;'><strong>Destino:</strong> " + pedidoActivo.destino + "</div>";
+      iniciarContadorOferta();
+    }
+
+    function iniciarContadorOferta() {
+      clearInterval(timerOferta);
+      segundosOferta = 20;
+      document.getElementById("cTiempoRestante").textContent = "Aceptar en " + segundosOferta + "s";
+      timerOferta = setInterval(() => {
+        segundosOferta -= 1;
+        document.getElementById("cTiempoRestante").textContent = "Aceptar en " + segundosOferta + "s";
+        if (segundosOferta <= 0) {
+          clearInterval(timerOferta);
+          cancelarPorTiempoAgotado();
+        }
+      }, 1000);
+    }
+
+    function cancelarPorTiempoAgotado() {
+      rechazarOfertaChofer();
+      document.getElementById("lblEstadoHud").textContent = "● Tiempo agotado";
+    }
+
+    function rechazarOfertaChofer() {
+      clearInterval(timerOferta);
+      pedidoActivo = null;
+      document.getElementById("cContadorPedidos").textContent = "Solicitudes: 0";
+      document.getElementById("cEtapaOferta").classList.add("oculto");
+      document.getElementById("cEtapaRadar").classList.remove("oculto");
+      document.getElementById("lblEstadoHud").textContent = "● Conectado";
+    }
+
+    function aceptarOfertaChofer() {
+      clearInterval(timerOferta);
+      if (!pedidoActivo) return;
+      pedidoActivo.estado = "en_camino";
+      document.getElementById("cEtapaOferta").classList.add("oculto");
+      document.getElementById("cEtapaViaje").classList.remove("oculto");
+      document.getElementById("cPasoLlegue").classList.remove("oculto");
+      document.getElementById("cPasoCodigo").classList.add("oculto");
+      document.getElementById("cPasoCobrar").classList.add("oculto");
+      document.getElementById("cEstadoViajeTitulo").textContent = "En camino al pasajero";
+      document.getElementById("cViajeDetalle").innerHTML =
+        "<div><strong>Retiro:</strong> " + pedidoActivo.origen + "</div>" +
+        "<div><strong>Destino:</strong> " + pedidoActivo.destino + "</div>";
+      document.getElementById("lblEstadoHud").textContent = "● En camino";
+    }
+
+    function marcarLlegueChofer() {
+      document.getElementById("cPasoLlegue").classList.add("oculto");
+      document.getElementById("cPasoCodigo").classList.remove("oculto");
+      document.getElementById("cEstadoViajeTitulo").textContent = "Esperando al pasajero • Validar código";
+    }
+
+    function validarCodigoEIniciar() {
+      const ingresado = (document.getElementById("cInputCodigo").value || "").trim();
+      const esperado = pedidoActivo ? pedidoActivo.codigo : "4829";
+      if (ingresado !== esperado) {
+        alert("El código ingresado no coincide. Código esperado: " + esperado);
+        return;
+      }
+      document.getElementById("cPasoCodigo").classList.add("oculto");
+      document.getElementById("cPasoCobrar").classList.remove("oculto");
+      document.getElementById("cEstadoViajeTitulo").textContent = "Viaje iniciado • En curso";
+      document.getElementById("cMontoACobrar").textContent = formatearMoneda(pedidoActivo.montoArs);
+      document.getElementById("lblEstadoHud").textContent = "● En viaje";
+    }
+
+    function finalizarYCobrarChofer() {
+      alert("Cobro registrado: " + formatearMoneda(pedidoActivo ? pedidoActivo.montoArs : 0) + ". Viaje cerrado.");
+      cerrarViajeCompleto();
+    }
+
+    function cerrarViajeCompleto() {
+      clearInterval(timerOferta);
+      pedidoActivo = null;
+      document.getElementById("cInputCodigo").value = "";
+      document.getElementById("cContadorPedidos").textContent = "Solicitudes: 0";
+      document.getElementById("pEtapaEsperando").classList.add("oculto");
+      document.getElementById("pEtapaEnCurso").classList.add("oculto");
+      document.getElementById("pEtapaPedir").classList.remove("oculto");
+      document.getElementById("cEtapaOferta").classList.add("oculto");
+      document.getElementById("cEtapaViaje").classList.add("oculto");
+      document.getElementById("cEtapaRadar").classList.remove("oculto");
+      document.getElementById("lblEstadoHud").textContent = "● Listo";
+      actualizarVistaTarifas();
+    }
+
+    function abrirCuenta() {
+      document.getElementById("modalCuenta").style.display = "block";
+    }
+
+    function cerrarCuenta() {
+      document.getElementById("modalCuenta").style.display = "none";
+    }
+
+    function guardarCuenta() {
+      if (!document.getElementById("ctaAceptaLegal").checked) {
+        alert("Tenés que aceptar las condiciones de uso para continuar.");
+        return;
+      }
+      alert("Datos guardados en tu cuenta de Vixi Urbano.");
+      cerrarCuenta();
+    }
+
+    function enviarMensaje() {
+      const inp = document.getElementById("chatTexto");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const box = document.getElementById("chatMensajes");
+      const linea = document.createElement("div");
+      linea.innerHTML = "<strong>[" + rolActual + "]</strong> " + txt;
+      box.appendChild(linea);
+      box.scrollTop = box.scrollHeight;
+      inp.value = "";
+    }
+
+    function descargarApp() {
+      alert("La descarga directa como aplicación de Vixi Urbano se habilitará junto con el paquete instalable.");
+    }
+
+    actualizarVistaTarifas();
+  </script>
+</body>
+</html>
