@@ -237,7 +237,7 @@
           <button type="button" id="tabChofer" class="chip-rol" onclick="cambiarRol('chofer')">🚘 Chofer</button>
         </div>
         <div style="display:flex; gap:6px;">
-          <button type="button" class="chip-rol" onclick="abrirPanel('membresia')">💳 Membresía</button>
+          <button type="button" id="btnTabMembresia" class="chip-rol oculto" onclick="abrirPanel('membresia')">💳 Membresía</button>
           <button type="button" class="chip-rol" onclick="abrirPanel('cuenta')">☰ Mi cuenta</button>
         </div>
       </div>
@@ -385,7 +385,7 @@
         <input type="file" id="docSeguro" class="campo-form" accept="image/*,.pdf" />
 
         <div class="box-membresia">
-          <strong>Membresía ($50.000 ARS/mes):</strong> 3 meses gratis desde que te anotás; después corre el <strong>día 10 de cada mes</strong> en ARS (transferencia o cambio de moneda local a ARS), dólares digitales o Bitcoin.
+          <strong>Membresía chofer ($50.000 ARS/mes):</strong> 3 meses gratis desde que te anotás; después corre el <strong>día 10 de cada mes</strong> en ARS (transferencia o cambio de moneda local a ARS), dólares digitales o Bitcoin.
         </div>
       </div>
 
@@ -395,8 +395,8 @@
         La plataforma VIXI es una herramienta tecnológica de intermediación para conectar de manera independiente a usuarios particulares en traslados urbanos (VIXI Urbano) o compartidos (VIXI Ruta). No es empresa de transporte ni mantiene relación laboral con conductores o pasajeros.</p>
         <p><strong>2. Capacidad Legal, Registro y Validación de Identidad</strong><br />
         Uso exclusivo para mayores de 18 años con documentación vigente y veraz.</p>
-        <p><strong>3. Membresía, Tarifas y Medios de Pago</strong><br />
-        Tras 3 meses desde el alta/logueo inicial, la membresía mensual de $50.000 ARS opera el día 10 de cada mes (transferencia bancaria/CVU en pesos o conversión desde moneda local, dólares digitales o Bitcoin). La falta de pago habilita bloqueo automático hasta acreditar el ingreso.</p>
+        <p><strong>3. Membresía Choferes, Tarifas y Medios de Pago</strong><br />
+        Para conductores: tras 3 meses desde el alta inicial, la membresía mensual de $50.000 ARS opera el día 10 de cada mes (transferencia bancaria/CVU en pesos o conversión desde moneda local, dólares digitales o Bitcoin). La falta de pago habilita bloqueo automático hasta acreditar el ingreso.</p>
         <p><strong>4. Seguridad Vial, Equipaje y Exención de Responsabilidad</strong><br />
         Cumplimiento de normativa de tránsito vigente, prohibición de objetos ilícitos o encomiendas prohibidas, y exención de responsabilidad de la plataforma conforme normativa aplicable (incluida Ley N° 25.326 de protección de datos).</p>
       </div>
@@ -410,11 +410,11 @@
     </div>
   </div>
 
-  <!-- PANEL MEMBRESÍA Y BLOQUEO -->
+  <!-- PANEL MEMBRESÍA Y BLOQUEO (SOLO CHOFER) -->
   <div id="panelMembresia" class="panel-drawer">
     <div class="panel-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:16px;">Membresía • Lemon & Pagos</strong>
+        <strong style="font-size:16px;">Membresía Chofer • Lemon & Pagos</strong>
         <button type="button" id="btnCerrarPanelMembresia" class="btn-x-oferta" onclick="cerrarPanelMembresia()">✕</button>
       </div>
 
@@ -455,7 +455,7 @@
 
       <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.1);">
         <div style="font-size:12px; color:#94A3B8; margin-bottom:6px;">
-          <strong>Control administrador (Norberto):</strong> si ya verificaste el ingreso en Lemon, desbloqueá y marcá el mes como pagado.
+          <strong>Control administrador (Norberto):</strong> si ya verificaste el ingreso en Lemon, desbloqueá al chofer y marcá el mes como pagado.
         </div>
         <button type="button" class="btn-accion-azul" onclick="confirmarPagoYDesbloquearAdmin()">Confirmar cobro recibido y desbloquear</button>
       </div>
@@ -600,6 +600,16 @@
       const mesActual = claveMesActual(ahora);
       const pagadoMesActual = usuarioActual.ultimoMesPagado === mesActual;
 
+      if (rol !== "chofer") {
+        return {
+          enGracia: true,
+          exigible: false,
+          pagadoMesActual: true,
+          mesActual,
+          inicioCobro
+        };
+      }
+
       if (ahora < inicioCobro) {
         return {
           enGracia: true,
@@ -623,20 +633,21 @@
     }
 
     async function notificarMorosidadACorreo(estado) {
+      if (rol !== "chofer") return;
       const claveAviso = `${usuarioActual.id}_${estado.mesActual}`;
       if (usuarioActual.notificacionEnviadaClave === claveAviso) return;
 
       usuarioActual.notificacionEnviadaClave = claveAviso;
       localStorage.setItem("vixi_notif_morosidad", claveAviso);
 
-      const nombreMostrar = usuarioActual.nombre || "Usuario sin nombre";
+      const nombreMostrar = usuarioActual.nombre || "Chofer sin nombre";
       const dniMostrar = usuarioActual.dni || "Sin DNI";
-      const asunto = `BLOQUEO MEMBRESIA VIXI - ${nombreMostrar} (${estado.mesActual})`;
+      const asunto = `BLOQUEO MEMBRESIA CHOFER VIXI - ${nombreMostrar} (${estado.mesActual})`;
       const cuerpo =
-        `Usuario bloqueado por falta de pago de membresia ($50.000 ARS):\n` +
+        `Chofer bloqueado por falta de pago de membresia ($50.000 ARS):\n` +
         `- Nombre: ${nombreMostrar}\n` +
         `- DNI: ${dniMostrar}\n` +
-        `- Rol: ${rol}\n` +
+        `- Rol: chofer\n` +
         `- ID Perfil: ${usuarioActual.id}\n` +
         `- Periodo: ${estado.mesActual} (vencimiento dia ${LEMON_DATOS.diaVencimientoMensual})\n` +
         `- Destino Lemon: $lemontag ${LEMON_DATOS.lemontag} | Alias ${LEMON_DATOS.alias} | CVU ${LEMON_DATOS.cvu}`;
@@ -644,7 +655,7 @@
       if (sb) {
         try {
           await sb.from("mensajes_viaje").insert({
-            mensaje: `[BLOQUEO_MOROSIDAD -> ${LEMON_DATOS.correoNotificacion}] ${asunto} | DNI: ${dniMostrar}`
+            mensaje: `[BLOQUEO_CHOFER -> ${LEMON_DATOS.correoNotificacion}] ${asunto} | DNI: ${dniMostrar}`
           });
         } catch (e) {}
       }
@@ -653,19 +664,40 @@
       window.open(mailto, "_blank", "noopener");
     }
 
-    async function verificarMembresiaYBloqueo() {
+    function actualizarTextoEstadoPerfil() {
       if (!cuentaHabilitada) {
+        document.getElementById("lblPerfilEstado").textContent = "Cuenta sin habilitar";
+        return;
+      }
+      if (rol === "pasajero") {
+        document.getElementById("lblPerfilEstado").textContent = "Pasajero habilitado • DNI verificado";
+        return;
+      }
+      if (bloqueoActivo) {
+        document.getElementById("lblPerfilEstado").textContent = "BLOQUEADO • Membresía $50.000 ARS vencida (día 10)";
+        return;
+      }
+      const estado = evaluarEstadoMembresia(new Date());
+      const fechaGraciaStr = estado.inicioCobro.toLocaleDateString("es-AR");
+      document.getElementById("lblPerfilEstado").textContent = estado.enGracia
+        ? `Chofer habilitado • 3 meses gratis hasta ${fechaGraciaStr}`
+        : "Chofer habilitado • Membresía activa ($50.000 ARS/mes)";
+    }
+
+    async function verificarMembresiaYBloqueo() {
+      if (rol !== "chofer" || !cuentaHabilitada) {
         bloqueoActivo = false;
+        actualizarTextoEstadoPerfil();
         return;
       }
 
       const estado = evaluarEstadoMembresia(new Date());
       if (estado.exigible) {
         bloqueoActivo = true;
-        document.getElementById("lblPerfilEstado").textContent = "BLOQUEADO • Membresía $50.000 ARS vencida (día 10)";
+        actualizarTextoEstadoPerfil();
         await sincronizarPerfilSupabase({
           bloqueado: true,
-          motivo_bloqueo: `Membresia pendiente ${estado.mesActual} ($50.000 ARS)`
+          motivo_bloqueo: `Membresia chofer pendiente ${estado.mesActual} ($50.000 ARS)`
         });
         await notificarMorosidadACorreo(estado);
         actualizarBoxMembresia(estado);
@@ -673,6 +705,7 @@
         document.getElementById("panelMembresia").style.display = "block";
       } else {
         bloqueoActivo = false;
+        actualizarTextoEstadoPerfil();
         actualizarBoxMembresia(estado);
       }
     }
@@ -683,20 +716,20 @@
       const fechaGraciaTxt = estado.inicioCobro.toLocaleDateString("es-AR");
 
       if (!cuentaHabilitada) {
-        box.innerHTML = `<strong>Estado:</strong> Completá primero tu cuenta en <em>Mi cuenta</em> para iniciar tus 3 meses de prueba.`;
+        box.innerHTML = `<strong>Estado:</strong> Completá primero tu cuenta de chofer en <em>Mi cuenta</em> para iniciar tus 3 meses de prueba.`;
         return;
       }
       if (bloqueoActivo) {
         box.innerHTML =
-          `<strong style="color:#F87171;">🔒 Cuenta bloqueada por membresía impaga</strong><br />` +
-          `Usuario: <strong>${usuarioActual.nombre || "Usuario"}</strong> (DNI: ${usuarioActual.dni || "-"})<br />` +
+          `<strong style="color:#F87171;">🔒 Cuenta de chofer bloqueada por membresía impaga</strong><br />` +
+          `Chofer: <strong>${usuarioActual.nombre || "Chofer"}</strong> (DNI: ${usuarioActual.dni || "-"})<br />` +
           `Corresponde abonar <strong>$50.000 ARS</strong> (período ${estado.mesActual}, vencimiento día 10). Se envió aviso a <strong>${LEMON_DATOS.correoNotificacion}</strong>.`;
         return;
       }
       if (estado.enGracia) {
         box.innerHTML =
-          `<strong style="color:#4ADE80;">✅ Período inicial bonificado (3 meses)</strong><br />` +
-          `La membresía de <strong>$50.000 ARS/mes</strong> comienza a correr a partir del <strong>${fechaGraciaTxt}</strong> y vence los <strong>días 10 de cada mes</strong>.`;
+          `<strong style="color:#4ADE80;">✅ Período inicial bonificado (3 meses gratis)</strong><br />` +
+          `La membresía de chofer de <strong>$50.000 ARS/mes</strong> comienza a correr a partir del <strong>${fechaGraciaTxt}</strong> y vence los <strong>días 10 de cada mes</strong>.`;
         return;
       }
       if (estado.pagadoMesActual) {
@@ -723,8 +756,8 @@
         idioma: document.getElementById("selIdioma").value,
         cuenta_habilitada: cuentaHabilitada,
         fecha_alta: usuarioActual.fechaAlta,
-        inicio_cobro_membresia: estado.inicioCobro.toISOString(),
-        bloqueado: bloqueoActivo,
+        inicio_cobro_membresia: rol === "chofer" ? estado.inicioCobro.toISOString() : null,
+        bloqueado: rol === "chofer" ? bloqueoActivo : false,
         ...extra
       };
       try {
@@ -749,9 +782,9 @@
         try {
           await sb.from("pagos_membresia").insert({
             perfil_id: usuarioActual.id,
-            nombre_usuario: usuarioActual.nombre || "Usuario Vixi Urbano",
+            nombre_usuario: usuarioActual.nombre || "Chofer Vixi Urbano",
             dni: usuarioActual.dni || "",
-            rol: rol,
+            rol: "chofer",
             monto_ars: LEMON_DATOS.membresiaArs,
             medio_pago: medio,
             moneda_origen: document.getElementById("selMoneda").value,
@@ -777,10 +810,7 @@
       localStorage.setItem("vixi_notif_morosidad", "");
 
       bloqueoActivo = false;
-      document.getElementById("lblPerfilEstado").textContent =
-        rol === "chofer"
-          ? "Chofer habilitado • Membresía al día"
-          : "Pasajero habilitado • Membresía al día";
+      actualizarTextoEstadoPerfil();
 
       await sincronizarPerfilSupabase({
         bloqueado: false,
@@ -791,9 +821,9 @@
         try {
           await sb.from("pagos_membresia").insert({
             perfil_id: usuarioActual.id,
-            nombre_usuario: usuarioActual.nombre || "Usuario Vixi Urbano",
+            nombre_usuario: usuarioActual.nombre || "Chofer Vixi Urbano",
             dni: usuarioActual.dni || "",
-            rol: rol,
+            rol: "chofer",
             monto_ars: LEMON_DATOS.membresiaArs,
             medio_pago: "confirmado_admin",
             moneda_origen: document.getElementById("selMoneda").value,
@@ -805,13 +835,13 @@
       }
 
       actualizarBoxMembresia(estado);
-      alert("Cobro confirmado y cuenta desbloqueada para " + estado.mesActual + ".");
+      alert("Cobro confirmado y cuenta de chofer desbloqueada para " + estado.mesActual + ".");
       cerrarPaneles();
     }
 
     function cerrarPanelMembresia() {
-      if (bloqueoActivo) {
-        alert("Tu cuenta está bloqueada por membresía vencida ($50.000 ARS). Informá el pago o confirmá el cobro para continuar.");
+      if (rol === "chofer" && bloqueoActivo) {
+        alert("Tu cuenta de chofer está bloqueada por membresía vencida ($50.000 ARS). Informá el pago o confirmá el cobro para continuar.");
         return;
       }
       document.getElementById("panelMembresia").style.display = "none";
@@ -1023,6 +1053,10 @@
     }
 
     async function tomarPedidoChofer() {
+      if (!cuentaHabilitada) {
+        abrirPanel("cuenta");
+        return;
+      }
       await verificarMembresiaYBloqueo();
       if (bloqueoActivo) return;
 
@@ -1070,10 +1104,11 @@
         ? "Habilitación de cuenta • Chofer"
         : "Habilitación de cuenta • Pasajero";
       document.getElementById("docsChoferExtra").classList.toggle("oculto", !esChofer);
+      document.getElementById("btnTabMembresia").classList.toggle("oculto", !esChofer);
       document.getElementById("btnCerrarPanelCuenta").style.display = cuentaHabilitada ? "inline-block" : "none";
     }
 
-    function cambiarRol(nuevoRol) {
+    async function cambiarRol(nuevoRol) {
       rol = nuevoRol;
       const esPas = rol === "pasajero";
       document.getElementById("tabPasajero").classList.toggle("activo", esPas);
@@ -1082,10 +1117,19 @@
       document.getElementById("bloqueChofer").classList.toggle("oculto", esPas);
       sincronizarCamposCuentaPorRol();
 
-      if (cuentaHabilitada) sincronizarPerfilSupabase();
-
-      if (!esPas && pedidoPendienteParaChofer) {
-        tomarPedidoChofer();
+      if (esPas) {
+        bloqueoActivo = false;
+        actualizarTextoEstadoPerfil();
+        if (cuentaHabilitada) await sincronizarPerfilSupabase();
+      } else {
+        actualizarTextoEstadoPerfil();
+        if (cuentaHabilitada) {
+          await sincronizarPerfilSupabase();
+          await verificarMembresiaYBloqueo();
+        }
+        if (!bloqueoActivo && pedidoPendienteParaChofer) {
+          tomarPedidoChofer();
+        }
       }
     }
 
@@ -1101,8 +1145,6 @@
         abrirPanel("cuenta");
         return;
       }
-      await verificarMembresiaYBloqueo();
-      if (bloqueoActivo) return;
 
       await calcularViajeCompleto();
       const dirs = obtenerListaDirecciones();
@@ -1259,7 +1301,7 @@
         sincronizarCamposCuentaPorRol();
         document.getElementById("panelCuenta").style.display = "block";
       }
-      if (cual === "membresia") {
+      if (cual === "membresia" && rol === "chofer") {
         actualizarBoxMembresia();
         document.getElementById("panelMembresia").style.display = "block";
       }
@@ -1322,17 +1364,14 @@
         localStorage.setItem("vixi_fecha_alta", usuarioActual.fechaAlta);
       }
 
-      const estado = evaluarEstadoMembresia(new Date());
-      const fechaGraciaStr = estado.inicioCobro.toLocaleDateString("es-AR");
-
       document.getElementById("lblPerfilNombre").textContent = nom;
-      document.getElementById("lblPerfilEstado").textContent = rol === "chofer"
-        ? `Chofer habilitado • 3 meses gratis hasta ${fechaGraciaStr} ($50.000 ARS/mes día 10)`
-        : `Pasajero habilitado • DNI verificado • Membresía desde ${fechaGraciaStr}`;
+      actualizarTextoEstadoPerfil();
 
       await sincronizarPerfilSupabase({ bloqueado: false, motivo_bloqueo: null });
       cerrarPaneles();
-      await verificarMembresiaYBloqueo();
+      if (rol === "chofer") {
+        await verificarMembresiaYBloqueo();
+      }
     }
 
     function cambiarSolapaMensajes(solapa) {
@@ -1405,6 +1444,7 @@
       navigator.serviceWorker.register("./sw.js");
     }
 
+    sincronizarCamposCuentaPorRol();
     refrescarTarifas();
     abrirPanel("cuenta");
   </script>
