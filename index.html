@@ -170,6 +170,8 @@
       border-radius: 11px; padding: 10px; font-size: 11px; color: #CBD5E1;
       max-height: 95px; overflow-y: auto; margin-top: 8px; line-height: 1.45;
     }
+    .fila-solapas-chat { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .msg-linea { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
     .oculto { display: none; }
   </style>
 </head>
@@ -334,7 +336,7 @@
     </section>
   </div>
 
-  <!-- PANEL MI CUENTA (OBLIGATORIO AL INICIO HASTA HABILITAR; LUEGO ACCESIBLE DESDE MI CUENTA) -->
+  <!-- PANEL MI CUENTA -->
   <div id="panelCuenta" class="panel-drawer">
     <div class="panel-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -351,10 +353,11 @@
       <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI frente:</label>
       <input type="file" id="docDniFrente" class="campo-form" accept="image/*,.pdf" />
 
-      <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI dorso:</label>
-      <input type="file" id="docDniDorso" class="campo-form" accept="image/*,.pdf" />
+      <div id="bloqueDniDorsoChofer" class="oculto">
+        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI dorso:</label>
+        <input type="file" id="docDniDorso" class="campo-form" accept="image/*,.pdf" />
+      </div>
 
-      <!-- EXCLUSIVO CHOFER -->
       <div id="docsChoferExtra" class="oculto">
         <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Cédula del automotor:</label>
         <input type="file" id="docCedula" class="campo-form" accept="image/*,.pdf" />
@@ -380,20 +383,43 @@
     </div>
   </div>
 
-  <!-- PANEL MENSAJES -->
+  <!-- PANEL MENSAJES (PASAJERO <-> CHOFER + SOPORTE GMAIL) -->
   <div id="panelMensajes" class="panel-drawer">
     <div class="panel-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:16px;">Mensajes y contacto Vixi Urbano</strong>
+        <strong style="font-size:16px;">Mensajes • Vixi Urbano</strong>
         <button type="button" class="btn-x-oferta" onclick="cerrarPaneles()">✕</button>
       </div>
-      <div id="listaMensajes" style="height:110px; overflow-y:auto; background:#0B0F19; border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:10px; font-size:12px; margin-top:10px;">
-        <div><strong>[Vixi]</strong> Canal listo • vixiapps@gmail.com</div>
+
+      <div class="fila-solapas-chat">
+        <button type="button" id="solapaViaje" class="chip-rol activo" onclick="cambiarSolapaMensajes('viaje')">🚘 Pasajero ↔ Chofer</button>
+        <button type="button" id="solapaSoporte" class="chip-rol" onclick="cambiarSolapaMensajes('soporte')">✉ Soporte (Gmail)</button>
       </div>
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <input type="text" id="inpMensaje" class="campo-form" style="margin-top:0;" placeholder="Escribí tu mensaje..." />
-        <button type="button" class="chip-rol activo" style="padding:0 14px;" onclick="mandarMensaje()">Enviar</button>
+
+      <div id="vistaChatViaje">
+        <div id="listaMensajesViaje" style="height:125px; overflow-y:auto; background:#0B0F19; border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:10px; font-size:12px; margin-top:10px;">
+          <div class="msg-linea"><strong>[Vixi]</strong> Chat directo entre pasajero y chofer listo.</div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <input type="text" id="inpMensajeViaje" class="campo-form" style="margin-top:0;" placeholder="Escribí un mensaje para el viaje..." />
+          <button type="button" class="chip-rol activo" style="padding:0 14px;" onclick="mandarMensajeViaje()">Enviar</button>
+        </div>
       </div>
+
+      <div id="vistaSoporteGmail" class="oculto">
+        <div style="background:#0B0F19; border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:10px; font-size:12px; margin-top:10px;">
+          <div><strong>Correo oficial de soporte:</strong> vixiapps@gmail.com</div>
+          <div id="listaMensajesSoporte" style="height:85px; overflow-y:auto; margin-top:6px; color:#CBD5E1;">
+            <div class="msg-linea"><strong>[Soporte]</strong> Consultas y ayuda directa a vixiapps@gmail.com</div>
+          </div>
+        </div>
+        <input type="text" id="inpAsuntoSoporte" class="campo-form" placeholder="Asunto de la consulta" />
+        <input type="text" id="inpMensajeSoporte" class="campo-form" placeholder="Escribí tu mensaje para soporte..." />
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button type="button" class="btn-accion-verde" onclick="enviarCorreoSoporte()">Enviar a vixiapps@gmail.com</button>
+        </div>
+      </div>
+
       <div style="display:flex; gap:8px; margin-top:12px;">
         <a href="https://www.instagram.com/vixiapps" target="_blank" rel="noopener" style="flex:1; text-align:center; padding:10px; border-radius:11px; background:#E1306C; color:#fff; text-decoration:none; font-size:12px; font-weight:800;">Instagram</a>
         <a href="https://www.facebook.com/share/1ACkCe6Sqm/" target="_blank" rel="noopener" style="flex:1; text-align:center; padding:10px; border-radius:11px; background:#1877F2; color:#fff; text-decoration:none; font-size:12px; font-weight:800;">Facebook</a>
@@ -446,6 +472,12 @@
       marcadoresPuntos = [];
       lineaRuta.setLatLngs([]);
       puntosRutaActual = [];
+    }
+
+    function limpiarCamposPasajero() {
+      document.getElementById("inpOrigen").value = "";
+      document.getElementById("inpDestino").value = "";
+      document.getElementById("listaParadasExtra").innerHTML = "";
     }
 
     function agregarSiguienteParada(valorInicial = "") {
@@ -682,6 +714,7 @@
       document.getElementById("tituloPanelCuenta").textContent = esChofer
         ? "Habilitación de cuenta • Chofer"
         : "Habilitación de cuenta • Pasajero";
+      document.getElementById("bloqueDniDorsoChofer").classList.toggle("oculto", !esChofer);
       document.getElementById("docsChoferExtra").classList.toggle("oculto", !esChofer);
       document.getElementById("btnCerrarPanelCuenta").style.display = cuentaHabilitada ? "inline-block" : "none";
     }
@@ -825,6 +858,7 @@
       clearInterval(intervalo20s);
       detenerAlertaChofer();
       limpiarMapaMarcadores();
+      limpiarCamposPasajero();
       viaje = null;
       indiceDestinoActual = 1;
       distanciaKm = 0;
@@ -849,7 +883,10 @@
         sincronizarCamposCuentaPorRol();
         document.getElementById("panelCuenta").style.display = "block";
       }
-      if (cual === "mensajes") document.getElementById("panelMensajes").style.display = "block";
+      if (cual === "mensajes") {
+        cambiarSolapaMensajes("viaje");
+        document.getElementById("panelMensajes").style.display = "block";
+      }
     }
 
     function intentarCerrarPanelCuenta() {
@@ -870,22 +907,22 @@
       const dni = document.getElementById("docDni").value.trim();
       const foto = document.getElementById("docFoto").files.length > 0;
       const frente = document.getElementById("docDniFrente").files.length > 0;
-      const dorso = document.getElementById("docDniDorso").files.length > 0;
 
       if (!nom || !dni) {
         alert("Completá nombre y apellido y DNI.");
         return;
       }
-      if (!foto || !frente || !dorso) {
-        alert("Cargá foto de perfil, DNI frente y DNI dorso.");
+      if (!foto || !frente) {
+        alert("Cargá foto de perfil y DNI frente.");
         return;
       }
       if (rol === "chofer") {
+        const dorso = document.getElementById("docDniDorso").files.length > 0;
         const ced = document.getElementById("docCedula").files.length > 0;
         const lic = document.getElementById("docLicencia").files.length > 0;
         const seg = document.getElementById("docSeguro").files.length > 0;
-        if (!ced || !lic || !seg) {
-          alert("Para chofer cargá cédula del automotor, licencia y seguro.");
+        if (!dorso || !ced || !lic || !seg) {
+          alert("Para chofer cargá DNI dorso, cédula del automotor, licencia y seguro.");
           return;
         }
       }
@@ -902,16 +939,45 @@
       cerrarPaneles();
     }
 
-    function mandarMensaje() {
-      const inp = document.getElementById("inpMensaje");
+    function cambiarSolapaMensajes(solapa) {
+      const esViaje = solapa === "viaje";
+      document.getElementById("solapaViaje").classList.toggle("activo", esViaje);
+      document.getElementById("solapaSoporte").classList.toggle("activo", !esViaje);
+      document.getElementById("vistaChatViaje").classList.toggle("oculto", !esViaje);
+      document.getElementById("vistaSoporteGmail").classList.toggle("oculto", esViaje);
+    }
+
+    function mandarMensajeViaje() {
+      const inp = document.getElementById("inpMensajeViaje");
       const txt = inp.value.trim();
       if (!txt) return;
-      const box = document.getElementById("listaMensajes");
+      const destinoChat = rol === "pasajero" ? "Chofer" : "Pasajero";
+      const box = document.getElementById("listaMensajesViaje");
       const div = document.createElement("div");
-      div.innerHTML = "<strong>[" + rol + "]</strong> " + txt;
+      div.className = "msg-linea";
+      div.innerHTML = `<strong>[${rol} → ${destinoChat}]</strong> ${txt}`;
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
       inp.value = "";
+    }
+
+    function enviarCorreoSoporte() {
+      const asunto = (document.getElementById("inpAsuntoSoporte").value || "Consulta Vixi Urbano").trim();
+      const cuerpo = (document.getElementById("inpMensajeSoporte").value || "").trim();
+      if (!cuerpo) {
+        alert("Escribí tu mensaje para soporte.");
+        return;
+      }
+      const box = document.getElementById("listaMensajesSoporte");
+      const div = document.createElement("div");
+      div.className = "msg-linea";
+      div.innerHTML = `<strong>[vixiapps@gmail.com • ${asunto}]</strong> ${cuerpo}`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+
+      const mailto = `mailto:vixiapps@gmail.com?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+      window.open(mailto, "_blank", "noopener");
+      document.getElementById("inpMensajeSoporte").value = "";
     }
 
     function instalarApp() {
