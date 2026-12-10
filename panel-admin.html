@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vixi Urbano • Panel de Control</title>
+  <meta name="theme-color" content="#101242" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0B0F19; color: #F8FAFC; min-height: 100vh; padding: 14px; }
+    .shell { max-width: 680px; margin: 0 auto; }
+    .topbar {
+      background: #101242; border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .topbar h1 { font-size: 18px; font-weight: 900; }
+    .topbar span { font-size: 12px; color: #94A3B8; display: block; margin-top: 2px; }
+    .card {
+      background: #141A26; border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px; padding: 15px; margin-top: 12px;
+    }
+    .campo {
+      width: 100%; background: #0B0F19; border: 1px solid rgba(255,255,255,0.16);
+      color: #F8FAFC; border-radius: 11px; padding: 11px 12px; font-size: 14px; margin-top: 8px;
+    }
+    .btn-azul {
+      background: #2563EB; color: #fff; border: none; border-radius: 11px;
+      padding: 11px 14px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .btn-refresh {
+      background: #1E293B; color: #7DD3FC; border: 1px solid rgba(56,189,248,0.4);
+      border-radius: 11px; padding: 9px 13px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .kpis {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px;
+    }
+    @media (min-width: 540px) {
+      .kpis { grid-template-columns: repeat(4, 1fr); }
+    }
+    .kpi {
+      background: #0B0F19; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px; padding: 12px;
+    }
+    .kpi small { font-size: 11px; color: #94A3B8; display: block; }
+    .kpi strong { font-size: 22px; font-weight: 900; color: #38BDF8; margin-top: 4px; display: block; }
+    .fila-item {
+      background: #0B0F19; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; padding: 11px 12px; margin-top: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .fila-sub { font-size: 11px; color: #94A3B8; margin-top: 3px; }
+    .btn-bloquear {
+      background: rgba(239,68,68,0.2); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.45);
+      border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .btn-desbloquear {
+      background: rgba(34,197,94,0.2); color: #86EFAC; border: 1px solid rgba(34,197,94,0.45);
+      border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .oculto { display: none; }
+    h2 { font-size: 15px; font-weight: 800; color: #E2E8F0; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div>
+        <h1>Vixi Urbano • Panel de Control</h1>
+        <span>Uso exclusivo de administración • Conectado a Supabase</span>
+      </div>
+      <button type="button" class="btn-refresh" onclick="cargarTodo()">↻ Actualizar</button>
+    </div>
+
+    <!-- ACCESO -->
+    <div class="card" id="boxAcceso">
+      <h2>Acceso al panel</h2>
+      <div class="fila-sub">Ingresá tu clave para ver usuarios, choferes, pasajeros, pagos y bloquear/desbloquear.</div>
+      <input type="password" id="inpClave" class="campo" placeholder="Clave de acceso (por defecto: vixi2026)" />
+      <div style="margin-top:10px;">
+        <button type="button" class="btn-azul" onclick="entrarPanel()">Ingresar</button>
+      </div>
+    </div>
+
+    <!-- CONTENIDO DEL PANEL -->
+    <div id="boxPanel" class="oculto">
+      <div class="kpis">
+        <div class="kpi">
+          <small>Total usuarios</small>
+          <strong id="numTotal">0</strong>
+        </div>
+        <div class="kpi">
+          <small>Choferes</small>
+          <strong id="numChoferes">0</strong>
+        </div>
+        <div class="kpi">
+          <small>Pasajeros</small>
+          <strong id="numPasajeros">0</strong>
+        </div>
+        <div class="kpi">
+          <small>Bloqueados</small>
+          <strong id="numBloqueados" style="color:#F87171;">0</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Usuarios registrados (Choferes y Pasajeros)</h2>
+        <div id="listaUsuarios">
+          <div class="fila-item">Cargando...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Pagos / Membresías ($50.000 ARS • Lemon: norber2212)</h2>
+        <div id="listaPagos">
+          <div class="fila-item">Cargando...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://tfgpbrqmvhfasjqufkwc.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
+    const CLAVE_PANEL = "vixi2026";
+    const sb = (window.supabase && window.supabase.createClient)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
+
+    function claveMesActual(fecha = new Date()) {
+      const y = fecha.getFullYear();
+      const m = String(fecha.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+
+    function entrarPanel() {
+      const val = (document.getElementById("inpClave").value || "").trim();
+      if (val !== CLAVE_PANEL) {
+        alert("Clave incorrecta.");
+        return;
+      }
+      document.getElementById("boxAcceso").classList.add("oculto");
+      document.getElementById("boxPanel").classList.remove("oculto");
+      cargarTodo();
+    }
+
+    async function cargarTodo() {
+      let perfiles = [];
+      let pagos = [];
+
+      if (sb) {
+        try {
+          const { data: pRows } = await sb.from("perfiles").select("*");
+          if (Array.isArray(pRows)) perfiles = pRows;
+        } catch (e) {}
+
+        try {
+          const { data: gRows } = await sb.from("pagos_membresia").select("*").order("creado_en", { ascending: false });
+          if (Array.isArray(gRows)) pagos = gRows;
+        } catch (e) {}
+      }
+
+      const total = perfiles.length;
+      const choferes = perfiles.filter(p => p.rol === "chofer").length;
+      const pasajeros = perfiles.filter(p => p.rol !== "chofer").length;
+      const bloqueados = perfiles.filter(p => Boolean(p.bloqueado)).length;
+
+      document.getElementById("numTotal").textContent = String(total);
+      document.getElementById("numChoferes").textContent = String(choferes);
+      document.getElementById("numPasajeros").textContent = String(pasajeros);
+      document.getElementById("numBloqueados").textContent = String(bloqueados);
+
+      renderUsuarios(perfiles);
+      renderPagos(pagos);
+    }
+
+    function renderUsuarios(perfiles) {
+      const cont = document.getElementById("listaUsuarios");
+      if (!perfiles || perfiles.length === 0) {
+        cont.innerHTML = `<div class="fila-item">No hay usuarios registrados en la tabla perfiles todavía.</div>`;
+        return;
+      }
+
+      cont.innerHTML = perfiles.map(p => {
+        const esChofer = p.rol === "chofer";
+        const estaBloq = Boolean(p.bloqueado);
+        const nombre = p.nombre || "Sin nombre";
+        const dni = p.dni || "-";
+        return `
+          <div class="fila-item">
+            <div>
+              <strong>${nombre}</strong> • <span style="color:#7DD3FC;">${esChofer ? "Chofer" : "Pasajero"}</span>
+              <div class="fila-sub">
+                DNI: ${dni} • Estado: ${estaBloq ? "<strong style='color:#F87171;'>BLOQUEADO</strong>" : "<strong style='color:#4ADE80;'>ACTIVO</strong>"}
+              </div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              ${estaBloq
+                ? `<button type="button" class="btn-desbloquear" onclick="cambiarBloqueo('${p.id}', false, true)">Desbloquear y marcar pago</button>`
+                : `<button type="button" class="btn-bloquear" onclick="cambiarBloqueo('${p.id}', true, false)">Bloquear</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPagos(pagos) {
+      const cont = document.getElementById("listaPagos");
+      if (!pagos || pagos.length === 0) {
+        cont.innerHTML = `<div class="fila-item">No hay pagos registrados todavía.</div>`;
+        return;
+      }
+
+      cont.innerHTML = pagos.map(g => {
+        const monto = Number(g.monto_ars || 50000).toLocaleString("es-AR");
+        return `
+          <div class="fila-item">
+            <div>
+              <strong>${g.nombre_usuario || "Usuario"}</strong> • $${monto} ARS
+              <div class="fila-sub">
+                Medio: ${g.medio_pago || "-"} • Estado: ${g.estado || "-"} • Ref: ${g.referencia_o_comprobante || "-"}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function cambiarBloqueo(id, bloquear, registrarPagoConfirmado) {
+      if (!sb) return;
+      try {
+        await sb.from("perfiles").update({
+          bloqueado: bloquear,
+          motivo_bloqueo: bloquear ? "Bloqueado desde Panel de Control" : null
+        }).eq("id", id);
+
+        if (registrarPagoConfirmado) {
+          await sb.from("pagos_membresia").insert({
+            perfil_id: id,
+            monto_ars: 50000,
+            medio_pago: "confirmado_panel_admin",
+            estado: "aprobado",
+            referencia_o_comprobante: "Desbloqueo/cobro " + claveMesActual(),
+            confirmado_en: new Date().toISOString()
+          });
+        }
+      } catch (e) {}
+
+      await cargarTodo();
+    }
+  </script>
+</body>
+</html>
