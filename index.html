@@ -9,6 +9,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #0B0F19; color: #F8FAFC; min-height: 100vh; overflow-x: hidden; }
@@ -166,6 +167,15 @@
       width: 100%; background: #0B0F19; border: 1px solid rgba(255,255,255,0.15);
       color: #F8FAFC; border-radius: 11px; padding: 10px 12px; font-size: 13px; margin-top: 8px;
     }
+    .box-membresia {
+      background: #0B0F19; border: 1px solid rgba(56,189,248,0.3);
+      border-radius: 12px; padding: 11px; margin-top: 10px; font-size: 12px; line-height: 1.5;
+    }
+    .dato-pago-fila {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .dato-pago-fila:last-of-type { border-bottom: none; }
     .legal-scroll {
       background: #0B0F19; border: 1px solid rgba(255,255,255,0.12);
       border-radius: 11px; padding: 11px; font-size: 11px; color: #CBD5E1;
@@ -226,7 +236,10 @@
           <button type="button" id="tabPasajero" class="chip-rol activo" onclick="cambiarRol('pasajero')">🧍 Pasajero</button>
           <button type="button" id="tabChofer" class="chip-rol" onclick="cambiarRol('chofer')">🚘 Chofer</button>
         </div>
-        <button type="button" class="chip-rol" onclick="abrirPanel('cuenta')">☰ Mi cuenta</button>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="chip-rol" onclick="abrirPanel('membresia')">💳 Membresía</button>
+          <button type="button" class="chip-rol" onclick="abrirPanel('cuenta')">☰ Mi cuenta</button>
+        </div>
       </div>
 
       <!-- PASAJERO -->
@@ -288,7 +301,7 @@
             <strong style="font-size:15px; color:#22C55E;">● Conectado • Vixi Urbano</strong>
             <span style="font-size:12px; color:#94A3B8;" id="choContador">Solicitudes: 0</span>
           </div>
-          <div style="font-size:12px; color:#94A3B8; margin-top:4px;">Alerta sonora + destello automático • 3 meses gratis.</div>
+          <div style="font-size:12px; color:#94A3B8; margin-top:4px;">Alerta sonora + destello automático • 3 meses gratis, luego $50.000 ARS el 10 de cada mes.</div>
           <button type="button" class="btn-accion-azul" onclick="tomarPedidoChofer()">Tomar pedido</button>
         </div>
 
@@ -350,6 +363,7 @@
 
       <input type="text" id="docNombre" class="campo-form" placeholder="Nombre y apellido" />
       <input type="text" id="docDni" class="campo-form" placeholder="DNI" />
+      <input type="email" id="docCorreo" class="campo-form" placeholder="Correo electrónico (opcional)" />
 
       <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Foto de perfil:</label>
       <input type="file" id="docFoto" class="campo-form" accept="image/*" />
@@ -370,62 +384,21 @@
         <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Seguro de responsabilidad civil:</label>
         <input type="file" id="docSeguro" class="campo-form" accept="image/*,.pdf" />
 
-        <div style="background:#0B0F19; border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:10px; margin-top:10px; font-size:12px;">
-          <strong>Membresía chofer:</strong> 3 meses gratis • Luego $50.000 ARS/mes (ARS, USD digital, Bitcoin).
+        <div class="box-membresia">
+          <strong>Membresía ($50.000 ARS/mes):</strong> 3 meses gratis desde que te anotás; después corre el <strong>día 10 de cada mes</strong> en ARS (transferencia o cambio de moneda local a ARS), dólares digitales o Bitcoin.
         </div>
       </div>
 
       <div class="legal-scroll">
         <h4>TÉRMINOS Y CONDICIONES GENERALES DE USO, REGLAMENTO Y EXENCIÓN DE RESPONSABILIDAD – PLATAFORMA VIXI</h4>
-
         <p><strong>1. Naturaleza del Servicio e Intermediación Tecnológica</strong><br />
-        La plataforma VIXI (en adelante, "la Plataforma") es una herramienta tecnológica de intermediación cuyo único objeto es conectar de manera independiente a usuarios particulares (en adelante, "Conductores" y "Pasajeros") para coordinar traslados en sus dos modalidades habilitadas:<br />
-        <strong>a) VIXI Urbano (Traslados Punto a Punto en Auto o Moto):</strong> Servicio de intermediación para traslados urbanos inmediatos dentro de ciudades y áreas metropolitanas.<br />
-        <strong>b) VIXI Ruta / Viajes Compartidos (Carpooling de Larga Distancia):</strong> Sistema de transporte colaborativo entre particulares para compartir gastos operativos de trayectos interurbanos, interprovinciales o internacionales (combustible, peajes y mantenimiento), quedando prohibida en esta modalidad la explotación comercial o el lucro.<br />
-        La Plataforma no es una empresa de transporte público ni privado, no posee flota vehicular propia, no presta servicios de logística o flete, ni mantiene relación de dependencia laboral, representación, mandato o sociedad con los Conductores o Pasajeros.</p>
-
+        La plataforma VIXI es una herramienta tecnológica de intermediación para conectar de manera independiente a usuarios particulares en traslados urbanos (VIXI Urbano) o compartidos (VIXI Ruta). No es empresa de transporte ni mantiene relación laboral con conductores o pasajeros.</p>
         <p><strong>2. Capacidad Legal, Registro y Validación de Identidad</strong><br />
-        <strong>Mayoría de edad:</strong> El registro y uso de la Plataforma está restringido exclusivamente a personas mayores de 18 años con plena capacidad legal para contratar.<br />
-        <strong>Verificación del Pasajero:</strong> Para operar en la Plataforma, el Pasajero deberá acreditar su identidad mediante fotografía de perfil actual y copia legible de su Documento Nacional de Identidad (DNI) o documento identificatorio vigente.<br />
-        <strong>Verificación del Conductor:</strong> El Conductor deberá presentar de forma obligatoria fotografía de perfil actual, Licencia Nacional de Conducir vigente acorde a la categoría del vehículo (automóvil o motovehículo), Cédula de Identificación del Vehículo (Cédula Verde/Digital), Póliza de Seguro vigente con cobertura de Responsabilidad Civil y "Terceros Transportados", y VTV/RTO al día cuando correspondiere.<br />
-        <strong>Principio de Buena Fe:</strong> La revisión documental realizada por VIXI tiene fines exclusivos de control administrativo de perfil y se efectúa bajo el principio de buena fe, sin que ello implique certificación estatal ni exima al Conductor de su exclusiva responsabilidad legal y vial.</p>
-
-        <p><strong>3. Tarifas, Cargos por Gestión Tecnológica y Procesamiento de Pagos</strong><br />
-        <strong>Modalidad Urbana:</strong> La Plataforma calcula el valor del trayecto en función de parámetros fijos de distancia y base operativa previamente informados al usuario antes de confirmar el viaje. El Conductor percibe el 100% del monto correspondiente al trayecto, mientras que el Pasajero abona adicionalmente un Cargo por Uso y Gestión Tecnológica de Plataforma, informado de manera transparente en el resumen del viaje.<br />
-        <strong>Modalidad Viajes Compartidos (Ruta):</strong> El sistema limita el monto máximo de contribución por asiento para garantizar la división equitativa de gastos reales del trayecto.<br />
-        <strong>Medios de Pago:</strong> Los pagos electrónicos y conversiones monetarias regionales o internacionales se procesan a través de la pasarela dLocal (y/o medios habilitados en la app), sujetándose a los tiempos de acreditación y comisiones propias del procesador de pagos.</p>
-
-        <p><strong>4. Transporte de Menores y Seguridad Vial (Ley Nacional de Tránsito N° 24.449)</strong><br />
-        <strong>Prohibición Estricta:</strong> En cumplimiento del artículo 40 de la Ley N° 24.449, queda estrictamente prohibido que menores de edad o lactantes viajen en brazos, sobre las piernas de un adulto o compartiendo el cinturón de seguridad. En motovehículos queda prohibido el traslado de menores que no alcancen los estribos o incumplan la normativa vial local.<br />
-        <strong>Sistemas de Retención Infantil (SRI):</strong> Lactantes y bebés deben viajar en asiento trasero en dispositivo "huevito" en sentido contrario a la marcha; niños hasta 10 años deben viajar en asiento trasero con sillita homologada o booster acorde a su peso y talla.<br />
-        <strong>Tarifación y Provisión:</strong> En Viajes Compartidos, todo menor ocupa una plaza física y abona el 100% del asiento. En ambas modalidades, es responsabilidad exclusiva del adulto responsable proveer el SRI homologado y coordinar su instalación antes de iniciar el viaje.</p>
-
-        <p><strong>5. Política de Puntualidad, Espera y Cancelaciones</strong><br />
-        <strong>En VIXI Urbano:</strong> El Conductor aguardará hasta 5 (cinco) minutos en el punto de retiro indicado. Transcurrido dicho plazo sin que el Pasajero aborde, el Conductor podrá cancelar el viaje por inasistencia (No-Show).<br />
-        <strong>En VIXI Ruta (Viajes Compartidos):</strong> El Conductor aguardará un máximo estricto de 10 (diez) minutos desde la hora pactada. La salida anticipada del Conductor sin esperar la tolerancia dará derecho al Pasajero al reintegro del 100% de lo abonado, tomándose como prueba el registro GPS del botón "Llegué al Punto" en la aplicación.<br />
-        <strong>Cancelaciones y Botón de Arrepentimiento:</strong> En Viajes Compartidos, el Pasajero podrá cancelar con reintegro del 100% hasta 2 (dos) horas antes de la partida; las cancelaciones posteriores o inasistencias no tendrán reembolso. En caso de cancelación imputable al Conductor, se reintegrará el 100% al Pasajero.</p>
-
-        <p><strong>6. Equipaje, Mascotas y Prohibición de Encomiendas</strong><br />
-        <strong>Equipaje y Mascotas:</strong> En VIXI Ruta se admite una valija mediana en baúl y un bolso de mano. El traslado de bultos grandes o mascotas (en transportadora o con pretal homologado) requiere aprobación previa del Conductor por el chat interno.<br />
-        <strong>Prohibición de Encomiendas:</strong> Queda expresamente prohibido utilizar la Plataforma para el envío de encomiendas, paquetes o mercaderías sin acompañante.<br />
-        <strong>Declaración Jurada de Licitud (Código Penal y Leyes Especiales):</strong> Queda estrictamente prohibido transportar estupefacientes (Ley 23.737), armas, explosivos, mercadería de contrabando (Ley 22.415) o cualquier elemento ilícito. La responsabilidad penal, aduanera y civil por el contenido del equipaje recae exclusiva e individualmente sobre el usuario propietario del bulto.</p>
-
-        <p><strong>7. Normas de Convivencia y Uso del Vehículo</strong><br />
-        Es obligatorio el uso de cinturón de seguridad para todos los ocupantes y casco homologado abrochado en viajes en moto. Queda prohibido fumar (incluidos cigarrillos electrónicos), consumir alcohol o sustancias, o ingerir alimentos que ensucien la unidad. Cualquier agresión verbal, física o falta de respeto habilitará la cancelación inmediata sin reembolso y la baja definitiva de la cuenta.</p>
-
-        <p><strong>8. Exención de Responsabilidad Vial, Administrativa y Jurisdiccional (Cláusula Anti-Secuestro)</strong><br />
-        <strong>Autonomía y Riesgo Vial:</strong> El Conductor actúa por cuenta propia y bajo su exclusiva responsabilidad. La Plataforma queda exonerada de toda responsabilidad civil, penal o administrativa por accidentes de tránsito, lesiones, fallecimientos, daños materiales o desgaste mecánico del vehículo. Todo reclamo por siniestros deberá dirigirse exclusivamente contra el Conductor y su aseguradora.<br />
-        <strong>Controles de Tránsito y Retención Vehicular:</strong> La Plataforma no garantiza inmunidad frente a fiscalizaciones municipales, provinciales o federales (tránsito, transporte, Gendarmería, Aduana, etc.). Ante eventuales multas, actas de infracción, acarreo, secuestro vehicular o lucro cesante por presunto transporte no autorizado, la responsabilidad recaerá exclusivamente sobre el Conductor, quien se obliga a mantener indemne a VIXI.<br />
-        <strong>Objetos Personales:</strong> VIXI no responde por pérdida, olvido, robo o deterioro de objetos personales, dinero o dispositivos electrónicos dentro de los vehículos.</p>
-
-        <p><strong>9. Operativa Regional e Internacional</strong><br />
-        La Plataforma puede habilitar conexiones entre usuarios dentro de la República Argentina y países limítrofes (Bolivia, Paraguay, Uruguay y demás jurisdicciones habilitadas). Los usuarios que operen fuera de Argentina se obligan a cumplir íntegramente las leyes de tránsito, seguros, migraciones y aduanas del país correspondiente, deslindando a VIXI de toda sanción o retención fronteriza.</p>
-
-        <p><strong>10. Protección de Datos Personales y Geolocalización (Ley N° 25.326)</strong><br />
-        En cumplimiento de la Ley N° 25.326, los datos identificatorios, documentación cargada, fotos de perfil, chats y registros de geolocalización GPS son tratados exclusivamente para operar la Plataforma, validar perfiles y brindar seguridad en los trayectos. El usuario autoriza su conservación y entrega únicamente ante requerimiento formal de autoridad judicial o policial competente.</p>
-
-        <p><strong>11. Aceptación Expresa</strong><br />
-        Al marcar la casilla de aceptación, registrarse y utilizar la Plataforma, el Pasajero y/o Conductor declara haber leído, comprendido y aceptado de forma plena e incondicional la totalidad del presente Reglamento y Términos de Uso.</p>
+        Uso exclusivo para mayores de 18 años con documentación vigente y veraz.</p>
+        <p><strong>3. Membresía, Tarifas y Medios de Pago</strong><br />
+        Tras 3 meses desde el alta/logueo inicial, la membresía mensual de $50.000 ARS opera el día 10 de cada mes (transferencia bancaria/CVU en pesos o conversión desde moneda local, dólares digitales o Bitcoin). La falta de pago habilita bloqueo automático hasta acreditar el ingreso.</p>
+        <p><strong>4. Seguridad Vial, Equipaje y Exención de Responsabilidad</strong><br />
+        Cumplimiento de normativa de tránsito vigente, prohibición de objetos ilícitos o encomiendas prohibidas, y exención de responsabilidad de la plataforma conforme normativa aplicable (incluida Ley N° 25.326 de protección de datos).</p>
       </div>
 
       <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:12px; font-weight:700;">
@@ -434,6 +407,58 @@
       </label>
 
       <button type="button" class="btn-accion-verde" style="margin-top:12px;" onclick="guardarCuenta()">Guardar y habilitar</button>
+    </div>
+  </div>
+
+  <!-- PANEL MEMBRESÍA Y BLOQUEO -->
+  <div id="panelMembresia" class="panel-drawer">
+    <div class="panel-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:16px;">Membresía • Lemon & Pagos</strong>
+        <button type="button" id="btnCerrarPanelMembresia" class="btn-x-oferta" onclick="cerrarPanelMembresia()">✕</button>
+      </div>
+
+      <div class="box-membresia" id="estadoMembresiaBox">
+        Cargando estado de membresía...
+      </div>
+
+      <div class="box-membresia">
+        <strong style="color:#38BDF8;">Datos de cobro (Lemon):</strong>
+        <div class="dato-pago-fila">
+          <span><strong>$lemontag:</strong> norber2212</span>
+          <button type="button" class="btn-mini" onclick="copiarDato('norber2212')">Copiar</button>
+        </div>
+        <div class="dato-pago-fila">
+          <span><strong>Alias:</strong> njv2026</span>
+          <button type="button" class="btn-mini" onclick="copiarDato('njv2026')">Copiar</button>
+        </div>
+        <div class="dato-pago-fila">
+          <span><strong>CVU:</strong> 0000168300000015976372</span>
+          <button type="button" class="btn-mini" onclick="copiarDato('0000168300000015976372')">Copiar</button>
+        </div>
+        <div style="margin-top:6px; color:#CBD5E1;">
+          <strong>Monto:</strong> $50.000 ARS/mes (desde el día 10 de cada mes, pasados los 3 meses iniciales).<br />
+          <strong>Medios aceptados:</strong> Transferencia en pesos (o cambio de moneda local a ARS), dólares digitales o Bitcoin.
+        </div>
+      </div>
+
+      <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Medio de pago utilizado:</label>
+      <select id="selMedioPagoMembresia" class="campo-form">
+        <option value="transferencia_ars">Transferencia en pesos / Cambio a ARS (CVU / Alias)</option>
+        <option value="dolares_digitales">Dólares digitales ($lemontag / CVU)</option>
+        <option value="bitcoin">Bitcoin ($lemontag / CVU)</option>
+      </select>
+
+      <input type="text" id="inpComprobanteMembresia" class="campo-form" placeholder="N° de operación, hash o detalle de transferencia" />
+
+      <button type="button" class="btn-accion-verde" style="margin-top:10px;" onclick="registrarPagoMembresia()">Informar pago de $50.000 ARS</button>
+
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.1);">
+        <div style="font-size:12px; color:#94A3B8; margin-bottom:6px;">
+          <strong>Control administrador (Norberto):</strong> si ya verificaste el ingreso en Lemon, desbloqueá y marcá el mes como pagado.
+        </div>
+        <button type="button" class="btn-accion-azul" onclick="confirmarPagoYDesbloquearAdmin()">Confirmar cobro recibido y desbloquear</button>
+      </div>
     </div>
   </div>
 
@@ -447,7 +472,7 @@
 
       <div class="fila-solapas-chat">
         <button type="button" id="solapaViaje" class="chip-rol activo" onclick="cambiarSolapaMensajes('viaje')">🚘 Pasajero ↔ Chofer</button>
-        <button type="button" id="solapaSoporte" class="chip-rol" onclick="cambiarSolapaMensajes('soporte')">✉ Soporte (Gmail)</button>
+        <button type="button" id="solapaSoporte" class="chip-rol" onclick="cambiarSolapaMensajes('soporte')">✉ Soporte</button>
       </div>
 
       <div id="vistaChatViaje">
@@ -462,15 +487,15 @@
 
       <div id="vistaSoporteGmail" class="oculto">
         <div style="background:#0B0F19; border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:10px; font-size:12px; margin-top:10px;">
-          <div><strong>Correo oficial de soporte:</strong> vixiapps@gmail.com</div>
+          <div><strong>Correo oficial de avisos/soporte:</strong> vixivixiapps@gmail.com</div>
           <div id="listaMensajesSoporte" style="height:85px; overflow-y:auto; margin-top:6px; color:#CBD5E1;">
-            <div class="msg-linea"><strong>[Soporte]</strong> Consultas y ayuda directa a vixiapps@gmail.com</div>
+            <div class="msg-linea"><strong>[Soporte]</strong> Avisos de mora/bloqueo y consultas a vixivixiapps@gmail.com</div>
           </div>
         </div>
         <input type="text" id="inpAsuntoSoporte" class="campo-form" placeholder="Asunto de la consulta" />
         <input type="text" id="inpMensajeSoporte" class="campo-form" placeholder="Escribí tu mensaje para soporte..." />
         <div style="display:flex; gap:8px; margin-top:10px;">
-          <button type="button" class="btn-accion-verde" onclick="enviarCorreoSoporte()">Enviar a vixiapps@gmail.com</button>
+          <button type="button" class="btn-accion-verde" onclick="enviarCorreoSoporte()">Enviar a vixivixiapps@gmail.com</button>
         </div>
       </div>
 
@@ -482,6 +507,23 @@
   </div>
 
   <script>
+    const SUPABASE_URL = "https://tfgpbrqmvhfasjqufkwc.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
+    const sb = (window.supabase && window.supabase.createClient)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
+
+    const LEMON_DATOS = {
+      lemontag: "norber2212",
+      alias: "njv2026",
+      cvu: "0000168300000015976372",
+      correoNotificacion: "vixivixiapps@gmail.com",
+      membresiaArs: 50000,
+      diaVencimientoMensual: 10
+    };
+
+    const APK_RELEASE_URL = "https://github.com/vixiapps-/releases/tag/V1.0";
+
     const BANDERA_ARS = 1500;
     const POR_KM_ARS = 600;
     const FACTOR_CALLE_URBANA = 1.75;
@@ -494,11 +536,30 @@
     let indiceDestinoActual = 1;
     let pedidoPendienteParaChofer = false;
     let cuentaHabilitada = false;
+    let bloqueoActivo = false;
     let intervalo20s = null;
     let intervaloSonido = null;
     let segs = 20;
     let puntosRutaActual = [];
     let audioCtxGlobal = null;
+    let deferredPromptPwa = null;
+
+    let usuarioActual = {
+      id: localStorage.getItem("vixi_perfil_id") || ("u_" + Date.now()),
+      nombre: "",
+      dni: "",
+      correo: "",
+      fechaAlta: localStorage.getItem("vixi_fecha_alta") || new Date().toISOString(),
+      ultimoMesPagado: localStorage.getItem("vixi_ultimo_mes_pagado") || "",
+      notificacionEnviadaClave: localStorage.getItem("vixi_notif_morosidad") || ""
+    };
+    localStorage.setItem("vixi_perfil_id", usuarioActual.id);
+    localStorage.setItem("vixi_fecha_alta", usuarioActual.fechaAlta);
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPromptPwa = e;
+    });
 
     const mapa = L.map("mapaReal", { zoomControl: false }).setView([-26.832, -65.208], 14);
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
@@ -520,6 +581,241 @@
       iconAnchor: [17, 17]
     });
     let marcadorAuto = L.marker([-26.832, -65.208], { icon: iconoFlechaAuto, zIndexOffset: 900 }).addTo(mapa);
+
+    function claveMesActual(fecha = new Date()) {
+      const y = fecha.getFullYear();
+      const m = String(fecha.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+
+    function obtenerInicioCobro3Meses() {
+      const alta = new Date(usuarioActual.fechaAlta);
+      const inicioCobro = new Date(alta.getTime());
+      inicioCobro.setMonth(inicioCobro.getMonth() + 3);
+      return inicioCobro;
+    }
+
+    function evaluarEstadoMembresia(ahora = new Date()) {
+      const inicioCobro = obtenerInicioCobro3Meses();
+      const mesActual = claveMesActual(ahora);
+      const pagadoMesActual = usuarioActual.ultimoMesPagado === mesActual;
+
+      if (ahora < inicioCobro) {
+        return {
+          enGracia: true,
+          exigible: false,
+          pagadoMesActual,
+          mesActual,
+          inicioCobro
+        };
+      }
+
+      const diaHoy = ahora.getDate();
+      const exigible = diaHoy >= LEMON_DATOS.diaVencimientoMensual && !pagadoMesActual;
+
+      return {
+        enGracia: false,
+        exigible,
+        pagadoMesActual,
+        mesActual,
+        inicioCobro
+      };
+    }
+
+    async function notificarMorosidadACorreo(estado) {
+      const claveAviso = `${usuarioActual.id}_${estado.mesActual}`;
+      if (usuarioActual.notificacionEnviadaClave === claveAviso) return;
+
+      usuarioActual.notificacionEnviadaClave = claveAviso;
+      localStorage.setItem("vixi_notif_morosidad", claveAviso);
+
+      const nombreMostrar = usuarioActual.nombre || "Usuario sin nombre";
+      const dniMostrar = usuarioActual.dni || "Sin DNI";
+      const asunto = `BLOQUEO MEMBRESIA VIXI - ${nombreMostrar} (${estado.mesActual})`;
+      const cuerpo =
+        `Usuario bloqueado por falta de pago de membresia ($50.000 ARS):\n` +
+        `- Nombre: ${nombreMostrar}\n` +
+        `- DNI: ${dniMostrar}\n` +
+        `- Rol: ${rol}\n` +
+        `- ID Perfil: ${usuarioActual.id}\n` +
+        `- Periodo: ${estado.mesActual} (vencimiento dia ${LEMON_DATOS.diaVencimientoMensual})\n` +
+        `- Destino Lemon: $lemontag ${LEMON_DATOS.lemontag} | Alias ${LEMON_DATOS.alias} | CVU ${LEMON_DATOS.cvu}`;
+
+      if (sb) {
+        try {
+          await sb.from("mensajes_viaje").insert({
+            mensaje: `[BLOQUEO_MOROSIDAD -> ${LEMON_DATOS.correoNotificacion}] ${asunto} | DNI: ${dniMostrar}`
+          });
+        } catch (e) {}
+      }
+
+      const mailto = `mailto:${LEMON_DATOS.correoNotificacion}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+      window.open(mailto, "_blank", "noopener");
+    }
+
+    async function verificarMembresiaYBloqueo() {
+      if (!cuentaHabilitada) {
+        bloqueoActivo = false;
+        return;
+      }
+
+      const estado = evaluarEstadoMembresia(new Date());
+      if (estado.exigible) {
+        bloqueoActivo = true;
+        document.getElementById("lblPerfilEstado").textContent = "BLOQUEADO • Membresía $50.000 ARS vencida (día 10)";
+        await sincronizarPerfilSupabase({
+          bloqueado: true,
+          motivo_bloqueo: `Membresia pendiente ${estado.mesActual} ($50.000 ARS)`
+        });
+        await notificarMorosidadACorreo(estado);
+        actualizarBoxMembresia(estado);
+        cerrarPaneles();
+        document.getElementById("panelMembresia").style.display = "block";
+      } else {
+        bloqueoActivo = false;
+        actualizarBoxMembresia(estado);
+      }
+    }
+
+    function actualizarBoxMembresia(estado = evaluarEstadoMembresia()) {
+      const box = document.getElementById("estadoMembresiaBox");
+      if (!box) return;
+      const fechaGraciaTxt = estado.inicioCobro.toLocaleDateString("es-AR");
+
+      if (!cuentaHabilitada) {
+        box.innerHTML = `<strong>Estado:</strong> Completá primero tu cuenta en <em>Mi cuenta</em> para iniciar tus 3 meses de prueba.`;
+        return;
+      }
+      if (bloqueoActivo) {
+        box.innerHTML =
+          `<strong style="color:#F87171;">🔒 Cuenta bloqueada por membresía impaga</strong><br />` +
+          `Usuario: <strong>${usuarioActual.nombre || "Usuario"}</strong> (DNI: ${usuarioActual.dni || "-"})<br />` +
+          `Corresponde abonar <strong>$50.000 ARS</strong> (período ${estado.mesActual}, vencimiento día 10). Se envió aviso a <strong>${LEMON_DATOS.correoNotificacion}</strong>.`;
+        return;
+      }
+      if (estado.enGracia) {
+        box.innerHTML =
+          `<strong style="color:#4ADE80;">✅ Período inicial bonificado (3 meses)</strong><br />` +
+          `La membresía de <strong>$50.000 ARS/mes</strong> comienza a correr a partir del <strong>${fechaGraciaTxt}</strong> y vence los <strong>días 10 de cada mes</strong>.`;
+        return;
+      }
+      if (estado.pagadoMesActual) {
+        box.innerHTML =
+          `<strong style="color:#4ADE80;">✅ Membresía al día (${estado.mesActual})</strong><br />` +
+          `Pago confirmado de $50.000 ARS. Próximo vencimiento: día 10 del mes siguiente.`;
+      } else {
+        box.innerHTML =
+          `<strong style="color:#FACC15;">⏳ Membresía activa ($50.000 ARS/mes)</strong><br />` +
+          `Período ${estado.mesActual}: vence el <strong>día 10</strong>. Si no figura pago al llegar el día 10, se bloquea automáticamente y se avisa a <strong>${LEMON_DATOS.correoNotificacion}</strong>.`;
+      }
+    }
+
+    async function sincronizarPerfilSupabase(extra = {}) {
+      if (!sb) return;
+      const estado = evaluarEstadoMembresia();
+      const payload = {
+        id: usuarioActual.id,
+        nombre: usuarioActual.nombre || "Usuario Vixi Urbano",
+        dni: usuarioActual.dni || "",
+        rol: rol,
+        correo: usuarioActual.correo || "",
+        moneda: document.getElementById("selMoneda").value,
+        idioma: document.getElementById("selIdioma").value,
+        cuenta_habilitada: cuentaHabilitada,
+        fecha_alta: usuarioActual.fechaAlta,
+        inicio_cobro_membresia: estado.inicioCobro.toISOString(),
+        bloqueado: bloqueoActivo,
+        ...extra
+      };
+      try {
+        await sb.from("perfiles").upsert(payload, { onConflict: "id" });
+      } catch (e) {}
+    }
+
+    function copiarDato(texto) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(() => alert("Copiado: " + texto)).catch(() => alert(texto));
+      } else {
+        alert(texto);
+      }
+    }
+
+    async function registrarPagoMembresia() {
+      const medio = document.getElementById("selMedioPagoMembresia").value;
+      const comp = (document.getElementById("inpComprobanteMembresia").value || "").trim();
+      const estado = evaluarEstadoMembresia();
+
+      if (sb) {
+        try {
+          await sb.from("pagos_membresia").insert({
+            perfil_id: usuarioActual.id,
+            nombre_usuario: usuarioActual.nombre || "Usuario Vixi Urbano",
+            dni: usuarioActual.dni || "",
+            rol: rol,
+            monto_ars: LEMON_DATOS.membresiaArs,
+            medio_pago: medio,
+            moneda_origen: document.getElementById("selMoneda").value,
+            referencia_o_comprobante: comp || "Sin referencia cargada",
+            estado: "informado_pendiente_verificacion"
+          });
+        } catch (e) {}
+      }
+
+      document.getElementById("inpComprobanteMembresia").value = "";
+      alert(
+        "Pago informado ($50.000 ARS).\n" +
+        "Queda pendiente de verificación en tu cuenta Lemon ($lemontag: norber2212 / Alias: njv2026 / CVU: 0000168300000015976372) para desbloquear/validar el mes " +
+        estado.mesActual + "."
+      );
+    }
+
+    async function confirmarPagoYDesbloquearAdmin() {
+      const estado = evaluarEstadoMembresia();
+      usuarioActual.ultimoMesPagado = estado.mesActual;
+      usuarioActual.notificacionEnviadaClave = "";
+      localStorage.setItem("vixi_ultimo_mes_pagado", usuarioActual.ultimoMesPagado);
+      localStorage.setItem("vixi_notif_morosidad", "");
+
+      bloqueoActivo = false;
+      document.getElementById("lblPerfilEstado").textContent =
+        rol === "chofer"
+          ? "Chofer habilitado • Membresía al día"
+          : "Pasajero habilitado • Membresía al día";
+
+      await sincronizarPerfilSupabase({
+        bloqueado: false,
+        motivo_bloqueo: null
+      });
+
+      if (sb) {
+        try {
+          await sb.from("pagos_membresia").insert({
+            perfil_id: usuarioActual.id,
+            nombre_usuario: usuarioActual.nombre || "Usuario Vixi Urbano",
+            dni: usuarioActual.dni || "",
+            rol: rol,
+            monto_ars: LEMON_DATOS.membresiaArs,
+            medio_pago: "confirmado_admin",
+            moneda_origen: document.getElementById("selMoneda").value,
+            referencia_o_comprobante: "Confirmado por administración",
+            estado: "aprobado",
+            confirmado_en: new Date().toISOString()
+          });
+        } catch (e) {}
+      }
+
+      actualizarBoxMembresia(estado);
+      alert("Cobro confirmado y cuenta desbloqueada para " + estado.mesActual + ".");
+      cerrarPaneles();
+    }
+
+    function cerrarPanelMembresia() {
+      if (bloqueoActivo) {
+        alert("Tu cuenta está bloqueada por membresía vencida ($50.000 ARS). Informá el pago o confirmá el cobro para continuar.");
+        return;
+      }
+      document.getElementById("panelMembresia").style.display = "none";
+    }
 
     function limpiarMapaMarcadores() {
       marcadoresPuntos.forEach(m => mapa.removeLayer(m));
@@ -584,6 +880,7 @@
         document.getElementById("choMontoOferta").textContent = tViaje;
         document.getElementById("choMontoCobro").textContent = tViaje;
       }
+      if (cuentaHabilitada) sincronizarPerfilSupabase();
     }
 
     async function geocodificar(texto) {
@@ -687,6 +984,7 @@
       if (lang === "en") document.getElementById("txtBannerTop").textContent = "Vixi Urbano • Ready";
       else if (lang === "pt") document.getElementById("txtBannerTop").textContent = "Vixi Urbano • Pronto";
       else document.getElementById("txtBannerTop").textContent = "Vixi Urbano • Listo";
+      if (cuentaHabilitada) sincronizarPerfilSupabase();
     }
 
     function desbloquearAudio() {
@@ -724,7 +1022,10 @@
       document.getElementById("choOferta").classList.remove("destello-activo");
     }
 
-    function tomarPedidoChofer() {
+    async function tomarPedidoChofer() {
+      await verificarMembresiaYBloqueo();
+      if (bloqueoActivo) return;
+
       if (!viaje) {
         const dirs = obtenerListaDirecciones();
         if (dirs.length < 2) {
@@ -781,6 +1082,8 @@
       document.getElementById("bloqueChofer").classList.toggle("oculto", esPas);
       sincronizarCamposCuentaPorRol();
 
+      if (cuentaHabilitada) sincronizarPerfilSupabase();
+
       if (!esPas && pedidoPendienteParaChofer) {
         tomarPedidoChofer();
       }
@@ -798,16 +1101,36 @@
         abrirPanel("cuenta");
         return;
       }
+      await verificarMembresiaYBloqueo();
+      if (bloqueoActivo) return;
+
       await calcularViajeCompleto();
       const dirs = obtenerListaDirecciones();
       if (dirs.length < 2 || distanciaKm <= 0) return;
 
+      const montoArsCalc = calcArs(distanciaKm);
+      const cod = String(Math.floor(1000 + Math.random() * 9000));
       viaje = {
         tramos: dirs,
         km: distanciaKm,
-        montoArs: calcArs(distanciaKm),
-        codigo: String(Math.floor(1000 + Math.random() * 9000))
+        montoArs: montoArsCalc,
+        codigo: cod
       };
+
+      if (sb) {
+        try {
+          await sb.from("pedidos_viaje_vixi").insert({
+            origen: dirs[0],
+            destino: dirs.slice(1).join(" → "),
+            distancia_km: distanciaKm,
+            monto_ars: montoArsCalc,
+            vehiculo: vehiculo,
+            codigo_viaje: cod,
+            estado: "buscando_chofer"
+          });
+        } catch (e) {}
+      }
+
       pedidoPendienteParaChofer = true;
       document.getElementById("pasCodigo").textContent = "Código: " + viaje.codigo;
       document.getElementById("pasRutaConfirmada").textContent = dirs.join(" → ") + " • " + fmtMoneda(viaje.montoArs);
@@ -936,6 +1259,10 @@
         sincronizarCamposCuentaPorRol();
         document.getElementById("panelCuenta").style.display = "block";
       }
+      if (cual === "membresia") {
+        actualizarBoxMembresia();
+        document.getElementById("panelMembresia").style.display = "block";
+      }
       if (cual === "mensajes") {
         cambiarSolapaMensajes("viaje");
         document.getElementById("panelMensajes").style.display = "block";
@@ -952,12 +1279,14 @@
 
     function cerrarPaneles() {
       document.getElementById("panelCuenta").style.display = "none";
+      document.getElementById("panelMembresia").style.display = "none";
       document.getElementById("panelMensajes").style.display = "none";
     }
 
-    function guardarCuenta() {
+    async function guardarCuenta() {
       const nom = document.getElementById("docNombre").value.trim();
       const dni = document.getElementById("docDni").value.trim();
+      const cor = document.getElementById("docCorreo").value.trim();
       const foto = document.getElementById("docFoto").files.length > 0;
       const frente = document.getElementById("docDniFrente").files.length > 0;
       const dorso = document.getElementById("docDniDorso").files.length > 0;
@@ -985,11 +1314,25 @@
       }
 
       cuentaHabilitada = true;
+      usuarioActual.nombre = nom;
+      usuarioActual.dni = dni;
+      usuarioActual.correo = cor;
+      if (!localStorage.getItem("vixi_fecha_alta")) {
+        usuarioActual.fechaAlta = new Date().toISOString();
+        localStorage.setItem("vixi_fecha_alta", usuarioActual.fechaAlta);
+      }
+
+      const estado = evaluarEstadoMembresia(new Date());
+      const fechaGraciaStr = estado.inicioCobro.toLocaleDateString("es-AR");
+
       document.getElementById("lblPerfilNombre").textContent = nom;
       document.getElementById("lblPerfilEstado").textContent = rol === "chofer"
-        ? "Chofer habilitado • 3 meses gratis ($50.000 ARS/mes luego)"
-        : "Pasajero habilitado • DNI verificado";
+        ? `Chofer habilitado • 3 meses gratis hasta ${fechaGraciaStr} ($50.000 ARS/mes día 10)`
+        : `Pasajero habilitado • DNI verificado • Membresía desde ${fechaGraciaStr}`;
+
+      await sincronizarPerfilSupabase({ bloqueado: false, motivo_bloqueo: null });
       cerrarPaneles();
+      await verificarMembresiaYBloqueo();
     }
 
     function cambiarSolapaMensajes(solapa) {
@@ -1000,7 +1343,7 @@
       document.getElementById("vistaSoporteGmail").classList.toggle("oculto", esViaje);
     }
 
-    function mandarMensajeViaje() {
+    async function mandarMensajeViaje() {
       const inp = document.getElementById("inpMensajeViaje");
       const txt = inp.value.trim();
       if (!txt) return;
@@ -1012,6 +1355,14 @@
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
       inp.value = "";
+
+      if (sb) {
+        try {
+          await sb.from("mensajes_viaje").insert({
+            mensaje: `[${rol} -> ${destinoChat}] ${txt}`
+          });
+        } catch (e) {}
+      }
     }
 
     function enviarCorreoSoporte() {
@@ -1024,17 +1375,30 @@
       const box = document.getElementById("listaMensajesSoporte");
       const div = document.createElement("div");
       div.className = "msg-linea";
-      div.innerHTML = `<strong>[vixiapps@gmail.com • ${asunto}]</strong> ${cuerpo}`;
+      div.innerHTML = `<strong>[${LEMON_DATOS.correoNotificacion} • ${asunto}]</strong> ${cuerpo}`;
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
 
-      const mailto = `mailto:vixiapps@gmail.com?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+      const mailto = `mailto:${LEMON_DATOS.correoNotificacion}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
       window.open(mailto, "_blank", "noopener");
       document.getElementById("inpMensajeSoporte").value = "";
     }
 
-    function instalarApp() {
-      alert("El instalador directo de Vixi Urbano se generará una vez que confirmes este flujo y la conexión con Supabase.");
+    async function instalarApp() {
+      if (deferredPromptPwa) {
+        deferredPromptPwa.prompt();
+        await deferredPromptPwa.userChoice;
+        deferredPromptPwa = null;
+        return;
+      }
+      const irApk = confirm(
+        "Instalador Vixi Urbano:\n\n" +
+        "• En Chrome / Android: podés instalar la app desde el menú (⋮ → Instalar aplicación o Agregar a pantalla principal) o bajar el APK directo desde el Release V1.0 en GitHub.\n\n" +
+        "¿Querés abrir ahora el enlace del APK (Release V1.0)?"
+      );
+      if (irApk) {
+        window.open(APK_RELEASE_URL, "_blank", "noopener");
+      }
     }
 
     if ("serviceWorker" in navigator) {
