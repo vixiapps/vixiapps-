@@ -238,7 +238,7 @@
 
     .panel-drawer {
       display: none; position: fixed; inset: 0; z-index: 1200;
-      background: rgba(2, 6, 23, 0.92); padding: 14px; overflow-y: auto;
+      background: rgba(2, 6, 23, 0.94); padding: 14px; overflow-y: auto;
     }
     .panel-card {
       max-width: 520px; margin: 18px auto; background: #101B31;
@@ -270,8 +270,11 @@
     .legal-scroll {
       background: #09101F; border: 1px solid rgba(148, 163, 184, 0.18);
       border-radius: 11px; padding: 11px; font-size: 11px; color: #CBD5E1;
-      max-height: 145px; overflow-y: auto; margin-top: 10px; line-height: 1.5;
+      max-height: 155px; overflow-y: auto; margin-top: 10px; line-height: 1.5;
     }
+    .legal-scroll h4 { color: #F8FAFC; font-size: 12px; margin-bottom: 6px; }
+    .legal-scroll p { margin-bottom: 7px; }
+    .legal-scroll strong { color: #E2E8F0; }
     .msg-linea { padding: 5px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 12px; }
     .oculto { display: none; }
   </style>
@@ -547,12 +550,17 @@
     </div>
   </nav>
 
-  <!-- PANEL CUENTA -->
+  <!-- PANEL CUENTA / INGRESO OBLIGATORIO AL INICIAR (PASAJERO Y CHOFER) -->
   <div id="panelCuenta" class="panel-drawer">
     <div class="panel-card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <strong style="font-size:16px;" id="tituloPanelCuenta">Habilitación de cuenta • Pasajero</strong>
         <button type="button" id="btnCerrarPanelCuenta" class="btn-x-cerrar" onclick="intentarCerrarPanelCuenta()">✕</button>
+      </div>
+
+      <div style="display:flex; gap:6px; margin-top:10px;">
+        <button type="button" id="btnModalRolPasajero" class="btn-rol-seg activo" onclick="cambiarRol('pasajero')">🧍 Ingresar como Pasajero</button>
+        <button type="button" id="btnModalRolChofer" class="btn-rol-seg" onclick="cambiarRol('chofer')">🚘 Ingresar como Chofer</button>
       </div>
 
       <input type="text" id="docNombre" class="campo-form" placeholder="Nombre y apellido" />
@@ -566,8 +574,10 @@
       <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI frente:</label>
       <input type="file" id="docDniFrente" class="campo-form" accept="image/*,.pdf" />
 
-      <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI dorso:</label>
-      <input type="file" id="docDniDorso" class="campo-form" accept="image/*,.pdf" />
+      <div id="bloqueDniDorso">
+        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI dorso:</label>
+        <input type="file" id="docDniDorso" class="campo-form" accept="image/*,.pdf" />
+      </div>
 
       <div id="docsChoferExtra" class="oculto">
         <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Cédula del automotor:</label>
@@ -583,13 +593,20 @@
       </div>
 
       <div class="legal-scroll">
-        <strong>TÉRMINOS Y CONDICIONES – VIXI INTERURBANO</strong><br />
-        Vixi Interurbano conecta conductores y pasajeros en traslados de media y larga distancia con paradas intermedias. La plataforma no interviene en los cobros de pasajes ni fija topes de tarifas; los conductores abonan membresía mensual según condiciones vigentes y los usuarios deben respetar las normas de tránsito y seguridad.
+        <h4>TÉRMINOS Y CONDICIONES GENERALES DE USO, REGLAMENTO Y EXENCIÓN DE RESPONSABILIDAD – PLATAFORMA VIXI</h4>
+        <p><strong>1. Naturaleza del Servicio e Intermediación Tecnológica</strong><br />
+        Vixi Interurbano conecta conductores y pasajeros en traslados de media y larga distancia con paradas intermedias. No es empresa de transporte ni mantiene relación laboral con conductores o pasajeros.</p>
+        <p><strong>2. Capacidad Legal, Registro y Validación de Identidad</strong><br />
+        Uso exclusivo para mayores de 18 años con documentación vigente y veraz, tanto para pasajeros como para conductores.</p>
+        <p><strong>3. Membresía Choferes, Tarifas y Medios de Pago</strong><br />
+        Para conductores: tras 3 meses desde el alta inicial, la membresía mensual de $50.000 ARS opera el día 10 de cada mes (Lemon en ARS o pagos internacionales en USD vía GrabrFi). La falta de pago habilita bloqueo automático hasta acreditar el ingreso.</p>
+        <p><strong>4. Seguridad Vial, Equipaje y Exención de Responsabilidad</strong><br />
+        Cumplimiento de normativa de tránsito vigente, prohibición de objetos ilícitos o encomiendas prohibidas, y exención de responsabilidad de la plataforma conforme normativa aplicable.</p>
       </div>
 
       <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:12px; font-weight:700;">
         <input type="checkbox" id="chkLegal" />
-        <span>Acepto los Términos y Condiciones de Vixi Interurbano</span>
+        <span>Acepto el Reglamento, Términos y Condiciones de Uso de VIXI Interurbano</span>
       </label>
 
       <button type="button" class="btn-principal-celeste" onclick="guardarCuenta()">Guardar y habilitar</button>
@@ -1145,6 +1162,10 @@
     }
 
     function reservarEnTramo(viajeId, idxSubida, idxBajada) {
+      if (!cuentaHabilitada) {
+        abrirPanel("cuenta");
+        return;
+      }
       const v = viajesInterurbanos.find(x => x.id === viajeId);
       if (!v) return;
       const libres = asientosLibresEnTramo(v, idxSubida, idxBajada);
@@ -1504,6 +1525,10 @@
     }
 
     function irSeccion(sec) {
+      if (!cuentaHabilitada) {
+        abrirPanel("cuenta");
+        return;
+      }
       seccionActual = sec;
       document.getElementById("vistaBuscar").classList.toggle("oculto", sec !== "buscar");
       document.getElementById("vistaPublicar").classList.toggle("oculto", sec !== "publicar");
@@ -1514,27 +1539,38 @@
       document.getElementById("navMisViajes").classList.toggle("activo", sec === "mis_viajes");
     }
 
-    async function cambiarRol(nuevoRol) {
-      rol = nuevoRol;
+    function sincronizarCamposCuentaPorRol() {
       const esChofer = rol === "chofer";
       document.getElementById("btnRolPasajero").classList.toggle("activo", !esChofer);
       document.getElementById("btnRolChofer").classList.toggle("activo", esChofer);
+      document.getElementById("btnModalRolPasajero").classList.toggle("activo", !esChofer);
+      document.getElementById("btnModalRolChofer").classList.toggle("activo", esChofer);
       document.getElementById("docsChoferExtra").classList.toggle("oculto", !esChofer);
       document.getElementById("btnMembresiaTop").classList.toggle("oculto", !esChofer);
       document.getElementById("tituloPanelCuenta").textContent = esChofer
         ? "Habilitación de cuenta • Chofer"
         : "Habilitación de cuenta • Pasajero";
+      document.getElementById("btnCerrarPanelCuenta").style.display = cuentaHabilitada ? "inline-block" : "none";
+    }
+
+    async function cambiarRol(nuevoRol) {
+      rol = nuevoRol;
+      const esChofer = rol === "chofer";
+      sincronizarCamposCuentaPorRol();
+
+      if (!cuentaHabilitada) {
+        abrirPanel("cuenta");
+        return;
+      }
 
       if (esChofer) {
         irSeccion("publicar");
-        if (cuentaHabilitada) {
-          await sincronizarPerfilSupabase();
-          await verificarMembresiaYBloqueo();
-        }
+        await sincronizarPerfilSupabase();
+        await verificarMembresiaYBloqueo();
       } else {
         bloqueoActivo = false;
         irSeccion("buscar");
-        if (cuentaHabilitada) await sincronizarPerfilSupabase();
+        await sincronizarPerfilSupabase();
       }
       actualizarTextoEstadoPerfil();
     }
@@ -1565,7 +1601,7 @@
 
     function actualizarTextoEstadoPerfil() {
       if (!cuentaHabilitada) {
-        document.getElementById("lblPerfilEstado").textContent = "Cuenta sin habilitar • Sin manejo de dinero en app";
+        document.getElementById("lblPerfilEstado").textContent = "Cuenta sin habilitar • Completá tus datos y términos";
         return;
       }
       if (rol !== "chofer") {
@@ -1705,9 +1741,12 @@
     }
 
     function abrirPanel(cual) {
+      if (!cuentaHabilitada && cual !== "cuenta") {
+        cual = "cuenta";
+      }
       cerrarPaneles();
       if (cual === "cuenta") {
-        document.getElementById("btnCerrarPanelCuenta").style.display = cuentaHabilitada ? "inline-block" : "none";
+        sincronizarCamposCuentaPorRol();
         document.getElementById("panelCuenta").style.display = "block";
       }
       if (cual === "membresia" && rol === "chofer") {
@@ -1721,7 +1760,7 @@
 
     function intentarCerrarPanelCuenta() {
       if (!cuentaHabilitada) {
-        alert("Completá tus datos y aceptá los términos para habilitar tu cuenta.");
+        alert("Completá tus datos, documentación y aceptá los Términos y Condiciones para ingresar a Vixi Interurbano.");
         return;
       }
       cerrarPaneles();
@@ -1738,27 +1777,59 @@
       const dni = document.getElementById("docDni").value.trim();
       const tel = document.getElementById("docTelefono").value.trim();
       const cor = document.getElementById("docCorreo").value.trim();
+      const foto = document.getElementById("docFoto").files.length > 0;
+      const frente = document.getElementById("docDniFrente").files.length > 0;
+      const dorso = document.getElementById("docDniDorso").files.length > 0;
+
       if (!nom || !dni) {
         alert("Completá nombre y apellido y DNI.");
         return;
       }
-      if (!document.getElementById("chkLegal").checked) {
-        alert("Aceptá los Términos y Condiciones para continuar.");
+      if (!foto || !frente || !dorso) {
+        alert("Cargá foto de perfil, DNI frente y DNI dorso.");
         return;
       }
+      if (rol === "chofer") {
+        const ced = document.getElementById("docCedula").files.length > 0;
+        const lic = document.getElementById("docLicencia").files.length > 0;
+        const seg = document.getElementById("docSeguro").files.length > 0;
+        if (!ced || !lic || !seg) {
+          alert("Para chofer cargá cédula del automotor, licencia y seguro.");
+          return;
+        }
+      }
+      if (!document.getElementById("chkLegal").checked) {
+        alert("Aceptá el Reglamento, Términos y Condiciones de Uso para continuar.");
+        return;
+      }
+
       cuentaHabilitada = true;
       usuarioActual.nombre = nom;
       usuarioActual.dni = dni;
       usuarioActual.telefono = tel || dni;
       usuarioActual.correo = cor;
+      if (!localStorage.getItem("vixi_fecha_alta")) {
+        usuarioActual.fechaAlta = new Date().toISOString();
+        localStorage.setItem("vixi_fecha_alta", usuarioActual.fechaAlta);
+      }
+
       document.getElementById("lblPerfilNombre").textContent = nom;
       actualizarTextoEstadoPerfil();
       await sincronizarPerfilSupabase({ bloqueado: false, motivo_bloqueo: null });
       cerrarPaneles();
-      if (rol === "chofer") await verificarMembresiaYBloqueo();
+      if (rol === "chofer") {
+        irSeccion("publicar");
+        await verificarMembresiaYBloqueo();
+      } else {
+        irSeccion("buscar");
+      }
     }
 
     async function mandarMensajeViaje() {
+      if (!cuentaHabilitada) {
+        abrirPanel("cuenta");
+        return;
+      }
       const inp = document.getElementById("inpMensajeViaje");
       const txt = inp.value.trim();
       if (!txt) return;
@@ -1786,8 +1857,10 @@
       renderizarMisViajes();
     }
 
+    sincronizarCamposCuentaPorRol();
     actualizarMapaGpsViaje(viajeEnSeguimiento);
     renderizarTodo();
+    abrirPanel("cuenta");
   </script>
 </body>
 </html>
