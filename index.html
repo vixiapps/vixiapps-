@@ -176,6 +176,9 @@
       padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
     }
     .dato-pago-fila:last-of-type { border-bottom: none; }
+    .dato-val-wrap {
+      word-break: break-all;
+    }
     .legal-scroll {
       background: #0B0F19; border: 1px solid rgba(255,255,255,0.12);
       border-radius: 11px; padding: 11px; font-size: 11px; color: #CBD5E1;
@@ -386,7 +389,7 @@
         <input type="file" id="docSeguro" class="campo-form" accept="image/*,.pdf" />
 
         <div class="box-membresia">
-          <strong>Membresía chofer ($50.000 ARS/mes):</strong> 3 meses gratis desde que te anotás; después corre el <strong>día 10 de cada mes</strong> en ARS (transferencia o cambio de moneda local a ARS), dólares digitales o Bitcoin.
+          <strong>Membresía chofer ($50.000 ARS/mes):</strong> 3 meses gratis desde que te anotás; después corre el <strong>día 10 de cada mes</strong> en ARS (Lemon / CVU / Alias) o pagos internacionales en USD (GrabrFi SWIFT / ACH / USDT Polygon) o Bitcoin.
         </div>
       </div>
 
@@ -397,7 +400,7 @@
         <p><strong>2. Capacidad Legal, Registro y Validación de Identidad</strong><br />
         Uso exclusivo para mayores de 18 años con documentación vigente y veraz.</p>
         <p><strong>3. Membresía Choferes, Tarifas y Medios de Pago</strong><br />
-        Para conductores: tras 3 meses desde el alta inicial, la membresía mensual de $50.000 ARS opera el día 10 de cada mes (transferencia bancaria/CVU en pesos o conversión desde moneda local, dólares digitales o Bitcoin). La falta de pago habilita bloqueo automático hasta acreditar el ingreso.</p>
+        Para conductores: tras 3 meses desde el alta inicial, la membresía mensual de $50.000 ARS opera el día 10 de cada mes (transferencia bancaria/CVU en pesos o conversión desde moneda local, dólares digitales, transferencia internacional USD o Bitcoin). La falta de pago habilita bloqueo automático hasta acreditar el ingreso.</p>
         <p><strong>4. Seguridad Vial, Equipaje y Exención de Responsabilidad</strong><br />
         Cumplimiento de normativa de tránsito vigente, prohibición de objetos ilícitos o encomiendas prohibidas, y exención de responsabilidad de la plataforma conforme normativa aplicable (incluida Ley N° 25.326 de protección de datos).</p>
       </div>
@@ -415,7 +418,7 @@
   <div id="panelMembresia" class="panel-drawer">
     <div class="panel-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:16px;">Membresía Chofer • Lemon & Pagos</strong>
+        <strong style="font-size:16px;">Membresía Chofer • Lemon & GrabrFi (USD)</strong>
         <button type="button" id="btnCerrarPanelMembresia" class="btn-x-oferta" onclick="cerrarPanelMembresia()">✕</button>
       </div>
 
@@ -424,7 +427,7 @@
       </div>
 
       <div class="box-membresia">
-        <strong style="color:#38BDF8;">Datos de cobro (Lemon):</strong>
+        <strong style="color:#38BDF8;">🇦🇷 Datos de cobro Argentina (Lemon):</strong>
         <div class="dato-pago-fila">
           <span><strong>$lemontag:</strong> norber2212</span>
           <button type="button" class="btn-mini" onclick="copiarDato('norber2212')">Copiar</button>
@@ -443,11 +446,56 @@
         </div>
       </div>
 
+      <div class="box-membresia">
+        <strong style="color:#4ADE80;">🌎 Pagos Internacionales en Dólares (GrabrFi - USD):</strong>
+
+        <div style="margin-top:6px; color:#7DD3FC; font-weight:800;">Opción 1: USDT (Dólar digital - Red Polygon • Tarifa 0%)</div>
+        <div class="dato-pago-fila">
+          <span class="dato-val-wrap"><strong>Red:</strong> Polygon (Mín. 2,00 US$)</span>
+          <button type="button" class="btn-mini" onclick="copiarDato('Polygon')">Copiar</button>
+        </div>
+        <div class="dato-pago-fila">
+          <span class="dato-val-wrap"><strong>Wallet USDT:</strong> 0x55c8d3f03304d6bbbdde62cdfe0e7667c84a0dee</span>
+          <button type="button" class="btn-mini" onclick="copiarDato('0x55c8d3f03304d6bbbdde62cdfe0e7667c84a0dee')">Copiar</button>
+        </div>
+
+        <div style="margin-top:8px; color:#7DD3FC; font-weight:800;">Opción 2: Transferencia Bancaria USD (SWIFT Mundial / ACH EE. UU.)</div>
+        <div class="dato-pago-fila">
+          <span class="dato-val-wrap"><strong>Beneficiario:</strong> NORBERTO JOSE VILLARREAL</span>
+          <button type="button" class="btn-mini" onclick="copiarDato('NORBERTO JOSE VILLARREAL')">Copiar</button>
+        </div>
+        <div class="dato-pago-fila">
+          <span class="dato-val-wrap"><strong>Account Number:</strong> 210701218425</span>
+          <button type="button" class="btn-mini" onclick="copiarDato('210701218425')">Copiar</button>
+        </div>
+        <div class="dato-pago-fila">
+          <span class="dato-val-wrap"><strong>SWIFT / BIC:</strong> LEADUS49</span>
+          <button type="button" class="btn-mini" onclick="copiarDato('LEADUS49')">Copiar</button>
+        </div>
+        <div class="dato-pago-fila">
+          <span class="dato-val-wrap"><strong>Routing (ABA):</strong> 101019644</span>
+          <button type="button" class="btn-mini" onclick="copiarDato('101019644')">Copiar</button>
+        </div>
+        <div class="dato-pago-fila">
+          <span class="dato-val-wrap"><strong>Banco:</strong> Lead Bank, 1801 Main Street, Kansas City, MO, 64108, US</span>
+          <button type="button" class="btn-mini" onclick="copiarDato('Lead Bank, 1801 Main Street, Kansas City, MO, 64108, US')">Copiar</button>
+        </div>
+        <div class="dato-pago-fila">
+          <span class="dato-val-wrap"><strong>Dirección titular:</strong> ANTARTIDA, Banda del rio salí, 4109, AR</span>
+          <button type="button" class="btn-mini" onclick="copiarDato('ANTARTIDA, Banda del rio salí, 4109, AR')">Copiar</button>
+        </div>
+        <div style="margin-top:6px; color:#94A3B8; font-size:11px;">
+          Moneda admitida: <strong>USD</strong> (sin IBAN; usar Account Number). Comisiones bancarias del emisor a cargo del remitente.
+        </div>
+      </div>
+
       <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Medio de pago utilizado:</label>
       <select id="selMedioPagoMembresia" class="campo-form">
-        <option value="transferencia_ars">Transferencia en pesos / Cambio a ARS (CVU / Alias)</option>
-        <option value="dolares_digitales">Dólares digitales ($lemontag / CVU)</option>
-        <option value="bitcoin">Bitcoin ($lemontag / CVU)</option>
+        <option value="transferencia_ars">Transferencia en pesos / Cambio a ARS (Lemon CVU / Alias)</option>
+        <option value="dolares_digitales">Dólares digitales Lemon ($lemontag / CVU)</option>
+        <option value="bitcoin">Bitcoin Lemon ($lemontag / CVU)</option>
+        <option value="grabrfi_usdt_polygon">GrabrFi • USDT (Red Polygon - USD)</option>
+        <option value="grabrfi_swift_ach_usd">GrabrFi • Transferencia Internacional USD (SWIFT / ACH Lead Bank)</option>
       </select>
 
       <input type="text" id="inpComprobanteMembresia" class="campo-form" placeholder="N° de operación, hash o detalle de transferencia" />
@@ -456,7 +504,7 @@
 
       <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.1);">
         <div style="font-size:12px; color:#94A3B8; margin-bottom:6px;">
-          <strong>Control administrador (Norberto):</strong> si ya verificaste el ingreso en Lemon, desbloqueá al chofer y marcá el mes como pagado.
+          <strong>Control administrador (Norberto):</strong> si ya verificaste el ingreso en Lemon o GrabrFi, desbloqueá al chofer y marcá el mes como pagado.
         </div>
         <button type="button" class="btn-accion-azul" onclick="confirmarPagoYDesbloquearAdmin()">Confirmar cobro recibido y desbloquear</button>
       </div>
@@ -518,6 +566,10 @@
       lemontag: "norber2212",
       alias: "njv2026",
       cvu: "0000168300000015976372",
+      grabrfiUsdtPolygon: "0x55c8d3f03304d6bbbdde62cdfe0e7667c84a0dee",
+      grabrfiCuenta: "210701218425",
+      grabrfiSwift: "LEADUS49",
+      grabrfiRoutingAba: "101019644",
       correoNotificacion: "vixivixiapps@gmail.com",
       membresiaArs: 50000,
       diaVencimientoMensual: 10
@@ -652,7 +704,8 @@
         `- Rol: chofer\n` +
         `- ID Perfil: ${usuarioActual.id}\n` +
         `- Periodo: ${estado.mesActual} (vencimiento dia ${LEMON_DATOS.diaVencimientoMensual})\n` +
-        `- Destino Lemon: $lemontag ${LEMON_DATOS.lemontag} | Alias ${LEMON_DATOS.alias} | CVU ${LEMON_DATOS.cvu}`;
+        `- Destino Lemon: $lemontag ${LEMON_DATOS.lemontag} | Alias ${LEMON_DATOS.alias} | CVU ${LEMON_DATOS.cvu}\n` +
+        `- Destino Internacional GrabrFi (USD): USDT Polygon ${LEMON_DATOS.grabrfiUsdtPolygon} | SWIFT ${LEMON_DATOS.grabrfiSwift} / Cuenta ${LEMON_DATOS.grabrfiCuenta}`;
 
       if (sb) {
         try {
@@ -801,7 +854,7 @@
       document.getElementById("inpComprobanteMembresia").value = "";
       alert(
         "Pago informado ($50.000 ARS).\n" +
-        "Queda pendiente de verificación en tu cuenta Lemon ($lemontag: norber2212 / Alias: njv2026 / CVU: 0000168300000015976372) para desbloquear/validar el mes " +
+        "Queda pendiente de verificación en Lemon ($lemontag: norber2212 / Alias: njv2026 / CVU: 0000168300000015976372) o GrabrFi USD para desbloquear/validar el mes " +
         estado.mesActual + "."
       );
     }
