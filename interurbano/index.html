@@ -409,6 +409,17 @@
           </div>
         </div>
 
+        <div class="fila-meta-busqueda" style="margin-top:8px;">
+          <div class="campo-fecha-wrap">
+            <label for="pubHoraLlegada">Hora estimada de llegada (se limpia al pasar)</label>
+            <input type="time" id="pubHoraLlegada" class="inp-fecha" onclick="abrirSelectorNativo(this)" />
+          </div>
+          <div class="campo-fecha-wrap">
+            <label>Vencimiento automático</label>
+            <div class="selector-pasajeros" style="color:#7DD3FC;">Se borra solo al vencer</div>
+          </div>
+        </div>
+
         <div style="margin-top:12px;">
           <div style="font-size:12px; font-weight:800; color:#CBD5E1; text-align:center;" id="lblAsientosDisp">
             Asientos disponibles (autos, 7 plazas, combis/vans o colectivos)
@@ -474,6 +485,10 @@
                 <input type="time" id="pubRetornoHora" class="inp-fecha" value="18:00" onclick="abrirSelectorNativo(this)" />
               </div>
             </div>
+            <div class="campo-fecha-wrap" style="margin-top:8px;">
+              <label for="pubRetornoHoraLlegada">Hora estimada llegada regreso (opcional)</label>
+              <input type="time" id="pubRetornoHoraLlegada" class="inp-fecha" onclick="abrirSelectorNativo(this)" />
+            </div>
             <div class="stepper-pm" style="margin:8px 0 2px;">
               <button type="button" class="btn-pm" onclick="ajustarAsientosRetorno(-1)">-</button>
               <div class="valor-pm" id="pubRetornoAsientosVal" style="font-size:18px;">4 asientos regreso</div>
@@ -490,7 +505,7 @@
 
       <section class="lista-viajes-wrap">
         <div class="cabecera-resultados">
-          <span>Tus viajes publicados (quedan grabados)</span>
+          <span>Tus viajes publicados (se borran solos al vencer)</span>
           <span id="txtCantidadPublicadosChofer">0 viajes</span>
         </div>
         <div id="contenedorViajesChoferEnVista"></div>
@@ -946,6 +961,59 @@
     const STORAGE_RESERVAS_KEY = "vixi_inter_reservas_guardadas_v2";
     const COOKIE_VIAJES_KEY = "vixi_inter_viajes_b64=";
 
+    // Margen tras la hora de llegada estimada (ej: llegada 20:45 + 15 min => vence 21:00)
+    const MARGEN_POST_LLEGADA_MIN = 15;
+    // Si no se indica hora de llegada, se asume duración de 4 horas desde la salida
+    const DURACION_POR_DEFECTO_MIN = 240;
+
+    function obtenerFechaLocalIso(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function parsearFechaHoraLocalMs(fechaStr, horaStr) {
+      if (!fechaStr || !/^\d{4}-\d{2}-\d{2}$/.test(fechaStr)) return null;
+      const [y, m, d] = fechaStr.split("-").map(Number);
+      let hh = 23;
+      let mm = 59;
+      if (horaStr && /^\d{1,2}:\d{2}/.test(horaStr)) {
+        const parts = horaStr.split(":").map(Number);
+        hh = Number.isFinite(parts[0]) ? parts[0] : 23;
+        mm = Number.isFinite(parts[1]) ? parts[1] : 59;
+      }
+      return new Date(y, m - 1, d, hh, mm, 0, 0).getTime();
+    }
+
+    function calcularVencimientoViajeMs(v) {
+      if (!v) return null;
+      if (typeof v.venceAtMs === "number" && Number.isFinite(v.venceAtMs)) {
+        return v.venceAtMs;
+      }
+      const fechaBase = v.fecha || obtenerFechaLocalIso();
+      if (v.horaLlegada && /^\d{1,2}:\d{2}/.test(v.horaLlegada)) {
+        const llegadaMs = parsearFechaHoraLocalMs(fechaBase, v.horaLlegada);
+        if (llegadaMs) {
+          const salidaMs = parsearFechaHoraLocalMs(fechaBase, v.horaSalida || "00:00");
+          const ajusteDiaMs = (salidaMs && llegadaMs < salidaMs) ? 86400000 : 0;
+          return llegadaMs + ajusteDiaMs + MARGEN_POST_LLEGADA_MIN * 60000;
+        }
+      }
+      const salidaMs = parsearFechaHoraLocalMs(fechaBase, v.horaSalida || "23:59");
+      if (!salidaMs) return null;
+      if (v.horaSalida && /^\d{1,2}:\d{2}/.test(v.horaSalida)) {
+        return salidaMs + DURACION_POR_DEFECTO_MIN * 60000;
+      }
+      return salidaMs;
+    }
+
+    function estaViajeVencido(v, ahoraMs = Date.now()) {
+      const venceMs = calcularVencimientoViajeMs(v);
+      if (!venceMs) return false;
+      return ahoraMs >= venceMs;
+    }
+
     function escribirAlmacenSeguro(clave, valor) {
       try { localStorage.setItem(clave, valor); } catch (e) {}
       try { sessionStorage.setItem(clave, valor); } catch (e) {}
@@ -1023,7 +1091,7 @@
     escribirAlmacenSeguro("vixi_inter_perfil_id", usuarioActual.id);
     escribirAlmacenSeguro("vixi_inter_fecha_alta", usuarioActual.fechaAlta);
 
-    const hoyIso = new Date().toISOString().slice(0, 10);
+    const hoyIso = obtenerFechaLocalIso(new Date());
     document.getElementById("busqFecha").value = hoyIso;
     document.getElementById("pubFecha").value = hoyIso;
     document.getElementById("pubRetornoFecha").value = hoyIso;
@@ -1070,10 +1138,14 @@
         }
       }
 
-      if (lista.length === 0) {
-        return [{ ...VIAJE_DEMO_BASE, reservasPorTramo: [...VIAJE_DEMO_BASE.reservasPorTramo] }];
+      const vigentes = lista.filter(v => !estaViajeVencido(v));
+      if (vigentes.length === 0) {
+        if (!estaViajeVencido(VIAJE_DEMO_BASE)) {
+          return [{ ...VIAJE_DEMO_BASE, reservasPorTramo: [...VIAJE_DEMO_BASE.reservasPorTramo] }];
+        }
+        return [];
       }
-      return lista;
+      return vigentes;
     }
 
     function guardarViajesPersistidos() {
@@ -1082,7 +1154,58 @@
       guardarCookieViajes(viajesInterurbanos.filter(v => v.id !== "viaje_demo_1"));
     }
 
+    async function eliminarViajeVencidoEnSupabase(v) {
+      if (!sb || !v) return;
+      try {
+        const origen = v.paradas && v.paradas[0] ? v.paradas[0].nombre : null;
+        const destino = v.paradas && v.paradas.length > 0 ? v.paradas[v.paradas.length - 1].nombre : null;
+        if (origen && destino && v.fecha && v.horaSalida) {
+          await sb.from("viajes_interurbano")
+            .delete()
+            .eq("origen", origen)
+            .eq("destino", destino)
+            .eq("fecha", v.fecha)
+            .eq("hora_salida", v.horaSalida);
+        }
+      } catch (e) {}
+    }
+
+    function purgarViajesYReservasVencidos() {
+      const ahoraMs = Date.now();
+      const vencidos = viajesInterurbanos.filter(v => estaViajeVencido(v, ahoraMs));
+      const vigentes = viajesInterurbanos.filter(v => !estaViajeVencido(v, ahoraMs));
+
+      const idsVigentes = new Set(vigentes.map(v => v.id));
+      const reservasVigentes = misReservas.filter(r => {
+        if (r.viajeId && idsVigentes.has(r.viajeId)) return true;
+        if (r.fecha && r.hora) {
+          const ms = parsearFechaHoraLocalMs(r.fecha, r.hora);
+          if (ms && ahoraMs > ms + DURACION_POR_DEFECTO_MIN * 60000) return false;
+        }
+        return true;
+      });
+
+      const huboCambioViajes = vigentes.length !== viajesInterurbanos.length;
+      const huboCambioReservas = reservasVigentes.length !== misReservas.length;
+
+      if (huboCambioViajes || huboCambioReservas) {
+        viajesInterurbanos = vigentes;
+        misReservas = reservasVigentes;
+        guardarViajesPersistidos();
+        guardarReservasPersistidas();
+
+        for (const v of vencidos) {
+          if (v.id !== "viaje_demo_1") {
+            eliminarViajeVencidoEnSupabase(v);
+          }
+        }
+        return true;
+      }
+      return false;
+    }
+
     async function sincronizarViajesDesdeSupabase() {
+      purgarViajesYReservasVencidos();
       if (!sb) return;
       try {
         const { data, error } = await sb
@@ -1123,7 +1246,7 @@
               ];
 
           const cap = Number(fila.asientos_totales) || 4;
-          viajesInterurbanos.push({
+          const candidato = {
             id: remId,
             tipoSentido: (fila.comentario || "").includes("Retorno") ? "Vuelta / Retorno" : "Ida",
             choferNombre: fila.chofer_nombre || "Chofer Vixi",
@@ -1138,7 +1261,11 @@
             modoReserva: fila.modo_reserva || "automatica",
             comentario: fila.comentario || "",
             activoGps: true
-          });
+          };
+
+          if (estaViajeVencido(candidato)) continue;
+
+          viajesInterurbanos.push(candidato);
           idsExistentes.add(remId);
           agregoAlgo = true;
         }
@@ -1397,7 +1524,7 @@
         if (oNorm && (pNorm.includes(oNorm) || oNorm.includes(pNorm.split(" (")[0]))) {
           if (idxO === -1) idxO = idx;
         }
-        if (dNorm && (pNorm.includes(dNorm) || oNorm.includes(pNorm.split(" (")[0]))) {
+        if (dNorm && (pNorm.includes(dNorm) || dNorm.includes(pNorm.split(" (")[0]))) {
           idxD = idx;
         }
       });
@@ -1414,6 +1541,7 @@
     }
 
     function renderizarViajesFiltrados() {
+      purgarViajesYReservasVencidos();
       const ori = document.getElementById("busqOrigen").value.trim();
       const des = document.getElementById("busqDestino").value.trim();
       const fecha = document.getElementById("busqFecha").value;
@@ -1434,7 +1562,7 @@
         filtrados.length + (filtrados.length === 1 ? " viaje" : " viajes");
 
       if (filtrados.length === 0) {
-        cont.innerHTML = `<div class="viaje-card" style="font-size:13px; color:#94A3B8;">No hay viajes publicados para ese recorrido y fecha (${fecha || "todas"}) con ${busqAsientos} asiento(s) libres.</div>`;
+        cont.innerHTML = `<div class="viaje-card" style="font-size:13px; color:#94A3B8;">No hay viajes vigentes para ese recorrido y fecha (${fecha || "todas"}) con ${busqAsientos} asiento(s) libres.</div>`;
         return;
       }
 
@@ -1497,6 +1625,7 @@
         abrirPanel("cuenta");
         return;
       }
+      purgarViajesYReservasVencidos();
       const v = viajesInterurbanos.find(x => x.id === viajeId);
       if (!v) return;
       const libres = asientosLibresEnTramo(v, idxSubida, idxBajada);
@@ -1571,7 +1700,9 @@
       document.getElementById("pubDestino").value = "";
       document.getElementById("listaParadasPublicar").innerHTML = "";
       document.getElementById("pubHora").value = "08:00";
+      document.getElementById("pubHoraLlegada").value = "";
       document.getElementById("pubRetornoActivo").checked = false;
+      document.getElementById("pubRetornoHoraLlegada").value = "";
       document.getElementById("bloqueRetornoCampos").classList.add("oculto");
       document.getElementById("pubComentario").value = "";
       document.getElementById("pubPatente").value = "";
@@ -1634,6 +1765,7 @@
 
       const fecha = document.getElementById("pubFecha").value || hoyIso;
       const horaSalida = document.getElementById("pubHora").value || "08:00";
+      const horaLlegada = document.getElementById("pubHoraLlegada").value || "Llegada";
       const modoReserva = document.getElementById("modoManual").checked ? "manual" : "automatica";
       const comentario = document.getElementById("pubComentario").value.trim();
       const vehiculo = document.getElementById("pubPatente").value.trim() || "Vehículo habilitado";
@@ -1644,7 +1776,7 @@
         const hr = fila.querySelector("input[type='time']").value || horaSalida;
         if (txt) paradas.push({ nombre: txt, hora: hr, coords: buscarCoordsAproximadas(txt) });
       });
-      paradas.push({ nombre: destino, hora: "Llegada", coords: buscarCoordsAproximadas(destino) });
+      paradas.push({ nombre: destino, hora: horaLlegada, coords: buscarCoordsAproximadas(destino) });
 
       const stamp = Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       const nuevoViaje = {
@@ -1654,7 +1786,7 @@
         vehiculo,
         fecha,
         horaSalida,
-        horaLlegada: "Llegada",
+        horaLlegada,
         paradas,
         capacidadTotal: pubAsientos,
         reservasPorTramo: new Array(Math.max(1, paradas.length - 1)).fill(0),
@@ -1663,6 +1795,7 @@
         comentario,
         activoGps: true
       };
+      nuevoViaje.venceAtMs = calcularVencimientoViajeMs(nuevoViaje);
 
       viajesInterurbanos.unshift(nuevoViaje);
 
@@ -1687,9 +1820,10 @@
       if (document.getElementById("pubRetornoActivo").checked) {
         const retFecha = document.getElementById("pubRetornoFecha").value || fecha;
         const retHora = document.getElementById("pubRetornoHora").value || "18:00";
+        const retLlegada = document.getElementById("pubRetornoHoraLlegada").value || "Llegada";
         const paradasVuelta = [...paradas].reverse().map((p, idx) => ({
           nombre: p.nombre,
-          hora: idx === 0 ? retHora : "Tramo",
+          hora: idx === 0 ? retHora : (idx === paradas.length - 1 ? retLlegada : "Tramo"),
           coords: p.coords
         }));
         const viajeVuelta = {
@@ -1699,7 +1833,7 @@
           vehiculo,
           fecha: retFecha,
           horaSalida: retHora,
-          horaLlegada: "Llegada",
+          horaLlegada: retLlegada,
           paradas: paradasVuelta,
           capacidadTotal: pubRetornoAsientos,
           reservasPorTramo: new Array(Math.max(1, paradasVuelta.length - 1)).fill(0),
@@ -1708,6 +1842,7 @@
           comentario: comentario ? comentario + " (Retorno)" : "Viaje de retorno",
           activoGps: true
         };
+        viajeVuelta.venceAtMs = calcularVencimientoViajeMs(viajeVuelta);
         viajesInterurbanos.unshift(viajeVuelta);
 
         if (sb) {
@@ -1735,7 +1870,7 @@
       document.getElementById("busqFecha").value = fecha;
       renderizarMisViajes();
       renderizarViajesFiltrados();
-      alert(`Viaje grabado (${fecha} • ${horaSalida}). Podés cargar más viajes hoy o en otros días de la semana.`);
+      alert(`Viaje grabado (${fecha} • ${horaSalida}). Se eliminará solo cuando pase su horario.`);
     }
 
     async function eliminarViajePublicado(viajeId) {
@@ -1783,13 +1918,14 @@
             <strong>${v.paradas[0].nombre} → ${v.paradas[v.paradas.length - 1].nombre}</strong>
             <span class="badge-tramo-libre">${v.tipoSentido || "Ida"}</span>
           </div>
-          <div style="color:#94A3B8; margin-top:4px;">Fecha: <strong>${v.fecha}</strong> • Hora: <strong>${v.horaSalida}</strong> • ${fmtPrecio(v.precioArs)} por asiento • Cupo: ${v.capacidadTotal}</div>
+          <div style="color:#94A3B8; margin-top:4px;">Fecha: <strong>${v.fecha}</strong> • Salida: <strong>${v.horaSalida}</strong>${v.horaLlegada && v.horaLlegada !== "Llegada" ? ` • Llegada: <strong>${v.horaLlegada}</strong>` : ""} • ${fmtPrecio(v.precioArs)} por asiento • Cupo: ${v.capacidadTotal}</div>
           <button type="button" class="btn-eliminar-viaje" onclick="eliminarViajePublicado('${v.id}')">🗑️ Eliminar este viaje (${v.fecha} • ${v.horaSalida})</button>
         </div>
       `).join("");
     }
 
     function renderizarMisViajes() {
+      purgarViajesYReservasVencidos();
       const box = document.getElementById("contenedorMisViajes");
       const publicadosChofer = viajesInterurbanos.filter(v => v.id !== "viaje_demo_1");
 
@@ -1882,6 +2018,7 @@
         abrirPanel("cuenta");
         return;
       }
+      purgarViajesYReservasVencidos();
       seccionActual = sec;
       document.getElementById("vistaBuscar").classList.toggle("oculto", sec !== "buscar");
       document.getElementById("vistaPublicar").classList.toggle("oculto", sec !== "publicar");
@@ -1890,6 +2027,7 @@
       document.getElementById("navBuscar").classList.toggle("activo", sec === "buscar");
       document.getElementById("navPublicar").classList.toggle("activo", sec === "publicar");
       document.getElementById("navMisViajes").classList.toggle("activo", sec === "mis_viajes");
+      renderizarTodo();
     }
 
     function sincronizarCamposCuentaPorRol() {
@@ -2227,15 +2365,25 @@
     }
 
     function renderizarTodo() {
+      purgarViajesYReservasVencidos();
       document.getElementById("pubPrecioVal").textContent = fmtPrecio(pubPrecioArs);
       renderizarViajesFiltrados();
       renderizarMisViajes();
     }
 
     const sesionRestaurada = cargarSesionGuardadaLocal();
+    purgarViajesYReservasVencidos();
     actualizarMapaGpsViaje(viajeEnSeguimiento);
     renderizarTodo();
     sincronizarViajesDesdeSupabase();
+
+    // Revisa cada 30 segundos y elimina automáticamente viajes vencidos en ambos tableros
+    setInterval(() => {
+      if (purgarViajesYReservasVencidos()) {
+        renderizarTodo();
+      }
+    }, 30000);
+
     if (!sesionRestaurada) {
       abrirPanel("cuenta");
     } else if (rol === "chofer") {
