@@ -363,6 +363,7 @@
 
       <input type="text" id="docNombre" class="campo-form" placeholder="Nombre y apellido" />
       <input type="text" id="docDni" class="campo-form" placeholder="DNI" />
+      <input type="tel" id="docTelefono" class="campo-form" placeholder="Teléfono / WhatsApp" />
       <input type="email" id="docCorreo" class="campo-form" placeholder="Correo electrónico (opcional)" />
 
       <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Foto de perfil:</label>
@@ -548,6 +549,7 @@
       id: localStorage.getItem("vixi_perfil_id") || ("u_" + Date.now()),
       nombre: "",
       dni: "",
+      telefono: "",
       correo: "",
       fechaAlta: localStorage.getItem("vixi_fecha_alta") || new Date().toISOString(),
       ultimoMesPagado: localStorage.getItem("vixi_ultimo_mes_pagado") || "",
@@ -745,30 +747,26 @@
 
     async function sincronizarPerfilSupabase(extra = {}) {
       if (!sb) return;
-      const estado = evaluarEstadoMembresia();
+      const rolLimpio = String(rol || "pasajero").toLowerCase().trim() === "chofer" ? "chofer" : "pasajero";
       const payload = {
-        id: usuarioActual.id,
-        nombre: usuarioActual.nombre || "Usuario Vixi Urbano",
-        dni: usuarioActual.dni || "",
-        rol: rol,
-        correo: usuarioActual.correo || "",
-        moneda: document.getElementById("selMoneda").value,
-        idioma: document.getElementById("selIdioma").value,
-        cuenta_habilitada: cuentaHabilitada,
-        fecha_alta: usuarioActual.fechaAlta,
-        inicio_cobro_membresia: rol === "chofer" ? estado.inicioCobro.toISOString() : null,
-        bloqueado: rol === "chofer" ? bloqueoActivo : false,
+        id: String(usuarioActual.id || "").trim(),
+        nombre: String(usuarioActual.nombre || "Usuario Vixi Urbano").trim(),
+        telefono: usuarioActual.telefono ? String(usuarioActual.telefono).trim() : (usuarioActual.dni || null),
+        rol: rolLimpio,
+        estado_verificacion: cuentaHabilitada ? "verificado" : "pendiente",
+        acepto_terminos: Boolean(cuentaHabilitada),
+        fecha_aceptacion: usuarioActual.fechaAlta || new Date().toISOString(),
+        bloqueado: rolLimpio === "chofer" ? Boolean(bloqueoActivo) : false,
         ...extra
       };
       try {
         const { error } = await sb.from("perfiles").upsert(payload, { onConflict: "id" });
         if (error) {
-          await sb.from("perfiles").upsert({
-            id: usuarioActual.id,
-            nombre: usuarioActual.nombre || "Usuario Vixi Urbano"
-          }, { onConflict: "id" });
+          alert("Error al guardar perfil en Supabase: " + error.message);
         }
-      } catch (e) {}
+      } catch (e) {
+        alert("Error de conexión con Supabase: " + (e.message || e));
+      }
     }
 
     function copiarDato(texto) {
@@ -1334,6 +1332,7 @@
     async function guardarCuenta() {
       const nom = document.getElementById("docNombre").value.trim();
       const dni = document.getElementById("docDni").value.trim();
+      const tel = document.getElementById("docTelefono").value.trim();
       const cor = document.getElementById("docCorreo").value.trim();
       const foto = document.getElementById("docFoto").files.length > 0;
       const frente = document.getElementById("docDniFrente").files.length > 0;
@@ -1364,6 +1363,7 @@
       cuentaHabilitada = true;
       usuarioActual.nombre = nom;
       usuarioActual.dni = dni;
+      usuarioActual.telefono = tel || dni;
       usuarioActual.correo = cor;
       if (!localStorage.getItem("vixi_fecha_alta")) {
         usuarioActual.fechaAlta = new Date().toISOString();
