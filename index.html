@@ -3,10 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Vixi Urbano</title>
   <meta name="theme-color" content="#101242" />
-  <link rel="icon" href="./logourbano.jpeg" />
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/jpeg" href="./logourbano.jpeg?v=20261211" />
+  <link rel="apple-touch-icon" href="./logourbano.jpeg?v=20261211" />
+  <link rel="manifest" href="./manifest.json?v=20261211" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -167,6 +171,18 @@
       width: 100%; background: #0B0F19; border: 1px solid rgba(255,255,255,0.15);
       color: #F8FAFC; border-radius: 11px; padding: 10px 12px; font-size: 13px; margin-top: 8px;
     }
+    .box-recuperar-dni {
+      background: rgba(37, 99, 235, 0.14); border: 1px solid rgba(96, 165, 250, 0.45);
+      border-radius: 12px; padding: 10px; margin-top: 10px;
+    }
+    .fila-dni-rec { display: flex; gap: 8px; margin-top: 6px; }
+    .btn-recuperar {
+      background: #2563EB; color: #fff; border: 1px solid #60A5FA;
+      border-radius: 10px; padding: 0 12px; font-size: 12px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+    .doc-guardado-badge {
+      display: inline-block; margin-top: 4px; font-size: 11px; color: #4ADE80; font-weight: 700;
+    }
     .box-membresia {
       background: #0B0F19; border: 1px solid rgba(56,189,248,0.3);
       border-radius: 12px; padding: 11px; margin-top: 10px; font-size: 12px; line-height: 1.5;
@@ -176,9 +192,7 @@
       padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
     }
     .dato-pago-fila:last-of-type { border-bottom: none; }
-    .dato-val-wrap {
-      word-break: break-all;
-    }
+    .dato-val-wrap { word-break: break-all; }
     .legal-scroll {
       background: #0B0F19; border: 1px solid rgba(255,255,255,0.12);
       border-radius: 11px; padding: 11px; font-size: 11px; color: #CBD5E1;
@@ -196,7 +210,7 @@
 
   <header class="topbar">
     <div class="brand">
-      <img src="./logourbano.jpeg" alt="Vixi Urbano" />
+      <img id="imgLogoTop" src="./logourbano.jpeg?v=20261211" alt="Vixi Urbano" />
       <strong>Vixi Urbano</strong>
     </div>
     <div class="top-bar-right">
@@ -345,7 +359,7 @@
 
       <div class="fila-usuario">
         <div style="display:flex; align-items:center; gap:10px;">
-          <img src="./logourbano.jpeg" alt="Perfil" class="avatar-cir" />
+          <img id="imgAvatarPerfil" src="./logourbano.jpeg?v=20261211" alt="Perfil" class="avatar-cir" />
           <div>
             <div style="font-size:14px; font-weight:800;" id="lblPerfilNombre">Usuario Vixi Urbano</div>
             <div style="font-size:11px; color:#94A3B8;" id="lblPerfilEstado">Cuenta sin habilitar</div>
@@ -364,29 +378,47 @@
         <button type="button" id="btnCerrarPanelCuenta" class="btn-x-oferta" onclick="intentarCerrarPanelCuenta()">✕</button>
       </div>
 
+      <!-- RECUPERAR CUENTA POR DNI -->
+      <div class="box-recuperar-dni">
+        <div style="font-size:12px; font-weight:800; color:#7DD3FC;">¿Ya te registraste antes en Vixi Urbano?</div>
+        <div class="fila-dni-rec">
+          <input type="text" id="inpBuscarDni" class="campo-form" style="margin-top:0;" inputmode="numeric" placeholder="Ingresá tu DNI para recuperar datos" />
+          <button type="button" class="btn-recuperar" onclick="recuperarCuentaPorDni()">Recuperar por DNI</button>
+        </div>
+        <div id="lblEstadoRecuperacion" style="font-size:11px; color:#CBD5E1; margin-top:5px;"></div>
+      </div>
+
       <input type="text" id="docNombre" class="campo-form" placeholder="Nombre y apellido" />
-      <input type="text" id="docDni" class="campo-form" placeholder="DNI" />
+      <input type="text" id="docDni" class="campo-form" inputmode="numeric" placeholder="DNI (sin puntos)" />
       <input type="tel" id="docTelefono" class="campo-form" placeholder="Teléfono / WhatsApp" />
       <input type="email" id="docCorreo" class="campo-form" placeholder="Correo electrónico (opcional)" />
 
       <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Foto de perfil:</label>
       <input type="file" id="docFoto" class="campo-form" accept="image/*" />
+      <span id="badgeDocFoto" class="doc-guardado-badge"></span>
 
       <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI frente:</label>
       <input type="file" id="docDniFrente" class="campo-form" accept="image/*,.pdf" />
+      <span id="badgeDocDniFrente" class="doc-guardado-badge"></span>
 
       <div id="bloqueDniDorso">
         <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI dorso:</label>
         <input type="file" id="docDniDorso" class="campo-form" accept="image/*,.pdf" />
+        <span id="badgeDocDniDorso" class="doc-guardado-badge"></span>
       </div>
 
       <div id="docsChoferExtra" class="oculto">
         <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Cédula del automotor:</label>
         <input type="file" id="docCedula" class="campo-form" accept="image/*,.pdf" />
+        <span id="badgeDocCedula" class="doc-guardado-badge"></span>
+
         <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Licencia de conducir:</label>
         <input type="file" id="docLicencia" class="campo-form" accept="image/*,.pdf" />
+        <span id="badgeDocLicencia" class="doc-guardado-badge"></span>
+
         <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Seguro de responsabilidad civil:</label>
         <input type="file" id="docSeguro" class="campo-form" accept="image/*,.pdf" />
+        <span id="badgeDocSeguro" class="doc-guardado-badge"></span>
 
         <div class="box-membresia">
           <strong>Membresía chofer ($50.000 ARS/mes):</strong> 3 meses gratis desde que te anotás; después corre el <strong>día 10 de cada mes</strong> en ARS (Lemon / CVU / Alias) o pagos internacionales en USD (GrabrFi SWIFT / ACH / USDT Polygon) o Bitcoin.
@@ -556,6 +588,10 @@
   </div>
 
   <script>
+    const LOGO_URBANO_URL = "./logourbano.jpeg?v=20261211";
+    const STORAGE_KEY_URBANO = "vixi_urbano_cuenta_v2";
+    const STORAGE_KEY_DIRECTORIO_DNI = "vixi_urbano_directorio_dni_v2";
+
     const SUPABASE_URL = "https://tfgpbrqmvhfasjqufkwc.supabase.co";
     const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
     const sb = (window.supabase && window.supabase.createClient)
@@ -603,12 +639,217 @@
       dni: "",
       telefono: "",
       correo: "",
+      fotoDataUrl: "",
+      pasajeroHabilitado: false,
+      choferHabilitado: false,
+      docsCargados: {
+        foto: "",
+        dniFrente: "",
+        dniDorso: "",
+        cedula: "",
+        licencia: "",
+        seguro: ""
+      },
       fechaAlta: localStorage.getItem("vixi_fecha_alta") || new Date().toISOString(),
       ultimoMesPagado: localStorage.getItem("vixi_ultimo_mes_pagado") || "",
       notificacionEnviadaClave: localStorage.getItem("vixi_notif_morosidad") || ""
     };
-    localStorage.setItem("vixi_perfil_id", usuarioActual.id);
-    localStorage.setItem("vixi_fecha_alta", usuarioActual.fechaAlta);
+
+    function normalizarDni(valor) {
+      return String(valor || "").replace(/\D+/g, "").trim();
+    }
+
+    function leerStorageSeguro(clave) {
+      try {
+        const vLocal = localStorage.getItem(clave);
+        if (vLocal) return JSON.parse(vLocal);
+      } catch (e) {}
+      try {
+        const vSess = sessionStorage.getItem(clave);
+        if (vSess) return JSON.parse(vSess);
+      } catch (e) {}
+      try {
+        const match = document.cookie.match(new RegExp("(?:^|; )" + clave + "=([^;]*)"));
+        if (match && match[1]) return JSON.parse(decodeURIComponent(match[1]));
+      } catch (e) {}
+      return null;
+    }
+
+    function escribirStorageSeguro(clave, obj) {
+      const json = JSON.stringify(obj);
+      try { localStorage.setItem(clave, json); } catch (e) {}
+      try { sessionStorage.setItem(clave, json); } catch (e) {}
+      try {
+        // Sin foto pesada en cookie
+        const copiaLigera = { ...obj, fotoDataUrl: "" };
+        document.cookie = clave + "=" + encodeURIComponent(JSON.stringify(copiaLigera)) + "; path=/; max-age=31536000; SameSite=Lax";
+      } catch (e) {}
+    }
+
+    function guardarEstadoLocalCompleto() {
+      const dniLimpio = normalizarDni(usuarioActual.dni);
+      if (dniLimpio) {
+        usuarioActual.dni = dniLimpio;
+        usuarioActual.id = "dni_" + dniLimpio;
+      }
+      localStorage.setItem("vixi_perfil_id", usuarioActual.id);
+      localStorage.setItem("vixi_fecha_alta", usuarioActual.fechaAlta);
+      localStorage.setItem("vixi_ultimo_mes_pagado", usuarioActual.ultimoMesPagado || "");
+      localStorage.setItem("vixi_notif_morosidad", usuarioActual.notificacionEnviadaClave || "");
+
+      const snapshot = {
+        ...usuarioActual,
+        rolGuardado: rol
+      };
+      escribirStorageSeguro(STORAGE_KEY_URBANO, snapshot);
+
+      if (dniLimpio) {
+        const dir = leerStorageSeguro(STORAGE_KEY_DIRECTORIO_DNI) || {};
+        dir[dniLimpio] = snapshot;
+        escribirStorageSeguro(STORAGE_KEY_DIRECTORIO_DNI, dir);
+      }
+    }
+
+    function actualizarBadgesDocs() {
+      const d = usuarioActual.docsCargados || {};
+      const map = [
+        ["badgeDocFoto", d.foto],
+        ["badgeDocDniFrente", d.dniFrente],
+        ["badgeDocDniDorso", d.dniDorso],
+        ["badgeDocCedula", d.cedula],
+        ["badgeDocLicencia", d.licencia],
+        ["badgeDocSeguro", d.seguro]
+      ];
+      map.forEach(([idEl, nombreArchivo]) => {
+        const el = document.getElementById(idEl);
+        if (!el) return;
+        el.textContent = nombreArchivo ? ("✓ Archivo guardado: " + nombreArchivo) : "";
+      });
+    }
+
+    function aplicarDatosAlFormularioYUI(datos) {
+      if (!datos) return;
+      const dniLimpio = normalizarDni(datos.dni);
+      usuarioActual = {
+        ...usuarioActual,
+        ...datos,
+        dni: dniLimpio || datos.dni || "",
+        id: dniLimpio ? ("dni_" + dniLimpio) : (datos.id || usuarioActual.id),
+        docsCargados: {
+          ...usuarioActual.docsCargados,
+          ...(datos.docsCargados || {})
+        }
+      };
+
+      if (datos.rolGuardado === "chofer" || datos.rolGuardado === "pasajero") {
+        rol = datos.rolGuardado;
+      }
+
+      cuentaHabilitada = rol === "chofer"
+        ? Boolean(usuarioActual.choferHabilitado)
+        : Boolean(usuarioActual.pasajeroHabilitado || usuarioActual.choferHabilitado);
+
+      document.getElementById("docNombre").value = usuarioActual.nombre || "";
+      document.getElementById("docDni").value = usuarioActual.dni || "";
+      document.getElementById("inpBuscarDni").value = usuarioActual.dni || "";
+      document.getElementById("docTelefono").value = usuarioActual.telefono || "";
+      document.getElementById("docCorreo").value = usuarioActual.correo || "";
+      document.getElementById("chkLegal").checked = Boolean(cuentaHabilitada);
+
+      document.getElementById("lblPerfilNombre").textContent = usuarioActual.nombre || "Usuario Vixi Urbano";
+      const avatarEl = document.getElementById("imgAvatarPerfil");
+      if (avatarEl) {
+        avatarEl.src = usuarioActual.fotoDataUrl || LOGO_URBANO_URL;
+      }
+
+      actualizarBadgesDocs();
+      sincronizarCamposCuentaPorRol();
+      actualizarTextoEstadoPerfil();
+    }
+
+    function leerArchivoComoDataUrl(file) {
+      return new Promise((resolve) => {
+        if (!file) return resolve("");
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function recuperarCuentaPorDni() {
+      const dniBuscado = normalizarDni(document.getElementById("inpBuscarDni").value || document.getElementById("docDni").value);
+      const lbl = document.getElementById("lblEstadoRecuperacion");
+      if (!dniBuscado || dniBuscado.length < 6) {
+        lbl.style.color = "#FCA5A5";
+        lbl.textContent = "Ingresá un DNI válido (mínimo 6 números).";
+        return;
+      }
+
+      lbl.style.color = "#7DD3FC";
+      lbl.textContent = "Buscando datos asociados al DNI " + dniBuscado + "...";
+
+      // 1) Buscar primero en el directorio local del dispositivo
+      const dir = leerStorageSeguro(STORAGE_KEY_DIRECTORIO_DNI) || {};
+      let encontrado = dir[dniBuscado] || null;
+
+      // 2) Buscar también en Supabase (por id = dni_XXX o teléfono = dni)
+      if (sb) {
+        try {
+          const { data } = await sb
+            .from("perfiles")
+            .select("*")
+            .or(`id.eq.dni_${dniBuscado},telefono.eq.${dniBuscado}`)
+            .limit(1);
+
+          if (data && data.length > 0) {
+            const p = data[0];
+            const esChoferRemoto = String(p.rol || "").toLowerCase() === "chofer";
+            const habilitadoRemoto = Boolean(p.acepto_terminos);
+            encontrado = {
+              ...(encontrado || {}),
+              id: p.id || ("dni_" + dniBuscado),
+              nombre: p.nombre || (encontrado && encontrado.nombre) || "",
+              dni: dniBuscado,
+              telefono: p.telefono || (encontrado && encontrado.telefono) || dniBuscado,
+              correo: (encontrado && encontrado.correo) || "",
+              fechaAlta: p.fecha_aceptacion || (encontrado && encontrado.fechaAlta) || new Date().toISOString(),
+              pasajeroHabilitado: habilitadoRemoto || Boolean(encontrado && encontrado.pasajeroHabilitado),
+              choferHabilitado: (esChoferRemoto && habilitadoRemoto) || Boolean(encontrado && encontrado.choferHabilitado),
+              docsCargados: (encontrado && encontrado.docsCargados) || {
+                foto: habilitadoRemoto ? "Verificado en cuenta" : "",
+                dniFrente: habilitadoRemoto ? "Verificado en cuenta" : "",
+                dniDorso: habilitadoRemoto ? "Verificado en cuenta" : "",
+                cedula: (esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : "",
+                licencia: (esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : "",
+                seguro: (esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : ""
+              }
+            };
+            bloqueoActivo = Boolean(p.bloqueado);
+          }
+        } catch (e) {}
+      }
+
+      if (!encontrado) {
+        document.getElementById("docDni").value = dniBuscado;
+        lbl.style.color = "#FACC15";
+        lbl.textContent = "No encontramos un registro previo con DNI " + dniBuscado + ". Completá tus datos abajo una sola vez y quedarán guardados.";
+        return;
+      }
+
+      aplicarDatosAlFormularioYUI(encontrado);
+      guardarEstadoLocalCompleto();
+
+      lbl.style.color = "#4ADE80";
+      lbl.textContent = "✅ Datos recuperados para " + (usuarioActual.nombre || ("DNI " + dniBuscado)) + ".";
+
+      if (cuentaHabilitada) {
+        cerrarPaneles();
+        if (rol === "chofer") {
+          await verificarMembresiaYBloqueo();
+        }
+      }
+    }
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -692,7 +933,7 @@
       if (usuarioActual.notificacionEnviadaClave === claveAviso) return;
 
       usuarioActual.notificacionEnviadaClave = claveAviso;
-      localStorage.setItem("vixi_notif_morosidad", claveAviso);
+      guardarEstadoLocalCompleto();
 
       const nombreMostrar = usuarioActual.nombre || "Chofer sin nombre";
       const dniMostrar = usuarioActual.dni || "Sin DNI";
@@ -720,12 +961,15 @@
     }
 
     function actualizarTextoEstadoPerfil() {
+      const dniTxt = usuarioActual.dni ? ` • DNI ${usuarioActual.dni}` : "";
       if (!cuentaHabilitada) {
-        document.getElementById("lblPerfilEstado").textContent = "Cuenta sin habilitar";
+        document.getElementById("lblPerfilEstado").textContent = rol === "chofer"
+          ? "Chofer sin habilitar" + dniTxt
+          : "Cuenta sin habilitar" + dniTxt;
         return;
       }
       if (rol === "pasajero") {
-        document.getElementById("lblPerfilEstado").textContent = "Pasajero habilitado • DNI verificado";
+        document.getElementById("lblPerfilEstado").textContent = "Pasajero habilitado" + dniTxt;
         return;
       }
       if (bloqueoActivo) {
@@ -735,8 +979,8 @@
       const estado = evaluarEstadoMembresia(new Date());
       const fechaGraciaStr = estado.inicioCobro.toLocaleDateString("es-AR");
       document.getElementById("lblPerfilEstado").textContent = estado.enGracia
-        ? `Chofer habilitado • 3 meses gratis hasta ${fechaGraciaStr}`
-        : "Chofer habilitado • Membresía activa ($50.000 ARS/mes)";
+        ? `Chofer habilitado${dniTxt} • Gratis hasta ${fechaGraciaStr}`
+        : `Chofer habilitado${dniTxt} • Membresía activa`;
     }
 
     async function verificarMembresiaYBloqueo() {
@@ -801,12 +1045,14 @@
     async function sincronizarPerfilSupabase(extra = {}) {
       if (!sb) return;
       const rolLimpio = String(rol || "pasajero").toLowerCase().trim() === "chofer" ? "chofer" : "pasajero";
+      const dniLimpio = normalizarDni(usuarioActual.dni);
+      const idPersistente = dniLimpio ? ("dni_" + dniLimpio) : String(usuarioActual.id || "").trim();
       const payload = {
-        id: String(usuarioActual.id || "").trim(),
+        id: idPersistente,
         nombre: String(usuarioActual.nombre || "Usuario Vixi Urbano").trim(),
-        telefono: usuarioActual.telefono ? String(usuarioActual.telefono).trim() : (usuarioActual.dni || null),
+        telefono: dniLimpio || (usuarioActual.telefono ? String(usuarioActual.telefono).trim() : null),
         rol: rolLimpio,
-        estado_verificacion: "pendiente",
+        estado_verificacion: cuentaHabilitada ? "verificado" : "pendiente",
         acepto_terminos: Boolean(cuentaHabilitada),
         fecha_aceptacion: usuarioActual.fechaAlta || new Date().toISOString(),
         bloqueado: rolLimpio === "chofer" ? Boolean(bloqueoActivo) : false,
@@ -815,11 +1061,9 @@
       try {
         const { error } = await sb.from("perfiles").upsert(payload, { onConflict: "id" });
         if (error) {
-          alert("Error al guardar perfil en Supabase: " + error.message);
+          console.warn("Aviso Supabase perfiles:", error.message);
         }
-      } catch (e) {
-        alert("Error de conexión con Supabase: " + (e.message || e));
-      }
+      } catch (e) {}
     }
 
     function copiarDato(texto) {
@@ -863,8 +1107,7 @@
       const estado = evaluarEstadoMembresia();
       usuarioActual.ultimoMesPagado = estado.mesActual;
       usuarioActual.notificacionEnviadaClave = "";
-      localStorage.setItem("vixi_ultimo_mes_pagado", usuarioActual.ultimoMesPagado);
-      localStorage.setItem("vixi_notif_morosidad", "");
+      guardarEstadoLocalCompleto();
 
       bloqueoActivo = false;
       actualizarTextoEstadoPerfil();
@@ -1163,16 +1406,23 @@
       document.getElementById("docsChoferExtra").classList.toggle("oculto", !esChofer);
       document.getElementById("btnTabMembresia").classList.toggle("oculto", !esChofer);
       document.getElementById("btnCerrarPanelCuenta").style.display = cuentaHabilitada ? "inline-block" : "none";
+      actualizarBadgesDocs();
     }
 
     async function cambiarRol(nuevoRol) {
       rol = nuevoRol;
       const esPas = rol === "pasajero";
+
+      cuentaHabilitada = esPas
+        ? Boolean(usuarioActual.pasajeroHabilitado || usuarioActual.choferHabilitado)
+        : Boolean(usuarioActual.choferHabilitado);
+
       document.getElementById("tabPasajero").classList.toggle("activo", esPas);
       document.getElementById("tabChofer").classList.toggle("activo", !esPas);
       document.getElementById("bloquePasajero").classList.toggle("oculto", !esPas);
       document.getElementById("bloqueChofer").classList.toggle("oculto", esPas);
       sincronizarCamposCuentaPorRol();
+      guardarEstadoLocalCompleto();
 
       if (esPas) {
         bloqueoActivo = false;
@@ -1180,10 +1430,12 @@
         if (cuentaHabilitada) await sincronizarPerfilSupabase();
       } else {
         actualizarTextoEstadoPerfil();
-        if (cuentaHabilitada) {
-          await sincronizarPerfilSupabase();
-          await verificarMembresiaYBloqueo();
+        if (!cuentaHabilitada) {
+          abrirPanel("cuenta");
+          return;
         }
+        await sincronizarPerfilSupabase();
+        await verificarMembresiaYBloqueo();
         if (!bloqueoActivo && pedidoPendienteParaChofer) {
           tomarPedidoChofer();
         }
@@ -1370,7 +1622,7 @@
 
     function intentarCerrarPanelCuenta() {
       if (!cuentaHabilitada) {
-        alert("Completá tus datos y aceptá las condiciones para habilitar tu cuenta.");
+        alert("Completá tus datos y aceptá las condiciones para habilitar tu cuenta (o recuperá tu cuenta por DNI arriba).");
         return;
       }
       cerrarPaneles();
@@ -1384,26 +1636,37 @@
 
     async function guardarCuenta() {
       const nom = document.getElementById("docNombre").value.trim();
-      const dni = document.getElementById("docDni").value.trim();
+      const dni = normalizarDni(document.getElementById("docDni").value);
       const tel = document.getElementById("docTelefono").value.trim();
       const cor = document.getElementById("docCorreo").value.trim();
-      const foto = document.getElementById("docFoto").files.length > 0;
-      const frente = document.getElementById("docDniFrente").files.length > 0;
-      const dorso = document.getElementById("docDniDorso").files.length > 0;
+
+      const inpFoto = document.getElementById("docFoto");
+      const inpFrente = document.getElementById("docDniFrente");
+      const inpDorso = document.getElementById("docDniDorso");
+
+      const dPrev = usuarioActual.docsCargados || {};
+      const fotoOk = inpFoto.files.length > 0 || Boolean(dPrev.foto);
+      const frenteOk = inpFrente.files.length > 0 || Boolean(dPrev.dniFrente);
+      const dorsoOk = inpDorso.files.length > 0 || Boolean(dPrev.dniDorso);
 
       if (!nom || !dni) {
         alert("Completá nombre y apellido y DNI.");
         return;
       }
-      if (!foto || !frente || !dorso) {
+      if (!fotoOk || !frenteOk || !dorsoOk) {
         alert("Cargá foto de perfil, DNI frente y DNI dorso.");
         return;
       }
+
+      const inpCed = document.getElementById("docCedula");
+      const inpLic = document.getElementById("docLicencia");
+      const inpSeg = document.getElementById("docSeguro");
+
       if (rol === "chofer") {
-        const ced = document.getElementById("docCedula").files.length > 0;
-        const lic = document.getElementById("docLicencia").files.length > 0;
-        const seg = document.getElementById("docSeguro").files.length > 0;
-        if (!ced || !lic || !seg) {
+        const cedOk = inpCed.files.length > 0 || Boolean(dPrev.cedula);
+        const licOk = inpLic.files.length > 0 || Boolean(dPrev.licencia);
+        const segOk = inpSeg.files.length > 0 || Boolean(dPrev.seguro);
+        if (!cedOk || !licOk || !segOk) {
           alert("Para chofer cargá cédula del automotor, licencia y seguro.");
           return;
         }
@@ -1413,17 +1676,41 @@
         return;
       }
 
+      if (inpFoto.files.length > 0) {
+        const dataUrl = await leerArchivoComoDataUrl(inpFoto.files[0]);
+        if (dataUrl) usuarioActual.fotoDataUrl = dataUrl;
+        usuarioActual.docsCargados.foto = inpFoto.files[0].name;
+      }
+      if (inpFrente.files.length > 0) usuarioActual.docsCargados.dniFrente = inpFrente.files[0].name;
+      if (inpDorso.files.length > 0) usuarioActual.docsCargados.dniDorso = inpDorso.files[0].name;
+      if (inpCed && inpCed.files.length > 0) usuarioActual.docsCargados.cedula = inpCed.files[0].name;
+      if (inpLic && inpLic.files.length > 0) usuarioActual.docsCargados.licencia = inpLic.files[0].name;
+      if (inpSeg && inpSeg.files.length > 0) usuarioActual.docsCargados.seguro = inpSeg.files[0].name;
+
       cuentaHabilitada = true;
       usuarioActual.nombre = nom;
       usuarioActual.dni = dni;
+      usuarioActual.id = "dni_" + dni;
       usuarioActual.telefono = tel || dni;
       usuarioActual.correo = cor;
-      if (!localStorage.getItem("vixi_fecha_alta")) {
-        usuarioActual.fechaAlta = new Date().toISOString();
-        localStorage.setItem("vixi_fecha_alta", usuarioActual.fechaAlta);
+      usuarioActual.pasajeroHabilitado = true;
+      if (rol === "chofer") {
+        usuarioActual.choferHabilitado = true;
       }
 
+      if (!usuarioActual.fechaAlta) {
+        usuarioActual.fechaAlta = new Date().toISOString();
+      }
+
+      document.getElementById("docDni").value = dni;
+      document.getElementById("inpBuscarDni").value = dni;
       document.getElementById("lblPerfilNombre").textContent = nom;
+      if (usuarioActual.fotoDataUrl) {
+        document.getElementById("imgAvatarPerfil").src = usuarioActual.fotoDataUrl;
+      }
+
+      actualizarBadgesDocs();
+      guardarEstadoLocalCompleto();
       actualizarTextoEstadoPerfil();
 
       await sincronizarPerfilSupabase({ bloqueado: false, motivo_bloqueo: null });
@@ -1499,13 +1786,41 @@
       }
     }
 
+    // Limpiar caché viejo del Service Worker para que tome el logo nuevo de Vixi Urbano
+    if ("caches" in window) {
+      caches.keys().then((keys) => {
+        keys.forEach((k) => {
+          if (!k.includes("20261211")) caches.delete(k);
+        });
+      });
+    }
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js");
+      navigator.serviceWorker.register("./sw.js?v=20261211").then((reg) => reg.update()).catch(() => {});
     }
 
-    sincronizarCamposCuentaPorRol();
-    refrescarTarifas();
-    abrirPanel("cuenta");
+    // Restaurar sesión guardada de chofer / pasajero al iniciar
+    (function inicializarCuentaGuardada() {
+      const guardado = leerStorageSeguro(STORAGE_KEY_URBANO);
+      if (guardado && (guardado.dni || guardado.nombre)) {
+        aplicarDatosAlFormularioYUI(guardado);
+        const esPas = rol === "pasajero";
+        document.getElementById("tabPasajero").classList.toggle("activo", esPas);
+        document.getElementById("tabChofer").classList.toggle("activo", !esPas);
+        document.getElementById("bloquePasajero").classList.toggle("oculto", !esPas);
+        document.getElementById("bloqueChofer").classList.toggle("oculto", esPas);
+      }
+      sincronizarCamposCuentaPorRol();
+      refrescarTarifas();
+
+      if (cuentaHabilitada) {
+        cerrarPaneles();
+        if (rol === "chofer") {
+          verificarMembresiaYBloqueo();
+        }
+      } else {
+        abrirPanel("cuenta");
+      }
+    })();
   </script>
 </body>
 </html>
