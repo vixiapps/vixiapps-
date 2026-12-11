@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Vixi Interurbano</title>
   <meta name="theme-color" content="#0B1324" />
-  <link rel="icon" href="./logointerurbano.jpeg" />
+  <link rel="icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #070C17; color: #F8FAFC; min-height: 100vh; overflow-x: hidden; }
+    body { background: #070C17; color: #F8FAFC; min-height: 100vh; overflow-x: hidden; color-scheme: dark; }
 
     .topbar {
       position: sticky; top: 0; z-index: 1000;
@@ -21,26 +21,29 @@
       border-bottom: 1px solid rgba(148, 163, 184, 0.18);
     }
     .brand { display: flex; align-items: center; gap: 8px; }
-    .brand img { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .brand img {
+      width: 36px; height: 36px; border-radius: 10px; object-fit: cover;
+      border: 1px solid rgba(56, 189, 248, 0.45); background: #101B31;
+    }
     .brand-txt strong { font-size: 15px; font-weight: 900; display: block; line-height: 1.05; letter-spacing: 0.2px; }
     .brand-txt span { font-size: 10px; font-weight: 800; color: #38BDF8; letter-spacing: 0.8px; }
 
-    .top-bar-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .top-bar-right { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .pill-sel {
-      background: rgba(30, 41, 59, 0.85); color: #F8FAFC;
-      border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 999px;
-      padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+      background: rgba(30, 41, 59, 0.92); color: #F8FAFC;
+      border: 1px solid rgba(148, 163, 184, 0.32); border-radius: 999px;
+      padding: 6px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .pill-sel option { background: #0B1324; color: #fff; }
     .pill-instalar {
       background: rgba(56, 189, 248, 0.16); color: #7DD3FC;
       border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 999px;
-      padding: 6px 11px; font-size: 11px; font-weight: 900; cursor: pointer;
+      padding: 6px 10px; font-size: 11px; font-weight: 900; cursor: pointer;
     }
 
     .app-shell {
       max-width: 560px; margin: 0 auto; min-height: calc(100vh - 56px);
-      display: flex; flex-direction: column; background: #0B1324; padding-bottom: 72px;
+      display: flex; flex-direction: column; background: #0B1324; padding-bottom: 76px;
     }
 
     .rol-switch-wrap {
@@ -61,7 +64,6 @@
       background: #132038; color: #E2E8F0; border: 1px solid rgba(148, 163, 184, 0.24);
       border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
-    .chip-accion.activo { background: #0EA5E9; color: #FFFFFF; border-color: #38BDF8; }
 
     .card-panel {
       margin: 10px 14px 0;
@@ -94,24 +96,39 @@
     .btn-agregar-parada {
       background: rgba(56, 189, 248, 0.12); color: #7DD3FC;
       border: 1px dashed rgba(56, 189, 248, 0.45); border-radius: 10px;
-      padding: 7px 10px; font-size: 12px; font-weight: 800; cursor: pointer; width: 100%; margin-top: 4px;
+      padding: 8px 10px; font-size: 12px; font-weight: 800; cursor: pointer; width: 100%; margin-top: 4px;
     }
     .btn-quitar-parada {
-      background: rgba(239, 68, 68, 0.16); color: #FCA5A5;
-      border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 7px;
-      padding: 3px 7px; font-size: 11px; font-weight: 900; cursor: pointer;
+      background: rgba(239, 68, 68, 0.18); color: #FCA5A5;
+      border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 7px;
+      padding: 4px 8px; font-size: 11px; font-weight: 900; cursor: pointer; flex-shrink: 0;
     }
 
     .fila-meta-busqueda {
-      display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-top: 8px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; margin-top: 8px;
+    }
+    .campo-fecha-wrap {
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .campo-fecha-wrap label {
+      font-size: 10px; font-weight: 800; color: #7DD3FC; padding-left: 4px;
     }
     .inp-fecha {
-      background: #09101F; border: 1px solid rgba(148, 163, 184, 0.22);
-      color: #F8FAFC; border-radius: 11px; padding: 8px 10px; font-size: 12px; font-weight: 700; width: 100%;
+      background: #09101F; border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #F8FAFC; border-radius: 11px; padding: 9px 10px;
+      font-size: 13px; font-weight: 800; width: 100%; min-height: 40px;
+      cursor: pointer; color-scheme: dark;
+    }
+    .inp-fecha::-webkit-calendar-picker-indicator {
+      filter: invert(1) brightness(1.4);
+      cursor: pointer;
+      width: 18px;
+      height: 18px;
     }
     .selector-pasajeros {
-      display: flex; align-items: center; gap: 6px; background: #09101F;
-      border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 11px; padding: 5px 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: #09101F; border: 1px solid rgba(148, 163, 184, 0.26);
+      border-radius: 11px; padding: 8px 10px; min-height: 40px;
       font-size: 12px; font-weight: 800;
     }
 
@@ -124,6 +141,11 @@
       width: 100%; background: #162542; color: #E2E8F0; border: 1px solid rgba(148, 163, 184, 0.28);
       border-radius: 13px; padding: 11px 14px; font-size: 13px; font-weight: 800;
       cursor: pointer; margin-top: 8px;
+    }
+    .btn-eliminar-viaje {
+      width: 100%; background: rgba(239, 68, 68, 0.16); color: #FCA5A5;
+      border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 11px;
+      padding: 9px 12px; font-size: 12px; font-weight: 900; cursor: pointer; margin-top: 8px;
     }
 
     .lista-viajes-wrap { margin: 12px 14px 0; display: flex; flex-direction: column; gap: 10px; }
@@ -165,7 +187,6 @@
       background: #0EA5E9; color: #FFFFFF; border: none; border-radius: 12px;
       padding: 11px 12px; font-size: 13px; font-weight: 900; cursor: pointer;
     }
-    .btn-reservar-celeste:disabled { background: #334155; color: #94A3B8; cursor: not-allowed; }
     .btn-compartir-viaje {
       background: #162542; color: #7DD3FC; border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 12px; padding: 11px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
@@ -259,20 +280,40 @@
 
   <header class="topbar">
     <div class="brand">
-      <img src="./logointerurbano.jpeg" alt="Vixi Interurbano" />
+      <img id="imgLogoPrincipal" src="./icon-192.png" onerror="this.onerror=null;this.src='../logovixi.jpeg';" alt="Vixi Interurbano" />
       <div class="brand-txt">
         <strong>Vixi Interurbano</strong>
-        <span>RUTAS • PARADAS • GPS EN VIVO</span>
+        <span id="txtSubMarca">RUTAS • PARADAS • GPS EN VIVO</span>
       </div>
     </div>
     <div class="top-bar-right">
-      <select id="selMoneda" class="pill-sel" onchange="renderizarTodo()">
+      <select id="selMoneda" class="pill-sel" title="Moneda" onchange="renderizarTodo()">
         <option value="ARS">🇦🇷 ARS</option>
         <option value="USD">🇺🇸 USD</option>
         <option value="BRL">🇧🇷 BRL</option>
-        <option value="EUR">🇪🇸 EUR</option>
+        <option value="EUR">🇪🇺 EUR</option>
+        <option value="CLP">🇨🇱 CLP</option>
+        <option value="UYU">🇺🇾 UYU</option>
+        <option value="PYG">🇵🇾 PYG</option>
+        <option value="BOB">🇧🇴 BOB</option>
+        <option value="PEN">🇵🇪 PEN</option>
+        <option value="COP">🇨🇴 COP</option>
+        <option value="MXN">🇲🇽 MXN</option>
+        <option value="GBP">🇬🇧 GBP</option>
       </select>
-      <button type="button" class="pill-instalar" onclick="instalarApp()">⬇️ Bajar app</button>
+      <select id="selIdioma" class="pill-sel" title="Idioma" onchange="aplicarIdioma()">
+        <option value="es">🇪🇸 ES</option>
+        <option value="en">🇺🇸 EN</option>
+        <option value="pt">🇧🇷 PT</option>
+        <option value="fr">🇫🇷 FR</option>
+        <option value="it">🇮🇹 IT</option>
+        <option value="de">🇩🇪 DE</option>
+        <option value="zh">🇨🇳 ZH</option>
+        <option value="ja">🇯🇵 JA</option>
+        <option value="ar">🇸🇦 AR</option>
+        <option value="ru">🇷🇺 RU</option>
+      </select>
+      <button type="button" class="pill-instalar" id="btnBajarApp" onclick="instalarApp()">⬇️ APK</button>
     </div>
   </header>
 
@@ -284,14 +325,14 @@
       </div>
       <div style="display:flex; gap:6px;">
         <button type="button" id="btnMembresiaTop" class="chip-accion oculto" onclick="abrirPanel('membresia')">💳 Membresía</button>
-        <button type="button" class="chip-accion" onclick="abrirPanel('cuenta')">☰ Cuenta</button>
+        <button type="button" class="chip-accion" id="btnCuentaTop" onclick="abrirPanel('cuenta')">☰ Cuenta</button>
       </div>
     </div>
 
     <!-- VISTA BUSCAR (PASAJERO) -->
     <div id="vistaBuscar">
       <section class="card-panel">
-        <div class="card-titulo">¿A dónde viajás?</div>
+        <div class="card-titulo" id="txtTituloBuscar">¿A dónde viajás?</div>
 
         <div class="campo-ruta-box">
           <div class="fila-punto">
@@ -306,16 +347,21 @@
         </div>
 
         <div class="fila-meta-busqueda">
-          <input type="date" id="busqFecha" class="inp-fecha" onchange="renderizarViajesFiltrados()" />
-          <div class="selector-pasajeros">
-            <span>Asientos:</span>
-            <button type="button" class="btn-mini" onclick="ajustarAsientosBusqueda(-1)">-</button>
-            <strong id="busqAsientosNum">1</strong>
-            <button type="button" class="btn-mini" onclick="ajustarAsientosBusqueda(1)">+</button>
+          <div class="campo-fecha-wrap">
+            <label for="busqFecha" id="lblBusqFecha">Fecha del viaje (tocá para cambiar)</label>
+            <input type="date" id="busqFecha" class="inp-fecha" onclick="abrirSelectorNativo(this)" onchange="renderizarViajesFiltrados()" />
+          </div>
+          <div class="campo-fecha-wrap">
+            <label id="lblBusqAsientos">Asientos necesarios</label>
+            <div class="selector-pasajeros">
+              <button type="button" class="btn-mini" onclick="ajustarAsientosBusqueda(-1)">-</button>
+              <strong id="busqAsientosNum">1</strong>
+              <button type="button" class="btn-mini" onclick="ajustarAsientosBusqueda(1)">+</button>
+            </div>
           </div>
         </div>
 
-        <button type="button" class="btn-principal-celeste" onclick="renderizarViajesFiltrados()">Buscar viajes</button>
+        <button type="button" class="btn-principal-celeste" id="btnBuscarViajes" onclick="renderizarViajesFiltrados()">Buscar viajes</button>
       </section>
 
       <section class="lista-viajes-wrap">
@@ -330,7 +376,10 @@
     <!-- VISTA PUBLICAR VIAJE (CHOFER) -->
     <div id="vistaPublicar" class="oculto">
       <section class="card-panel">
-        <div class="card-titulo">Publicar viaje interurbano</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <div class="card-titulo" id="txtTituloPublicar" style="margin-bottom:0;">Publicar viaje interurbano</div>
+          <button type="button" class="btn-quitar-parada" onclick="limpiarFormularioPublicar()">Limpiar todo</button>
+        </div>
 
         <div class="campo-ruta-box">
           <div class="fila-punto">
@@ -344,15 +393,21 @@
         </div>
 
         <div id="listaParadasPublicar"></div>
-        <button type="button" class="btn-agregar-parada" onclick="agregarParadaPublicar()">+ Agregar parada intermedia</button>
+        <button type="button" class="btn-agregar-parada" id="btnAgregarParada" onclick="agregarParadaPublicar()">+ Agregar parada intermedia</button>
 
         <div class="fila-meta-busqueda" style="margin-top:10px;">
-          <input type="date" id="pubFecha" class="inp-fecha" />
-          <input type="time" id="pubHora" class="inp-fecha" value="08:00" />
+          <div class="campo-fecha-wrap">
+            <label for="pubFecha" id="lblPubFecha">Fecha de salida (tocá para cambiar)</label>
+            <input type="date" id="pubFecha" class="inp-fecha" onclick="abrirSelectorNativo(this)" />
+          </div>
+          <div class="campo-fecha-wrap">
+            <label for="pubHora" id="lblPubHora">Hora de salida (tocá para cambiar)</label>
+            <input type="time" id="pubHora" class="inp-fecha" value="08:00" onclick="abrirSelectorNativo(this)" />
+          </div>
         </div>
 
         <div style="margin-top:12px;">
-          <div style="font-size:12px; font-weight:800; color:#CBD5E1; text-align:center;">
+          <div style="font-size:12px; font-weight:800; color:#CBD5E1; text-align:center;" id="lblAsientosDisp">
             Asientos disponibles (autos, 7 plazas, combis/vans o colectivos)
           </div>
           <div class="stepper-pm">
@@ -369,7 +424,7 @@
         </div>
 
         <div style="margin-top:14px;">
-          <div style="font-size:12px; font-weight:800; color:#CBD5E1; text-align:center;">
+          <div style="font-size:12px; font-weight:800; color:#CBD5E1; text-align:center;" id="lblPrecioLibre">
             Precio por asiento (libre según oferta y demanda, sin topes)
           </div>
           <div class="stepper-pm">
@@ -401,14 +456,20 @@
           <label class="opcion-radio">
             <input type="checkbox" id="pubRetornoActivo" onchange="toggleRetornoCampos()" />
             <div>
-              <strong>Publicar viaje de retorno</strong><br />
-              <span style="color:#94A3B8;">Publica también la vuelta en sentido inverso con su horario y asientos.</span>
+              <strong>Publicar viaje de retorno (vuelta)</strong><br />
+              <span style="color:#94A3B8;">Publica también la vuelta en sentido inverso con su fecha, horario y asientos.</span>
             </div>
           </label>
           <div id="bloqueRetornoCampos" class="oculto" style="margin-top:8px; padding:10px; background:#09101F; border-radius:12px; border:1px solid rgba(148,163,184,0.18);">
             <div class="fila-meta-busqueda">
-              <input type="date" id="pubRetornoFecha" class="inp-fecha" />
-              <input type="time" id="pubRetornoHora" class="inp-fecha" value="18:00" />
+              <div class="campo-fecha-wrap">
+                <label for="pubRetornoFecha">Fecha de regreso</label>
+                <input type="date" id="pubRetornoFecha" class="inp-fecha" onclick="abrirSelectorNativo(this)" />
+              </div>
+              <div class="campo-fecha-wrap">
+                <label for="pubRetornoHora">Hora de regreso</label>
+                <input type="time" id="pubRetornoHora" class="inp-fecha" value="18:00" onclick="abrirSelectorNativo(this)" />
+              </div>
             </div>
             <div class="stepper-pm" style="margin:8px 0 2px;">
               <button type="button" class="btn-pm" onclick="ajustarAsientosRetorno(-1)">-</button>
@@ -421,14 +482,14 @@
         <input type="text" id="pubComentario" class="campo-form" placeholder="Comentario (ej: equipaje permitido, punto exacto de salida)" />
         <input type="text" id="pubPatente" class="campo-form" placeholder="Vehículo y patente (ej: Toyota Hilux • AB123CD)" />
 
-        <button type="button" class="btn-principal-celeste" onclick="publicarViajeInterurbano()">Publicar viaje</button>
+        <button type="button" class="btn-principal-celeste" id="btnPublicarViaje" onclick="publicarViajeInterurbano()">Publicar viaje</button>
       </section>
     </div>
 
     <!-- VISTA MIS VIAJES -->
     <div id="vistaMisViajes" class="oculto">
       <section class="card-panel">
-        <div class="card-titulo">Mis viajes activos y reservas</div>
+        <div class="card-titulo" id="txtTituloMisViajes">Mis viajes activos y reservas</div>
         <div id="contenedorMisViajes" style="font-size:12px; color:#CBD5E1;">No tenés viajes activos ni reservas cargadas todavía.</div>
       </section>
     </div>
@@ -460,28 +521,28 @@
     </section>
   </div>
 
-  <!-- BARRA INFERIOR (5 SECCIONES COMO LA MAQUETA) -->
+  <!-- BARRA INFERIOR -->
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
       <button type="button" id="navBuscar" class="nav-item activo" onclick="irSeccion('buscar')">
         <span>🔍</span>
-        <span>Buscar</span>
+        <span id="navTxtBuscar">Buscar</span>
       </button>
       <button type="button" id="navPublicar" class="nav-item" onclick="irSeccion('publicar')">
         <span>➕</span>
-        <span>Publicar</span>
+        <span id="navTxtPublicar">Publicar</span>
       </button>
       <button type="button" id="navMisViajes" class="nav-item" onclick="irSeccion('mis_viajes')">
         <span>🎫</span>
-        <span>Mis Viajes</span>
+        <span id="navTxtMisViajes">Mis Viajes</span>
       </button>
       <button type="button" id="navMensajes" class="nav-item" onclick="abrirPanel('mensajes')">
         <span>💬</span>
-        <span>Mensajes</span>
+        <span id="navTxtMensajes">Mensajes</span>
       </button>
       <button type="button" id="navPerfil" class="nav-item" onclick="abrirPanel('cuenta')">
         <span>👤</span>
-        <span>Perfil</span>
+        <span id="navTxtPerfil">Perfil</span>
       </button>
     </div>
   </nav>
@@ -615,7 +676,7 @@
     </div>
   </div>
 
-  <!-- PANEL MENSAJES INTERNO (SIN INTERCAMBIO DE TELÉFONOS) -->
+  <!-- PANEL MENSAJES INTERNO -->
   <div id="panelMensajes" class="panel-drawer">
     <div class="panel-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -663,7 +724,174 @@
     };
 
     const APK_RELEASE_URL = "https://github.com/vixiapps-/releases/tag/V1.0";
-    const TASAS = { ARS: 1, USD: 0.00095, BRL: 0.0054, EUR: 0.00088 };
+
+    const TASAS = {
+      ARS: 1,
+      USD: 0.00095,
+      BRL: 0.0054,
+      EUR: 0.00088,
+      CLP: 0.92,
+      UYU: 0.041,
+      PYG: 7.45,
+      BOB: 0.0066,
+      PEN: 0.0036,
+      COP: 4.15,
+      MXN: 0.019,
+      GBP: 0.00075
+    };
+
+    const TEXTOS_IDIOMA = {
+      es: {
+        sub: "RUTAS • PARADAS • GPS EN VIVO",
+        pasajero: "🧍 Pasajero",
+        chofer: "🚘 Chofer",
+        tituloBuscar: "¿A dónde viajás?",
+        btnBuscar: "Buscar viajes",
+        tituloPublicar: "Publicar viaje interurbano",
+        btnPublicar: "Publicar viaje",
+        tituloMisViajes: "Mis viajes activos y reservas",
+        navBuscar: "Buscar",
+        navPublicar: "Publicar",
+        navMisViajes: "Mis Viajes",
+        navMensajes: "Mensajes",
+        navPerfil: "Perfil"
+      },
+      en: {
+        sub: "ROUTES • STOPS • LIVE GPS",
+        pasajero: "🧍 Passenger",
+        chofer: "🚘 Driver",
+        tituloBuscar: "Where are you traveling?",
+        btnBuscar: "Search trips",
+        tituloPublicar: "Publish intercity trip",
+        btnPublicar: "Publish trip",
+        tituloMisViajes: "My active trips & bookings",
+        navBuscar: "Search",
+        navPublicar: "Publish",
+        navMisViajes: "My Trips",
+        navMensajes: "Messages",
+        navPerfil: "Profile"
+      },
+      pt: {
+        sub: "ROTAS • PARADAS • GPS AO VIVO",
+        pasajero: "🧍 Passageiro",
+        chofer: "🚘 Motorista",
+        tituloBuscar: "Para onde você vai viajar?",
+        btnBuscar: "Buscar viagens",
+        tituloPublicar: "Publicar viagem intermunicipal",
+        btnPublicar: "Publicar viagem",
+        tituloMisViajes: "Minhas viagens ativas e reservas",
+        navBuscar: "Buscar",
+        navPublicar: "Publicar",
+        navMisViajes: "Viagens",
+        navMensajes: "Mensagens",
+        navPerfil: "Perfil"
+      },
+      fr: {
+        sub: "ITINÉRAIRES • ARRÊTS • GPS EN DIRECT",
+        pasajero: "🧍 Passager",
+        chofer: "🚘 Chauffeur",
+        tituloBuscar: "Où voyagez-vous ?",
+        btnBuscar: "Rechercher des trajets",
+        tituloPublicar: "Publier un trajet interurbain",
+        btnPublicar: "Publier le trajet",
+        tituloMisViajes: "Mes trajets actifs et réservations",
+        navBuscar: "Chercher",
+        navPublicar: "Publier",
+        navMisViajes: "Trajets",
+        navMensajes: "Messages",
+        navPerfil: "Profil"
+      },
+      it: {
+        sub: "PERCORSI • FERMATE • GPS IN DIRETTA",
+        pasajero: "🧍 Passeggero",
+        chofer: "🚘 Autista",
+        tituloBuscar: "Dove viaggi?",
+        btnBuscar: "Cerca viaggi",
+        tituloPublicar: "Pubblica viaggio interurbano",
+        btnPublicar: "Pubblica viaggio",
+        tituloMisViajes: "I miei viaggi attivi e prenotazioni",
+        navBuscar: "Cerca",
+        navPublicar: "Pubblica",
+        navMisViajes: "Viaggi",
+        navMensajes: "Messaggi",
+        navPerfil: "Profilo"
+      },
+      de: {
+        sub: "ROUTEN • HALTESTELLEN • LIVE-GPS",
+        pasajero: "🧍 Fahrgast",
+        chofer: "🚘 Fahrer",
+        tituloBuscar: "Wohin reisen Sie?",
+        btnBuscar: "Fahrten suchen",
+        tituloPublicar: "Fernfahrt veröffentlichen",
+        btnPublicar: "Fahrt veröffentlichen",
+        tituloMisViajes: "Meine aktiven Fahrten",
+        navBuscar: "Suchen",
+        navPublicar: "Erstellen",
+        navMisViajes: "Fahrten",
+        navMensajes: "Nachrichten",
+        navPerfil: "Profil"
+      },
+      zh: {
+        sub: "城际路线 • 途经站点 • 实时GPS",
+        pasajero: "🧍 乘客",
+        chofer: "🚘 司机",
+        tituloBuscar: "您要去哪里？",
+        btnBuscar: "搜索行程",
+        tituloPublicar: "发布城际行程",
+        btnPublicar: "发布行程",
+        tituloMisViajes: "我的行程与预订",
+        navBuscar: "搜索",
+        navPublicar: "发布",
+        navMisViajes: "行程",
+        navMensajes: "消息",
+        navPerfil: "账户"
+      },
+      ja: {
+        sub: "都市間ルート • 経由地 • リアルタイムGPS",
+        pasajero: "🧍 乗客",
+        chofer: "🚘 ドライバー",
+        tituloBuscar: "どちらまで行きますか？",
+        btnBuscar: "ルートを検索",
+        tituloPublicar: "都市間トリップを掲載",
+        btnPublicar: "掲載する",
+        tituloMisViajes: "予約と掲載中のトリップ",
+        navBuscar: "検索",
+        navPublicar: "掲載",
+        navMisViajes: "トリップ",
+        navMensajes: "メッセージ",
+        navPerfil: "プロフィール"
+      },
+      ar: {
+        sub: "مسارات • محطات • تتبع GPS مباشر",
+        pasajero: "🧍 راكب",
+        chofer: "🚘 سائق",
+        tituloBuscar: "إلى أين تسافر؟",
+        btnBuscar: "بحث عن رحلات",
+        tituloPublicar: "نشر رحلة بين المدن",
+        btnPublicar: "نشر الرحلة",
+        tituloMisViajes: "رحلاتي النشطة والحجوزات",
+        navBuscar: "بحث",
+        navPublicar: "نشر",
+        navMisViajes: "رحلاتي",
+        navMensajes: "الرسائل",
+        navPerfil: "الحساب"
+      },
+      ru: {
+        sub: "МАРШРУТЫ • ОСТАНОВКИ • GPS ОНЛАЙН",
+        pasajero: "🧍 Пассажир",
+        chofer: "🚘 Водитель",
+        tituloBuscar: "Куда вы едете?",
+        btnBuscar: "Найти поездки",
+        tituloPublicar: "Опубликовать междугороднюю поездку",
+        btnPublicar: "Опубликовать",
+        tituloMisViajes: "Мои активные поездки и брони",
+        navBuscar: "Поиск",
+        navPublicar: "Создать",
+        navMisViajes: "Поездки",
+        navMensajes: "Сообщения",
+        navPerfil: "Профиль"
+      }
+    };
 
     const COORD_CIUDADES = {
       "san miguel de tucumán": [-26.8241, -65.2226],
@@ -705,11 +933,10 @@
     document.getElementById("pubFecha").value = hoyIso;
     document.getElementById("pubRetornoFecha").value = hoyIso;
 
-    // Ejemplo inicial con tramo intermedio donde 2 pasajeros bajan antes del destino final:
-    // Capacidad total 4, 4 ocupados en el tramo 1, pero 2 bajan en Termas de Río Hondo -> 2 libres para el tramo 2.
     let viajesInterurbanos = [
       {
         id: "viaje_demo_1",
+        tipoSentido: "Ida",
         choferNombre: "Norberto",
         vehiculo: "Fiat Cronos • AB412CD",
         fecha: hoyIso,
@@ -721,7 +948,6 @@
           { nombre: "Santiago del Estero (Perú 636)", hora: "10:55", coords: [-27.7834, -64.2642] }
         ],
         capacidadTotal: 4,
-        // Reservas por índice de parada: de 0 a 1 (4 asientos) y de 1 a 2 (2 asientos, porque 2 bajan en Termas)
         reservasPorTramo: [4, 2],
         precioArs: 25000,
         modoReserva: "automatica",
@@ -735,7 +961,6 @@
     let indiceGps = 0;
     let timerSimGps = null;
 
-    // Mapa GPS en vivo
     const mapaGps = L.map("mapaInterurbano", { zoomControl: false }).setView([-27.15, -64.75], 8);
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
       maxZoom: 18,
@@ -752,10 +977,36 @@
       radius: 8, color: "#FFFFFF", weight: 2, fillColor: "#0EA5E9", fillOpacity: 1
     }).addTo(mapaGps);
 
+    function abrirSelectorNativo(el) {
+      try {
+        if (el && typeof el.showPicker === "function") el.showPicker();
+      } catch (e) {}
+    }
+
+    function aplicarIdioma() {
+      const lang = document.getElementById("selIdioma").value;
+      const t = TEXTOS_IDIOMA[lang] || TEXTOS_IDIOMA.es;
+      document.getElementById("txtSubMarca").textContent = t.sub;
+      document.getElementById("btnRolPasajero").textContent = t.pasajero;
+      document.getElementById("btnRolChofer").textContent = t.chofer;
+      document.getElementById("txtTituloBuscar").textContent = t.tituloBuscar;
+      document.getElementById("btnBuscarViajes").textContent = t.btnBuscar;
+      document.getElementById("txtTituloPublicar").textContent = t.tituloPublicar;
+      document.getElementById("btnPublicarViaje").textContent = t.btnPublicar;
+      document.getElementById("txtTituloMisViajes").textContent = t.tituloMisViajes;
+      document.getElementById("navTxtBuscar").textContent = t.navBuscar;
+      document.getElementById("navTxtPublicar").textContent = t.navPublicar;
+      document.getElementById("navTxtMisViajes").textContent = t.navMisViajes;
+      document.getElementById("navTxtMensajes").textContent = t.navMensajes;
+      document.getElementById("navTxtPerfil").textContent = t.navPerfil;
+    }
+
     function fmtPrecio(ars) {
       const m = document.getElementById("selMoneda").value;
       const val = ars * (TASAS[m] || 1);
-      if (m === "ARS") return "$" + Math.round(val).toLocaleString("es-AR");
+      if (["ARS", "CLP", "PYG", "COP"].includes(m)) {
+        return m + " " + Math.round(val).toLocaleString("es-AR");
+      }
       return m + " " + val.toFixed(2);
     }
 
@@ -771,7 +1022,6 @@
       return [-26.8241, -65.2226];
     }
 
-    // Disponibilidad real por tramo: si un pasajero baja en parada intermedia, libera esos asientos para los tramos posteriores
     function asientosLibresEnTramo(viaje, idxSubida, idxBajada) {
       if (!viaje.reservasPorTramo || viaje.reservasPorTramo.length === 0) return viaje.capacidadTotal;
       const inicio = Math.max(0, idxSubida);
@@ -836,7 +1086,7 @@
         filtrados.length + (filtrados.length === 1 ? " viaje" : " viajes");
 
       if (filtrados.length === 0) {
-        cont.innerHTML = `<div class="viaje-card" style="font-size:13px; color:#94A3B8;">No hay viajes publicados para ese recorrido y fecha con ${busqAsientos} asiento(s) libres.</div>`;
+        cont.innerHTML = `<div class="viaje-card" style="font-size:13px; color:#94A3B8;">No hay viajes publicados para ese recorrido y fecha (${fecha || "todas"}) con ${busqAsientos} asiento(s) libres.</div>`;
         return;
       }
 
@@ -862,7 +1112,7 @@
           <article class="viaje-card">
             <div class="viaje-top">
               <div class="chofer-meta">
-                <strong>${viaje.choferNombre}</strong>
+                <strong>${viaje.choferNombre} • ${viaje.tipoSentido || "Ida"}</strong>
                 <span>${viaje.vehiculo} • ${viaje.fecha}</span>
               </div>
               <div class="precio-libre-box">
@@ -915,6 +1165,7 @@
         viajeId: v.id,
         chofer: v.choferNombre,
         tramo: `${v.paradas[idxSubida].nombre} → ${v.paradas[idxBajada].nombre}`,
+        fecha: v.fecha,
         hora: v.paradas[idxSubida].hora,
         asientos: busqAsientos,
         precioTotalArs: v.precioArs * busqAsientos,
@@ -949,7 +1200,7 @@
         <div class="fila-punto" style="border-top:none;">
           <span class="pin-parada"></span>
           <input type="text" class="inp-limpio inp-parada-pub" placeholder="Parada intermedia (ej: Termas de Río Hondo, Metán)" />
-          <input type="time" class="inp-fecha" style="width:auto; padding:5px 7px;" value="09:30" />
+          <input type="time" class="inp-fecha" style="width:auto; padding:5px 7px; min-height:34px;" value="09:30" onclick="abrirSelectorNativo(this)" />
           <button type="button" class="btn-quitar-parada" onclick="this.parentElement.parentElement.remove()">✕</button>
         </div>
       `;
@@ -959,6 +1210,21 @@
     function toggleRetornoCampos() {
       const activo = document.getElementById("pubRetornoActivo").checked;
       document.getElementById("bloqueRetornoCampos").classList.toggle("oculto", !activo);
+    }
+
+    function limpiarFormularioPublicar() {
+      document.getElementById("pubOrigen").value = "";
+      document.getElementById("pubDestino").value = "";
+      document.getElementById("listaParadasPublicar").innerHTML = "";
+      document.getElementById("pubFecha").value = hoyIso;
+      document.getElementById("pubHora").value = "08:00";
+      document.getElementById("pubRetornoActivo").checked = false;
+      document.getElementById("bloqueRetornoCampos").classList.add("oculto");
+      document.getElementById("pubComentario").value = "";
+      document.getElementById("pubPatente").value = "";
+      setAsientosRapido(4);
+      pubPrecioArs = 25000;
+      document.getElementById("pubPrecioVal").textContent = fmtPrecio(pubPrecioArs);
     }
 
     function ajustarAsientosBusqueda(d) {
@@ -979,7 +1245,7 @@
 
     function ajustarPrecioPublicar(d) {
       pubPrecioArs = Math.max(1000, pubPrecioArs + d);
-      document.getElementById("pubPrecioVal").textContent = "$" + pubPrecioArs.toLocaleString("es-AR");
+      document.getElementById("pubPrecioVal").textContent = fmtPrecio(pubPrecioArs);
     }
 
     function ajustarAsientosRetorno(d) {
@@ -1029,6 +1295,7 @@
 
       const nuevoViaje = {
         id: "viaje_" + Date.now(),
+        tipoSentido: "Ida",
         choferNombre: usuarioActual.nombre || "Chofer Vixi",
         vehiculo,
         fecha,
@@ -1044,32 +1311,6 @@
       };
 
       viajesInterurbanos.unshift(nuevoViaje);
-
-      // Si está marcado el viaje de retorno, publica también la vuelta
-      if (document.getElementById("pubRetornoActivo").checked) {
-        const retFecha = document.getElementById("pubRetornoFecha").value || fecha;
-        const retHora = document.getElementById("pubRetornoHora").value || "18:00";
-        const paradasVuelta = [...paradas].reverse().map((p, idx) => ({
-          nombre: p.nombre,
-          hora: idx === 0 ? retHora : "Tramo",
-          coords: p.coords
-        }));
-        viajesInterurbanos.unshift({
-          id: "viaje_ret_" + Date.now(),
-          choferNombre: usuarioActual.nombre || "Chofer Vixi",
-          vehiculo,
-          fecha: retFecha,
-          horaSalida: retHora,
-          horaLlegada: "Llegada",
-          paradas: paradasVuelta,
-          capacidadTotal: pubRetornoAsientos,
-          reservasPorTramo: new Array(Math.max(1, paradasVuelta.length - 1)).fill(0),
-          precioArs: pubPrecioArs,
-          modoReserva,
-          comentario: comentario ? comentario + " (Retorno)" : "Viaje de retorno",
-          activoGps: true
-        });
-      }
 
       if (sb) {
         try {
@@ -1089,12 +1330,89 @@
         } catch (e) {}
       }
 
+      if (document.getElementById("pubRetornoActivo").checked) {
+        const retFecha = document.getElementById("pubRetornoFecha").value || fecha;
+        const retHora = document.getElementById("pubRetornoHora").value || "18:00";
+        const paradasVuelta = [...paradas].reverse().map((p, idx) => ({
+          nombre: p.nombre,
+          hora: idx === 0 ? retHora : "Tramo",
+          coords: p.coords
+        }));
+        const viajeVuelta = {
+          id: "viaje_ret_" + (Date.now() + 1),
+          tipoSentido: "Vuelta / Retorno",
+          choferNombre: usuarioActual.nombre || "Chofer Vixi",
+          vehiculo,
+          fecha: retFecha,
+          horaSalida: retHora,
+          horaLlegada: "Llegada",
+          paradas: paradasVuelta,
+          capacidadTotal: pubRetornoAsientos,
+          reservasPorTramo: new Array(Math.max(1, paradasVuelta.length - 1)).fill(0),
+          precioArs: pubPrecioArs,
+          modoReserva,
+          comentario: comentario ? comentario + " (Retorno)" : "Viaje de retorno",
+          activoGps: true
+        };
+        viajesInterurbanos.unshift(viajeVuelta);
+
+        if (sb) {
+          try {
+            await sb.from("viajes_interurbano").insert({
+              chofer_id: usuarioActual.id,
+              chofer_nombre: usuarioActual.nombre || "Chofer Vixi",
+              origen: destino,
+              destino: origen,
+              paradas: paradasVuelta.map(p => p.nombre),
+              fecha: retFecha,
+              hora_salida: retHora,
+              asientos_totales: pubRetornoAsientos,
+              precio_ars: pubPrecioArs,
+              modo_reserva: modoReserva,
+              comentario: viajeVuelta.comentario
+            });
+          } catch (e) {}
+        }
+      }
+
       viajeEnSeguimiento = nuevoViaje;
       actualizarMapaGpsViaje(nuevoViaje);
       renderizarMisViajes();
       renderizarViajesFiltrados();
       irSeccion("mis_viajes");
-      alert("Viaje interurbano publicado correctamente.");
+      alert("Viaje publicado. Podés eliminarlo en cualquier momento desde 'Mis Viajes'.");
+    }
+
+    async function eliminarViajePublicado(viajeId) {
+      const v = viajesInterurbanos.find(x => x.id === viajeId);
+      if (!v) return;
+      const ok = confirm(`¿Seguro que querés eliminar este viaje (${v.tipoSentido || "Ida"}: ${v.paradas[0].nombre} → ${v.paradas[v.paradas.length - 1].nombre} del ${v.fecha})?`);
+      if (!ok) return;
+
+      viajesInterurbanos = viajesInterurbanos.filter(x => x.id !== viajeId);
+
+      if (sb) {
+        try {
+          await sb.from("viajes_interurbano")
+            .delete()
+            .eq("chofer_id", usuarioActual.id)
+            .eq("origen", v.paradas[0].nombre)
+            .eq("destino", v.paradas[v.paradas.length - 1].nombre)
+            .eq("fecha", v.fecha);
+        } catch (e) {}
+      }
+
+      renderizarMisViajes();
+      renderizarViajesFiltrados();
+    }
+
+    function cancelarReservaPasajero(resId) {
+      const r = misReservas.find(x => x.id === resId);
+      if (!r) return;
+      if (!confirm(`¿Cancelar tu reserva de ${r.asientos} asiento(s) en ${r.tramo}?`)) return;
+      misReservas = misReservas.filter(x => x.id !== resId);
+      renderizarMisViajes();
+      renderizarViajesFiltrados();
     }
 
     function renderizarMisViajes() {
@@ -1106,8 +1424,12 @@
         html += `<div style="font-weight:900; color:#38BDF8; margin-bottom:6px;">Viajes publicados (${publicadosChofer.length})</div>`;
         html += publicadosChofer.map(v => `
           <div class="linea-tiempo-viaje" style="margin-bottom:8px;">
-            <div><strong>${v.paradas[0].nombre} → ${v.paradas[v.paradas.length - 1].nombre}</strong></div>
-            <div style="color:#94A3B8;">${v.fecha} • ${v.horaSalida} • ${fmtPrecio(v.precioArs)} por asiento • Cupo: ${v.capacidadTotal}</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <strong>${v.paradas[0].nombre} → ${v.paradas[v.paradas.length - 1].nombre}</strong>
+              <span class="badge-tramo-libre">${v.tipoSentido || "Ida"}</span>
+            </div>
+            <div style="color:#94A3B8; margin-top:4px;">Fecha: ${v.fecha} • Hora: ${v.horaSalida} • ${fmtPrecio(v.precioArs)} por asiento • Cupo: ${v.capacidadTotal}</div>
+            <button type="button" class="btn-eliminar-viaje" onclick="eliminarViajePublicado('${v.id}')">🗑️ Eliminar este viaje (${v.tipoSentido || "Ida"})</button>
           </div>
         `).join("");
       }
@@ -1117,7 +1439,8 @@
         html += misReservas.map(r => `
           <div class="linea-tiempo-viaje" style="margin-bottom:8px;">
             <div><strong>${r.tramo}</strong> (${r.asientos} asiento/s)</div>
-            <div style="color:#94A3B8;">Chofer: ${r.chofer} • ${r.hora} • ${r.estado}</div>
+            <div style="color:#94A3B8;">Chofer: ${r.chofer} • ${r.fecha || ""} ${r.hora} • ${r.estado}</div>
+            <button type="button" class="btn-eliminar-viaje" onclick="cancelarReservaPasajero('${r.id}')">🗑️ Cancelar reserva</button>
           </div>
         `).join("");
       }
@@ -1296,7 +1619,6 @@
         : `<strong style="color:#FACC15;">⏳ Membresía activa ($50.000 ARS/mes)</strong> • Período ${est.mesActual}, vence día 10.`;
     }
 
-    // Mismo esquema de perfil que Vixi Urbano para centralizar en el panel de administración
     async function sincronizarPerfilSupabase(extra = {}) {
       if (!sb) return;
       const rolLimpio = rol === "chofer" ? "chofer" : "pasajero";
@@ -1459,6 +1781,7 @@
     }
 
     function renderizarTodo() {
+      document.getElementById("pubPrecioVal").textContent = fmtPrecio(pubPrecioArs);
       renderizarViajesFiltrados();
       renderizarMisViajes();
     }
