@@ -752,7 +752,7 @@
       diaVencimientoMensual: 10
     };
 
-    const APK_RELEASE_URL = "https://github.com/vixiapps-/releases/tag/V1.0";
+    const APK_RELEASE_URL = "https://github.com/vixiapps/vixiapps-/releases/download/interurbano-v1.0/Vixi.Interurbano.apk";
 
     const TASAS = {
       ARS: 1,
@@ -1217,7 +1217,7 @@
         if (oNorm && (pNorm.includes(oNorm) || oNorm.includes(pNorm.split(" (")[0]))) {
           if (idxO === -1) idxO = idx;
         }
-        if (dNorm && (pNorm.includes(dNorm) || oNorm.includes(pNorm.split(" (")[0]))) {
+        if (dNorm && (pNorm.includes(dNorm) || dNorm.includes(pNorm.split(" (")[0]))) {
           idxD = idx;
         }
       });
