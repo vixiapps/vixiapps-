@@ -753,7 +753,7 @@
         nombre: String(usuarioActual.nombre || "Usuario Vixi Urbano").trim(),
         telefono: usuarioActual.telefono ? String(usuarioActual.telefono).trim() : (usuarioActual.dni || null),
         rol: rolLimpio,
-        estado_verificacion: cuentaHabilitada ? "verificado" : "pendiente",
+        estado_verificacion: "pendiente",
         acepto_terminos: Boolean(cuentaHabilitada),
         fecha_aceptacion: usuarioActual.fechaAlta || new Date().toISOString(),
         bloqueado: rolLimpio === "chofer" ? Boolean(bloqueoActivo) : false,
