@@ -9,7 +9,7 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #0B0F19; color: #F8FAFC; min-height: 100vh; padding: 14px; }
-    .shell { max-width: 680px; margin: 0 auto; }
+    .shell { max-width: 720px; margin: 0 auto; }
     .topbar {
       background: #101242; border: 1px solid rgba(255,255,255,0.14);
       border-radius: 16px; padding: 14px 16px;
@@ -33,31 +33,54 @@
       background: #1E293B; color: #7DD3FC; border: 1px solid rgba(56,189,248,0.4);
       border-radius: 11px; padding: 9px 13px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
+    .btn-refresh:disabled { opacity: 0.6; cursor: wait; }
+    .estado-sync { font-size: 11px; color: #94A3B8; margin-top: 8px; min-height: 16px; }
     .kpis {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px;
     }
-    @media (min-width: 540px) {
-      .kpis { grid-template-columns: repeat(4, 1fr); }
+    @media (min-width: 600px) {
+      .kpis { grid-template-columns: repeat(5, 1fr); }
     }
     .kpi {
       background: #0B0F19; border: 1px solid rgba(255,255,255,0.12);
       border-radius: 14px; padding: 12px;
     }
     .kpi small { font-size: 11px; color: #94A3B8; display: block; }
-    .kpi strong { font-size: 22px; font-weight: 900; color: #38BDF8; margin-top: 4px; display: block; }
+    .kpi strong { font-size: 20px; font-weight: 900; color: #38BDF8; margin-top: 4px; display: block; }
     .fila-item {
       background: #0B0F19; border: 1px solid rgba(255,255,255,0.1);
       border-radius: 12px; padding: 11px 12px; margin-top: 8px;
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
-    .fila-sub { font-size: 11px; color: #94A3B8; margin-top: 3px; }
+    .fila-sub { font-size: 11px; color: #94A3B8; margin-top: 3px; line-height: 1.45; }
+    .badge-dias {
+      display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: rgba(56,189,248,0.15); color: #7DD3FC; border: 1px solid rgba(56,189,248,0.35);
+    }
+    .badge-exento {
+      display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: rgba(168,85,247,0.18); color: #D8B4FE; border: 1px solid rgba(168,85,247,0.4);
+    }
+    .badge-alerta {
+      display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: rgba(239,68,68,0.2); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.45);
+    }
+    .acciones-fila { display: flex; gap: 6px; flex-wrap: wrap; }
     .btn-bloquear {
       background: rgba(239,68,68,0.2); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.45);
-      border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
+      border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .btn-desbloquear {
       background: rgba(34,197,94,0.2); color: #86EFAC; border: 1px solid rgba(34,197,94,0.45);
-      border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
+      border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .btn-eliminar {
+      background: rgba(148,163,184,0.14); color: #E2E8F0; border: 1px solid rgba(148,163,184,0.35);
+      border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .btn-exento {
+      background: rgba(168,85,247,0.15); color: #E9D5FF; border: 1px solid rgba(168,85,247,0.35);
+      border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .oculto { display: none; }
     h2 { font-size: 15px; font-weight: 800; color: #E2E8F0; }
@@ -70,14 +93,14 @@
         <h1>Vixi Urbano • Panel de Control</h1>
         <span>Uso exclusivo de administración • Conectado a Supabase</span>
       </div>
-      <button type="button" class="btn-refresh" onclick="cargarTodo()">↻ Actualizar</button>
+      <button type="button" id="btnActualizar" class="btn-refresh" onclick="cargarTodo(true)">↻ Actualizar</button>
     </div>
 
     <!-- ACCESO -->
     <div class="card" id="boxAcceso">
       <h2>Acceso al panel</h2>
-      <div class="fila-sub">Ingresá tu clave para ver usuarios, choferes, pasajeros, pagos y bloquear/desbloquear.</div>
-      <input type="password" id="inpClave" class="campo" placeholder="Clave de acceso (por defecto: vixi2026)" />
+      <div class="fila-sub">Ingresá tu clave para ver usuarios, choferes, pasajeros, pagos y gestionar cuentas.</div>
+      <input type="password" id="inpClave" class="campo" placeholder="Ingresá tu clave de acceso" autocomplete="off" value="" />
       <div style="margin-top:10px;">
         <button type="button" class="btn-azul" onclick="entrarPanel()">Ingresar</button>
       </div>
@@ -85,6 +108,8 @@
 
     <!-- CONTENIDO DEL PANEL -->
     <div id="boxPanel" class="oculto">
+      <div id="estadoSync" class="estado-sync"></div>
+
       <div class="kpis">
         <div class="kpi">
           <small>Total usuarios</small>
@@ -102,10 +127,15 @@
           <small>Bloqueados</small>
           <strong id="numBloqueados" style="color:#F87171;">0</strong>
         </div>
+        <div class="kpi">
+          <small>Cobros confirmados</small>
+          <strong id="numRecaudado" style="color:#4ADE80;">$0</strong>
+        </div>
       </div>
 
       <div class="card">
         <h2>Usuarios registrados (Choferes y Pasajeros)</h2>
+        <div class="fila-sub">Choferes: ciclo inicial de 100 días (90 días + 10 de gracia) desde el alta; al llegar a 0 se bloquean automáticamente (excepto cuentas exentas).</div>
         <div id="listaUsuarios">
           <div class="fila-item">Cargando...</div>
         </div>
@@ -113,6 +143,7 @@
 
       <div class="card">
         <h2>Pagos / Membresías ($50.000 ARS • Lemon: norber2212)</h2>
+        <div class="fila-sub" id="subResumenPagos">Solo se contabilizan en el total los pagos con estado confirmado/aprobado.</div>
         <div id="listaPagos">
           <div class="fila-item">Cargando...</div>
         </div>
@@ -124,14 +155,114 @@
     const SUPABASE_URL = "https://tfgpbrqmvhfasjqufkwc.supabase.co";
     const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
     const CLAVE_PANEL = "vixi2026";
+    const DIAS_CICLO_CHOFER = 100; // 90 días + 10 días de gracia
+    const CORREO_AVISO = "vixivixiapps@gmail.com";
+    const EXENTOS_STORAGE_KEY = "vixi_choferes_exentos";
+    const AVISOS_CERO_KEY = "vixi_avisos_100dias_cero";
+
     const sb = (window.supabase && window.supabase.createClient)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
       : null;
+
+    let ultimoErrorSync = "";
 
     function claveMesActual(fecha = new Date()) {
       const y = fecha.getFullYear();
       const m = String(fecha.getMonth() + 1).padStart(2, "0");
       return `${y}-${m}`;
+    }
+
+    function obtenerExentosLocales() {
+      try {
+        const raw = localStorage.getItem(EXENTOS_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function guardarExentosLocales(lista) {
+      localStorage.setItem(EXENTOS_STORAGE_KEY, JSON.stringify(lista));
+    }
+
+    function esChoferExento(perfil) {
+      const nombreNorm = String(perfil.nombre || "").toLowerCase().trim();
+      const esNorberto = nombreNorm.includes("norberto") && nombreNorm.includes("villarreal");
+      const exentosLocales = obtenerExentosLocales();
+      const marcadoLocal = exentosLocales.includes(String(perfil.id));
+      return esNorberto || marcadoLocal || Boolean(perfil.exento_membresia);
+    }
+
+    async function alternarExencionChofer(id, nombre) {
+      const exentos = obtenerExentosLocales();
+      const existe = exentos.includes(String(id));
+      let nuevaLista;
+      if (existe) {
+        nuevaLista = exentos.filter(x => x !== String(id));
+      } else {
+        nuevaLista = [...exentos, String(id)];
+      }
+      guardarExentosLocales(nuevaLista);
+
+      if (sb) {
+        try {
+          await sb.from("perfiles").update({
+            exento_membresia: !existe
+          }).eq("id", id);
+        } catch (e) {}
+      }
+
+      alert(
+        !existe
+          ? `Se marcó como EXENTO de membresía a ${nombre || id}.`
+          : `Se quitó la exención de membresía a ${nombre || id}.`
+      );
+      await cargarTodo(true);
+    }
+
+    function obtenerFechaAlta(perfil) {
+      const candidata = perfil.fecha_aceptacion || perfil.creado_en || perfil.created_at || null;
+      const d = candidata ? new Date(candidata) : new Date();
+      return Number.isNaN(d.getTime()) ? new Date() : d;
+    }
+
+    function calcularDiasRestantes100(perfil, ahora = new Date()) {
+      const fechaAlta = obtenerFechaAlta(perfil);
+      const msPorDia = 1000 * 60 * 60 * 24;
+      const transcurridos = Math.max(0, Math.floor((ahora.getTime() - fechaAlta.getTime()) / msPorDia));
+      const restantes = Math.max(0, DIAS_CICLO_CHOFER - transcurridos);
+      return {
+        fechaAlta,
+        transcurridos,
+        restantes
+      };
+    }
+
+    function pagoEstaConfirmado(pago) {
+      const est = String(pago.estado || "").toLowerCase().trim();
+      return est === "aprobado" || est === "confirmado" || est === "pagado";
+    }
+
+    function notificarCeroDiasChofer(perfil, mesClave) {
+      try {
+        const raw = localStorage.getItem(AVISOS_CERO_KEY);
+        const enviados = raw ? JSON.parse(raw) : [];
+        const claveAviso = `${perfil.id}_${mesClave}`;
+        if (enviados.includes(claveAviso)) return;
+        enviados.push(claveAviso);
+        localStorage.setItem(AVISOS_CERO_KEY, JSON.stringify(enviados));
+
+        const asunto = `BLOQUEO 100 DIAS CHOFER VIXI - ${perfil.nombre || "Chofer"} (${mesClave})`;
+        const cuerpo =
+          `El contador de 100 días (90 días + 10 de gracia) llegó a 0 para el chofer:\n` +
+          `- Nombre: ${perfil.nombre || "Sin nombre"}\n` +
+          `- DNI: ${perfil.dni || "-"}\n` +
+          `- ID: ${perfil.id}\n` +
+          `- Estado: Bloqueado automáticamente.`;
+        const mailto = `mailto:${CORREO_AVISO}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+        window.open(mailto, "_blank", "noopener");
+      } catch (e) {}
     }
 
     function entrarPanel() {
@@ -140,87 +271,209 @@
         alert("Clave incorrecta.");
         return;
       }
+      document.getElementById("inpClave").value = "";
       document.getElementById("boxAcceso").classList.add("oculto");
       document.getElementById("boxPanel").classList.remove("oculto");
-      cargarTodo();
+      cargarTodo(true);
     }
 
-    async function cargarTodo() {
+    async function cargarTodo(mostrarFeedback = false) {
+      const btn = document.getElementById("btnActualizar");
+      const estadoEl = document.getElementById("estadoSync");
+      ultimoErrorSync = "";
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "↻ Actualizando...";
+      }
+      if (estadoEl) {
+        estadoEl.textContent = "Consultando datos en Supabase...";
+      }
+
       let perfiles = [];
       let pagos = [];
 
-      if (sb) {
+      if (!sb) {
+        ultimoErrorSync = "No se inicializó el cliente de Supabase.";
+      } else {
         try {
-          const { data: pRows } = await sb.from("perfiles").select("*");
-          if (Array.isArray(pRows)) perfiles = pRows;
-        } catch (e) {}
+          const { data: pRows, error: pErr } = await sb.from("perfiles").select("*");
+          if (pErr) {
+            ultimoErrorSync = "Error en perfiles: " + pErr.message;
+          } else if (Array.isArray(pRows)) {
+            perfiles = pRows;
+          }
+        } catch (e) {
+          ultimoErrorSync = "Error de red en perfiles: " + (e.message || e);
+        }
 
         try {
-          const { data: gRows } = await sb.from("pagos_membresia").select("*").order("creado_en", { ascending: false });
-          if (Array.isArray(gRows)) pagos = gRows;
-        } catch (e) {}
+          const { data: gRows, error: gErr } = await sb.from("pagos_membresia").select("*");
+          if (gErr) {
+            ultimoErrorSync = ultimoErrorSync || ("Error en pagos_membresia: " + gErr.message);
+          } else if (Array.isArray(gRows)) {
+            pagos = [...gRows].sort((a, b) => {
+              const fa = new Date(a.creado_en || a.confirmado_en || 0).getTime();
+              const fb = new Date(b.creado_en || b.confirmado_en || 0).getTime();
+              return fb - fa;
+            });
+          }
+        } catch (e) {
+          ultimoErrorSync = ultimoErrorSync || ("Error de red en pagos_membresia: " + (e.message || e));
+        }
       }
 
-      const total = perfiles.length;
-      const choferes = perfiles.filter(p => p.rol === "chofer").length;
-      const pasajeros = perfiles.filter(p => p.rol !== "chofer").length;
-      const bloqueados = perfiles.filter(p => Boolean(p.bloqueado)).length;
+      // Evaluar contador de 100 días solo para choferes no exentos
+      const ahora = new Date();
+      const mesClave = claveMesActual(ahora);
+      const perfilesConEstado = [];
+
+      for (const p of perfiles) {
+        const copia = { ...p };
+        const esChofer = copia.rol === "chofer";
+        const exento = esChofer && esChoferExento(copia);
+        const infoDias = esChofer ? calcularDiasRestantes100(copia, ahora) : null;
+
+        if (esChofer && !exento && infoDias && infoDias.restantes <= 0 && !copia.bloqueado) {
+          copia.bloqueado = true;
+          copia.motivo_bloqueo = "Contador de 100 días llegó a 0";
+          if (sb) {
+            try {
+              await sb.from("perfiles").update({
+                bloqueado: true,
+                motivo_bloqueo: "Contador de 100 días llegó a 0"
+              }).eq("id", copia.id);
+            } catch (e) {}
+          }
+          notificarCeroDiasChofer(copia, mesClave);
+        }
+
+        perfilesConEstado.push({
+          perfil: copia,
+          esChofer,
+          exento,
+          infoDias
+        });
+      }
+
+      const total = perfilesConEstado.length;
+      const choferes = perfilesConEstado.filter(x => x.esChofer).length;
+      const pasajeros = perfilesConEstado.filter(x => !x.esChofer).length;
+      const bloqueados = perfilesConEstado.filter(x => Boolean(x.perfil.bloqueado)).length;
+
+      const pagosConfirmados = pagos.filter(pagoEstaConfirmado);
+      const totalRecaudadoArs = pagosConfirmados.reduce((acc, g) => acc + Number(g.monto_ars || 0), 0);
 
       document.getElementById("numTotal").textContent = String(total);
       document.getElementById("numChoferes").textContent = String(choferes);
       document.getElementById("numPasajeros").textContent = String(pasajeros);
       document.getElementById("numBloqueados").textContent = String(bloqueados);
+      document.getElementById("numRecaudado").textContent = "$" + totalRecaudadoArs.toLocaleString("es-AR");
 
-      renderUsuarios(perfiles);
-      renderPagos(pagos);
+      const subPagos = document.getElementById("subResumenPagos");
+      if (subPagos) {
+        subPagos.textContent =
+          `Confirmados: ${pagosConfirmados.length} de ${pagos.length} registros • Total acreditado: $${totalRecaudadoArs.toLocaleString("es-AR")} ARS.`;
+      }
+
+      renderUsuarios(perfilesConEstado);
+      renderPagos(pagos, perfilesConEstado.map(x => x.perfil));
+
+      const horaTxt = ahora.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      if (estadoEl) {
+        if (ultimoErrorSync) {
+          estadoEl.innerHTML = `<span style="color:#F87171;">⚠ ${ultimoErrorSync} (Último intento: ${horaTxt})</span>`;
+        } else {
+          estadoEl.innerHTML = `<span style="color:#4ADE80;">✓ Panel actualizado a las ${horaTxt}</span>`;
+        }
+      }
+
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "↻ Actualizar";
+      }
+
+      if (mostrarFeedback && ultimoErrorSync) {
+        alert("Atención al actualizar: " + ultimoErrorSync);
+      }
     }
 
-    function renderUsuarios(perfiles) {
+    function renderUsuarios(lista) {
       const cont = document.getElementById("listaUsuarios");
-      if (!perfiles || perfiles.length === 0) {
+      if (!lista || lista.length === 0) {
         cont.innerHTML = `<div class="fila-item">No hay usuarios registrados en la tabla perfiles todavía.</div>`;
         return;
       }
 
-      cont.innerHTML = perfiles.map(p => {
-        const esChofer = p.rol === "chofer";
+      cont.innerHTML = lista.map(({ perfil: p, esChofer, exento, infoDias }) => {
         const estaBloq = Boolean(p.bloqueado);
         const nombre = p.nombre || "Sin nombre";
         const dni = p.dni || "-";
+        const fechaAltaTxt = infoDias ? infoDias.fechaAlta.toLocaleDateString("es-AR") : "";
+
+        let badgeHtml = "";
+        if (esChofer) {
+          if (exento) {
+            badgeHtml = `<span class="badge-exento">Exento de membresía</span>`;
+          } else if (infoDias && infoDias.restantes <= 0) {
+            badgeHtml = `<span class="badge-alerta">0 días restantes (Vencido)</span>`;
+          } else if (infoDias) {
+            badgeHtml = `<span class="badge-dias">${infoDias.restantes} de ${DIAS_CICLO_CHOFER} días restantes</span>`;
+          }
+        }
+
+        const detalleChofer = esChofer && infoDias
+          ? ` • Alta: ${fechaAltaTxt} (${infoDias.transcurridos}d transcurridos)`
+          : "";
+
         return `
           <div class="fila-item">
             <div>
               <strong>${nombre}</strong> • <span style="color:#7DD3FC;">${esChofer ? "Chofer" : "Pasajero"}</span>
+              ${badgeHtml ? `<div style="margin-top:4px;">${badgeHtml}</div>` : ""}
               <div class="fila-sub">
-                DNI: ${dni} • Estado: ${estaBloq ? "<strong style='color:#F87171;'>BLOQUEADO</strong>" : "<strong style='color:#4ADE80;'>ACTIVO</strong>"}
+                DNI: ${dni}${detalleChofer} • Estado: ${estaBloq ? "<strong style='color:#F87171;'>BLOQUEADO</strong>" : "<strong style='color:#4ADE80;'>ACTIVO</strong>"}
               </div>
             </div>
-            <div style="display:flex; gap:6px;">
+            <div class="acciones-fila">
               ${estaBloq
-                ? `<button type="button" class="btn-desbloquear" onclick="cambiarBloqueo('${p.id}', false, true)">Desbloquear y marcar pago</button>`
+                ? `<button type="button" class="btn-desbloquear" onclick="desbloquearCuenta('${p.id}', '${String(nombre).replace(/'/g, "")}')">Desbloquear</button>`
                 : `<button type="button" class="btn-bloquear" onclick="cambiarBloqueo('${p.id}', true, false)">Bloquear</button>`
               }
+              ${esChofer
+                ? `<button type="button" class="btn-exento" onclick="alternarExencionChofer('${p.id}', '${String(nombre).replace(/'/g, "")}')">${exento ? "Quitar exención" : "Exentar"}</button>`
+                : ""
+              }
+              <button type="button" class="btn-eliminar" onclick="eliminarCuenta('${p.id}', '${String(nombre).replace(/'/g, "")}')">Eliminar</button>
             </div>
           </div>
         `;
       }).join("");
     }
 
-    function renderPagos(pagos) {
+    function renderPagos(pagos, perfiles) {
       const cont = document.getElementById("listaPagos");
       if (!pagos || pagos.length === 0) {
         cont.innerHTML = `<div class="fila-item">No hay pagos registrados todavía.</div>`;
         return;
       }
 
+      const mapaNombres = {};
+      perfiles.forEach(p => {
+        mapaNombres[String(p.id)] = p.nombre || "";
+      });
+
       cont.innerHTML = pagos.map(g => {
-        const monto = Number(g.monto_ars || 50000).toLocaleString("es-AR");
+        const montoNum = Number(g.monto_ars || 0);
+        const monto = montoNum.toLocaleString("es-AR");
+        const nombreMostrar = g.nombre_usuario || mapaNombres[String(g.perfil_id)] || "Usuario";
+        const confirmado = pagoEstaConfirmado(g);
         return `
           <div class="fila-item">
             <div>
-              <strong>${g.nombre_usuario || "Usuario"}</strong> • $${monto} ARS
+              <strong>${nombreMostrar}</strong> • $${monto} ARS
               <div class="fila-sub">
-                Medio: ${g.medio_pago || "-"} • Estado: ${g.estado || "-"} • Ref: ${g.referencia_o_comprobante || "-"}
+                Medio: ${g.medio_pago || "-"} • Estado: ${confirmado ? "<strong style='color:#4ADE80;'>CONFIRMADO</strong>" : `<strong>${g.estado || "pendiente"}</strong>`} • Ref: ${g.referencia_o_comprobante || "-"}
               </div>
             </div>
           </div>
@@ -228,17 +481,35 @@
       }).join("");
     }
 
-    async function cambiarBloqueo(id, bloquear, registrarPagoConfirmado) {
-      if (!sb) return;
+    async function desbloquearCuenta(id, nombre) {
+      const marcarPago = confirm(
+        `¿Ya verificaste el cobro real de $50.000 ARS en tu cuenta/billetera para ${nombre || "este chofer"}?\n\n` +
+        "• Aceptar: desbloquea y registra el pago como CONFIRMADO.\n" +
+        "• Cancelar: desbloquea sin registrar cobro nuevo."
+      );
+      await cambiarBloqueo(id, false, marcarPago, nombre);
+    }
+
+    async function cambiarBloqueo(id, bloquear, registrarPagoConfirmado, nombre = "") {
+      if (!sb) {
+        alert("No hay conexión con Supabase.");
+        return;
+      }
       try {
-        await sb.from("perfiles").update({
+        const { error } = await sb.from("perfiles").update({
           bloqueado: bloquear,
           motivo_bloqueo: bloquear ? "Bloqueado desde Panel de Control" : null
         }).eq("id", id);
 
+        if (error) {
+          alert("Error al actualizar estado de bloqueo: " + error.message);
+          return;
+        }
+
         if (registrarPagoConfirmado) {
           await sb.from("pagos_membresia").insert({
             perfil_id: id,
+            nombre_usuario: nombre || "Chofer Vixi Urbano",
             monto_ars: 50000,
             medio_pago: "confirmado_panel_admin",
             estado: "aprobado",
@@ -246,9 +517,37 @@
             confirmado_en: new Date().toISOString()
           });
         }
-      } catch (e) {}
+      } catch (e) {
+        alert("Error de red: " + (e.message || e));
+      }
 
-      await cargarTodo();
+      await cargarTodo(false);
+    }
+
+    async function eliminarCuenta(id, nombre) {
+      const ok = confirm(
+        `¿Seguro que querés ELIMINAR definitivamente la cuenta de "${nombre || id}"?\n` +
+        "Se borrará del registro de perfiles en Supabase para que no vuelva a figurar."
+      );
+      if (!ok) return;
+
+      if (!sb) {
+        alert("No hay conexión con Supabase.");
+        return;
+      }
+
+      try {
+        const { error } = await sb.from("perfiles").delete().eq("id", id);
+        if (error) {
+          alert("No se pudo eliminar el registro en Supabase: " + error.message);
+          return;
+        }
+      } catch (e) {
+        alert("Error al eliminar la cuenta: " + (e.message || e));
+        return;
+      }
+
+      await cargarTodo(false);
     }
   </script>
 </body>
