@@ -65,7 +65,8 @@
       box-shadow: 0 0 14px rgba(56, 189, 248, 0.95);
       display: flex; align-items: center; justify-content: center;
       color: #FFFFFF; font-size: 16px; font-weight: 900;
-      transition: transform 0.25s linear;
+      transform-origin: center center;
+      transition: transform 0.2s linear;
     }
 
     .hud-top-overlay {
@@ -633,6 +634,12 @@
     let audioCtxGlobal = null;
     let deferredPromptPwa = null;
 
+    // Seguimiento GPS continuo en tiempo real
+    let watchGpsId = null;
+    let seguirAutoGps = true;
+    let ultimaPosGps = null;
+    let ultimoSyncGpsTs = 0;
+
     let usuarioActual = {
       id: localStorage.getItem("vixi_perfil_id") || ("u_" + Date.now()),
       nombre: "",
@@ -680,7 +687,6 @@
       try { localStorage.setItem(clave, json); } catch (e) {}
       try { sessionStorage.setItem(clave, json); } catch (e) {}
       try {
-        // Sin foto pesada en cookie
         const copiaLigera = { ...obj, fotoDataUrl: "" };
         document.cookie = clave + "=" + encodeURIComponent(JSON.stringify(copiaLigera)) + "; path=/; max-age=31536000; SameSite=Lax";
       } catch (e) {}
@@ -789,11 +795,9 @@
       lbl.style.color = "#7DD3FC";
       lbl.textContent = "Buscando datos asociados al DNI " + dniBuscado + "...";
 
-      // 1) Buscar primero en el directorio local del dispositivo
       const dir = leerStorageSeguro(STORAGE_KEY_DIRECTORIO_DNI) || {};
       let encontrado = dir[dniBuscado] || null;
 
-      // 2) Buscar también en Supabase (por id = dni_XXX o teléfono = dni)
       if (sb) {
         try {
           const { data } = await sb
@@ -856,7 +860,7 @@
       deferredPromptPwa = e;
     });
 
-    const mapa = L.map("mapaReal", { zoomControl: false }).setView([-26.832, -65.208], 14);
+    const mapa = L.map("mapaReal", { zoomControl: false }).setView([-26.832, -65.208], 15);
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
       maxZoom: 18,
       attribution: "© Esri"
@@ -865,6 +869,11 @@
       maxZoom: 18,
       pane: "overlayPane"
     }).addTo(mapa);
+
+    // Si el usuario mueve manualmente el mapa con el dedo, pausamos el centrado hasta que toque ◎
+    mapa.on("dragstart", () => {
+      seguirAutoGps = false;
+    });
 
     let marcadoresPuntos = [];
     let lineaRuta = L.polyline([], { color: "#38BDF8", weight: 5 }).addTo(mapa);
@@ -876,6 +885,84 @@
       iconAnchor: [17, 17]
     });
     let marcadorAuto = L.marker([-26.832, -65.208], { icon: iconoFlechaAuto, zIndexOffset: 900 }).addTo(mapa);
+
+    function calcularRumboGrados(lat1, lon1, lat2, lon2) {
+      const rad = Math.PI / 180;
+      const phi1 = lat1 * rad;
+      const phi2 = lat2 * rad;
+      const dLon = (lon2 - lon1) * rad;
+      const y = Math.sin(dLon) * Math.cos(phi2);
+      const x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLon);
+      const brng = Math.atan2(y, x) * (180 / Math.PI);
+      return (brng + 360) % 360;
+    }
+
+    function rotarFlechaVehiculo(grados) {
+      if (grados === null || grados === undefined || Number.isNaN(grados)) return;
+      const flechaEl = document.getElementById("flechaGpsEl");
+      if (flechaEl) {
+        flechaEl.style.transform = `rotate(${Math.round(grados)}deg)`;
+      }
+    }
+
+    function actualizarPosicionVehiculoEnVivo(pos) {
+      if (!pos || !pos.coords) return;
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+      let rumbo = (typeof pos.coords.heading === "number" && !Number.isNaN(pos.coords.heading))
+        ? pos.coords.heading
+        : null;
+
+      if (rumbo === null && ultimaPosGps) {
+        const distMetros = mapa.distance([ultimaPosGps.lat, ultimaPosGps.lng], [lat, lng]);
+        if (distMetros >= 4) {
+          rumbo = calcularRumboGrados(ultimaPosGps.lat, ultimaPosGps.lng, lat, lng);
+        }
+      }
+
+      ultimaPosGps = {
+        lat,
+        lng,
+        heading: rumbo,
+        actualizadoEn: Date.now()
+      };
+
+      marcadorAuto.setLatLng([lat, lng]);
+      rotarFlechaVehiculo(rumbo);
+
+      if (seguirAutoGps) {
+        mapa.panTo([lat, lng], { animate: true, duration: 0.45 });
+      }
+
+      // Actualizar ubicación en vivo del chofer cada 6 segundos para captar pedidos cercanos
+      if (rol === "chofer" && cuentaHabilitada && !bloqueoActivo && sb) {
+        const ahora = Date.now();
+        if (ahora - ultimoSyncGpsTs >= 6000) {
+          ultimoSyncGpsTs = ahora;
+          sincronizarPerfilSupabase({
+            latitud: lat,
+            longitud: lng,
+            ultima_ubicacion_en: new Date().toISOString()
+          });
+        }
+      }
+    }
+
+    function iniciarSeguimientoGpsEnVivo() {
+      if (!("geolocation" in navigator)) return;
+      if (watchGpsId !== null) {
+        navigator.geolocation.clearWatch(watchGpsId);
+      }
+      watchGpsId = navigator.geolocation.watchPosition(
+        (pos) => actualizarPosicionVehiculoEnVivo(pos),
+        (err) => console.warn("Aviso GPS en movimiento:", err && err.message ? err.message : err),
+        {
+          enableHighAccuracy: true,
+          maximumAge: 1000,
+          timeout: 10000
+        }
+      );
+    }
 
     function claveMesActual(fecha = new Date()) {
       const y = fecha.getFullYear();
@@ -1284,7 +1371,10 @@
       distanciaKm = Number(Math.max(0.5, totalKm).toFixed(1));
       puntosRutaActual = todosPts;
       lineaRuta.setLatLngs(puntosRutaActual);
-      marcadorAuto.setLatLng(puntosRutaActual[0]);
+      if (!ultimaPosGps) {
+        marcadorAuto.setLatLng(puntosRutaActual[0]);
+      }
+      seguirAutoGps = false;
       mapa.fitBounds(lineaRuta.getBounds(), { padding: [40, 40] });
 
       refrescarTarifas();
@@ -1293,17 +1383,29 @@
     }
 
     function centrarEnMiGps() {
+      seguirAutoGps = true;
+      if (ultimaPosGps) {
+        marcadorAuto.setLatLng([ultimaPosGps.lat, ultimaPosGps.lng]);
+        mapa.setView([ultimaPosGps.lat, ultimaPosGps.lng], Math.max(mapa.getZoom(), 15), { animate: true });
+      }
+      iniciarSeguimientoGpsEnVivo();
       if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition(pos => {
-        const c = [pos.coords.latitude, pos.coords.longitude];
-        marcadorAuto.setLatLng(c);
-        mapa.setView(c, 15);
-      });
+      navigator.geolocation.getCurrentPosition(
+        (pos) => actualizarPosicionVehiculoEnVivo(pos),
+        () => {},
+        { enableHighAccuracy: true, maximumAge: 1000, timeout: 8000 }
+      );
     }
 
     function usarGpsComoOrigen() {
+      if (ultimaPosGps) {
+        document.getElementById("inpOrigen").value = ultimaPosGps.lat.toFixed(5) + ", " + ultimaPosGps.lng.toFixed(5);
+        if (document.getElementById("inpDestino").value.trim()) calcularViajeCompleto();
+        return;
+      }
       if (!navigator.geolocation) return;
       navigator.geolocation.getCurrentPosition(pos => {
+        actualizarPosicionVehiculoEnVivo(pos);
         document.getElementById("inpOrigen").value = pos.coords.latitude.toFixed(5) + ", " + pos.coords.longitude.toFixed(5);
         if (document.getElementById("inpDestino").value.trim()) calcularViajeCompleto();
       });
@@ -1429,6 +1531,8 @@
         actualizarTextoEstadoPerfil();
         if (cuentaHabilitada) await sincronizarPerfilSupabase();
       } else {
+        seguirAutoGps = true;
+        iniciarSeguimientoGpsEnVivo();
         actualizarTextoEstadoPerfil();
         if (!cuentaHabilitada) {
           abrirPanel("cuenta");
@@ -1519,6 +1623,7 @@
       clearInterval(intervalo20s);
       detenerAlertaChofer();
       if (!viaje) return;
+      seguirAutoGps = true;
       document.getElementById("choOferta").classList.add("oculto");
       document.getElementById("choEnViaje").classList.remove("oculto");
       document.getElementById("choPasoLlegue").classList.remove("oculto");
@@ -1552,6 +1657,7 @@
         return;
       }
       indiceDestinoActual = 1;
+      seguirAutoGps = true;
       document.getElementById("choPasoCodigo").classList.add("oculto");
       document.getElementById("choPasoCobrar").classList.remove("oculto");
       document.getElementById("choEstadoViaje").textContent = "En viaje hacia: " + viaje.tramos[indiceDestinoActual];
@@ -1590,6 +1696,7 @@
       indiceDestinoActual = 1;
       distanciaKm = 0;
       pedidoPendienteParaChofer = false;
+      seguirAutoGps = true;
       document.getElementById("btnChoSiguienteDestino").classList.add("oculto");
       document.getElementById("choInputCod").value = "";
       document.getElementById("choContador").textContent = "Solicitudes: 0";
@@ -1798,7 +1905,7 @@
       navigator.serviceWorker.register("./sw.js?v=20261211").then((reg) => reg.update()).catch(() => {});
     }
 
-    // Restaurar sesión guardada de chofer / pasajero al iniciar
+    // Restaurar sesión guardada de chofer / pasajero y arrancar GPS en vivo al iniciar
     (function inicializarCuentaGuardada() {
       const guardado = leerStorageSeguro(STORAGE_KEY_URBANO);
       if (guardado && (guardado.dni || guardado.nombre)) {
@@ -1811,6 +1918,7 @@
       }
       sincronizarCamposCuentaPorRol();
       refrescarTarifas();
+      iniciarSeguimientoGpsEnVivo();
 
       if (cuentaHabilitada) {
         cerrarPaneles();
