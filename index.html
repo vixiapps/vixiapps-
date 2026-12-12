@@ -15,7 +15,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+- { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #0B0F19; color: #F8FAFC; min-height: 100vh; overflow-x: hidden; }
 
     @keyframes destelloPedido {
@@ -1392,9 +1392,8 @@
         caja.appendChild(div);
       });
 
-      tocarTimbrePedido();
       clearInterval(intervaloSonido);
-      intervaloSonido = setInterval(tocarTimbrePedido, 1800);
+      tocarTimbrePedido();
       arrancar20s();
     }
 
@@ -1468,6 +1467,18 @@
         codigo: cod
       };
 
+      const pasajeroNombre = usuarioActual.nombre || "Pasajero Vixi";
+      const textoAvisoChofer = `Nueva reservación de ${pasajeroNombre}: ${dirs.join(" → ")} (${distanciaKm.toFixed(1).replace(".", ",")} km • ${fmtMoneda(montoArsCalc)} • Código: ${cod})`;
+
+      const boxChat = document.getElementById("listaMensajesViaje");
+      if (boxChat) {
+        const div = document.createElement("div");
+        div.className = "msg-linea";
+        div.innerHTML = `<strong>[Reservación → Chofer]</strong> ${textoAvisoChofer}`;
+        boxChat.appendChild(div);
+        boxChat.scrollTop = boxChat.scrollHeight;
+      }
+
       if (sb) {
         try {
           await sb.from("pedidos_viaje_vixi").insert({
@@ -1478,6 +1489,11 @@
             vehiculo: vehiculo,
             codigo_viaje: cod,
             estado: "buscando_chofer"
+          });
+        } catch (e) {}
+        try {
+          await sb.from("mensajes_viaje").insert({
+            mensaje: `[RESERVACION -> Chofer] ${textoAvisoChofer}`
           });
         } catch (e) {}
       }
