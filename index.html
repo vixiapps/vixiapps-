@@ -141,6 +141,12 @@
       font-size: 15px; font-weight: 900; cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 8px;
     }
+    .btn-accion-rojo {
+      width: 100%; background: rgba(239, 68, 68, 0.18); color: #FCA5A5;
+      border: 1px solid rgba(239, 68, 68, 0.5); border-radius: 14px;
+      padding: 12px 16px; font-size: 14px; font-weight: 900; cursor: pointer;
+      margin-top: 10px;
+    }
     .btn-accion-azul {
       width: 100%; background: #2563EB; color: #fff;
       border: none; border-radius: 14px; padding: 13px 16px;
@@ -302,6 +308,7 @@
           <div style="font-size:14px; font-weight:800; color:#38BDF8;">Buscando chofer cercano...</div>
           <div style="font-size:24px; font-weight:900; color:#22C55E; margin:8px 0;" id="pasCodigo">Código: 0000</div>
           <div style="font-size:12px; color:#CBD5E1;" id="pasRutaConfirmada"></div>
+          <button type="button" class="btn-accion-rojo" onclick="cancelarReservaPasajero()">✕ Cancelar reserva</button>
         </div>
 
         <div id="pasEnCurso" class="oculto">
@@ -621,7 +628,8 @@
     let rol = "pasajero";
     let vehiculo = "auto";
     let distanciaKm = 0;
-    let viaje = null;
+    let reservaPasajero = null;
+    let viajeChofer = null;
     let indiceDestinoActual = 1;
     let pedidoPendienteParaChofer = false;
     let cuentaHabilitada = false;
@@ -1205,8 +1213,8 @@
       document.getElementById("pasMonto").textContent = total;
       document.getElementById("pasSubKm").textContent = distanciaKm > 0 ? (kmTxt + " km • Sin comisión") : "Sin comisión";
       document.getElementById("badgeDistancia").textContent = kmTxt + " km • ~" + mins + " min";
-      if (viaje) {
-        const tViaje = fmtMoneda(viaje.montoArs);
+      if (viajeChofer) {
+        const tViaje = fmtMoneda(viajeChofer.montoArs);
         document.getElementById("choMontoOferta").textContent = tViaje;
         document.getElementById("choMontoCobro").textContent = tViaje;
       }
@@ -1319,31 +1327,48 @@
 
     function desbloquearAudio() {
       try {
-        if (!audioCtxGlobal) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtxGlobal || audioCtxGlobal.state === "closed") {
           audioCtxGlobal = new Ctx();
         }
-        if (audioCtxGlobal.state === "suspended") audioCtxGlobal.resume();
+        if (audioCtxGlobal.state === "suspended") {
+          audioCtxGlobal.resume();
+        }
       } catch (e) {}
     }
 
     function tocarTimbrePedido() {
       try {
-        desbloquearAudio();
-        if (!audioCtxGlobal) return;
-        const t = audioCtxGlobal.currentTime;
-        const osc = audioCtxGlobal.createOscillator();
-        const g = audioCtxGlobal.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(980, t);
-        osc.frequency.setValueAtTime(1320, t + 0.14);
-        osc.frequency.setValueAtTime(980, t + 0.28);
-        g.gain.setValueAtTime(0.3, t);
-        g.gain.exponentialRampToValueAtTime(0.01, t + 0.5);
-        osc.connect(g);
-        g.connect(audioCtxGlobal.destination);
-        osc.start(t);
-        osc.stop(t + 0.52);
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtxGlobal || audioCtxGlobal.state === "closed") {
+          audioCtxGlobal = new Ctx();
+        }
+        const ctx = audioCtxGlobal;
+        const reproducir = () => {
+          try {
+            const t = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(880, t);
+            osc.frequency.setValueAtTime(1174.66, t + 0.14);
+            osc.frequency.setValueAtTime(880, t + 0.28);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.35, t + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.54);
+          } catch (err) {}
+        };
+        if (ctx.state === "suspended") {
+          ctx.resume().then(reproducir).catch(reproducir);
+        } else {
+          reproducir();
+        }
       } catch (e) {}
     }
 
@@ -1360,31 +1385,40 @@
       await verificarMembresiaYBloqueo();
       if (bloqueoActivo) return;
 
-      if (!viaje) {
+      const origenPedido = reservaPasajero || viajeChofer;
+      if (!origenPedido) {
         const dirs = obtenerListaDirecciones();
         if (dirs.length < 2) {
           alert("No hay pedidos cargados todavía.");
           return;
         }
-        viaje = {
+        viajeChofer = {
           tramos: dirs,
           km: distanciaKm,
           montoArs: calcArs(distanciaKm),
           codigo: String(Math.floor(1000 + Math.random() * 9000))
         };
+      } else {
+        viajeChofer = {
+          tramos: [...origenPedido.tramos],
+          km: origenPedido.km,
+          montoArs: origenPedido.montoArs,
+          codigo: origenPedido.codigo
+        };
       }
+
       pedidoPendienteParaChofer = false;
       document.getElementById("choRadar").classList.add("oculto");
       const oferta = document.getElementById("choOferta");
       oferta.classList.remove("oculto");
       oferta.classList.add("destello-activo");
 
-      document.getElementById("choMontoOferta").textContent = fmtMoneda(viaje.montoArs);
-      document.getElementById("choKmOferta").textContent = distanciaKm.toFixed(1).replace(".", ",") + " km totales • ⭐ 4,96";
+      document.getElementById("choMontoOferta").textContent = fmtMoneda(viajeChofer.montoArs);
+      document.getElementById("choKmOferta").textContent = (viajeChofer.km || distanciaKm).toFixed(1).replace(".", ",") + " km totales • ⭐ 4,96";
 
       const caja = document.getElementById("choListaTramosOferta");
       caja.innerHTML = "";
-      viaje.tramos.forEach((d, i) => {
+      viajeChofer.tramos.forEach((d, i) => {
         const div = document.createElement("div");
         div.className = "tramo-item";
         const pinCls = i === 1 ? "cuadrado-pin" : "punto-pin";
@@ -1460,7 +1494,7 @@
 
       const montoArsCalc = calcArs(distanciaKm);
       const cod = String(Math.floor(1000 + Math.random() * 9000));
-      viaje = {
+      reservaPasajero = {
         tramos: dirs,
         km: distanciaKm,
         montoArs: montoArsCalc,
@@ -1499,12 +1533,55 @@
       }
 
       pedidoPendienteParaChofer = true;
-      document.getElementById("pasCodigo").textContent = "Código: " + viaje.codigo;
-      document.getElementById("pasRutaConfirmada").textContent = dirs.join(" → ") + " • " + fmtMoneda(viaje.montoArs);
+      document.getElementById("pasCodigo").textContent = "Código: " + reservaPasajero.codigo;
+      document.getElementById("pasRutaConfirmada").textContent = dirs.join(" → ") + " • " + fmtMoneda(reservaPasajero.montoArs);
       document.getElementById("pasPedir").classList.add("oculto");
       document.getElementById("pasEsperando").classList.remove("oculto");
       document.getElementById("choContador").textContent = "Solicitudes: 1";
       tocarTimbrePedido();
+    }
+
+    async function cancelarReservaPasajero() {
+      const codCancelado = reservaPasajero && reservaPasajero.codigo ? reservaPasajero.codigo : "";
+      const pasajeroNombre = usuarioActual.nombre || "Pasajero Vixi";
+      const textoCancelacion = `Reserva cancelada por ${pasajeroNombre}${codCancelado ? " (Código: " + codCancelado + ")" : ""}.`;
+
+      reservaPasajero = null;
+      pedidoPendienteParaChofer = false;
+      document.getElementById("pasEsperando").classList.add("oculto");
+      document.getElementById("pasEnCurso").classList.add("oculto");
+      document.getElementById("pasPedir").classList.remove("oculto");
+      document.getElementById("pasCodigo").textContent = "Código: 0000";
+      document.getElementById("pasRutaConfirmada").textContent = "";
+      if (!viajeChofer) {
+        document.getElementById("choContador").textContent = "Solicitudes: 0";
+      }
+      document.getElementById("txtBannerTop").textContent = "Vixi Urbano • Listo";
+      document.getElementById("txtBannerSub").textContent = "Indicá dónde te pasamos y a dónde vas";
+
+      const boxChat = document.getElementById("listaMensajesViaje");
+      if (boxChat) {
+        const div = document.createElement("div");
+        div.className = "msg-linea";
+        div.innerHTML = `<strong>[Pasajero → Chofer]</strong> ${textoCancelacion}`;
+        boxChat.appendChild(div);
+        boxChat.scrollTop = boxChat.scrollHeight;
+      }
+
+      if (sb) {
+        if (codCancelado) {
+          try {
+            await sb.from("pedidos_viaje_vixi")
+              .update({ estado: "cancelado" })
+              .eq("codigo_viaje", codCancelado);
+          } catch (e) {}
+        }
+        try {
+          await sb.from("mensajes_viaje").insert({
+            mensaje: `[CANCELACION_RESERVA -> Chofer] ${textoCancelacion}`
+          });
+        } catch (e) {}
+      }
     }
 
     function arrancar20s() {
@@ -1524,7 +1601,7 @@
     function rechazarPedido() {
       clearInterval(intervalo20s);
       detenerAlertaChofer();
-      viaje = null;
+      viajeChofer = null;
       pedidoPendienteParaChofer = false;
       document.getElementById("choContador").textContent = "Solicitudes: 0";
       document.getElementById("choOferta").classList.add("oculto");
@@ -1534,14 +1611,14 @@
     function aceptarPedidoChofer() {
       clearInterval(intervalo20s);
       detenerAlertaChofer();
-      if (!viaje) return;
+      if (!viajeChofer) return;
       document.getElementById("choOferta").classList.add("oculto");
       document.getElementById("choEnViaje").classList.remove("oculto");
       document.getElementById("choPasoLlegue").classList.remove("oculto");
       document.getElementById("choPasoCodigo").classList.add("oculto");
       document.getElementById("choPasoCobrar").classList.add("oculto");
       document.getElementById("choEstadoViaje").textContent = "En camino al usuario";
-      document.getElementById("choInfoViaje").textContent = "Subida: " + viaje.tramos[0];
+      document.getElementById("choInfoViaje").textContent = "Subida: " + viajeChofer.tramos[0];
     }
 
     function choMarcarLlegue() {
@@ -1552,17 +1629,17 @@
 
     function actualizarBotonSiguienteDestino() {
       const btnSig = document.getElementById("btnChoSiguienteDestino");
-      if (!viaje || indiceDestinoActual >= viaje.tramos.length - 1) {
+      if (!viajeChofer || indiceDestinoActual >= viajeChofer.tramos.length - 1) {
         btnSig.classList.add("oculto");
       } else {
         btnSig.classList.remove("oculto");
-        btnSig.textContent = "Siguiente destino (" + viaje.tramos[indiceDestinoActual + 1] + ")";
+        btnSig.textContent = "Siguiente destino (" + viajeChofer.tramos[indiceDestinoActual + 1] + ")";
       }
     }
 
     function choIniciarViaje() {
       const cod = (document.getElementById("choInputCod").value || "").trim();
-      const esp = viaje ? viaje.codigo : "";
+      const esp = viajeChofer ? viajeChofer.codigo : "";
       if (!esp || cod !== esp) {
         alert("Código incorrecto.");
         return;
@@ -1570,30 +1647,30 @@
       indiceDestinoActual = 1;
       document.getElementById("choPasoCodigo").classList.add("oculto");
       document.getElementById("choPasoCobrar").classList.remove("oculto");
-      document.getElementById("choEstadoViaje").textContent = "En viaje hacia: " + viaje.tramos[indiceDestinoActual];
-      document.getElementById("choMontoCobro").textContent = fmtMoneda(viaje.montoArs);
+      document.getElementById("choEstadoViaje").textContent = "En viaje hacia: " + viajeChofer.tramos[indiceDestinoActual];
+      document.getElementById("choMontoCobro").textContent = fmtMoneda(viajeChofer.montoArs);
       actualizarBotonSiguienteDestino();
 
       document.getElementById("pasPedir").classList.add("oculto");
       document.getElementById("pasEsperando").classList.add("oculto");
       document.getElementById("pasEnCurso").classList.remove("oculto");
       document.getElementById("pasDetalleCurso").textContent =
-        viaje.tramos.join(" → ") + " • Total: " + fmtMoneda(viaje.montoArs);
+        viajeChofer.tramos.join(" → ") + " • Total: " + fmtMoneda(viajeChofer.montoArs);
 
       document.getElementById("txtBannerTop").textContent = "Vixi Urbano • En viaje";
     }
 
     function choAvanzarSiguienteDestino() {
-      if (!viaje || indiceDestinoActual >= viaje.tramos.length - 1) return;
+      if (!viajeChofer || indiceDestinoActual >= viajeChofer.tramos.length - 1) return;
       indiceDestinoActual += 1;
-      const destActual = viaje.tramos[indiceDestinoActual];
+      const destActual = viajeChofer.tramos[indiceDestinoActual];
       document.getElementById("choEstadoViaje").textContent = "Siguiente destino: " + destActual;
       document.getElementById("txtBannerSub").textContent = "Hacia: " + destActual;
       actualizarBotonSiguienteDestino();
     }
 
     function choFinalizarYCobrar() {
-      alert("Cobro registrado: " + fmtMoneda(viaje ? viaje.montoArs : 0));
+      alert("Cobro registrado: " + fmtMoneda(viajeChofer ? viajeChofer.montoArs : 0));
       resetearTodo();
     }
 
@@ -1602,7 +1679,8 @@
       detenerAlertaChofer();
       limpiarMapaMarcadores();
       limpiarCamposPasajero();
-      viaje = null;
+      reservaPasajero = null;
+      viajeChofer = null;
       indiceDestinoActual = 1;
       distanciaKm = 0;
       pedidoPendienteParaChofer = false;
