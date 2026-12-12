@@ -233,6 +233,17 @@
       font-size: 11px; color: #94A3B8; background: #09101F;
     }
 
+    .cursor-vehiculo-inter-wrap { background: transparent; border: none; }
+    .cursor-vehiculo-inter-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #0EA5E9; border: 2.5px solid #FFFFFF;
+      box-shadow: 0 0 12px rgba(14, 165, 233, 0.95);
+      display: flex; align-items: center; justify-content: center;
+      color: #FFFFFF; font-size: 13px; font-weight: 900;
+      transform-origin: center center;
+      transition: transform 0.2s linear;
+    }
+
     .stepper-pm { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 10px 0; }
     .btn-pm {
       width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(56, 189, 248, 0.45);
@@ -1458,6 +1469,13 @@
     let indiceGps = 0;
     let timerSimGps = null;
 
+    // Seguimiento en vivo al compás del movimiento + traza del recorrido real
+    let watchInterurbanoId = null;
+    let seguirAutoInterurbano = true;
+    let ultimaCoordInterurbano = null;
+    let estelaRecorridoInterurbano = null;
+    let puntosRecorridoReal = [];
+
     function persistirEstadoLocal() {
       const snapshot = {
         cuentaHabilitada,
@@ -1606,9 +1624,118 @@
 
     let lineaRecorridoGps = L.polyline([], { color: "#38BDF8", weight: 4 }).addTo(mapaGps);
     let marcadoresParadasGps = [];
-    let marcadorVehiculoGps = L.circleMarker([-26.8241, -65.2226], {
-      radius: 8, color: "#FFFFFF", weight: 2, fillColor: "#0EA5E9", fillOpacity: 1
-    }).addTo(mapaGps);
+
+    const iconoVehiculoInterurbano = L.divIcon({
+      className: "cursor-vehiculo-inter-wrap",
+      html: '<div id="flechaVehiculoInterEl" class="cursor-vehiculo-inter-dot">▲</div>',
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
+    });
+    let marcadorVehiculoGps = L.marker([-26.8241, -65.2226], { icon: iconoVehiculoInterurbano, zIndexOffset: 900 }).addTo(mapaGps);
+
+    function calcularRumboInterurbano(lat1, lon1, lat2, lon2) {
+      const rad = Math.PI / 180;
+      const phi1 = lat1 * rad;
+      const phi2 = lat2 * rad;
+      const dLon = (lon2 - lon1) * rad;
+      const y = Math.sin(dLon) * Math.cos(phi2);
+      const x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLon);
+      return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+    }
+
+    function rotarVehiculoInterurbano(grados) {
+      if (grados === null || grados === undefined || Number.isNaN(grados)) return;
+      const el = document.getElementById("flechaVehiculoInterEl");
+      if (el) {
+        el.style.transform = `rotate(${Math.round(grados)}deg)`;
+      }
+    }
+
+    function asegurarEstelaInterurbano() {
+      if (!estelaRecorridoInterurbano) {
+        estelaRecorridoInterurbano = L.polyline([], {
+          color: "#22C55E",
+          weight: 5,
+          opacity: 0.92
+        }).addTo(mapaGps);
+      }
+      return estelaRecorridoInterurbano;
+    }
+
+    function registrarPosicionEnVivoInterurbano(lat, lng, headingExterno = null) {
+      const coord = [lat, lng];
+      let rumbo = (typeof headingExterno === "number" && !Number.isNaN(headingExterno))
+        ? headingExterno
+        : null;
+
+      if (rumbo === null && ultimaCoordInterurbano) {
+        const metros = mapaGps.distance([ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng], coord);
+        if (metros >= 3) {
+          rumbo = calcularRumboInterurbano(ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng, lat, lng);
+        }
+      }
+
+      ultimaCoordInterurbano = { lat, lng, heading: rumbo };
+      marcadorVehiculoGps.setLatLng(coord);
+      rotarVehiculoInterurbano(rumbo);
+
+      const ultimoPt = puntosRecorridoReal[puntosRecorridoReal.length - 1];
+      if (!ultimoPt || mapaGps.distance(ultimoPt, coord) >= 4) {
+        puntosRecorridoReal.push(coord);
+        asegurarEstelaInterurbano().setLatLngs(puntosRecorridoReal);
+      }
+
+      document.getElementById("gpsCoordTxt").textContent = `Posición en ruta: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+
+      if (seguirAutoInterurbano) {
+        mapaGps.panTo(coord, { animate: true, duration: 0.45 });
+      }
+    }
+
+    function iniciarSeguimientoVivoInterurbano(limpiarTraza = true, puntoInicial = null) {
+      seguirAutoInterurbano = true;
+      if (limpiarTraza) {
+        puntosRecorridoReal = [];
+        asegurarEstelaInterurbano().setLatLngs([]);
+        ultimaCoordInterurbano = null;
+      }
+      if (Array.isArray(puntoInicial) && puntoInicial.length === 2) {
+        registrarPosicionEnVivoInterurbano(puntoInicial[0], puntoInicial[1], null);
+      }
+
+      mapaGps.off("dragstart");
+      mapaGps.on("dragstart", () => {
+        seguirAutoInterurbano = false;
+      });
+
+      if (!("geolocation" in navigator)) return;
+      if (watchInterurbanoId !== null) {
+        navigator.geolocation.clearWatch(watchInterurbanoId);
+      }
+      watchInterurbanoId = navigator.geolocation.watchPosition(
+        (pos) => {
+          if (!pos || !pos.coords) return;
+          registrarPosicionEnVivoInterurbano(
+            pos.coords.latitude,
+            pos.coords.longitude,
+            pos.coords.heading
+          );
+        },
+        (err) => console.warn("GPS interurbano:", err && err.message ? err.message : err),
+        {
+          enableHighAccuracy: true,
+          maximumAge: 1000,
+          timeout: 10000
+        }
+      );
+    }
+
+    function detenerSeguimientoVivoInterurbano() {
+      if (watchInterurbanoId !== null && "geolocation" in navigator) {
+        navigator.geolocation.clearWatch(watchInterurbanoId);
+        watchInterurbanoId = null;
+      }
+    }
 
     function abrirSelectorNativo(el) {
       try {
@@ -1682,7 +1809,7 @@
         if (oNorm && (pNorm.includes(oNorm) || oNorm.includes(pNorm.split(" (")[0]))) {
           if (idxO === -1) idxO = idx;
         }
-        if (dNorm && (pNorm.includes(dNorm) || dNorm.includes(pNorm.split(" (")[0]))) {
+        if (dNorm && (pNorm.includes(dNorm) || oNorm.includes(pNorm.split(" (")[0]))) {
           idxD = idx;
         }
       });
@@ -1842,7 +1969,6 @@
       renderizarMisViajes();
       renderizarViajesFiltrados();
 
-      // Suena de forma continua hasta que el usuario entre/vea el viaje o toque Silenciar
       iniciarAlarmaContinuaReserva();
 
       alert(`${estadoReserva}: ${busqAsientos} asiento(s) en ${tramoNombre}. La alarma sonará hasta que revises el viaje o toques Silenciar.`);
@@ -2054,6 +2180,7 @@
       guardarViajesPersistidos();
       viajeEnSeguimiento = nuevoViaje;
       actualizarMapaGpsViaje(nuevoViaje);
+      iniciarSeguimientoVivoInterurbano(true, nuevoViaje.paradas[0].coords);
       document.getElementById("busqFecha").value = fecha;
       renderizarMisViajes();
       renderizarViajesFiltrados();
@@ -2193,6 +2320,9 @@
       });
 
       indiceGps = 0;
+      puntosRecorridoReal = [pts[0]];
+      ultimaCoordInterurbano = { lat: pts[0][0], lng: pts[0][1], heading: null };
+      asegurarEstelaInterurbano().setLatLngs(puntosRecorridoReal);
       marcadorVehiculoGps.setLatLng(pts[0]);
       mapaGps.fitBounds(lineaRecorridoGps.getBounds(), { padding: [24, 24] });
       document.getElementById("gpsEstadoTitulo").textContent = `GPS en vivo • ${v.paradas[0].nombre} → ${v.paradas[v.paradas.length - 1].nombre}`;
@@ -2201,8 +2331,10 @@
     }
 
     function centrarMapaInterurbano() {
+      seguirAutoInterurbano = true;
       const c = marcadorVehiculoGps.getLatLng();
-      mapaGps.setView([c.lat, c.lng], 10);
+      mapaGps.setView([c.lat, c.lng], Math.max(mapaGps.getZoom(), 11), { animate: true });
+      iniciarSeguimientoVivoInterurbano(false);
     }
 
     function alternarSimulacionGps() {
@@ -2213,16 +2345,22 @@
         btn.textContent = "▶ Simular GPS";
         return;
       }
+      seguirAutoInterurbano = true;
       btn.textContent = "⏸ Pausar GPS";
-      const pts = (viajeEnSeguimiento && viajeEnSeguimiento.paradas)
+      const pts = (viajeEnSeguimiento && viajeEnSeguimiento.paradas && viajeEnSeguimiento.paradas.length >= 2)
         ? viajeEnSeguimiento.paradas.map(p => p.coords)
         : [[-26.8241, -65.2226], [-27.4936, -64.8669], [-27.7834, -64.2642]];
+
+      if (puntosRecorridoReal.length === 0) {
+        puntosRecorridoReal = [pts[0]];
+        ultimaCoordInterurbano = { lat: pts[0][0], lng: pts[0][1], heading: null };
+        asegurarEstelaInterurbano().setLatLngs(puntosRecorridoReal);
+      }
 
       timerSimGps = setInterval(() => {
         indiceGps = (indiceGps + 1) % pts.length;
         const actual = pts[indiceGps];
-        marcadorVehiculoGps.setLatLng(actual);
-        document.getElementById("gpsCoordTxt").textContent = `Posición en ruta: ${actual[0].toFixed(4)}, ${actual[1].toFixed(4)}`;
+        registrarPosicionEnVivoInterurbano(actual[0], actual[1], null);
       }, 1500);
     }
 
@@ -2275,6 +2413,7 @@
       persistirEstadoLocal();
       if (esChofer) {
         irSeccion("publicar");
+        iniciarSeguimientoVivoInterurbano(false);
         await sincronizarPerfilSupabase();
         await verificarMembresiaYBloqueo();
       } else {
@@ -2553,6 +2692,7 @@
       cerrarPaneles();
       if (rol === "chofer") {
         irSeccion("publicar");
+        iniciarSeguimientoVivoInterurbano(false);
         await verificarMembresiaYBloqueo();
       } else {
         irSeccion("buscar");
@@ -2596,6 +2736,7 @@
     const sesionRestaurada = cargarSesionGuardadaLocal();
     purgarViajesYReservasVencidos();
     actualizarMapaGpsViaje(viajeEnSeguimiento);
+    iniciarSeguimientoVivoInterurbano(false);
     renderizarTodo();
     sincronizarViajesDesdeSupabase();
 
