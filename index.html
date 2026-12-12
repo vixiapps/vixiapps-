@@ -8,9 +8,9 @@
   <meta http-equiv="Expires" content="0" />
   <title>Vixi Urbano</title>
   <meta name="theme-color" content="#101242" />
-  <link rel="icon" type="image/jpeg" href="./logourbano.jpeg?v=20261212" />
-  <link rel="apple-touch-icon" href="./logourbano.jpeg?v=20261212" />
-  <link rel="manifest" href="./manifest.json?v=20261212" />
+  <link rel="icon" type="image/jpeg" href="./logourbano.jpeg?v=20261211" />
+  <link rel="apple-touch-icon" href="./logourbano.jpeg?v=20261211" />
+  <link rel="manifest" href="./manifest.json?v=20261211" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -141,12 +141,6 @@
       font-size: 15px; font-weight: 900; cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 8px;
     }
-    .btn-accion-rojo {
-      width: 100%; background: #DC2626; color: #FFFFFF;
-      border: 1px solid #FCA5A5; border-radius: 14px;
-      padding: 13px 16px; font-size: 15px; font-weight: 900; cursor: pointer;
-      margin-top: 10px; display: block;
-    }
     .btn-accion-azul {
       width: 100%; background: #2563EB; color: #fff;
       border: none; border-radius: 14px; padding: 13px 16px;
@@ -209,14 +203,14 @@
     .legal-scroll strong { color: #E2E8F0; }
     .fila-solapas-chat { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
     .msg-linea { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
-    .oculto { display: none !important; }
+    .oculto { display: none; }
   </style>
 </head>
-<body ontouchstart="desbloquearAudio()" onpointerdown="desbloquearAudio()" onclick="desbloquearAudio()">
+<body onclick="desbloquearAudio()">
 
   <header class="topbar">
     <div class="brand">
-      <img id="imgLogoTop" src="./logourbano.jpeg?v=20261212" alt="Vixi Urbano" />
+      <img id="imgLogoTop" src="./logourbano.jpeg?v=20261211" alt="Vixi Urbano" />
       <strong>Vixi Urbano</strong>
     </div>
     <div class="top-bar-right">
@@ -308,14 +302,12 @@
           <div style="font-size:14px; font-weight:800; color:#38BDF8;">Buscando chofer cercano...</div>
           <div style="font-size:24px; font-weight:900; color:#22C55E; margin:8px 0;" id="pasCodigo">Código: 0000</div>
           <div style="font-size:12px; color:#CBD5E1;" id="pasRutaConfirmada"></div>
-          <button type="button" id="btnCancelarReservaPasajero" class="btn-accion-rojo" onclick="cancelarReservaPasajero()">✕ Cancelar reserva</button>
         </div>
 
         <div id="pasEnCurso" class="oculto">
           <div style="font-size:15px; font-weight:900; color:#4ADE80;">🟢 Viaje en curso</div>
           <div style="font-size:13px; color:#CBD5E1; margin-top:6px;" id="pasDetalleCurso"></div>
           <div style="font-size:11px; color:#94A3B8; margin-top:4px;">Se cerrará automáticamente cuando el chofer finalice el viaje.</div>
-          <button type="button" id="btnCancelarViajeEnCursoPasajero" class="btn-accion-rojo" onclick="cancelarReservaPasajero()">✕ Cancelar viaje</button>
         </div>
       </div>
 
@@ -367,7 +359,7 @@
 
       <div class="fila-usuario">
         <div style="display:flex; align-items:center; gap:10px;">
-          <img id="imgAvatarPerfil" src="./logourbano.jpeg?v=20261212" alt="Perfil" class="avatar-cir" />
+          <img id="imgAvatarPerfil" src="./logourbano.jpeg?v=20261211" alt="Perfil" class="avatar-cir" />
           <div>
             <div style="font-size:14px; font-weight:800;" id="lblPerfilNombre">Usuario Vixi Urbano</div>
             <div style="font-size:11px; color:#94A3B8;" id="lblPerfilEstado">Cuenta sin habilitar</div>
@@ -596,7 +588,7 @@
   </div>
 
   <script>
-    const LOGO_URBANO_URL = "./logourbano.jpeg?v=20261212";
+    const LOGO_URBANO_URL = "./logourbano.jpeg?v=20261211";
     const STORAGE_KEY_URBANO = "vixi_urbano_cuenta_v2";
     const STORAGE_KEY_DIRECTORIO_DNI = "vixi_urbano_directorio_dni_v2";
 
@@ -629,8 +621,7 @@
     let rol = "pasajero";
     let vehiculo = "auto";
     let distanciaKm = 0;
-    let reservaPasajero = null;
-    let viajeChofer = null;
+    let viaje = null;
     let indiceDestinoActual = 1;
     let pedidoPendienteParaChofer = false;
     let cuentaHabilitada = false;
@@ -640,7 +631,6 @@
     let segs = 20;
     let puntosRutaActual = [];
     let audioCtxGlobal = null;
-    let timbreWavDataUrl = null;
     let deferredPromptPwa = null;
 
     let usuarioActual = {
@@ -690,6 +680,7 @@
       try { localStorage.setItem(clave, json); } catch (e) {}
       try { sessionStorage.setItem(clave, json); } catch (e) {}
       try {
+        // Sin foto pesada en cookie
         const copiaLigera = { ...obj, fotoDataUrl: "" };
         document.cookie = clave + "=" + encodeURIComponent(JSON.stringify(copiaLigera)) + "; path=/; max-age=31536000; SameSite=Lax";
       } catch (e) {}
@@ -798,9 +789,11 @@
       lbl.style.color = "#7DD3FC";
       lbl.textContent = "Buscando datos asociados al DNI " + dniBuscado + "...";
 
+      // 1) Buscar primero en el directorio local del dispositivo
       const dir = leerStorageSeguro(STORAGE_KEY_DIRECTORIO_DNI) || {};
       let encontrado = dir[dniBuscado] || null;
 
+      // 2) Buscar también en Supabase (por id = dni_XXX o teléfono = dni)
       if (sb) {
         try {
           const { data } = await sb
@@ -1212,8 +1205,8 @@
       document.getElementById("pasMonto").textContent = total;
       document.getElementById("pasSubKm").textContent = distanciaKm > 0 ? (kmTxt + " km • Sin comisión") : "Sin comisión";
       document.getElementById("badgeDistancia").textContent = kmTxt + " km • ~" + mins + " min";
-      if (viajeChofer) {
-        const tViaje = fmtMoneda(viajeChofer.montoArs);
+      if (viaje) {
+        const tViaje = fmtMoneda(viaje.montoArs);
         document.getElementById("choMontoOferta").textContent = tViaje;
         document.getElementById("choMontoCobro").textContent = tViaje;
       }
@@ -1324,105 +1317,33 @@
       if (cuentaHabilitada) sincronizarPerfilSupabase();
     }
 
-    function generarWavTimbre() {
-      if (timbreWavDataUrl) return timbreWavDataUrl;
-      const sampleRate = 22050;
-      const durationSec = 0.65;
-      const numSamples = Math.floor(sampleRate * durationSec);
-      const buffer = new ArrayBuffer(44 + numSamples * 2);
-      const view = new DataView(buffer);
-      const writeStr = (offset, str) => {
-        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-      };
-      writeStr(0, "RIFF");
-      view.setUint32(4, 36 + numSamples * 2, true);
-      writeStr(8, "WAVE");
-      writeStr(12, "fmt ");
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeStr(36, "data");
-      view.setUint32(40, numSamples * 2, true);
-
-      for (let i = 0; i < numSamples; i++) {
-        const t = i / sampleRate;
-        const freq = t < 0.22 ? 987.77 : (t < 0.44 ? 1318.51 : 987.77);
-        const env = Math.min(1, t * 40) * Math.max(0, 1 - t / durationSec);
-        const sample = Math.sin(2 * Math.PI * freq * t) * 0.9 * env;
-        view.setInt16(44 + i * 2, Math.max(-32768, Math.min(32767, sample * 32767)), true);
-      }
-
-      const bytes = new Uint8Array(buffer);
-      let binary = "";
-      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-      timbreWavDataUrl = "data:audio/wav;base64," + btoa(binary);
-      return timbreWavDataUrl;
-    }
-
     function desbloquearAudio() {
       try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) {
-          if (!audioCtxGlobal || audioCtxGlobal.state === "closed") {
-            audioCtxGlobal = new Ctx();
-          }
-          if (audioCtxGlobal.state === "suspended") {
-            audioCtxGlobal.resume();
-          }
+        if (!audioCtxGlobal) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtxGlobal = new Ctx();
         }
+        if (audioCtxGlobal.state === "suspended") audioCtxGlobal.resume();
       } catch (e) {}
     }
 
     function tocarTimbrePedido() {
       try {
-        if (navigator.vibrate) {
-          navigator.vibrate([250, 100, 250]);
-        }
-      } catch (e) {}
-
-      // 1) Respaldo HTMLAudioElement (muy confiable en Android WebView / APK)
-      try {
-        const audioEl = new Audio(generarWavTimbre());
-        audioEl.volume = 1.0;
-        const p = audioEl.play();
-        if (p && p.catch) p.catch(() => {});
-      } catch (e) {}
-
-      // 2) Web Audio API sintetizado de refuerzo
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        if (!audioCtxGlobal || audioCtxGlobal.state === "closed") {
-          audioCtxGlobal = new Ctx();
-        }
-        const ctx = audioCtxGlobal;
-        const reproducir = () => {
-          try {
-            const t = ctx.currentTime;
-            const osc = ctx.createOscillator();
-            const g = ctx.createGain();
-            osc.type = "square";
-            osc.frequency.setValueAtTime(987.77, t);
-            osc.frequency.setValueAtTime(1318.51, t + 0.16);
-            osc.frequency.setValueAtTime(987.77, t + 0.32);
-            g.gain.setValueAtTime(0.01, t);
-            g.gain.linearRampToValueAtTime(0.6, t + 0.03);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.58);
-            osc.connect(g);
-            g.connect(ctx.destination);
-            osc.start(t);
-            osc.stop(t + 0.6);
-          } catch (err) {}
-        };
-        if (ctx.state === "suspended") {
-          ctx.resume().then(reproducir).catch(reproducir);
-        } else {
-          reproducir();
-        }
+        desbloquearAudio();
+        if (!audioCtxGlobal) return;
+        const t = audioCtxGlobal.currentTime;
+        const osc = audioCtxGlobal.createOscillator();
+        const g = audioCtxGlobal.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(980, t);
+        osc.frequency.setValueAtTime(1320, t + 0.14);
+        osc.frequency.setValueAtTime(980, t + 0.28);
+        g.gain.setValueAtTime(0.3, t);
+        g.gain.exponentialRampToValueAtTime(0.01, t + 0.5);
+        osc.connect(g);
+        g.connect(audioCtxGlobal.destination);
+        osc.start(t);
+        osc.stop(t + 0.52);
       } catch (e) {}
     }
 
@@ -1432,7 +1353,6 @@
     }
 
     async function tomarPedidoChofer() {
-      desbloquearAudio();
       if (!cuentaHabilitada) {
         abrirPanel("cuenta");
         return;
@@ -1440,40 +1360,31 @@
       await verificarMembresiaYBloqueo();
       if (bloqueoActivo) return;
 
-      const origenPedido = reservaPasajero || viajeChofer;
-      if (!origenPedido) {
+      if (!viaje) {
         const dirs = obtenerListaDirecciones();
         if (dirs.length < 2) {
           alert("No hay pedidos cargados todavía.");
           return;
         }
-        viajeChofer = {
+        viaje = {
           tramos: dirs,
           km: distanciaKm,
           montoArs: calcArs(distanciaKm),
           codigo: String(Math.floor(1000 + Math.random() * 9000))
         };
-      } else {
-        viajeChofer = {
-          tramos: [...origenPedido.tramos],
-          km: origenPedido.km,
-          montoArs: origenPedido.montoArs,
-          codigo: origenPedido.codigo
-        };
       }
-
       pedidoPendienteParaChofer = false;
       document.getElementById("choRadar").classList.add("oculto");
       const oferta = document.getElementById("choOferta");
       oferta.classList.remove("oculto");
       oferta.classList.add("destello-activo");
 
-      document.getElementById("choMontoOferta").textContent = fmtMoneda(viajeChofer.montoArs);
-      document.getElementById("choKmOferta").textContent = (viajeChofer.km || distanciaKm).toFixed(1).replace(".", ",") + " km totales • ⭐ 4,96";
+      document.getElementById("choMontoOferta").textContent = fmtMoneda(viaje.montoArs);
+      document.getElementById("choKmOferta").textContent = distanciaKm.toFixed(1).replace(".", ",") + " km totales • ⭐ 4,96";
 
       const caja = document.getElementById("choListaTramosOferta");
       caja.innerHTML = "";
-      viajeChofer.tramos.forEach((d, i) => {
+      viaje.tramos.forEach((d, i) => {
         const div = document.createElement("div");
         div.className = "tramo-item";
         const pinCls = i === 1 ? "cuadrado-pin" : "punto-pin";
@@ -1481,8 +1392,9 @@
         caja.appendChild(div);
       });
 
-      clearInterval(intervaloSonido);
       tocarTimbrePedido();
+      clearInterval(intervaloSonido);
+      intervaloSonido = setInterval(tocarTimbrePedido, 1800);
       arrancar20s();
     }
 
@@ -1498,7 +1410,6 @@
     }
 
     async function cambiarRol(nuevoRol) {
-      desbloquearAudio();
       rol = nuevoRol;
       const esPas = rol === "pasajero";
 
@@ -1539,43 +1450,23 @@
     }
 
     async function pedirViaje() {
-      desbloquearAudio();
       if (!cuentaHabilitada) {
         abrirPanel("cuenta");
         return;
       }
 
-      const dirsPrev = obtenerListaDirecciones();
-      if (dirsPrev.length < 2) {
-        alert("Ingresá dónde te pasamos a buscar y a dónde vas.");
-        return;
-      }
-
       await calcularViajeCompleto();
       const dirs = obtenerListaDirecciones();
-      if (dirs.length < 2) return;
-      if (distanciaKm <= 0) distanciaKm = 1.5;
+      if (dirs.length < 2 || distanciaKm <= 0) return;
 
       const montoArsCalc = calcArs(distanciaKm);
       const cod = String(Math.floor(1000 + Math.random() * 9000));
-      reservaPasajero = {
+      viaje = {
         tramos: dirs,
         km: distanciaKm,
         montoArs: montoArsCalc,
         codigo: cod
       };
-
-      const pasajeroNombre = usuarioActual.nombre || "Pasajero Vixi";
-      const textoAvisoChofer = `Nueva reservación de ${pasajeroNombre}: ${dirs.join(" → ")} (${distanciaKm.toFixed(1).replace(".", ",")} km • ${fmtMoneda(montoArsCalc)} • Código: ${cod})`;
-
-      const boxChat = document.getElementById("listaMensajesViaje");
-      if (boxChat) {
-        const div = document.createElement("div");
-        div.className = "msg-linea";
-        div.innerHTML = `<strong>[Reservación → Chofer]</strong> ${textoAvisoChofer}`;
-        boxChat.appendChild(div);
-        boxChat.scrollTop = boxChat.scrollHeight;
-      }
 
       if (sb) {
         try {
@@ -1589,65 +1480,15 @@
             estado: "buscando_chofer"
           });
         } catch (e) {}
-        try {
-          await sb.from("mensajes_viaje").insert({
-            mensaje: `[RESERVACION -> Chofer] ${textoAvisoChofer}`
-          });
-        } catch (e) {}
       }
 
       pedidoPendienteParaChofer = true;
-      document.getElementById("pasCodigo").textContent = "Código: " + reservaPasajero.codigo;
-      document.getElementById("pasRutaConfirmada").textContent = dirs.join(" → ") + " • " + fmtMoneda(reservaPasajero.montoArs);
+      document.getElementById("pasCodigo").textContent = "Código: " + viaje.codigo;
+      document.getElementById("pasRutaConfirmada").textContent = dirs.join(" → ") + " • " + fmtMoneda(viaje.montoArs);
       document.getElementById("pasPedir").classList.add("oculto");
-      document.getElementById("pasEnCurso").classList.add("oculto");
       document.getElementById("pasEsperando").classList.remove("oculto");
       document.getElementById("choContador").textContent = "Solicitudes: 1";
       tocarTimbrePedido();
-    }
-
-    async function cancelarReservaPasajero() {
-      const codCancelado = reservaPasajero && reservaPasajero.codigo ? reservaPasajero.codigo : "";
-      const pasajeroNombre = usuarioActual.nombre || "Pasajero Vixi";
-      const textoCancelacion = `Reserva cancelada por ${pasajeroNombre}${codCancelado ? " (Código: " + codCancelado + ")" : ""}.`;
-
-      // Borra únicamente la reserva del pasajero; el viaje publicado/activo del chofer no se borra
-      reservaPasajero = null;
-      pedidoPendienteParaChofer = false;
-      document.getElementById("pasEsperando").classList.add("oculto");
-      document.getElementById("pasEnCurso").classList.add("oculto");
-      document.getElementById("pasPedir").classList.remove("oculto");
-      document.getElementById("pasCodigo").textContent = "Código: 0000";
-      document.getElementById("pasRutaConfirmada").textContent = "";
-      if (!viajeChofer) {
-        document.getElementById("choContador").textContent = "Solicitudes: 0";
-      }
-      document.getElementById("txtBannerTop").textContent = "Vixi Urbano • Listo";
-      document.getElementById("txtBannerSub").textContent = "Indicá dónde te pasamos y a dónde vas";
-
-      const boxChat = document.getElementById("listaMensajesViaje");
-      if (boxChat) {
-        const div = document.createElement("div");
-        div.className = "msg-linea";
-        div.innerHTML = `<strong>[Pasajero → Chofer]</strong> ${textoCancelacion}`;
-        boxChat.appendChild(div);
-        boxChat.scrollTop = boxChat.scrollHeight;
-      }
-
-      if (sb) {
-        if (codCancelado) {
-          try {
-            await sb.from("pedidos_viaje_vixi")
-              .update({ estado: "cancelado" })
-              .eq("codigo_viaje", codCancelado);
-          } catch (e) {}
-        }
-        try {
-          await sb.from("mensajes_viaje").insert({
-            mensaje: `[CANCELACION_RESERVA -> Chofer] ${textoCancelacion}`
-          });
-        } catch (e) {}
-      }
     }
 
     function arrancar20s() {
@@ -1667,7 +1508,7 @@
     function rechazarPedido() {
       clearInterval(intervalo20s);
       detenerAlertaChofer();
-      viajeChofer = null;
+      viaje = null;
       pedidoPendienteParaChofer = false;
       document.getElementById("choContador").textContent = "Solicitudes: 0";
       document.getElementById("choOferta").classList.add("oculto");
@@ -1677,14 +1518,14 @@
     function aceptarPedidoChofer() {
       clearInterval(intervalo20s);
       detenerAlertaChofer();
-      if (!viajeChofer) return;
+      if (!viaje) return;
       document.getElementById("choOferta").classList.add("oculto");
       document.getElementById("choEnViaje").classList.remove("oculto");
       document.getElementById("choPasoLlegue").classList.remove("oculto");
       document.getElementById("choPasoCodigo").classList.add("oculto");
       document.getElementById("choPasoCobrar").classList.add("oculto");
       document.getElementById("choEstadoViaje").textContent = "En camino al usuario";
-      document.getElementById("choInfoViaje").textContent = "Subida: " + viajeChofer.tramos[0];
+      document.getElementById("choInfoViaje").textContent = "Subida: " + viaje.tramos[0];
     }
 
     function choMarcarLlegue() {
@@ -1695,17 +1536,17 @@
 
     function actualizarBotonSiguienteDestino() {
       const btnSig = document.getElementById("btnChoSiguienteDestino");
-      if (!viajeChofer || indiceDestinoActual >= viajeChofer.tramos.length - 1) {
+      if (!viaje || indiceDestinoActual >= viaje.tramos.length - 1) {
         btnSig.classList.add("oculto");
       } else {
         btnSig.classList.remove("oculto");
-        btnSig.textContent = "Siguiente destino (" + viajeChofer.tramos[indiceDestinoActual + 1] + ")";
+        btnSig.textContent = "Siguiente destino (" + viaje.tramos[indiceDestinoActual + 1] + ")";
       }
     }
 
     function choIniciarViaje() {
       const cod = (document.getElementById("choInputCod").value || "").trim();
-      const esp = viajeChofer ? viajeChofer.codigo : "";
+      const esp = viaje ? viaje.codigo : "";
       if (!esp || cod !== esp) {
         alert("Código incorrecto.");
         return;
@@ -1713,30 +1554,30 @@
       indiceDestinoActual = 1;
       document.getElementById("choPasoCodigo").classList.add("oculto");
       document.getElementById("choPasoCobrar").classList.remove("oculto");
-      document.getElementById("choEstadoViaje").textContent = "En viaje hacia: " + viajeChofer.tramos[indiceDestinoActual];
-      document.getElementById("choMontoCobro").textContent = fmtMoneda(viajeChofer.montoArs);
+      document.getElementById("choEstadoViaje").textContent = "En viaje hacia: " + viaje.tramos[indiceDestinoActual];
+      document.getElementById("choMontoCobro").textContent = fmtMoneda(viaje.montoArs);
       actualizarBotonSiguienteDestino();
 
       document.getElementById("pasPedir").classList.add("oculto");
       document.getElementById("pasEsperando").classList.add("oculto");
       document.getElementById("pasEnCurso").classList.remove("oculto");
       document.getElementById("pasDetalleCurso").textContent =
-        viajeChofer.tramos.join(" → ") + " • Total: " + fmtMoneda(viajeChofer.montoArs);
+        viaje.tramos.join(" → ") + " • Total: " + fmtMoneda(viaje.montoArs);
 
       document.getElementById("txtBannerTop").textContent = "Vixi Urbano • En viaje";
     }
 
     function choAvanzarSiguienteDestino() {
-      if (!viajeChofer || indiceDestinoActual >= viajeChofer.tramos.length - 1) return;
+      if (!viaje || indiceDestinoActual >= viaje.tramos.length - 1) return;
       indiceDestinoActual += 1;
-      const destActual = viajeChofer.tramos[indiceDestinoActual];
+      const destActual = viaje.tramos[indiceDestinoActual];
       document.getElementById("choEstadoViaje").textContent = "Siguiente destino: " + destActual;
       document.getElementById("txtBannerSub").textContent = "Hacia: " + destActual;
       actualizarBotonSiguienteDestino();
     }
 
     function choFinalizarYCobrar() {
-      alert("Cobro registrado: " + fmtMoneda(viajeChofer ? viajeChofer.montoArs : 0));
+      alert("Cobro registrado: " + fmtMoneda(viaje ? viaje.montoArs : 0));
       resetearTodo();
     }
 
@@ -1745,8 +1586,7 @@
       detenerAlertaChofer();
       limpiarMapaMarcadores();
       limpiarCamposPasajero();
-      reservaPasajero = null;
-      viajeChofer = null;
+      viaje = null;
       indiceDestinoActual = 1;
       distanciaKm = 0;
       pedidoPendienteParaChofer = false;
@@ -1946,16 +1786,16 @@
       }
     }
 
-    // Limpiar caché viejo del Service Worker para forzar actualización inmediata en navegador y APK
+    // Limpiar caché viejo del Service Worker para que tome el logo nuevo de Vixi Urbano
     if ("caches" in window) {
       caches.keys().then((keys) => {
         keys.forEach((k) => {
-          if (!k.includes("20261212")) caches.delete(k);
+          if (!k.includes("20261211")) caches.delete(k);
         });
       });
     }
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js?v=20261212").then((reg) => reg.update()).catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=20261211").then((reg) => reg.update()).catch(() => {});
     }
 
     // Restaurar sesión guardada de chofer / pasajero al iniciar
