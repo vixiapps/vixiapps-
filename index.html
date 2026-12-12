@@ -8,14 +8,14 @@
   <meta http-equiv="Expires" content="0" />
   <title>Vixi Urbano</title>
   <meta name="theme-color" content="#101242" />
-  <link rel="icon" type="image/jpeg" href="./logourbano.jpeg?v=20261211" />
-  <link rel="apple-touch-icon" href="./logourbano.jpeg?v=20261211" />
-  <link rel="manifest" href="./manifest.json?v=20261211" />
+  <link rel="icon" type="image/jpeg" href="./logourbano.jpeg?v=20261212" />
+  <link rel="apple-touch-icon" href="./logourbano.jpeg?v=20261212" />
+  <link rel="manifest" href="./manifest.json?v=20261212" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-- { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #0B0F19; color: #F8FAFC; min-height: 100vh; overflow-x: hidden; }
 
     @keyframes destelloPedido {
@@ -142,10 +142,10 @@
       display: flex; align-items: center; justify-content: center; gap: 8px;
     }
     .btn-accion-rojo {
-      width: 100%; background: rgba(239, 68, 68, 0.18); color: #FCA5A5;
-      border: 1px solid rgba(239, 68, 68, 0.5); border-radius: 14px;
-      padding: 12px 16px; font-size: 14px; font-weight: 900; cursor: pointer;
-      margin-top: 10px;
+      width: 100%; background: #DC2626; color: #FFFFFF;
+      border: 1px solid #FCA5A5; border-radius: 14px;
+      padding: 13px 16px; font-size: 15px; font-weight: 900; cursor: pointer;
+      margin-top: 10px; display: block;
     }
     .btn-accion-azul {
       width: 100%; background: #2563EB; color: #fff;
@@ -209,14 +209,14 @@
     .legal-scroll strong { color: #E2E8F0; }
     .fila-solapas-chat { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
     .msg-linea { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
-    .oculto { display: none; }
+    .oculto { display: none !important; }
   </style>
 </head>
-<body onclick="desbloquearAudio()">
+<body ontouchstart="desbloquearAudio()" onpointerdown="desbloquearAudio()" onclick="desbloquearAudio()">
 
   <header class="topbar">
     <div class="brand">
-      <img id="imgLogoTop" src="./logourbano.jpeg?v=20261211" alt="Vixi Urbano" />
+      <img id="imgLogoTop" src="./logourbano.jpeg?v=20261212" alt="Vixi Urbano" />
       <strong>Vixi Urbano</strong>
     </div>
     <div class="top-bar-right">
@@ -308,13 +308,14 @@
           <div style="font-size:14px; font-weight:800; color:#38BDF8;">Buscando chofer cercano...</div>
           <div style="font-size:24px; font-weight:900; color:#22C55E; margin:8px 0;" id="pasCodigo">Código: 0000</div>
           <div style="font-size:12px; color:#CBD5E1;" id="pasRutaConfirmada"></div>
-          <button type="button" class="btn-accion-rojo" onclick="cancelarReservaPasajero()">✕ Cancelar reserva</button>
+          <button type="button" id="btnCancelarReservaPasajero" class="btn-accion-rojo" onclick="cancelarReservaPasajero()">✕ Cancelar reserva</button>
         </div>
 
         <div id="pasEnCurso" class="oculto">
           <div style="font-size:15px; font-weight:900; color:#4ADE80;">🟢 Viaje en curso</div>
           <div style="font-size:13px; color:#CBD5E1; margin-top:6px;" id="pasDetalleCurso"></div>
           <div style="font-size:11px; color:#94A3B8; margin-top:4px;">Se cerrará automáticamente cuando el chofer finalice el viaje.</div>
+          <button type="button" id="btnCancelarViajeEnCursoPasajero" class="btn-accion-rojo" onclick="cancelarReservaPasajero()">✕ Cancelar viaje</button>
         </div>
       </div>
 
@@ -366,7 +367,7 @@
 
       <div class="fila-usuario">
         <div style="display:flex; align-items:center; gap:10px;">
-          <img id="imgAvatarPerfil" src="./logourbano.jpeg?v=20261211" alt="Perfil" class="avatar-cir" />
+          <img id="imgAvatarPerfil" src="./logourbano.jpeg?v=20261212" alt="Perfil" class="avatar-cir" />
           <div>
             <div style="font-size:14px; font-weight:800;" id="lblPerfilNombre">Usuario Vixi Urbano</div>
             <div style="font-size:11px; color:#94A3B8;" id="lblPerfilEstado">Cuenta sin habilitar</div>
@@ -595,7 +596,7 @@
   </div>
 
   <script>
-    const LOGO_URBANO_URL = "./logourbano.jpeg?v=20261211";
+    const LOGO_URBANO_URL = "./logourbano.jpeg?v=20261212";
     const STORAGE_KEY_URBANO = "vixi_urbano_cuenta_v2";
     const STORAGE_KEY_DIRECTORIO_DNI = "vixi_urbano_directorio_dni_v2";
 
@@ -639,6 +640,7 @@
     let segs = 20;
     let puntosRutaActual = [];
     let audioCtxGlobal = null;
+    let timbreWavDataUrl = null;
     let deferredPromptPwa = null;
 
     let usuarioActual = {
@@ -688,7 +690,6 @@
       try { localStorage.setItem(clave, json); } catch (e) {}
       try { sessionStorage.setItem(clave, json); } catch (e) {}
       try {
-        // Sin foto pesada en cookie
         const copiaLigera = { ...obj, fotoDataUrl: "" };
         document.cookie = clave + "=" + encodeURIComponent(JSON.stringify(copiaLigera)) + "; path=/; max-age=31536000; SameSite=Lax";
       } catch (e) {}
@@ -797,11 +798,9 @@
       lbl.style.color = "#7DD3FC";
       lbl.textContent = "Buscando datos asociados al DNI " + dniBuscado + "...";
 
-      // 1) Buscar primero en el directorio local del dispositivo
       const dir = leerStorageSeguro(STORAGE_KEY_DIRECTORIO_DNI) || {};
       let encontrado = dir[dniBuscado] || null;
 
-      // 2) Buscar también en Supabase (por id = dni_XXX o teléfono = dni)
       if (sb) {
         try {
           const { data } = await sb
@@ -1325,20 +1324,75 @@
       if (cuentaHabilitada) sincronizarPerfilSupabase();
     }
 
+    function generarWavTimbre() {
+      if (timbreWavDataUrl) return timbreWavDataUrl;
+      const sampleRate = 22050;
+      const durationSec = 0.65;
+      const numSamples = Math.floor(sampleRate * durationSec);
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, numSamples * 2, true);
+
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        const freq = t < 0.22 ? 987.77 : (t < 0.44 ? 1318.51 : 987.77);
+        const env = Math.min(1, t * 40) * Math.max(0, 1 - t / durationSec);
+        const sample = Math.sin(2 * Math.PI * freq * t) * 0.9 * env;
+        view.setInt16(44 + i * 2, Math.max(-32768, Math.min(32767, sample * 32767)), true);
+      }
+
+      const bytes = new Uint8Array(buffer);
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      timbreWavDataUrl = "data:audio/wav;base64," + btoa(binary);
+      return timbreWavDataUrl;
+    }
+
     function desbloquearAudio() {
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        if (!audioCtxGlobal || audioCtxGlobal.state === "closed") {
-          audioCtxGlobal = new Ctx();
-        }
-        if (audioCtxGlobal.state === "suspended") {
-          audioCtxGlobal.resume();
+        if (Ctx) {
+          if (!audioCtxGlobal || audioCtxGlobal.state === "closed") {
+            audioCtxGlobal = new Ctx();
+          }
+          if (audioCtxGlobal.state === "suspended") {
+            audioCtxGlobal.resume();
+          }
         }
       } catch (e) {}
     }
 
     function tocarTimbrePedido() {
+      try {
+        if (navigator.vibrate) {
+          navigator.vibrate([250, 100, 250]);
+        }
+      } catch (e) {}
+
+      // 1) Respaldo HTMLAudioElement (muy confiable en Android WebView / APK)
+      try {
+        const audioEl = new Audio(generarWavTimbre());
+        audioEl.volume = 1.0;
+        const p = audioEl.play();
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) {}
+
+      // 2) Web Audio API sintetizado de refuerzo
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return;
@@ -1351,17 +1405,17 @@
             const t = ctx.currentTime;
             const osc = ctx.createOscillator();
             const g = ctx.createGain();
-            osc.type = "triangle";
-            osc.frequency.setValueAtTime(880, t);
-            osc.frequency.setValueAtTime(1174.66, t + 0.14);
-            osc.frequency.setValueAtTime(880, t + 0.28);
-            g.gain.setValueAtTime(0.001, t);
-            g.gain.linearRampToValueAtTime(0.35, t + 0.03);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
+            osc.type = "square";
+            osc.frequency.setValueAtTime(987.77, t);
+            osc.frequency.setValueAtTime(1318.51, t + 0.16);
+            osc.frequency.setValueAtTime(987.77, t + 0.32);
+            g.gain.setValueAtTime(0.01, t);
+            g.gain.linearRampToValueAtTime(0.6, t + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.58);
             osc.connect(g);
             g.connect(ctx.destination);
             osc.start(t);
-            osc.stop(t + 0.54);
+            osc.stop(t + 0.6);
           } catch (err) {}
         };
         if (ctx.state === "suspended") {
@@ -1378,6 +1432,7 @@
     }
 
     async function tomarPedidoChofer() {
+      desbloquearAudio();
       if (!cuentaHabilitada) {
         abrirPanel("cuenta");
         return;
@@ -1443,6 +1498,7 @@
     }
 
     async function cambiarRol(nuevoRol) {
+      desbloquearAudio();
       rol = nuevoRol;
       const esPas = rol === "pasajero";
 
@@ -1483,14 +1539,22 @@
     }
 
     async function pedirViaje() {
+      desbloquearAudio();
       if (!cuentaHabilitada) {
         abrirPanel("cuenta");
         return;
       }
 
+      const dirsPrev = obtenerListaDirecciones();
+      if (dirsPrev.length < 2) {
+        alert("Ingresá dónde te pasamos a buscar y a dónde vas.");
+        return;
+      }
+
       await calcularViajeCompleto();
       const dirs = obtenerListaDirecciones();
-      if (dirs.length < 2 || distanciaKm <= 0) return;
+      if (dirs.length < 2) return;
+      if (distanciaKm <= 0) distanciaKm = 1.5;
 
       const montoArsCalc = calcArs(distanciaKm);
       const cod = String(Math.floor(1000 + Math.random() * 9000));
@@ -1536,6 +1600,7 @@
       document.getElementById("pasCodigo").textContent = "Código: " + reservaPasajero.codigo;
       document.getElementById("pasRutaConfirmada").textContent = dirs.join(" → ") + " • " + fmtMoneda(reservaPasajero.montoArs);
       document.getElementById("pasPedir").classList.add("oculto");
+      document.getElementById("pasEnCurso").classList.add("oculto");
       document.getElementById("pasEsperando").classList.remove("oculto");
       document.getElementById("choContador").textContent = "Solicitudes: 1";
       tocarTimbrePedido();
@@ -1546,6 +1611,7 @@
       const pasajeroNombre = usuarioActual.nombre || "Pasajero Vixi";
       const textoCancelacion = `Reserva cancelada por ${pasajeroNombre}${codCancelado ? " (Código: " + codCancelado + ")" : ""}.`;
 
+      // Borra únicamente la reserva del pasajero; el viaje publicado/activo del chofer no se borra
       reservaPasajero = null;
       pedidoPendienteParaChofer = false;
       document.getElementById("pasEsperando").classList.add("oculto");
@@ -1880,16 +1946,16 @@
       }
     }
 
-    // Limpiar caché viejo del Service Worker para que tome el logo nuevo de Vixi Urbano
+    // Limpiar caché viejo del Service Worker para forzar actualización inmediata en navegador y APK
     if ("caches" in window) {
       caches.keys().then((keys) => {
         keys.forEach((k) => {
-          if (!k.includes("20261211")) caches.delete(k);
+          if (!k.includes("20261212")) caches.delete(k);
         });
       });
     }
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js?v=20261211").then((reg) => reg.update()).catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=20261212").then((reg) => reg.update()).catch(() => {});
     }
 
     // Restaurar sesión guardada de chofer / pasajero al iniciar
