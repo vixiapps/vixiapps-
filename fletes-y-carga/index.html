@@ -558,7 +558,7 @@
 <body>
   <header class="app-header">
     <div class="top-standard-bar">
-      <a class="pill-btn" id="btnDownloadApk" href="https://github.com/vixiapps/vixiapps-/releases" target="_blank" rel="noopener">⬇️ Descargar app</a>
+      <button type="button" class="pill-btn" id="btnDownloadApk" onclick="installFreightApp()">⬇️ Instalar app</button>
       <select class="pill-btn" id="currencyPesoSelect" aria-label="Simbología de pesos por país" onchange="setPesoCurrency(this.value)">
         <option value="$|ARS" selected>$ (ARS • Argentina)</option>
         <option value="$|MXN">$ (MXN • México)</option>
@@ -1026,9 +1026,9 @@
         <button class="pill-btn" onclick="closeModal('modalMembership')">✕</button>
       </div>
       <p class="muted">
-        • <b>Cliente:</b> $0.<br />
-        • <b>Fletero:</b> <b>3 meses de prueba gratis</b> desde el alta. Luego <b>$50.000 ARS / mes</b> con vencimiento el <b>día 10</b> de cada mes.<br />
-        • Medios: <b>Lemon (ARS)</b> o <b>GrabrFi (USD)</b>.
+- <b>Cliente:</b> $0.<br />
+- <b>Fletero:</b> <b>3 meses de prueba gratis</b> desde el alta. Luego <b>$50.000 ARS / mes</b> con vencimiento el <b>día 10</b> de cada mes.<br />
+- Medios: <b>Lemon (ARS)</b> o <b>GrabrFi (USD)</b>.
       </p>
       <div class="offer-box" id="membershipInfoBox"></div>
       <button class="btn btn-primary" onclick="closeModal('modalMembership')">Entendido</button>
@@ -1082,7 +1082,7 @@
         fleteroTab: "Fletero",
         publishBtn: "Publicar pedido de flete",
         sendOfferBtn: "Enviar oferta",
-        downloadApk: "⬇️ Descargar app"
+        downloadApk: "⬇️ Instalar app"
       },
       en: {
         clienteTab: "Client",
@@ -1090,7 +1090,7 @@
         fleteroTab: "Carrier",
         publishBtn: "Publish freight request",
         sendOfferBtn: "Send offer",
-        downloadApk: "⬇️ Download app"
+        downloadApk: "⬇️ Install app"
       },
       pt: {
         clienteTab: "Cliente",
@@ -1098,7 +1098,7 @@
         fleteroTab: "Freteiro",
         publishBtn: "Publicar pedido de frete",
         sendOfferBtn: "Enviar oferta",
-        downloadApk: "⬇️ Baixar app"
+        downloadApk: "⬇️ Instalar app"
       }
     };
 
@@ -1143,6 +1143,22 @@
     let followVehicle = true;
     let pendingRatingContext = null;
     let selectedThumbValue = "up";
+    let deferredInstallPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    async function installFreightApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        return;
+      }
+      showToast("Para instalar Vixi Fletes & Cargas: abrí el menú del navegador (⋮) y tocá 'Instalar aplicación' o 'Agregar a pantalla principal'.");
+    }
 
     let viewerScale = 1;
     let viewerOffsetX = 0;
