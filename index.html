@@ -165,6 +165,22 @@
     .fila-usuario { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
     .avatar-cir { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,0.2); }
 
+    .thumb-group { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; margin-left: 6px; }
+    .thumb-btn {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      cursor: pointer; border: 1px solid rgba(255,255,255,0.16); background: #1E293B; color: #F8FAFC;
+    }
+    .thumb-btn.up { border-color: rgba(34,197,94,0.45); color: #4ADE80; background: rgba(34,197,94,0.12); }
+    .thumb-btn.down { border-color: rgba(239,68,68,0.45); color: #FCA5A5; background: rgba(239,68,68,0.12); }
+    .thumb-choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+    .thumb-choice-btn {
+      padding: 12px; border-radius: 12px; font-size: 14px; font-weight: 800;
+      cursor: pointer; border: 1px solid rgba(255,255,255,0.15); background: #0B0F19; color: #F8FAFC;
+    }
+    .thumb-choice-btn.active.up { border-color: #22C55E; background: rgba(34,197,94,0.18); color: #4ADE80; }
+    .thumb-choice-btn.active.down { border-color: #EF4444; background: rgba(239,68,68,0.18); color: #FCA5A5; }
+
     .panel-drawer {
       display: none; position: fixed; inset: 0; z-index: 1200;
       background: rgba(2,6,23,0.92); padding: 14px; overflow-y: auto;
@@ -371,13 +387,51 @@
         <div style="display:flex; align-items:center; gap:10px;">
           <img id="imgAvatarPerfil" src="./logourbano.jpeg?v=20261211" alt="Perfil" class="avatar-cir" />
           <div>
-            <div style="font-size:14px; font-weight:800;" id="lblPerfilNombre">Usuario Vixi Urbano</div>
+            <div style="display:flex; align-items:center; flex-wrap:wrap;">
+              <strong style="font-size:14px; font-weight:800;" id="lblPerfilNombre">Usuario Vixi Urbano</strong>
+              <span id="badgePulgaresPerfil"></span>
+            </div>
             <div style="font-size:11px; color:#94A3B8;" id="lblPerfilEstado">Cuenta sin habilitar</div>
           </div>
         </div>
         <button type="button" class="chip-rol" onclick="abrirPanel('mensajes')">✉ Mensajes</button>
       </div>
     </section>
+  </div>
+
+  <!-- MODAL CALIFICACIÓN (👍 / 👎) Y RESEÑA BREVE AL FINALIZAR VIAJE -->
+  <div id="panelCalificacion" class="panel-drawer">
+    <div class="panel-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:16px;" id="tituloModalCalificacion">Calificar viaje</strong>
+        <button type="button" class="btn-x-oferta" onclick="cerrarModalCalificacion()">✕</button>
+      </div>
+      <div style="font-size:12px; color:#94A3B8; margin-top:6px;" id="subtituloModalCalificacion">
+        Elegí 👍 (buena) o 👎 (mala) y dejá una reseña breve.
+      </div>
+
+      <div class="thumb-choice-row">
+        <button type="button" id="btnCalifUp" class="thumb-choice-btn active up" onclick="seleccionarPulgarCalif('up')">👍 Buena</button>
+        <button type="button" id="btnCalifDown" class="thumb-choice-btn down" onclick="seleccionarPulgarCalif('down')">👎 Mala</button>
+      </div>
+
+      <label style="display:block; font-size:12px; color:#94A3B8; margin-top:6px;">Reseña breve:</label>
+      <textarea id="txtResenaCalificacion" class="campo-form" rows="3" maxlength="200" placeholder="Ej: Muy buen trato y puntual / Mala conducta o demora."></textarea>
+
+      <button type="button" class="btn-accion-verde" style="margin-top:12px;" onclick="guardarCalificacionViaje()">Guardar calificación y reseña</button>
+    </div>
+  </div>
+
+  <!-- MODAL VER RESEÑAS GUARDADAS -->
+  <div id="panelResenasLista" class="panel-drawer">
+    <div class="panel-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:16px;" id="tituloResenasLista">Reseñas (👍 / 👎)</strong>
+        <button type="button" class="btn-x-oferta" onclick="document.getElementById('panelResenasLista').style.display='none'">✕</button>
+      </div>
+      <div id="cuerpoResenasLista" style="margin-top:10px;"></div>
+      <button type="button" class="btn-accion-azul" onclick="document.getElementById('panelResenasLista').style.display='none'">Cerrar</button>
+    </div>
   </div>
 
   <!-- PANEL MI CUENTA -->
@@ -398,35 +452,35 @@
         <div id="lblEstadoRecuperacion" style="font-size:11px; color:#CBD5E1; margin-top:5px;"></div>
       </div>
 
-      <input type="text" id="docNombre" class="campo-form" placeholder="Nombre y apellido" />
-      <input type="text" id="docDni" class="campo-form" inputmode="numeric" placeholder="DNI (sin puntos)" />
-      <input type="tel" id="docTelefono" class="campo-form" placeholder="Teléfono / WhatsApp" />
+      <input type="text" id="docNombre" class="campo-form" placeholder="Nombre y apellido (obligatorio)" />
+      <input type="text" id="docDni" class="campo-form" inputmode="numeric" placeholder="DNI sin puntos (obligatorio)" />
+      <input type="tel" id="docTelefono" class="campo-form" placeholder="Teléfono / WhatsApp (opcional)" />
       <input type="email" id="docCorreo" class="campo-form" placeholder="Correo electrónico (opcional)" />
 
-      <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Foto de perfil:</label>
+      <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Foto de perfil (obligatorio):</label>
       <input type="file" id="docFoto" class="campo-form" accept="image/*" />
       <span id="badgeDocFoto" class="doc-guardado-badge"></span>
 
-      <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI frente:</label>
+      <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI frente (obligatorio):</label>
       <input type="file" id="docDniFrente" class="campo-form" accept="image/*,.pdf" />
       <span id="badgeDocDniFrente" class="doc-guardado-badge"></span>
 
       <div id="bloqueDniDorso">
-        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI dorso:</label>
+        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI dorso (obligatorio):</label>
         <input type="file" id="docDniDorso" class="campo-form" accept="image/*,.pdf" />
         <span id="badgeDocDniDorso" class="doc-guardado-badge"></span>
       </div>
 
       <div id="docsChoferExtra" class="oculto">
-        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Cédula del automotor:</label>
+        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Cédula del automotor (obligatorio chofer):</label>
         <input type="file" id="docCedula" class="campo-form" accept="image/*,.pdf" />
         <span id="badgeDocCedula" class="doc-guardado-badge"></span>
 
-        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Licencia de conducir:</label>
+        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Licencia de conducir (obligatorio chofer):</label>
         <input type="file" id="docLicencia" class="campo-form" accept="image/*,.pdf" />
         <span id="badgeDocLicencia" class="doc-guardado-badge"></span>
 
-        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Seguro de responsabilidad civil:</label>
+        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Seguro de responsabilidad civil (obligatorio chofer):</label>
         <input type="file" id="docSeguro" class="campo-form" accept="image/*,.pdf" />
         <span id="badgeDocSeguro" class="doc-guardado-badge"></span>
 
@@ -601,6 +655,7 @@
     const LOGO_URBANO_URL = "./logourbano.jpeg?v=20261211";
     const STORAGE_KEY_URBANO = "vixi_urbano_cuenta_v2";
     const STORAGE_KEY_DIRECTORIO_DNI = "vixi_urbano_directorio_dni_v2";
+    const STORAGE_KEY_CALIFICACIONES = "vixi_urbano_calificaciones_v1";
 
     const SUPABASE_URL = "https://tfgpbrqmvhfasjqufkwc.supabase.co";
     const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
@@ -643,11 +698,13 @@
     let audioCtxGlobal = null;
     let deferredPromptPwa = null;
 
-    // Seguimiento GPS continuo en tiempo real
     let watchGpsId = null;
     let seguirAutoGps = true;
     let ultimaPosGps = null;
     let ultimoSyncGpsTs = 0;
+
+    let pulgarCalificacionActual = "up";
+    let calificacionesPorDni = leerStorageSeguro(STORAGE_KEY_CALIFICACIONES) || {};
 
     let usuarioActual = {
       id: localStorage.getItem("vixi_perfil_id") || ("u_" + Date.now()),
@@ -711,6 +768,7 @@
       localStorage.setItem("vixi_fecha_alta", usuarioActual.fechaAlta);
       localStorage.setItem("vixi_ultimo_mes_pagado", usuarioActual.ultimoMesPagado || "");
       localStorage.setItem("vixi_notif_morosidad", usuarioActual.notificacionEnviadaClave || "");
+      escribirStorageSeguro(STORAGE_KEY_CALIFICACIONES, calificacionesPorDni);
 
       const snapshot = {
         ...usuarioActual,
@@ -723,6 +781,171 @@
         dir[dniLimpio] = snapshot;
         escribirStorageSeguro(STORAGE_KEY_DIRECTORIO_DNI, dir);
       }
+    }
+
+    function obtenerResumenPulgares(dni) {
+      const d = normalizarDni(dni);
+      if (!d) return { up: 0, down: 0, lista: [] };
+      const lista = calificacionesPorDni[d] || [];
+      return {
+        up: lista.filter(i => i.pulgar === "up").length,
+        down: lista.filter(i => i.pulgar === "down").length,
+        lista
+      };
+    }
+
+    function renderizarBadgePulgaresPerfil() {
+      const box = document.getElementById("badgePulgaresPerfil");
+      if (!box) return;
+      const d = normalizarDni(usuarioActual.dni);
+      if (!d) {
+        box.innerHTML = "";
+        return;
+      }
+      const res = obtenerResumenPulgares(d);
+      box.innerHTML = `
+        <span class="thumb-group">
+          <button type="button" class="thumb-btn up" onclick="abrirModalResenas('${d}')">👍 ${res.up}</button>
+          <button type="button" class="thumb-btn down" onclick="abrirModalResenas('${d}')">👎 ${res.down}</button>
+        </span>
+      `;
+    }
+
+    function abrirModalResenas(dni) {
+      const d = normalizarDni(dni || usuarioActual.dni);
+      const res = obtenerResumenPulgares(d);
+      document.getElementById("tituloResenasLista").textContent = `👍 ${res.up} • 👎 ${res.down} — DNI ${d || "-"}`;
+      if (!res.lista.length) {
+        document.getElementById("cuerpoResenasLista").innerHTML = `<div style="font-size:12px; color:#94A3B8;">Todavía no hay calificaciones guardadas.</div>`;
+      } else {
+        document.getElementById("cuerpoResenasLista").innerHTML = res.lista
+          .slice()
+          .reverse()
+          .map(item => `
+            <div class="box-membresia">
+              <div style="display:flex; justify-content:space-between;">
+                <strong>${item.pulgar === "down" ? "👎 Mala" : "👍 Buena"}</strong>
+                <span style="color:#94A3B8; font-size:11px;">${item.fecha || ""}</span>
+              </div>
+              <div style="margin-top:4px; color:#F8FAFC;">${item.resena || "Sin reseña breve."}</div>
+              <div style="margin-top:4px; font-size:11px; color:#94A3B8;">Calificado por: ${item.por || "Usuario"}</div>
+            </div>
+          `).join("");
+      }
+      document.getElementById("panelResenasLista").style.display = "block";
+    }
+
+    function abrirModalCalificacionViaje() {
+      pulgarCalificacionActual = "up";
+      document.getElementById("btnCalifUp").classList.add("active");
+      document.getElementById("btnCalifDown").classList.remove("active");
+      document.getElementById("txtResenaCalificacion").value = "";
+      document.getElementById("tituloModalCalificacion").textContent = rol === "chofer"
+        ? "Calificar pasajero • Viaje finalizado"
+        : "Calificar chofer • Viaje finalizado";
+      document.getElementById("subtituloModalCalificacion").textContent =
+        "Elegí 👍 (buena) o 👎 (mala) y escribí una reseña breve.";
+      document.getElementById("panelCalificacion").style.display = "block";
+    }
+
+    function cerrarModalCalificacion() {
+      document.getElementById("panelCalificacion").style.display = "none";
+    }
+
+    function seleccionarPulgarCalif(tipo) {
+      pulgarCalificacionActual = tipo === "down" ? "down" : "up";
+      document.getElementById("btnCalifUp").classList.toggle("active", pulgarCalificacionActual === "up");
+      document.getElementById("btnCalifDown").classList.toggle("active", pulgarCalificacionActual === "down");
+    }
+
+    async function guardarCalificacionViaje() {
+      const resena = (document.getElementById("txtResenaCalificacion").value || "").trim();
+      const dniObjetivo = normalizarDni(usuarioActual.dni) || "sin_dni";
+      const registro = {
+        pulgar: pulgarCalificacionActual,
+        resena,
+        rolCalificado: rol === "chofer" ? "pasajero" : "chofer",
+        por: usuarioActual.nombre || rol,
+        fecha: new Date().toLocaleDateString("es-AR")
+      };
+
+      calificacionesPorDni[dniObjetivo] = calificacionesPorDni[dniObjetivo] || [];
+      calificacionesPorDni[dniObjetivo].push(registro);
+      escribirStorageSeguro(STORAGE_KEY_CALIFICACIONES, calificacionesPorDni);
+      guardarEstadoLocalCompleto();
+      renderizarBadgePulgaresPerfil();
+
+      if (sb) {
+        try {
+          await sb.from("mensajes_viaje").insert({
+            mensaje: `[CALIFICACION_URBANO] Rol:${registro.rolCalificado} | Pulgar:${pulgarCalificacionActual === "down" ? "👎 MAL" : "👍 BIEN"} | DNI:${dniObjetivo} | Resena:${resena || "Sin reseña"} | Por:${registro.por}`
+          });
+        } catch (e) {}
+      }
+
+      cerrarModalCalificacion();
+      alert(pulgarCalificacionActual === "down" ? "Calificación 👎 guardada." : "Calificación 👍 guardada.");
+    }
+
+    async function reconocerPorDniAlActualizar() {
+      const dniActual = normalizarDni(
+        usuarioActual.dni ||
+        document.getElementById("docDni").value ||
+        document.getElementById("inpBuscarDni").value ||
+        localStorage.getItem("vixi_ultimo_dni_conocido") ||
+        ""
+      );
+
+      if (!dniActual) return false;
+      localStorage.setItem("vixi_ultimo_dni_conocido", dniActual);
+
+      const dir = leerStorageSeguro(STORAGE_KEY_DIRECTORIO_DNI) || {};
+      const localGuardado = leerStorageSeguro(STORAGE_KEY_URBANO);
+      let encontrado = dir[dniActual] || (localGuardado && normalizarDni(localGuardado.dni) === dniActual ? localGuardado : null);
+
+      if (sb) {
+        try {
+          const { data } = await sb
+            .from("perfiles")
+            .select("*")
+            .or(`id.eq.dni_${dniActual},telefono.eq.${dniActual}`)
+            .limit(1);
+
+          if (data && data.length > 0) {
+            const p = data[0];
+            const esChoferRemoto = String(p.rol || "").toLowerCase() === "chofer";
+            const habilitadoRemoto = Boolean(p.acepto_terminos);
+            encontrado = {
+              ...(encontrado || {}),
+              id: p.id || ("dni_" + dniActual),
+              nombre: p.nombre || (encontrado && encontrado.nombre) || "",
+              dni: dniActual,
+              telefono: p.telefono || (encontrado && encontrado.telefono) || dniActual,
+              correo: (encontrado && encontrado.correo) || "",
+              fechaAlta: p.fecha_aceptacion || (encontrado && encontrado.fechaAlta) || new Date().toISOString(),
+              pasajeroHabilitado: habilitadoRemoto || Boolean(encontrado && encontrado.pasajeroHabilitado),
+              choferHabilitado: (esChoferRemoto && habilitadoRemoto) || Boolean(encontrado && encontrado.choferHabilitado),
+              docsCargados: (encontrado && encontrado.docsCargados) || {
+                foto: habilitadoRemoto ? "Verificado en cuenta" : "",
+                dniFrente: habilitadoRemoto ? "Verificado en cuenta" : "",
+                dniDorso: habilitadoRemoto ? "Verificado en cuenta" : "",
+                cedula: (esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : "",
+                licencia: (esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : "",
+                seguro: (esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : ""
+              }
+            };
+            bloqueoActivo = Boolean(p.bloqueado);
+          }
+        } catch (e) {}
+      }
+
+      if (encontrado) {
+        aplicarDatosAlFormularioYUI(encontrado);
+        guardarEstadoLocalCompleto();
+        renderizarBadgePulgaresPerfil();
+        return true;
+      }
+      return false;
     }
 
     function actualizarBadgesDocs() {
@@ -756,6 +979,10 @@
         }
       };
 
+      if (dniLimpio) {
+        localStorage.setItem("vixi_ultimo_dni_conocido", dniLimpio);
+      }
+
       if (datos.rolGuardado === "chofer" || datos.rolGuardado === "pasajero") {
         rol = datos.rolGuardado;
       }
@@ -778,6 +1005,7 @@
       }
 
       actualizarBadgesDocs();
+      renderizarBadgePulgaresPerfil();
       sincronizarCamposCuentaPorRol();
       actualizarTextoEstadoPerfil();
     }
@@ -1462,6 +1690,7 @@
     }
 
     async function tomarPedidoChofer() {
+      await reconocerPorDniAlActualizar();
       if (!cuentaHabilitada) {
         abrirPanel("cuenta");
         return;
@@ -1519,6 +1748,7 @@
     }
 
     async function cambiarRol(nuevoRol) {
+      await reconocerPorDniAlActualizar();
       rol = nuevoRol;
       const esPas = rol === "pasajero";
 
@@ -1561,6 +1791,7 @@
     }
 
     async function pedirViaje() {
+      await reconocerPorDniAlActualizar();
       if (!cuentaHabilitada) {
         abrirPanel("cuenta");
         return;
@@ -1690,8 +1921,10 @@
     }
 
     function choFinalizarYCobrar() {
-      alert("Cobro registrado: " + fmtMoneda(viaje ? viaje.montoArs : 0));
+      const cobroTxt = fmtMoneda(viaje ? viaje.montoArs : 0);
       resetearTodo();
+      abrirModalCalificacionViaje();
+      alert("Cobro registrado: " + cobroTxt);
     }
 
     function cancelarViaje(quienCancela) {
@@ -1764,12 +1997,12 @@
       const inpDorso = document.getElementById("docDniDorso");
 
       const dPrev = usuarioActual.docsCargados || {};
-      const fotoOk = inpFoto.files.length > 0 || Boolean(dPrev.foto);
+      const fotoOk = inpFoto.files.length > 0 || Boolean(dPrev.foto) || Boolean(usuarioActual.fotoDataUrl);
       const frenteOk = inpFrente.files.length > 0 || Boolean(dPrev.dniFrente);
       const dorsoOk = inpDorso.files.length > 0 || Boolean(dPrev.dniDorso);
 
       if (!nom || !dni) {
-        alert("Completá nombre y apellido y DNI.");
+        alert("Completá nombre y apellido y DNI (son obligatorios).");
         return;
       }
       if (!fotoOk || !frenteOk || !dorsoOk) {
@@ -1786,7 +2019,7 @@
         const licOk = inpLic.files.length > 0 || Boolean(dPrev.licencia);
         const segOk = inpSeg.files.length > 0 || Boolean(dPrev.seguro);
         if (!cedOk || !licOk || !segOk) {
-          alert("Para chofer cargá cédula del automotor, licencia y seguro.");
+          alert("Para trabajar como chofer cargá cédula del automotor, licencia de conducir y seguro de responsabilidad civil.");
           return;
         }
       }
@@ -1831,6 +2064,7 @@
       actualizarBadgesDocs();
       guardarEstadoLocalCompleto();
       actualizarTextoEstadoPerfil();
+      renderizarBadgePulgaresPerfil();
 
       await sincronizarPerfilSupabase({ bloqueado: false, motivo_bloqueo: null });
       cerrarPaneles();
@@ -1905,7 +2139,6 @@
       }
     }
 
-    // Limpiar caché viejo del Service Worker para que tome el logo nuevo de Vixi Urbano
     if ("caches" in window) {
       caches.keys().then((keys) => {
         keys.forEach((k) => {
@@ -1917,8 +2150,16 @@
       navigator.serviceWorker.register("./sw.js?v=20261211").then((reg) => reg.update()).catch(() => {});
     }
 
-    // Restaurar sesión guardada de chofer / pasajero y arrancar GPS en vivo al iniciar
-    (function inicializarCuentaGuardada() {
+    window.addEventListener("pageshow", () => {
+      reconocerPorDniAlActualizar();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        reconocerPorDniAlActualizar();
+      }
+    });
+
+    (async function inicializarCuentaGuardada() {
       const guardado = leerStorageSeguro(STORAGE_KEY_URBANO);
       if (guardado && (guardado.dni || guardado.nombre)) {
         aplicarDatosAlFormularioYUI(guardado);
@@ -1928,8 +2169,12 @@
         document.getElementById("bloquePasajero").classList.toggle("oculto", !esPas);
         document.getElementById("bloqueChofer").classList.toggle("oculto", esPas);
       }
+
+      await reconocerPorDniAlActualizar();
+
       sincronizarCamposCuentaPorRol();
       refrescarTarifas();
+      renderizarBadgePulgaresPerfil();
       iniciarSeguimientoGpsEnVivo();
 
       if (cuentaHabilitada) {
