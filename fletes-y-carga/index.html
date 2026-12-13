@@ -690,13 +690,22 @@
     </button>
   </nav>
 
-  <!-- INGRESO OBLIGATORIO DE INICIO -->
+  <!-- INGRESO POR DNI O PRIMER REGISTRO -->
   <div class="modal-backdrop" id="modalEntryGate">
     <div class="modal-card">
       <div class="card-title">
         <span>Ingreso • Vixi Fletes & Cargas</span>
       </div>
-      <p class="muted">Completá tus datos obligatorios, subí los archivos requeridos y aceptá las condiciones de uso para entrar a la aplicación.</p>
+
+      <div class="recover-banner">
+        <div class="muted" style="color:#ffffff; font-weight:800;">¿Ya estás registrado? Poné solo tu DNI y entrá:</div>
+        <div class="grid-2" style="margin-top:6px;">
+          <input id="gateQuickDni" type="text" placeholder="Ingresá tu DNI" />
+          <button class="btn btn-primary btn-sm" onclick="quickLoginByDni()">Entrar con DNI</button>
+        </div>
+      </div>
+
+      <p class="muted">Si es tu primera vez en el sistema, completá tus datos, subí los archivos requeridos y aceptá las condiciones de uso.</p>
 
       <label>Nombre y apellido (obligatorio)</label>
       <input id="gateNombre" type="text" placeholder="Ej: Norberto Villarreal" />
@@ -990,7 +999,14 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    const STORAGE_KEY = "vixi_fletes_cargas_state_v12";
+    const STORAGE_KEY = "vixi_fletes_cargas_state_v13";
+    const LEGACY_STORAGE_KEYS = [
+      "vixi_fletes_cargas_state_v12",
+      "vixi_fletes_cargas_state_v11",
+      "vixi_fletes_cargas_state_v10",
+      "vixi_fletes_cargas_state_v9",
+      "vixi_fletes_cargas_state_v8"
+    ];
 
     const DRIVER_DOC_FIELDS = [
       { key: "fotoPerfil", statusId: "statusDriverFoto", label: "Foto de perfil" },
@@ -1092,12 +1108,176 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (const k of LEGACY_STORAGE_KEYS) {
+            const candidate = localStorage.getItem(k);
+            if (candidate) {
+              raw = candidate;
+              break;
+            }
+          }
+        }
         if (!raw) return structuredClone(DEFAULT_STATE);
-        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        const merged = {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          gateUser: { ...structuredClone(DEFAULT_STATE.gateUser), ...(parsed.gateUser || {}) },
+          sessions: { ...structuredClone(DEFAULT_STATE.sessions), ...(parsed.sessions || {}) },
+          profilesByDni: { ...structuredClone(DEFAULT_STATE.profilesByDni), ...(parsed.profilesByDni || {}) },
+          moderationByUser: { ...(parsed.moderationByUser || {}) },
+          ratingsByUser: { ...(parsed.ratingsByUser || {}) }
+        };
+        if (merged.sessions?.cliente?.dni && merged.sessions?.cliente?.nombre) {
+          merged.entryCompleted = true;
+        }
+        return merged;
       } catch (e) {
         return structuredClone(DEFAULT_STATE);
       }
+    }
+
+    function applyFoundProfile(found, roleHint = "cliente") {
+      if (!found || !found.dni) return;
+      const cleanDni = String(found.dni).trim();
+      const targetRole = roleHint === "fletero" ? "fletero" : "cliente";
+      const altaDate = found.altaDate || new Date().toISOString().slice(0, 10);
+      const docs = found.docs || {
+        ...(found.fotoName ? { fotoPerfil: { name: found.fotoName, url: found.fotoPerfilUrl || "" } } : {})
+      };
+
+      const normalized = {
+        ...found,
+        dni: cleanDni,
+        nombre: found.nombre || "Usuario",
+        telefono: found.telefono || "",
+        email: found.email || "",
+        fotoName: found.fotoName || docs.fotoPerfil?.name || "guardado_en_base",
+        fotoPerfilUrl: found.fotoPerfilUrl || docs.fotoPerfil?.url || "",
+        legalAccepted: true,
+        altaDate,
+        docs
+      };
+
+      state.profilesByDni[targetRole] = state.profilesByDni[targetRole] || {};
+      state.profilesByDni[targetRole][cleanDni] = normalized;
+      state.sessions[targetRole] = normalized;
+
+      const otherRole = targetRole === "cliente" ? "fletero" : "cliente";
+      if (!state.sessions[otherRole]) {
+        state.sessions[otherRole] = {
+          ...(state.profilesByDni[otherRole]?.[cleanDni] || {}),
+          dni: cleanDni,
+          nombre: normalized.nombre,
+          telefono: normalized.telefono,
+          email: normalized.email,
+          legalAccepted: otherRole === "fletero" ? Boolean(state.profilesByDni.fletero?.[cleanDni]?.legalAccepted || state.driverTermsAccepted) : true,
+          altaDate,
+          docs
+        };
+      }
+
+      state.gateUser = {
+        nombre: normalized.nombre,
+        dni: cleanDni,
+        telefono: normalized.telefono,
+        email: normalized.email,
+        legalAccepted: true,
+        altaDate,
+        docs: {
+          fotoPerfil: docs.fotoPerfil || { name: normalized.fotoName, url: normalized.fotoPerfilUrl },
+          dniFrente: docs.dniFrente || { name: "dni_frente_registrado" },
+          dniDorso: docs.dniDorso || { name: "dni_dorso_registrado" },
+          ...docs
+        }
+      };
+      state.entryCompleted = true;
+
+      if (state.freight && state.freight.estado === "abierto" && state.freight.offers.length === 0 && targetRole === "cliente") {
+        state.freight.clienteNombre = normalized.nombre;
+        state.freight.clienteDni = cleanDni;
+      }
+    }
+
+    async function quickLoginByDni() {
+      const dni = (document.getElementById("gateQuickDni").value || document.getElementById("gateDni").value || "").trim();
+      if (!dni) {
+        return showToast("Ingresá tu DNI para buscarte en la base.");
+      }
+
+      const modClient = getUserModerationStatus("cliente", dni);
+      const modDriver = getUserModerationStatus("fletero", dni);
+      if (modClient === "bloqueado" || modDriver === "bloqueado" || modClient === "suspendido" || modDriver === "suspendido") {
+        return showToast("Este DNI está bloqueado o suspendido.");
+      }
+
+      let found = null;
+      let foundRole = "cliente";
+
+      if (state.profilesByDni?.cliente?.[dni]?.nombre) {
+        found = state.profilesByDni.cliente[dni];
+        foundRole = "cliente";
+      } else if (state.profilesByDni?.fletero?.[dni]?.nombre) {
+        found = state.profilesByDni.fletero[dni];
+        foundRole = "fletero";
+      } else if (state.sessions?.cliente?.dni === dni && state.sessions?.cliente?.nombre) {
+        found = state.sessions.cliente;
+        foundRole = "cliente";
+      } else if (state.sessions?.fletero?.dni === dni && state.sessions?.fletero?.nombre) {
+        found = state.sessions.fletero;
+        foundRole = "fletero";
+      } else if (state.gateUser?.dni === dni && state.gateUser?.nombre) {
+        found = state.gateUser;
+        foundRole = "cliente";
+      }
+
+      if (!found && supabaseClient) {
+        try {
+          const { data: cRow } = await supabaseClient
+            .from("usuarios_fletes")
+            .select("*")
+            .eq("dni", `cliente_${dni}`)
+            .maybeSingle();
+          if (cRow) {
+            if (cRow.estado_cuenta === "bloqueado" || cRow.estado_cuenta === "suspendido") {
+              return showToast("Este DNI está " + cRow.estado_cuenta + " en la base.");
+            }
+            found = cRow.payload || { dni, nombre: cRow.nombre, fotoPerfilUrl: cRow.foto_perfil_url, altaDate: cRow.fecha_alta };
+            found.dni = dni;
+            foundRole = "cliente";
+          }
+        } catch (e) {}
+
+        if (!found) {
+          try {
+            const { data: fRow } = await supabaseClient
+              .from("usuarios_fletes")
+              .select("*")
+              .eq("dni", `fletero_${dni}`)
+              .maybeSingle();
+            if (fRow) {
+              if (fRow.estado_cuenta === "bloqueado" || fRow.estado_cuenta === "suspendido") {
+                return showToast("Este DNI está " + fRow.estado_cuenta + " en la base.");
+              }
+              found = fRow.payload || { dni, nombre: fRow.nombre, fotoPerfilUrl: fRow.foto_perfil_url, altaDate: fRow.fecha_alta };
+              found.dni = dni;
+              foundRole = "fletero";
+            }
+          } catch (e) {}
+        }
+      }
+
+      if (!found) {
+        return showToast("No encontramos ese DNI todavía. Completá los datos de abajo una sola vez.");
+      }
+
+      applyFoundProfile(found, foundRole);
+      saveState();
+      syncGateVisibility();
+      renderAll();
+      pullLatestFreightFromSupabase();
+      showToast("Bienvenido de nuevo, " + found.nombre + " (DNI " + dni + ")");
     }
 
     function getUserKey(role, dni) {
@@ -1351,12 +1531,16 @@
 
     function hasCompletedEntryGate() {
       const g = state.gateUser || {};
-      const docs = g.docs || {};
-      if (g.dni && getUserModerationStatus("cliente", g.dni) === "bloqueado") {
+      const c = state.sessions?.cliente || {};
+      const activeDni = g.dni || c.dni || "";
+      if (activeDni && getUserModerationStatus("cliente", activeDni) === "bloqueado") {
         return false;
       }
+      if (state.entryCompleted && activeDni && (g.nombre || c.nombre)) {
+        return true;
+      }
+      const docs = g.docs || {};
       return Boolean(
-        state.entryCompleted &&
         g.nombre &&
         g.dni &&
         g.legalAccepted &&
