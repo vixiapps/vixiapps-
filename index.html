@@ -335,6 +335,7 @@
         <div id="pasEnCurso" class="oculto">
           <div style="font-size:15px; font-weight:900; color:#4ADE80;">🟢 Viaje en curso</div>
           <div style="font-size:13px; color:#CBD5E1; margin-top:6px;" id="pasDetalleCurso"></div>
+          <div style="font-size:11px; color:#94A3B8; margin-top:4px;">Se cerrará automáticamente cuando el chofer finalice el viaje.</div>
           <button type="button" class="btn-cancelar-viaje" onclick="cancelarViaje('pasajero')">Cancelar viaje</button>
         </div>
       </div>
@@ -423,7 +424,7 @@
       <label style="display:block; font-size:12px; color:#94A3B8; margin-top:6px;">Reseña breve:</label>
       <textarea id="txtResenaCalificacion" class="campo-form" rows="3" maxlength="200" placeholder="Ej: Muy buen trato y puntual / Mala conducta o demora."></textarea>
 
-      <button type="button" class="btn-accion-verde" id="btnGuardarCalificacionModal" style="margin-top:12px;" onclick="guardarCalificacionViaje()">Guardar calificación y reseña</button>
+      <button type="button" class="btn-accion-verde" style="margin-top:12px;" onclick="guardarCalificacionViaje()">Guardar calificación y reseña</button>
     </div>
   </div>
 
@@ -457,35 +458,35 @@
         <div id="lblEstadoRecuperacion" style="font-size:11px; color:#CBD5E1; margin-top:5px;"></div>
       </div>
 
-      <input type="text" id="docNombre" class="campo-form" placeholder="Nombre y apellido (obligatorio)" />
-      <input type="text" id="docDni" class="campo-form" inputmode="numeric" placeholder="DNI sin puntos (obligatorio)" />
-      <input type="tel" id="docTelefono" class="campo-form" placeholder="Teléfono / WhatsApp (opcional)" />
+      <input type="text" id="docNombre" class="campo-form" placeholder="Nombre y apellido" />
+      <input type="text" id="docDni" class="campo-form" inputmode="numeric" placeholder="DNI (sin puntos)" />
+      <input type="tel" id="docTelefono" class="campo-form" placeholder="Teléfono / WhatsApp" />
       <input type="email" id="docCorreo" class="campo-form" placeholder="Correo electrónico (opcional)" />
 
-      <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Foto de perfil (obligatorio):</label>
+      <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Foto de perfil:</label>
       <input type="file" id="docFoto" class="campo-form" accept="image/*" />
       <span id="badgeDocFoto" class="doc-guardado-badge"></span>
 
-      <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI frente (obligatorio):</label>
+      <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI frente:</label>
       <input type="file" id="docDniFrente" class="campo-form" accept="image/*,.pdf" />
       <span id="badgeDocDniFrente" class="doc-guardado-badge"></span>
 
       <div id="bloqueDniDorso">
-        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI dorso (obligatorio):</label>
+        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI dorso:</label>
         <input type="file" id="docDniDorso" class="campo-form" accept="image/*,.pdf" />
         <span id="badgeDocDniDorso" class="doc-guardado-badge"></span>
       </div>
 
       <div id="docsChoferExtra" class="oculto">
-        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Cédula del automotor (obligatorio chofer):</label>
+        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Cédula del automotor:</label>
         <input type="file" id="docCedula" class="campo-form" accept="image/*,.pdf" />
         <span id="badgeDocCedula" class="doc-guardado-badge"></span>
 
-        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Licencia de conducir (obligatorio chofer):</label>
+        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Licencia de conducir:</label>
         <input type="file" id="docLicencia" class="campo-form" accept="image/*,.pdf" />
         <span id="badgeDocLicencia" class="doc-guardado-badge"></span>
 
-        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Seguro de responsabilidad civil (obligatorio chofer):</label>
+        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Seguro de responsabilidad civil:</label>
         <input type="file" id="docSeguro" class="campo-form" accept="image/*,.pdf" />
         <span id="badgeDocSeguro" class="doc-guardado-badge"></span>
 
@@ -698,19 +699,18 @@
     let bloqueoActivo = false;
     let intervalo20s = null;
     let intervaloSonido = null;
-    let intervaloSyncViajes = null;
-    let pedidosRechazadosIds = new Set();
-    let ultimoPedidoAvisadoId = null;
     let segs = 20;
     let puntosRutaActual = [];
     let audioCtxGlobal = null;
     let deferredPromptPwa = null;
 
+    // Seguimiento GPS continuo en tiempo real
     let watchGpsId = null;
     let seguirAutoGps = true;
     let ultimaPosGps = null;
     let ultimoSyncGpsTs = 0;
 
+    // Calificación (👍 / 👎) y reseña breve
     let pulgarCalificacionActual = "up";
     let colaCalificacionesPendientes = [];
     let ultimoCobroTexto = "";
@@ -873,15 +873,9 @@
       modalEl.style.display = "block";
     }
 
-    function iniciarFlujoCalificacionAlFinalizar(cobroTxt = "", rolCalificador = null) {
+    function iniciarFlujoCalificacionAlFinalizar(cobroTxt = "") {
       ultimoCobroTexto = cobroTxt || "";
-      if (rolCalificador === "chofer") {
-        colaCalificacionesPendientes = ["chofer_califica_pasajero"];
-      } else if (rolCalificador === "pasajero") {
-        colaCalificacionesPendientes = ["pasajero_califica_chofer"];
-      } else {
-        colaCalificacionesPendientes = ["chofer_califica_pasajero", "pasajero_califica_chofer"];
-      }
+      colaCalificacionesPendientes = ["chofer_califica_pasajero", "pasajero_califica_chofer"];
       mostrarSiguienteCalificacionEnCola();
     }
 
@@ -901,7 +895,7 @@
     async function guardarCalificacionViaje() {
       const resena = (document.getElementById("txtResenaCalificacion").value || "").trim();
       const dniObjetivo = normalizarDni(usuarioActual.dni) || "sin_dni";
-      const turnoActual = colaCalificacionesPendientes[0] || (rol === "chofer" ? "chofer_califica_pasajero" : "pasajero_califica_chofer");
+      const turnoActual = colaCalificacionesPendientes[0] || "chofer_califica_pasajero";
       const esTurnoChofer = turnoActual === "chofer_califica_pasajero";
       const rolCalificado = esTurnoChofer ? "pasajero" : "chofer";
       const autorEtiqueta = esTurnoChofer ? "Chofer" : "Pasajero";
@@ -934,71 +928,6 @@
       mostrarSiguienteCalificacionEnCola();
     }
 
-    async function reconocerPorDniAlActualizar() {
-      const dniActual = normalizarDni(
-        usuarioActual.dni ||
-        document.getElementById("docDni").value ||
-        document.getElementById("inpBuscarDni").value ||
-        localStorage.getItem("vixi_ultimo_dni_conocido") ||
-        ""
-      );
-
-      if (!dniActual) return false;
-      localStorage.setItem("vixi_ultimo_dni_conocido", dniActual);
-
-      const dir = leerStorageSeguro(STORAGE_KEY_DIRECTORIO_DNI) || {};
-      const localGuardado = leerStorageSeguro(STORAGE_KEY_URBANO);
-      let encontrado = dir[dniActual] || (localGuardado && normalizarDni(localGuardado.dni) === dniActual ? localGuardado : null);
-
-      if (sb) {
-        try {
-          const { data } = await sb
-            .from("perfiles")
-            .select("*")
-            .or(`id.eq.dni_${dniActual},telefono.eq.${dniActual}`)
-            .limit(1);
-
-          if (data && data.length > 0) {
-            const p = data[0];
-            const esChoferRemoto = String(p.rol || "").toLowerCase() === "chofer";
-            const habilitadoRemoto = Boolean(p.acepto_terminos);
-            const rolPrevioLocal = (encontrado && encontrado.rolGuardado) || (localGuardado && localGuardado.rolGuardado) || rol;
-            const esSoloPasajeroPrevio = rolPrevioLocal === "pasajero" && Boolean(encontrado && encontrado.pasajeroHabilitado) && !Boolean(encontrado && encontrado.choferHabilitado);
-
-            encontrado = {
-              ...(encontrado || {}),
-              id: p.id || ("dni_" + dniActual),
-              nombre: p.nombre || (encontrado && encontrado.nombre) || "",
-              dni: dniActual,
-              telefono: p.telefono || (encontrado && encontrado.telefono) || dniActual,
-              correo: (encontrado && encontrado.correo) || "",
-              fechaAlta: p.fecha_aceptacion || (encontrado && encontrado.fechaAlta) || new Date().toISOString(),
-              pasajeroHabilitado: habilitadoRemoto || Boolean(encontrado && encontrado.pasajeroHabilitado),
-              choferHabilitado: esSoloPasajeroPrevio ? false : ((esChoferRemoto && habilitadoRemoto) || Boolean(encontrado && encontrado.choferHabilitado)),
-              rolGuardado: esSoloPasajeroPrevio ? "pasajero" : rolPrevioLocal,
-              docsCargados: (encontrado && encontrado.docsCargados) || {
-                foto: habilitadoRemoto ? "Verificado en cuenta" : "",
-                dniFrente: habilitadoRemoto ? "Verificado en cuenta" : "",
-                dniDorso: habilitadoRemoto ? "Verificado en cuenta" : "",
-                cedula: (!esSoloPasajeroPrevio && esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : "",
-                licencia: (!esSoloPasajeroPrevio && esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : "",
-                seguro: (!esSoloPasajeroPrevio && esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : ""
-              }
-            };
-            bloqueoActivo = esSoloPasajeroPrevio ? false : Boolean(p.bloqueado);
-          }
-        } catch (e) {}
-      }
-
-      if (encontrado) {
-        aplicarDatosAlFormularioYUI(encontrado);
-        guardarEstadoLocalCompleto();
-        renderizarBadgePulgaresPerfil();
-        return true;
-      }
-      return false;
-    }
-
     function actualizarBadgesDocs() {
       const d = usuarioActual.docsCargados || {};
       const map = [
@@ -1019,27 +948,18 @@
     function aplicarDatosAlFormularioYUI(datos) {
       if (!datos) return;
       const dniLimpio = normalizarDni(datos.dni);
-      const esSoloPasajero = Boolean(datos.pasajeroHabilitado) && !Boolean(datos.choferHabilitado);
-
       usuarioActual = {
         ...usuarioActual,
         ...datos,
         dni: dniLimpio || datos.dni || "",
         id: dniLimpio ? ("dni_" + dniLimpio) : (datos.id || usuarioActual.id),
-        choferHabilitado: esSoloPasajero ? false : Boolean(datos.choferHabilitado),
         docsCargados: {
           ...usuarioActual.docsCargados,
           ...(datos.docsCargados || {})
         }
       };
 
-      if (dniLimpio) {
-        localStorage.setItem("vixi_ultimo_dni_conocido", dniLimpio);
-      }
-
-      if (esSoloPasajero) {
-        rol = "pasajero";
-      } else if (datos.rolGuardado === "chofer" || datos.rolGuardado === "pasajero") {
+      if (datos.rolGuardado === "chofer" || datos.rolGuardado === "pasajero") {
         rol = datos.rolGuardado;
       }
 
@@ -1059,12 +979,6 @@
       if (avatarEl) {
         avatarEl.src = usuarioActual.fotoDataUrl || LOGO_URBANO_URL;
       }
-
-      const esPas = rol === "pasajero";
-      document.getElementById("tabPasajero").classList.toggle("activo", esPas);
-      document.getElementById("tabChofer").classList.toggle("activo", !esPas);
-      document.getElementById("bloquePasajero").classList.toggle("oculto", !esPas);
-      document.getElementById("bloqueChofer").classList.toggle("oculto", esPas);
 
       actualizarBadgesDocs();
       renderizarBadgePulgaresPerfil();
@@ -1109,9 +1023,6 @@
             const p = data[0];
             const esChoferRemoto = String(p.rol || "").toLowerCase() === "chofer";
             const habilitadoRemoto = Boolean(p.acepto_terminos);
-            const rolPrevioLocal = (encontrado && encontrado.rolGuardado) || rol;
-            const esSoloPasajeroPrevio = rolPrevioLocal === "pasajero" && Boolean(encontrado && encontrado.pasajeroHabilitado) && !Boolean(encontrado && encontrado.choferHabilitado);
-
             encontrado = {
               ...(encontrado || {}),
               id: p.id || ("dni_" + dniBuscado),
@@ -1121,18 +1032,17 @@
               correo: (encontrado && encontrado.correo) || "",
               fechaAlta: p.fecha_aceptacion || (encontrado && encontrado.fechaAlta) || new Date().toISOString(),
               pasajeroHabilitado: habilitadoRemoto || Boolean(encontrado && encontrado.pasajeroHabilitado),
-              choferHabilitado: esSoloPasajeroPrevio ? false : ((esChoferRemoto && habilitadoRemoto) || Boolean(encontrado && encontrado.choferHabilitado)),
-              rolGuardado: esSoloPasajeroPrevio ? "pasajero" : rolPrevioLocal,
+              choferHabilitado: (esChoferRemoto && habilitadoRemoto) || Boolean(encontrado && encontrado.choferHabilitado),
               docsCargados: (encontrado && encontrado.docsCargados) || {
                 foto: habilitadoRemoto ? "Verificado en cuenta" : "",
                 dniFrente: habilitadoRemoto ? "Verificado en cuenta" : "",
                 dniDorso: habilitadoRemoto ? "Verificado en cuenta" : "",
-                cedula: (!esSoloPasajeroPrevio && esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : "",
-                licencia: (!esSoloPasajeroPrevio && esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : "",
-                seguro: (!esSoloPasajeroPrevio && esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : ""
+                cedula: (esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : "",
+                licencia: (esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : "",
+                seguro: (esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : ""
               }
             };
-            bloqueoActivo = esSoloPasajeroPrevio ? false : Boolean(p.bloqueado);
+            bloqueoActivo = Boolean(p.bloqueado);
           }
         } catch (e) {}
       }
@@ -1755,44 +1665,35 @@
       document.getElementById("choOferta").classList.remove("destello-activo");
     }
 
-    async function actualizarEstadoViajeRemoto(campos) {
-      if (!sb || !viaje || !viaje.id) return;
-      try {
-        const { error } = await sb
-          .from("pedidos_viaje_vixi")
-          .update(campos)
-          .eq("id", viaje.id);
-        if (error) {
-          console.error("Error actualizando pedido en Supabase:", error);
-        }
-      } catch (e) {
-        console.error("Excepción actualizando pedido:", e);
+    async function tomarPedidoChofer() {
+      if (!cuentaHabilitada) {
+        abrirPanel("cuenta");
+        return;
       }
-    }
+      await verificarMembresiaYBloqueo();
+      if (bloqueoActivo) return;
 
-    function mapearPedidoRemotoAViaje(row) {
-      const tramos = [row.origen, ...(String(row.destino || "").split(" → ").map(s => s.trim()).filter(Boolean))];
-      return {
-        id: row.id,
-        tramos: tramos.length >= 2 ? tramos : [row.origen || "Origen", row.destino || "Destino"],
-        km: Number(row.distancia_km || 0),
-        montoArs: Number(row.monto_ars || 0),
-        codigo: String(row.codigo_viaje || ""),
-        estado: row.estado || "buscando_chofer"
-      };
-    }
-
-    function mostrarTarjetaOfertaChofer() {
-      if (!viaje) return;
-      const kmViaje = Number(viaje.km || distanciaKm || 0);
+      if (!viaje) {
+        const dirs = obtenerListaDirecciones();
+        if (dirs.length < 2) {
+          alert("No hay pedidos cargados todavía.");
+          return;
+        }
+        viaje = {
+          tramos: dirs,
+          km: distanciaKm,
+          montoArs: calcArs(distanciaKm),
+          codigo: String(Math.floor(1000 + Math.random() * 9000))
+        };
+      }
+      pedidoPendienteParaChofer = false;
       document.getElementById("choRadar").classList.add("oculto");
-      document.getElementById("choEnViaje").classList.add("oculto");
       const oferta = document.getElementById("choOferta");
       oferta.classList.remove("oculto");
       oferta.classList.add("destello-activo");
 
       document.getElementById("choMontoOferta").textContent = fmtMoneda(viaje.montoArs);
-      document.getElementById("choKmOferta").textContent = kmViaje.toFixed(1).replace(".", ",") + " km totales • ⭐ 4,96";
+      document.getElementById("choKmOferta").textContent = distanciaKm.toFixed(1).replace(".", ",") + " km totales • ⭐ 4,96";
 
       const caja = document.getElementById("choListaTramosOferta");
       caja.innerHTML = "";
@@ -1810,127 +1711,6 @@
       arrancar20s();
     }
 
-    async function sincronizarViajesDesdeSupabase() {
-      if (!sb) return;
-      try {
-        if (rol === "chofer") {
-          if (viaje && viaje.id && !pedidoPendienteParaChofer) {
-            const { data: propio } = await sb
-              .from("pedidos_viaje_vixi")
-              .select("*")
-              .eq("id", viaje.id)
-              .maybeSingle();
-            if (propio && (propio.estado === "cancelado" || propio.estado === "finalizado")) {
-              resetearTodo();
-              return;
-            }
-          }
-
-          if (!viaje || pedidoPendienteParaChofer) {
-            const { data: pendientes, error } = await sb
-              .from("pedidos_viaje_vixi")
-              .select("*")
-              .eq("estado", "buscando_chofer")
-              .order("created_at", { ascending: false })
-              .limit(5);
-
-            if (error) {
-              console.error("Error leyendo pedidos_viaje_vixi:", error);
-              return;
-            }
-
-            const valido = (pendientes || []).find(r => !pedidosRechazadosIds.has(String(r.id)));
-            if (valido) {
-              const esNuevo = !viaje || String(viaje.id) !== String(valido.id);
-              viaje = mapearPedidoRemotoAViaje(valido);
-              distanciaKm = viaje.km;
-              pedidoPendienteParaChofer = true;
-              document.getElementById("choContador").textContent = "Solicitudes: 1";
-
-              if (cuentaHabilitada && !bloqueoActivo && (esNuevo || String(ultimoPedidoAvisadoId) !== String(valido.id))) {
-                ultimoPedidoAvisadoId = String(valido.id);
-                mostrarTarjetaOfertaChofer();
-              }
-            } else if (pedidoPendienteParaChofer) {
-              clearInterval(intervalo20s);
-              detenerAlertaChofer();
-              viaje = null;
-              pedidoPendienteParaChofer = false;
-              document.getElementById("choContador").textContent = "Solicitudes: 0";
-              document.getElementById("choOferta").classList.add("oculto");
-              document.getElementById("choRadar").classList.remove("oculto");
-            }
-          }
-        } else if (rol === "pasajero" && viaje && viaje.id) {
-          const { data: actual } = await sb
-            .from("pedidos_viaje_vixi")
-            .select("*")
-            .eq("id", viaje.id)
-            .maybeSingle();
-
-          if (!actual) return;
-          const est = String(actual.estado || "");
-
-          if (est === "aceptado" || est === "en_curso") {
-            viaje.estado = est;
-            document.getElementById("pasPedir").classList.add("oculto");
-            document.getElementById("pasEsperando").classList.add("oculto");
-            document.getElementById("pasEnCurso").classList.remove("oculto");
-            document.getElementById("pasDetalleCurso").textContent =
-              viaje.tramos.join(" → ") + " • Total: " + fmtMoneda(viaje.montoArs) +
-              (est === "en_curso" ? " • En viaje" : " • Chofer en camino");
-            if (est === "en_curso") {
-              document.getElementById("txtBannerTop").textContent = "Vixi Urbano • En viaje";
-            }
-          } else if (est === "finalizado") {
-            const cobroTxt = fmtMoneda(viaje.montoArs);
-            resetearTodo();
-            iniciarFlujoCalificacionAlFinalizar(cobroTxt, "pasajero");
-          } else if (est === "cancelado") {
-            resetearTodo();
-          }
-        }
-      } catch (e) {
-        console.error("Error en sincronizarViajesDesdeSupabase:", e);
-      }
-    }
-
-    function iniciarSincronizacionViajes() {
-      if (intervaloSyncViajes) clearInterval(intervaloSyncViajes);
-      sincronizarViajesDesdeSupabase();
-      intervaloSyncViajes = setInterval(sincronizarViajesDesdeSupabase, 2000);
-
-      if (sb && !window._vixiRealtimeSuscripto) {
-        window._vixiRealtimeSuscripto = true;
-        try {
-          sb.channel("vixi_urbano_pedidos_live")
-            .on("postgres_changes", { event: "*", schema: "public", table: "pedidos_viaje_vixi" }, () => {
-              sincronizarViajesDesdeSupabase();
-            })
-            .subscribe();
-        } catch (e) {}
-      }
-    }
-
-    async function tomarPedidoChofer() {
-      await reconocerPorDniAlActualizar();
-      if (!cuentaHabilitada) {
-        abrirPanel("cuenta");
-        return;
-      }
-      await verificarMembresiaYBloqueo();
-      if (bloqueoActivo) return;
-
-      await sincronizarViajesDesdeSupabase();
-
-      if (!viaje) {
-        alert("No hay pedidos cargados todavía.");
-        return;
-      }
-      pedidoPendienteParaChofer = false;
-      mostrarTarjetaOfertaChofer();
-    }
-
     function sincronizarCamposCuentaPorRol() {
       const esChofer = rol === "chofer";
       document.getElementById("tituloPanelCuenta").textContent = esChofer
@@ -1943,7 +1723,6 @@
     }
 
     async function cambiarRol(nuevoRol) {
-      await reconocerPorDniAlActualizar();
       rol = nuevoRol;
       const esPas = rol === "pasajero";
 
@@ -1958,18 +1737,10 @@
       sincronizarCamposCuentaPorRol();
       guardarEstadoLocalCompleto();
 
-      if (esPas && colaCalificacionesPendientes.length > 0) {
-        if (colaCalificacionesPendientes[0] === "chofer_califica_pasajero") {
-          colaCalificacionesPendientes.shift();
-        }
-        mostrarSiguienteCalificacionEnCola();
-      }
-
       if (esPas) {
         bloqueoActivo = false;
         actualizarTextoEstadoPerfil();
         if (cuentaHabilitada) await sincronizarPerfilSupabase();
-        await sincronizarViajesDesdeSupabase();
       } else {
         seguirAutoGps = true;
         iniciarSeguimientoGpsEnVivo();
@@ -1980,11 +1751,8 @@
         }
         await sincronizarPerfilSupabase();
         await verificarMembresiaYBloqueo();
-        if (!bloqueoActivo) {
-          await sincronizarViajesDesdeSupabase();
-          if (pedidoPendienteParaChofer) {
-            tomarPedidoChofer();
-          }
+        if (!bloqueoActivo && pedidoPendienteParaChofer) {
+          tomarPedidoChofer();
         }
       }
     }
@@ -1997,7 +1765,6 @@
     }
 
     async function pedirViaje() {
-      await reconocerPorDniAlActualizar();
       if (!cuentaHabilitada) {
         abrirPanel("cuenta");
         return;
@@ -2009,49 +1776,33 @@
 
       const montoArsCalc = calcArs(distanciaKm);
       const cod = String(Math.floor(1000 + Math.random() * 9000));
-      let pedidoIdRemoto = null;
-
-      if (sb) {
-        try {
-          const { data, error } = await sb
-            .from("pedidos_viaje_vixi")
-            .insert({
-              origen: dirs[0],
-              destino: dirs.slice(1).join(" → "),
-              distancia_km: distanciaKm,
-              monto_ars: montoArsCalc,
-              vehiculo: vehiculo,
-              codigo_viaje: cod,
-              estado: "buscando_chofer"
-            })
-            .select("id")
-            .maybeSingle();
-          if (error) {
-            console.error("Error insertando pedido en Supabase:", error);
-            alert("No se pudo publicar el viaje en Supabase: " + error.message);
-            return;
-          }
-          if (data && data.id) {
-            pedidoIdRemoto = data.id;
-          }
-        } catch (e) {
-          console.error("Excepción insertando pedido:", e);
-        }
-      }
-
       viaje = {
-        id: pedidoIdRemoto,
         tramos: dirs,
         km: distanciaKm,
         montoArs: montoArsCalc,
-        codigo: cod,
-        estado: "buscando_chofer"
+        codigo: cod
       };
 
+      if (sb) {
+        try {
+          await sb.from("pedidos_viaje_vixi").insert({
+            origen: dirs[0],
+            destino: dirs.slice(1).join(" → "),
+            distancia_km: distanciaKm,
+            monto_ars: montoArsCalc,
+            vehiculo: vehiculo,
+            codigo_viaje: cod,
+            estado: "buscando_chofer"
+          });
+        } catch (e) {}
+      }
+
+      pedidoPendienteParaChofer = true;
       document.getElementById("pasCodigo").textContent = "Código: " + viaje.codigo;
       document.getElementById("pasRutaConfirmada").textContent = dirs.join(" → ") + " • " + fmtMoneda(viaje.montoArs);
       document.getElementById("pasPedir").classList.add("oculto");
       document.getElementById("pasEsperando").classList.remove("oculto");
+      document.getElementById("choContador").textContent = "Solicitudes: 1";
       tocarTimbrePedido();
     }
 
@@ -2072,9 +1823,6 @@
     function rechazarPedido() {
       clearInterval(intervalo20s);
       detenerAlertaChofer();
-      if (viaje && viaje.id) {
-        pedidosRechazadosIds.add(String(viaje.id));
-      }
       viaje = null;
       pedidoPendienteParaChofer = false;
       document.getElementById("choContador").textContent = "Solicitudes: 0";
@@ -2082,13 +1830,10 @@
       document.getElementById("choRadar").classList.remove("oculto");
     }
 
-    async function aceptarPedidoChofer() {
+    function aceptarPedidoChofer() {
       clearInterval(intervalo20s);
       detenerAlertaChofer();
       if (!viaje) return;
-      pedidoPendienteParaChofer = false;
-      viaje.estado = "aceptado";
-      await actualizarEstadoViajeRemoto({ estado: "aceptado" });
       seguirAutoGps = true;
       document.getElementById("choOferta").classList.add("oculto");
       document.getElementById("choEnViaje").classList.remove("oculto");
@@ -2097,12 +1842,6 @@
       document.getElementById("choPasoCobrar").classList.add("oculto");
       document.getElementById("choEstadoViaje").textContent = "En camino al usuario";
       document.getElementById("choInfoViaje").textContent = "Subida: " + viaje.tramos[0];
-
-      document.getElementById("pasPedir").classList.add("oculto");
-      document.getElementById("pasEsperando").classList.add("oculto");
-      document.getElementById("pasEnCurso").classList.remove("oculto");
-      document.getElementById("pasDetalleCurso").textContent =
-        viaje.tramos.join(" → ") + " • Total: " + fmtMoneda(viaje.montoArs);
     }
 
     function choMarcarLlegue() {
@@ -2121,15 +1860,13 @@
       }
     }
 
-    async function choIniciarViaje() {
+    function choIniciarViaje() {
       const cod = (document.getElementById("choInputCod").value || "").trim();
       const esp = viaje ? viaje.codigo : "";
       if (!esp || cod !== esp) {
         alert("Código incorrecto.");
         return;
       }
-      viaje.estado = "en_curso";
-      await actualizarEstadoViajeRemoto({ estado: "en_curso" });
       indiceDestinoActual = 1;
       seguirAutoGps = true;
       document.getElementById("choPasoCodigo").classList.add("oculto");
@@ -2156,15 +1893,13 @@
       actualizarBotonSiguienteDestino();
     }
 
-    async function choFinalizarYCobrar() {
+    function choFinalizarYCobrar() {
       const cobroTxt = fmtMoneda(viaje ? viaje.montoArs : 0);
-      await actualizarEstadoViajeRemoto({ estado: "finalizado" });
       resetearTodo();
-      iniciarFlujoCalificacionAlFinalizar(cobroTxt, "chofer");
+      iniciarFlujoCalificacionAlFinalizar(cobroTxt);
     }
 
-    async function cancelarViaje(quienCancela) {
-      await actualizarEstadoViajeRemoto({ estado: "cancelado" });
+    function cancelarViaje(quienCancela) {
       alert(quienCancela === "chofer" ? "Viaje cancelado por el chofer." : "Viaje cancelado por el pasajero.");
       resetearTodo();
     }
@@ -2175,7 +1910,6 @@
       limpiarMapaMarcadores();
       limpiarCamposPasajero();
       viaje = null;
-      ultimoPedidoAvisadoId = null;
       indiceDestinoActual = 1;
       distanciaKm = 0;
       pedidoPendienteParaChofer = false;
@@ -2235,12 +1969,12 @@
       const inpDorso = document.getElementById("docDniDorso");
 
       const dPrev = usuarioActual.docsCargados || {};
-      const fotoOk = inpFoto.files.length > 0 || Boolean(dPrev.foto) || Boolean(usuarioActual.fotoDataUrl);
+      const fotoOk = inpFoto.files.length > 0 || Boolean(dPrev.foto);
       const frenteOk = inpFrente.files.length > 0 || Boolean(dPrev.dniFrente);
       const dorsoOk = inpDorso.files.length > 0 || Boolean(dPrev.dniDorso);
 
       if (!nom || !dni) {
-        alert("Completá nombre y apellido y DNI (son obligatorios).");
+        alert("Completá nombre y apellido y DNI.");
         return;
       }
       if (!fotoOk || !frenteOk || !dorsoOk) {
@@ -2257,7 +1991,7 @@
         const licOk = inpLic.files.length > 0 || Boolean(dPrev.licencia);
         const segOk = inpSeg.files.length > 0 || Boolean(dPrev.seguro);
         if (!cedOk || !licOk || !segOk) {
-          alert("Para trabajar como chofer cargá cédula del automotor, licencia de conducir y seguro de responsabilidad civil.");
+          alert("Para chofer cargá cédula del automotor, licencia y seguro.");
           return;
         }
       }
@@ -2309,7 +2043,6 @@
       if (rol === "chofer") {
         await verificarMembresiaYBloqueo();
       }
-      await sincronizarViajesDesdeSupabase();
     }
 
     function cambiarSolapaMensajes(solapa) {
@@ -2378,6 +2111,7 @@
       }
     }
 
+    // Limpiar caché viejo del Service Worker para que tome el logo nuevo de Vixi Urbano
     if ("caches" in window) {
       caches.keys().then((keys) => {
         keys.forEach((k) => {
@@ -2389,30 +2123,21 @@
       navigator.serviceWorker.register("./sw.js?v=20261211").then((reg) => reg.update()).catch(() => {});
     }
 
-    window.addEventListener("pageshow", () => {
-      reconocerPorDniAlActualizar();
-      sincronizarViajesDesdeSupabase();
-    });
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
-        reconocerPorDniAlActualizar();
-        sincronizarViajesDesdeSupabase();
-      }
-    });
-
-    (async function inicializarCuentaGuardada() {
+    // Restaurar sesión guardada de chofer / pasajero y arrancar GPS en vivo al iniciar
+    (function inicializarCuentaGuardada() {
       const guardado = leerStorageSeguro(STORAGE_KEY_URBANO);
       if (guardado && (guardado.dni || guardado.nombre)) {
         aplicarDatosAlFormularioYUI(guardado);
+        const esPas = rol === "pasajero";
+        document.getElementById("tabPasajero").classList.toggle("activo", esPas);
+        document.getElementById("tabChofer").classList.toggle("activo", !esPas);
+        document.getElementById("bloquePasajero").classList.toggle("oculto", !esPas);
+        document.getElementById("bloqueChofer").classList.toggle("oculto", esPas);
       }
-
-      await reconocerPorDniAlActualizar();
-
       sincronizarCamposCuentaPorRol();
       refrescarTarifas();
       renderizarBadgePulgaresPerfil();
       iniciarSeguimientoGpsEnVivo();
-      iniciarSincronizacionViajes();
 
       if (cuentaHabilitada) {
         cerrarPaneles();
