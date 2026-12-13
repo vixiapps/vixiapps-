@@ -13,28 +13,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png" />
-
-  <script>
-    (function () {
-      const manifestData = {
-        name: "Vixi Fletes & Cargas",
-        short_name: "Vixi Fletes",
-        start_url: ".",
-        display: "standalone",
-        background_color: "#070d1a",
-        theme_color: "#070d1a",
-        icons: [
-          { src: "icon-192.png", sizes: "192x192", type: "image/png" },
-          { src: "icon-512.png", sizes: "512x512", type: "image/png" }
-        ]
-      };
-      const blob = new Blob([JSON.stringify(manifestData)], { type: "application/manifest+json" });
-      const link = document.createElement("link");
-      link.rel = "manifest";
-      link.href = URL.createObjectURL(blob);
-      document.head.appendChild(link);
-    })();
-  </script>
+  <link rel="manifest" href="./manifest.json" />
 
   <!-- Leaflet para mapa en movimiento y seguimiento -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -1358,6 +1337,12 @@
     window.addEventListener("DOMContentLoaded", () => {
       renderAll();
     });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
