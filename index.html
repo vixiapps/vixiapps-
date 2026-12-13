@@ -698,6 +698,9 @@
     let bloqueoActivo = false;
     let intervalo20s = null;
     let intervaloSonido = null;
+    let intervaloSyncViajes = null;
+    let pedidosRechazadosIds = new Set();
+    let ultimoPedidoAvisadoId = null;
     let segs = 20;
     let puntosRutaActual = [];
     let audioCtxGlobal = null;
@@ -860,7 +863,7 @@
         avisoCobroEl.textContent = ultimoCobroTexto ? `Viaje finalizado • Cobro: ${ultimoCobroTexto}` : "";
         document.getElementById("tituloModalCalificacion").textContent = "Calificar pasajero • Viaje finalizado";
         document.getElementById("subtituloModalCalificacion").textContent =
-          "Elegí 👍 (buena) o 👎 (mala) sobre el pasajero y dejá una reseña breve. Luego aparecerá la calificación para el chofer.";
+          "Elegí 👍 (buena) o 👎 (mala) sobre el pasajero y dejá una reseña breve.";
       } else {
         avisoCobroEl.textContent = "Turno del pasajero • Calificación al chofer";
         document.getElementById("tituloModalCalificacion").textContent = "Calificar chofer • Viaje finalizado";
@@ -870,9 +873,15 @@
       modalEl.style.display = "block";
     }
 
-    function iniciarFlujoCalificacionAlFinalizar(cobroTxt = "") {
+    function iniciarFlujoCalificacionAlFinalizar(cobroTxt = "", rolCalificador = null) {
       ultimoCobroTexto = cobroTxt || "";
-      colaCalificacionesPendientes = ["chofer_califica_pasajero", "pasajero_califica_chofer"];
+      if (rolCalificador === "chofer") {
+        colaCalificacionesPendientes = ["chofer_califica_pasajero"];
+      } else if (rolCalificador === "pasajero") {
+        colaCalificacionesPendientes = ["pasajero_califica_chofer"];
+      } else {
+        colaCalificacionesPendientes = ["chofer_califica_pasajero", "pasajero_califica_chofer"];
+      }
       mostrarSiguienteCalificacionEnCola();
     }
 
@@ -892,7 +901,7 @@
     async function guardarCalificacionViaje() {
       const resena = (document.getElementById("txtResenaCalificacion").value || "").trim();
       const dniObjetivo = normalizarDni(usuarioActual.dni) || "sin_dni";
-      const turnoActual = colaCalificacionesPendientes[0] || "chofer_califica_pasajero";
+      const turnoActual = colaCalificacionesPendientes[0] || (rol === "chofer" ? "chofer_califica_pasajero" : "pasajero_califica_chofer");
       const esTurnoChofer = turnoActual === "chofer_califica_pasajero";
       const rolCalificado = esTurnoChofer ? "pasajero" : "chofer";
       const autorEtiqueta = esTurnoChofer ? "Chofer" : "Pasajero";
@@ -1727,36 +1736,39 @@
       document.getElementById("choOferta").classList.remove("destello-activo");
     }
 
-    async function tomarPedidoChofer() {
-      await reconocerPorDniAlActualizar();
-      if (!cuentaHabilitada) {
-        abrirPanel("cuenta");
-        return;
-      }
-      await verificarMembresiaYBloqueo();
-      if (bloqueoActivo) return;
+    async function actualizarEstadoViajeRemoto(campos) {
+      if (!sb || !viaje || !viaje.id) return;
+      try {
+        await sb
+          .from("pedidos_viaje_vixi")
+          .update(campos)
+          .eq("id", viaje.id);
+      } catch (e) {}
+    }
 
-      if (!viaje) {
-        const dirs = obtenerListaDirecciones();
-        if (dirs.length < 2) {
-          alert("No hay pedidos cargados todavía.");
-          return;
-        }
-        viaje = {
-          tramos: dirs,
-          km: distanciaKm,
-          montoArs: calcArs(distanciaKm),
-          codigo: String(Math.floor(1000 + Math.random() * 9000))
-        };
-      }
-      pedidoPendienteParaChofer = false;
+    function mapearPedidoRemotoAViaje(row) {
+      const tramos = [row.origen, ...(String(row.destino || "").split(" → ").map(s => s.trim()).filter(Boolean))];
+      return {
+        id: row.id,
+        tramos: tramos.length >= 2 ? tramos : [row.origen || "Origen", row.destino || "Destino"],
+        km: Number(row.distancia_km || 0),
+        montoArs: Number(row.monto_ars || 0),
+        codigo: String(row.codigo_viaje || ""),
+        estado: row.estado || "buscando_chofer"
+      };
+    }
+
+    function mostrarTarjetaOfertaChofer() {
+      if (!viaje) return;
+      const kmViaje = Number(viaje.km || distanciaKm || 0);
       document.getElementById("choRadar").classList.add("oculto");
+      document.getElementById("choEnViaje").classList.add("oculto");
       const oferta = document.getElementById("choOferta");
       oferta.classList.remove("oculto");
       oferta.classList.add("destello-activo");
 
       document.getElementById("choMontoOferta").textContent = fmtMoneda(viaje.montoArs);
-      document.getElementById("choKmOferta").textContent = distanciaKm.toFixed(1).replace(".", ",") + " km totales • ⭐ 4,96";
+      document.getElementById("choKmOferta").textContent = kmViaje.toFixed(1).replace(".", ",") + " km totales • ⭐ 4,96";
 
       const caja = document.getElementById("choListaTramosOferta");
       caja.innerHTML = "";
@@ -1772,6 +1784,129 @@
       clearInterval(intervaloSonido);
       intervaloSonido = setInterval(tocarTimbrePedido, 1800);
       arrancar20s();
+    }
+
+    async function sincronizarViajesDesdeSupabase() {
+      if (!sb) return;
+      try {
+        if (rol === "chofer") {
+          if (viaje && viaje.id && !pedidoPendienteParaChofer) {
+            const { data: propio } = await sb
+              .from("pedidos_viaje_vixi")
+              .select("*")
+              .eq("id", viaje.id)
+              .maybeSingle();
+            if (propio && (propio.estado === "cancelado" || propio.estado === "finalizado")) {
+              resetearTodo();
+              return;
+            }
+          }
+
+          if (!viaje || pedidoPendienteParaChofer) {
+            const { data: pendientes } = await sb
+              .from("pedidos_viaje_vixi")
+              .select("*")
+              .eq("estado", "buscando_chofer")
+              .order("created_at", { ascending: false })
+              .limit(5);
+
+            const valido = (pendientes || []).find(r => !pedidosRechazadosIds.has(String(r.id)));
+            if (valido) {
+              const esNuevo = !viaje || String(viaje.id) !== String(valido.id);
+              viaje = mapearPedidoRemotoAViaje(valido);
+              distanciaKm = viaje.km;
+              pedidoPendienteParaChofer = true;
+              document.getElementById("choContador").textContent = "Solicitudes: 1";
+
+              if (cuentaHabilitada && !bloqueoActivo && (esNuevo || String(ultimoPedidoAvisadoId) !== String(valido.id))) {
+                ultimoPedidoAvisadoId = String(valido.id);
+                mostrarTarjetaOfertaChofer();
+              }
+            } else if (pedidoPendienteParaChofer) {
+              clearInterval(intervalo20s);
+              detenerAlertaChofer();
+              viaje = null;
+              pedidoPendienteParaChofer = false;
+              document.getElementById("choContador").textContent = "Solicitudes: 0";
+              document.getElementById("choOferta").classList.add("oculto");
+              document.getElementById("choRadar").classList.remove("oculto");
+            }
+          }
+        } else if (rol === "pasajero" && viaje && viaje.id) {
+          const { data: actual } = await sb
+            .from("pedidos_viaje_vixi")
+            .select("*")
+            .eq("id", viaje.id)
+            .maybeSingle();
+
+          if (!actual) return;
+          const est = String(actual.estado || "");
+
+          if (est === "aceptado" || est === "en_curso") {
+            viaje.estado = est;
+            document.getElementById("pasPedir").classList.add("oculto");
+            document.getElementById("pasEsperando").classList.add("oculto");
+            document.getElementById("pasEnCurso").classList.remove("oculto");
+            document.getElementById("pasDetalleCurso").textContent =
+              viaje.tramos.join(" → ") + " • Total: " + fmtMoneda(viaje.montoArs) +
+              (est === "en_curso" ? " • En viaje" : " • Chofer en camino");
+            if (est === "en_curso") {
+              document.getElementById("txtBannerTop").textContent = "Vixi Urbano • En viaje";
+            }
+          } else if (est === "finalizado") {
+            const cobroTxt = fmtMoneda(viaje.montoArs);
+            resetearTodo();
+            iniciarFlujoCalificacionAlFinalizar(cobroTxt, "pasajero");
+          } else if (est === "cancelado") {
+            resetearTodo();
+          }
+        }
+      } catch (e) {}
+    }
+
+    function iniciarSincronizacionViajes() {
+      if (intervaloSyncViajes) clearInterval(intervaloSyncViajes);
+      sincronizarViajesDesdeSupabase();
+      intervaloSyncViajes = setInterval(sincronizarViajesDesdeSupabase, 2500);
+
+      if (sb && !window._vixiRealtimeSuscripto) {
+        window._vixiRealtimeSuscripto = true;
+        try {
+          sb.channel("vixi_urbano_pedidos_live")
+            .on("postgres_changes", { event: "*", schema: "public", table: "pedidos_viaje_vixi" }, () => {
+              sincronizarViajesDesdeSupabase();
+            })
+            .subscribe();
+        } catch (e) {}
+      }
+    }
+
+    async function tomarPedidoChofer() {
+      await reconocerPorDniAlActualizar();
+      if (!cuentaHabilitada) {
+        abrirPanel("cuenta");
+        return;
+      }
+      await verificarMembresiaYBloqueo();
+      if (bloqueoActivo) return;
+
+      await sincronizarViajesDesdeSupabase();
+
+      if (!viaje) {
+        const dirs = obtenerListaDirecciones();
+        if (dirs.length < 2) {
+          alert("No hay pedidos cargados todavía.");
+          return;
+        }
+        viaje = {
+          tramos: dirs,
+          km: distanciaKm,
+          montoArs: calcArs(distanciaKm),
+          codigo: String(Math.floor(1000 + Math.random() * 9000))
+        };
+      }
+      pedidoPendienteParaChofer = false;
+      mostrarTarjetaOfertaChofer();
     }
 
     function sincronizarCamposCuentaPorRol() {
@@ -1812,6 +1947,7 @@
         bloqueoActivo = false;
         actualizarTextoEstadoPerfil();
         if (cuentaHabilitada) await sincronizarPerfilSupabase();
+        await sincronizarViajesDesdeSupabase();
       } else {
         seguirAutoGps = true;
         iniciarSeguimientoGpsEnVivo();
@@ -1822,8 +1958,11 @@
         }
         await sincronizarPerfilSupabase();
         await verificarMembresiaYBloqueo();
-        if (!bloqueoActivo && pedidoPendienteParaChofer) {
-          tomarPedidoChofer();
+        if (!bloqueoActivo) {
+          await sincronizarViajesDesdeSupabase();
+          if (pedidoPendienteParaChofer) {
+            tomarPedidoChofer();
+          }
         }
       }
     }
@@ -1848,26 +1987,37 @@
 
       const montoArsCalc = calcArs(distanciaKm);
       const cod = String(Math.floor(1000 + Math.random() * 9000));
-      viaje = {
-        tramos: dirs,
-        km: distanciaKm,
-        montoArs: montoArsCalc,
-        codigo: cod
-      };
+      let pedidoIdRemoto = null;
 
       if (sb) {
         try {
-          await sb.from("pedidos_viaje_vixi").insert({
-            origen: dirs[0],
-            destino: dirs.slice(1).join(" → "),
-            distancia_km: distanciaKm,
-            monto_ars: montoArsCalc,
-            vehiculo: vehiculo,
-            codigo_viaje: cod,
-            estado: "buscando_chofer"
-          });
+          const { data } = await sb
+            .from("pedidos_viaje_vixi")
+            .insert({
+              origen: dirs[0],
+              destino: dirs.slice(1).join(" → "),
+              distancia_km: distanciaKm,
+              monto_ars: montoArsCalc,
+              vehiculo: vehiculo,
+              codigo_viaje: cod,
+              estado: "buscando_chofer"
+            })
+            .select("id")
+            .maybeSingle();
+          if (data && data.id) {
+            pedidoIdRemoto = data.id;
+          }
         } catch (e) {}
       }
+
+      viaje = {
+        id: pedidoIdRemoto,
+        tramos: dirs,
+        km: distanciaKm,
+        montoArs: montoArsCalc,
+        codigo: cod,
+        estado: "buscando_chofer"
+      };
 
       pedidoPendienteParaChofer = true;
       document.getElementById("pasCodigo").textContent = "Código: " + viaje.codigo;
@@ -1895,6 +2045,9 @@
     function rechazarPedido() {
       clearInterval(intervalo20s);
       detenerAlertaChofer();
+      if (viaje && viaje.id) {
+        pedidosRechazadosIds.add(String(viaje.id));
+      }
       viaje = null;
       pedidoPendienteParaChofer = false;
       document.getElementById("choContador").textContent = "Solicitudes: 0";
@@ -1902,10 +2055,13 @@
       document.getElementById("choRadar").classList.remove("oculto");
     }
 
-    function aceptarPedidoChofer() {
+    async function aceptarPedidoChofer() {
       clearInterval(intervalo20s);
       detenerAlertaChofer();
       if (!viaje) return;
+      pedidoPendienteParaChofer = false;
+      viaje.estado = "aceptado";
+      await actualizarEstadoViajeRemoto({ estado: "aceptado" });
       seguirAutoGps = true;
       document.getElementById("choOferta").classList.add("oculto");
       document.getElementById("choEnViaje").classList.remove("oculto");
@@ -1938,13 +2094,15 @@
       }
     }
 
-    function choIniciarViaje() {
+    async function choIniciarViaje() {
       const cod = (document.getElementById("choInputCod").value || "").trim();
       const esp = viaje ? viaje.codigo : "";
       if (!esp || cod !== esp) {
         alert("Código incorrecto.");
         return;
       }
+      viaje.estado = "en_curso";
+      await actualizarEstadoViajeRemoto({ estado: "en_curso" });
       indiceDestinoActual = 1;
       seguirAutoGps = true;
       document.getElementById("choPasoCodigo").classList.add("oculto");
@@ -1971,13 +2129,15 @@
       actualizarBotonSiguienteDestino();
     }
 
-    function choFinalizarYCobrar() {
+    async function choFinalizarYCobrar() {
       const cobroTxt = fmtMoneda(viaje ? viaje.montoArs : 0);
+      await actualizarEstadoViajeRemoto({ estado: "finalizado" });
       resetearTodo();
-      iniciarFlujoCalificacionAlFinalizar(cobroTxt);
+      iniciarFlujoCalificacionAlFinalizar(cobroTxt, "chofer");
     }
 
-    function cancelarViaje(quienCancela) {
+    async function cancelarViaje(quienCancela) {
+      await actualizarEstadoViajeRemoto({ estado: "cancelado" });
       alert(quienCancela === "chofer" ? "Viaje cancelado por el chofer." : "Viaje cancelado por el pasajero.");
       resetearTodo();
     }
@@ -1988,6 +2148,7 @@
       limpiarMapaMarcadores();
       limpiarCamposPasajero();
       viaje = null;
+      ultimoPedidoAvisadoId = null;
       indiceDestinoActual = 1;
       distanciaKm = 0;
       pedidoPendienteParaChofer = false;
@@ -2121,6 +2282,7 @@
       if (rol === "chofer") {
         await verificarMembresiaYBloqueo();
       }
+      await sincronizarViajesDesdeSupabase();
     }
 
     function cambiarSolapaMensajes(solapa) {
@@ -2202,10 +2364,12 @@
 
     window.addEventListener("pageshow", () => {
       reconocerPorDniAlActualizar();
+      sincronizarViajesDesdeSupabase();
     });
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
         reconocerPorDniAlActualizar();
+        sincronizarViajesDesdeSupabase();
       }
     });
 
@@ -2226,6 +2390,7 @@
       refrescarTarifas();
       renderizarBadgePulgaresPerfil();
       iniciarSeguimientoGpsEnVivo();
+      iniciarSincronizacionViajes();
 
       if (cuentaHabilitada) {
         cerrarPaneles();
