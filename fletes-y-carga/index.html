@@ -66,6 +66,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .brand-left {
@@ -105,7 +106,7 @@
       flex-wrap: wrap;
     }
 
-    .pill-btn {
+    .pill-btn, a.pill-btn, select.pill-btn {
       background: var(--bg-card-2);
       color: var(--text);
       border: 1px solid var(--border);
@@ -114,6 +115,12 @@
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+      text-decoration: none;
+      width: auto;
+    }
+
+    select.pill-btn {
+      padding-right: 18px;
     }
 
     .pill-btn.active {
@@ -428,13 +435,29 @@
         <img src="logo-principal.jpeg" alt="Vixi Fletes y Cargas" class="brand-logo" onerror="this.style.display='none'" />
         <div>
           <div class="brand-title">Vixi Fletes & Cargas</div>
-          <div class="brand-sub">FLETES Y CARGAS • ENVÍOS $0 PARA QUIEN ENVÍA</div>
+          <div class="brand-sub" id="brandSubText">FLETES Y CARGAS • ENVÍOS $0 PARA QUIEN ENVÍA</div>
         </div>
       </div>
       <div class="header-actions">
+        <a class="pill-btn" id="btnDownloadApk" href="https://github.com/vixiapps/vixiapps-/releases" target="_blank" rel="noopener">⬇️ Descargar app</a>
+        <select class="pill-btn" id="currencyPesoSelect" aria-label="Simbología de pesos por país" onchange="setPesoCurrency(this.value)">
+          <option value="$|ARS" selected>$ (ARS • Argentina)</option>
+          <option value="$|MXN">$ (MXN • México)</option>
+          <option value="$|COP">$ (COP • Colombia)</option>
+          <option value="$|CLP">$ (CLP • Chile)</option>
+          <option value="$|UYU">$ (UYU • Uruguay)</option>
+          <option value="$|DOP">$ (DOP • Rep. Dominicana)</option>
+          <option value="$|BOB">$ (BOB • Bolivia)</option>
+          <option value="₱|PHP">₱ (PHP • Filipinas)</option>
+        </select>
+        <select class="pill-btn" id="langSelect" aria-label="Idioma" onchange="setAppLanguage(this.value)">
+          <option value="es" selected>🌐 ES</option>
+          <option value="en">🌐 EN</option>
+          <option value="pt">🌐 PT</option>
+        </select>
         <button class="pill-btn" id="btnSoundToggle" onclick="toggleSound()">🔔 Alarma: ON</button>
-        <button class="pill-btn" onclick="openModal('modalAccount')">🪪 DNI / Perfil</button>
-        <button class="pill-btn" onclick="openModal('modalMembership')">💳 Membresía</button>
+        <button class="pill-btn" id="btnAccount" onclick="openModal('modalAccount')">🪪 DNI / Perfil</button>
+        <button class="pill-btn" id="btnMembership" onclick="openModal('modalMembership')">💳 Membresía</button>
       </div>
     </div>
 
@@ -454,12 +477,12 @@
     <section id="tab-envia">
       <div class="card">
         <div class="card-title">
-          <span>Publicar flete o carga ($0)</span>
-          <span class="badge ok">Sin comisión al remitente</span>
+          <span id="publishCardTitle">Publicar flete o carga ($0)</span>
+          <span class="badge ok" id="freeShipperBadge">Sin comisión al remitente</span>
         </div>
-        <p class="muted">Sin reloj ni apuro forzado. Subí foto de la carga, indicá origen, destino y si necesitás ayudante/cargadores.</p>
+        <p class="muted" id="publishCardDesc">Sin reloj ni apuro forzado. Subí foto de la carga, indicá origen, destino y si necesitás ayudante/cargadores.</p>
 
-        <label>Tipo de servicio</label>
+        <label id="labelTipo">Tipo de servicio</label>
         <select id="fleteTipo">
           <option value="Flete chico">Flete chico</option>
           <option value="Mudanza">Mudanza</option>
@@ -469,21 +492,21 @@
 
         <div class="grid-2">
           <div>
-            <label>Origen</label>
+            <label id="labelOrigen">Origen</label>
             <input id="fleteOrigen" type="text" value="San Miguel de Tucumán" />
           </div>
           <div>
-            <label>Destino</label>
+            <label id="labelDestino">Destino</label>
             <input id="fleteDestino" type="text" value="Santiago del Estero" />
           </div>
         </div>
 
-        <label>Detalle de la carga (ej: 1 heladera, 1 lavarropas, 5 cajas)</label>
+        <label id="labelDetalle">Detalle de la carga (ej: 1 heladera, 1 lavarropas, 5 cajas)</label>
         <input id="fleteDetalle" type="text" placeholder="Ej: 1 heladera no frost, 5 cajas, muebles" />
 
         <div class="grid-2">
           <div>
-            <label>Cargadores / Ayudantes</label>
+            <label id="labelCargadores">Cargadores / Ayudantes</label>
             <select id="fleteCargadores">
               <option value="0 cargadores (solo conductor)">0 cargadores (solo conductor)</option>
               <option value="1 cargador / ayudante" selected>1 cargador / ayudante</option>
@@ -491,12 +514,12 @@
             </select>
           </div>
           <div>
-            <label>Foto de la carga</label>
+            <label id="labelFotoCarga">Foto de la carga</label>
             <input id="fleteFotoInput" type="file" accept="image/*" onchange="handleCargoPhoto(event)" />
           </div>
         </div>
 
-        <button class="btn btn-primary" onclick="publishFreight()">Publicar pedido de flete</button>
+        <button class="btn btn-primary" id="btnPublishFreight" onclick="publishFreight()">Publicar pedido de flete</button>
       </div>
 
       <div id="activeFreightCard" class="card"></div>
@@ -535,12 +558,12 @@
               </select>
             </div>
             <div>
-              <label>Tu oferta ($ ARS)</label>
+              <label id="labelOfferMonto">Tu oferta (en pesos)</label>
               <input id="offerMonto" type="number" value="95000" step="1000" />
             </div>
           </div>
 
-          <button class="btn btn-success" onclick="submitDriverOffer()">Enviar oferta</button>
+          <button class="btn btn-success" id="btnSubmitOffer" onclick="submitDriverOffer()">Enviar oferta</button>
           <button class="btn btn-danger" onclick="arrepentirse('fletero')">↩ Arrepentirme / Cancelar viaje</button>
         </div>
       </div>
@@ -680,9 +703,55 @@
 
     const STORAGE_KEY = "vixi_fletes_cargas_state_v1";
 
+    const PESO_CURRENCIES = {
+      "ARS": { symbol: "$", code: "ARS" },
+      "MXN": { symbol: "$", code: "MXN" },
+      "COP": { symbol: "$", code: "COP" },
+      "CLP": { symbol: "$", code: "CLP" },
+      "UYU": { symbol: "$", code: "UYU" },
+      "DOP": { symbol: "$", code: "DOP" },
+      "BOB": { symbol: "$", code: "BOB" },
+      "PHP": { symbol: "₱", code: "PHP" }
+    };
+
+    const I18N_TEXTS = {
+      es: {
+        noSession: "Sin sesión (ingresá con DNI)",
+        enviaTab: "Envía",
+        fleteroTab: "Fletero",
+        rutaTab: "Ruta",
+        misFletesTab: "Mis fletes",
+        publishBtn: "Publicar pedido de flete",
+        sendOfferBtn: "Enviar oferta",
+        downloadApk: "⬇️ Descargar app"
+      },
+      en: {
+        noSession: "No session (sign in with ID)",
+        enviaTab: "Shipper",
+        fleteroTab: "Carrier",
+        rutaTab: "Route",
+        misFletesTab: "My freights",
+        publishBtn: "Publish freight request",
+        sendOfferBtn: "Send offer",
+        downloadApk: "⬇️ Download app"
+      },
+      pt: {
+        noSession: "Sem sessão (entre com documento)",
+        enviaTab: "Remetente",
+        fleteroTab: "Freteiro",
+        rutaTab: "Rota",
+        misFletesTab: "Meus fretes",
+        publishBtn: "Publicar pedido de frete",
+        sendOfferBtn: "Enviar oferta",
+        downloadApk: "⬇️ Baixar app"
+      }
+    };
+
     const DEFAULT_STATE = {
       roleMode: "envia",
       soundEnabled: true,
+      pesoCode: "ARS",
+      lang: "es",
       currentDni: "",
       usersByDni: {
         "30123456": {
@@ -745,6 +814,53 @@
       } catch (e) {
         return structuredClone(DEFAULT_STATE);
       }
+    }
+
+    function getPesoConfig() {
+      const code = state.pesoCode || "ARS";
+      return PESO_CURRENCIES[code] || PESO_CURRENCIES.ARS;
+    }
+
+    function formatPesoAmount(amount) {
+      const cfg = getPesoConfig();
+      return `${cfg.symbol}${Number(amount || 0).toLocaleString("es-AR")} ${cfg.code}`;
+    }
+
+    function setPesoCurrency(val) {
+      const [, code] = (val || "$|ARS").split("|");
+      state.pesoCode = code || "ARS";
+      saveState();
+      renderFreightCard();
+    }
+
+    function setAppLanguage(lang) {
+      state.lang = I18N_TEXTS[lang] ? lang : "es";
+      saveState();
+      applyLanguageTexts();
+    }
+
+    function applyLanguageTexts() {
+      const t = I18N_TEXTS[state.lang] || I18N_TEXTS.es;
+      const user = getActiveUser();
+      const labelEl = document.getElementById("activeUserLabel");
+      if (labelEl && !user) {
+        labelEl.textContent = t.noSession;
+      }
+      const navEnvia = document.querySelector("#nav-envia span:last-child");
+      const navFletero = document.querySelector("#nav-fletero span:last-child");
+      const navRuta = document.querySelector("#nav-ruta span:last-child");
+      const navMis = document.querySelector("#nav-misfletes span:last-child");
+      if (navEnvia) navEnvia.textContent = t.enviaTab;
+      if (navFletero) navFletero.textContent = t.fleteroTab;
+      if (navRuta) navRuta.textContent = t.rutaTab;
+      if (navMis) navMis.textContent = t.misFletesTab;
+
+      const btnPublish = document.getElementById("btnPublishFreight");
+      const btnOffer = document.getElementById("btnSubmitOffer");
+      const btnDownload = document.getElementById("btnDownloadApk");
+      if (btnPublish) btnPublish.textContent = t.publishBtn;
+      if (btnOffer) btnOffer.textContent = t.sendOfferBtn;
+      if (btnDownload) btnDownload.textContent = t.downloadApk;
     }
 
     async function uploadFileToBucket(file, folder) {
@@ -1053,7 +1169,7 @@
       }
 
       renderAll();
-      showToast("Oferta enviada por $" + monto.toLocaleString("es-AR"));
+      showToast("Oferta enviada por " + formatPesoAmount(monto));
     }
 
     function acceptOffer(offerId) {
@@ -1062,13 +1178,13 @@
       state.freight.estado = "aceptada";
       state.freight.messages.push({
         sender: "Sistema Vixi",
-        text: `Oferta elegida: ${offer.fleteroNombre} ($${offer.monto.toLocaleString("es-AR")}). Coordinen por este chat interno.`
+        text: `Oferta elegida: ${offer.fleteroNombre} (${formatPesoAmount(offer.monto)}). Coordinen por este chat interno.`
       });
       state.history.unshift({
         id: state.freight.id,
         fecha: new Date().toLocaleDateString("es-AR"),
         resumen: `${state.freight.tipo}: ${state.freight.origen} → ${state.freight.destino}`,
-        detalle: `${offer.fleteroNombre} • $${offer.monto.toLocaleString("es-AR")}`,
+        detalle: `${offer.fleteroNombre} • ${formatPesoAmount(offer.monto)}`,
         estado: "Aceptado"
       });
       saveState();
@@ -1256,7 +1372,7 @@
               <b>${o.fleteroNombre}</b> • <span class="muted">${o.vehiculo}</span>
               <div class="muted">${o.cargadores}</div>
             </div>
-            <div class="price-tag">$${Number(o.monto).toLocaleString("es-AR")}</div>
+            <div class="price-tag">${formatPesoAmount(o.monto)}</div>
           </div>
           <button class="btn btn-success btn-sm" style="margin-top:8px;" onclick="acceptOffer('${o.id}')">Elegir oferta</button>
         </div>
@@ -1328,7 +1444,19 @@
       badge.textContent = docsOk ? "Papeles y seguros OK" : "Papeles pendientes";
       badge.className = docsOk ? "badge ok" : "badge warn";
 
+      const currSel = document.getElementById("currencyPesoSelect");
+      if (currSel && state.pesoCode) {
+        const cfg = getPesoConfig();
+        currSel.value = `${cfg.symbol}|${cfg.code}`;
+      }
+
+      const langSel = document.getElementById("langSelect");
+      if (langSel && state.lang) {
+        langSel.value = state.lang;
+      }
+
       document.getElementById("btnSoundToggle").textContent = state.soundEnabled ? "🔔 Alarma: ON" : "🔕 Alarma: OFF";
+      applyLanguageTexts();
       updateRouteTitle();
       renderFreightCard();
       renderHistory();
