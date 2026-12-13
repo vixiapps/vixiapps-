@@ -185,6 +185,11 @@
       display: none; position: fixed; inset: 0; z-index: 1200;
       background: rgba(2,6,23,0.92); padding: 14px; overflow-y: auto;
     }
+    #panelCalificacion {
+      z-index: 2500;
+      background: rgba(2, 6, 23, 0.86);
+      backdrop-filter: blur(4px);
+    }
     .panel-card {
       max-width: 520px; margin: 18px auto; background: #141A26;
       border: 1px solid rgba(255,255,255,0.16); border-radius: 20px; padding: 16px;
@@ -330,7 +335,7 @@
         <div id="pasEnCurso" class="oculto">
           <div style="font-size:15px; font-weight:900; color:#4ADE80;">🟢 Viaje en curso</div>
           <div style="font-size:13px; color:#CBD5E1; margin-top:6px;" id="pasDetalleCurso"></div>
-          <div style="font-size:11px; color:#94A3B8; margin-top:4px;">Al finalizar el viaje el chofer, te aparecerá la ventana para calificar al chofer.</div>
+          <div style="font-size:11px; color:#94A3B8; margin-top:4px;">Al finalizar el viaje el chofer, aparecerá la ventanita para calificar al chofer.</div>
           <button type="button" class="btn-cancelar-viaje" onclick="cancelarViaje('pasajero')">Cancelar viaje</button>
         </div>
       </div>
@@ -399,7 +404,7 @@
     </section>
   </div>
 
-  <!-- MODAL CALIFICACIÓN (👍 / 👎) Y RESEÑA BREVE AL FINALIZAR VIAJE -->
+  <!-- MODAL FLOTANTE CALIFICACIÓN (👍 / 👎) Y RESEÑA BREVE AL FINALIZAR VIAJE -->
   <div id="panelCalificacion" class="panel-drawer">
     <div class="panel-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -409,6 +414,7 @@
       <div style="font-size:12px; color:#94A3B8; margin-top:6px;" id="subtituloModalCalificacion">
         Elegí 👍 (buena) o 👎 (mala) y dejá una reseña breve.
       </div>
+      <div id="avisoCobroModal" style="font-size:12px; color:#4ADE80; font-weight:800; margin-top:6px;"></div>
 
       <div class="thumb-choice-row">
         <button type="button" id="btnCalifUp" class="thumb-choice-btn active up" onclick="seleccionarPulgarCalif('up')">👍 Buena</button>
@@ -418,7 +424,7 @@
       <label style="display:block; font-size:12px; color:#94A3B8; margin-top:6px;">Reseña breve:</label>
       <textarea id="txtResenaCalificacion" class="campo-form" rows="3" maxlength="200" placeholder="Ej: Muy buen trato y puntual / Mala conducta o demora."></textarea>
 
-      <button type="button" class="btn-accion-verde" style="margin-top:12px;" onclick="guardarCalificacionViaje()">Guardar calificación y reseña</button>
+      <button type="button" class="btn-accion-verde" id="btnGuardarCalificacionModal" style="margin-top:12px;" onclick="guardarCalificacionViaje()">Guardar calificación y reseña</button>
     </div>
   </div>
 
@@ -705,6 +711,7 @@
 
     let pulgarCalificacionActual = "up";
     let colaCalificacionesPendientes = [];
+    let ultimoCobroTexto = "";
     let calificacionesPorDni = leerStorageSeguro(STORAGE_KEY_CALIFICACIONES) || {};
 
     let usuarioActual = {
@@ -837,8 +844,10 @@
     }
 
     function mostrarSiguienteCalificacionEnCola() {
+      const modalEl = document.getElementById("panelCalificacion");
       if (!colaCalificacionesPendientes.length) {
-        document.getElementById("panelCalificacion").style.display = "none";
+        modalEl.style.display = "none";
+        ultimoCobroTexto = "";
         return;
       }
       const turno = colaCalificacionesPendientes[0];
@@ -847,19 +856,23 @@
       document.getElementById("btnCalifDown").classList.remove("active");
       document.getElementById("txtResenaCalificacion").value = "";
 
+      const avisoCobroEl = document.getElementById("avisoCobroModal");
       if (turno === "chofer_califica_pasajero") {
+        avisoCobroEl.textContent = ultimoCobroTexto ? `Viaje finalizado • Cobro: ${ultimoCobroTexto}` : "";
         document.getElementById("tituloModalCalificacion").textContent = "Calificar pasajero • Viaje finalizado";
         document.getElementById("subtituloModalCalificacion").textContent =
-          "Elegí 👍 (buena) o 👎 (mala) sobre el pasajero y dejá una reseña breve.";
+          "Elegí 👍 (buena) o 👎 (mala) sobre el pasajero y dejá una reseña breve. Luego aparecerá la calificación para el chofer.";
       } else {
+        avisoCobroEl.textContent = "Turno del pasajero • Calificación al chofer";
         document.getElementById("tituloModalCalificacion").textContent = "Calificar chofer • Viaje finalizado";
         document.getElementById("subtituloModalCalificacion").textContent =
           "Elegí 👍 (buena) o 👎 (mala) sobre el chofer y dejá una reseña breve.";
       }
-      document.getElementById("panelCalificacion").style.display = "block";
+      modalEl.style.display = "block";
     }
 
-    function iniciarFlujoCalificacionAlFinalizar() {
+    function iniciarFlujoCalificacionAlFinalizar(cobroTxt = "") {
+      ultimoCobroTexto = cobroTxt || "";
       colaCalificacionesPendientes = ["chofer_califica_pasajero", "pasajero_califica_chofer"];
       mostrarSiguienteCalificacionEnCola();
     }
@@ -1789,6 +1802,13 @@
       sincronizarCamposCuentaPorRol();
       guardarEstadoLocalCompleto();
 
+      if (esPas && colaCalificacionesPendientes.length > 0) {
+        if (colaCalificacionesPendientes[0] === "chofer_califica_pasajero") {
+          colaCalificacionesPendientes.shift();
+        }
+        mostrarSiguienteCalificacionEnCola();
+      }
+
       if (esPas) {
         bloqueoActivo = false;
         actualizarTextoEstadoPerfil();
@@ -1955,8 +1975,7 @@
     function choFinalizarYCobrar() {
       const cobroTxt = fmtMoneda(viaje ? viaje.montoArs : 0);
       resetearTodo();
-      alert("Cobro registrado: " + cobroTxt);
-      iniciarFlujoCalificacionAlFinalizar();
+      iniciarFlujoCalificacionAlFinalizar(cobroTxt);
     }
 
     function cancelarViaje(quienCancela) {
