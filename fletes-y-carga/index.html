@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070d1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Vixi Fletes & Cargas</title>
+
+  <!-- Íconos PWA / APK (192x192 y 512x512) -->
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
+
+  <!-- Leaflet para mapa en movimiento y seguimiento -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Supabase JS (opcional: funciona con o sin claves configuradas) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --bg-main: #070d1a;
+      --bg-card: #0e182d;
+      --bg-card-2: #13213d;
+      --border: rgba(56, 189, 248, 0.22);
+      --cyan: #38bdf8;
+      --cyan-strong: #0ea5e9;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 84px 0;
+      background: var(--bg-main);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior-y: contain;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 400;
+      background: rgba(7, 13, 26, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--cyan);
+      background: var(--bg-card);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 0.3px;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: var(--bg-card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--cyan-strong);
+      color: #04101d;
+      border-color: var(--cyan);
+    }
+
+    .sub-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--cyan-strong);
+      color: #04101d;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 8px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .badge.ok {
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .badge.warn {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 10px 0 4px 0;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      background: var(--cyan-strong);
+      color: #04101d;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-success {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    .btn-sm {
+      width: auto;
+      padding: 7px 11px;
+      font-size: 12px;
+      margin-top: 0;
+    }
+
+    #map {
+      width: 100%;
+      height: 270px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      background: #091224;
+    }
+
+    .map-controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .offer-box {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-top: 10px;
+    }
+
+    .offer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .price-tag {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    .chat-box {
+      max-height: 220px;
+      overflow-y: auto;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .msg {
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      background: var(--bg-card-2);
+    }
+
+    .msg-meta {
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 500;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: rgba(7, 13, 26, 0.97);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px 10px 4px;
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .nav-item.active {
+      color: var(--cyan);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(2, 6, 15, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--cyan);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 950;
+      background: #0f2942;
+      color: #ffffff;
+      border: 1px solid var(--cyan);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      display: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand-row">
+      <div class="brand-left">
+        <img src="icon-192.png" alt="Vixi Fletes y Cargas" class="brand-logo" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-title">Vixi Fletes & Cargas</div>
+          <div class="brand-sub">FLETES Y CARGAS • ENVÍOS $0 PARA QUIEN ENVÍA</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="pill-btn" id="btnSoundToggle" onclick="toggleSound()">🔔 Alarma: ON</button>
+        <button class="pill-btn" onclick="openModal('modalAccount')">🪪 DNI / Perfil</button>
+        <button class="pill-btn" onclick="openModal('modalMembership')">💳 Membresía</button>
+      </div>
+    </div>
+
+    <div class="sub-strip">
+      <div class="mode-switch">
+        <button class="mode-btn active" id="modeEnvia" onclick="setRoleMode('envia')">📦 Envía ($0)</button>
+        <button class="mode-btn" id="modeFletero" onclick="setRoleMode('fletero')">🚛 Fletero</button>
+      </div>
+      <div class="muted" id="activeUserLabel">Sin sesión (ingresá con DNI)</div>
+    </div>
+  </header>
+
+  <div class="toast" id="toastBox"></div>
+
+  <main class="container">
+    <!-- TAB 1: ENVÍA -->
+    <section id="tab-envia">
+      <div class="card">
+        <div class="card-title">
+          <span>Publicar flete o carga ($0)</span>
+          <span class="badge ok">Sin comisión al remitente</span>
+        </div>
+        <p class="muted">Sin reloj ni apuro forzado. Subí foto de la carga, indicá origen, destino y si necesitás ayudante/cargadores.</p>
+
+        <label>Tipo de servicio</label>
+        <select id="fleteTipo">
+          <option value="Flete chico">Flete chico</option>
+          <option value="Mudanza">Mudanza</option>
+          <option value="Carga general / Palets">Carga general / Palets</option>
+          <option value="Flete interurbano">Flete interurbano</option>
+        </select>
+
+        <div class="grid-2">
+          <div>
+            <label>Origen</label>
+            <input id="fleteOrigen" type="text" value="San Miguel de Tucumán" />
+          </div>
+          <div>
+            <label>Destino</label>
+            <input id="fleteDestino" type="text" value="Santiago del Estero" />
+          </div>
+        </div>
+
+        <label>Detalle de la carga (ej: 1 heladera, 1 lavarropas, 5 cajas)</label>
+        <input id="fleteDetalle" type="text" placeholder="Ej: 1 heladera no frost, 5 cajas, muebles" />
+
+        <div class="grid-2">
+          <div>
+            <label>Cargadores / Ayudantes</label>
+            <select id="fleteCargadores">
+              <option value="0 cargadores (solo conductor)">0 cargadores (solo conductor)</option>
+              <option value="1 cargador / ayudante" selected>1 cargador / ayudante</option>
+              <option value="2 cargadores / ayudantes">2 cargadores / ayudantes</option>
+            </select>
+          </div>
+          <div>
+            <label>Foto de la carga</label>
+            <input id="fleteFotoInput" type="file" accept="image/*" onchange="handleCargoPhoto(event)" />
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="publishFreight()">Publicar pedido de flete</button>
+      </div>
+
+      <div id="activeFreightCard" class="card"></div>
+    </section>
+
+    <!-- TAB 2: FLETERO -->
+    <section id="tab-fletero" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>Panel del Fletero</span>
+          <span class="badge" id="docsStatusBadge">Papeles pendientes</span>
+        </div>
+        <p class="muted">
+          Para ofertar o tomar viajes necesitás tener cargados: <b>cédula</b>, <b>licencia</b>, <b>seguro automotor</b> y <b>seguro de carga</b> (por roturas/daños).
+        </p>
+        <button class="btn btn-secondary" onclick="openModal('modalDriverDocs')">📄 Cargar / revisar papeles y seguros del vehículo</button>
+        <button class="btn btn-secondary" onclick="triggerFreightAlarm('¡Tenés fletes disponibles! Entrá rápido a mirar la carga y ofertar.')">🔊 Probar alarma de fletes disponibles</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Ofertar en el flete activo</span>
+          <span class="badge">Oferta sin reloj</span>
+        </div>
+        <div id="driverOfferForm">
+          <label>Vehículo y equipamiento (ej: Camioneta con carro, Fajas, mantas, zorra)</label>
+          <input id="offerVehiculo" type="text" value="Camioneta con carro • Fajas, mantas, zorra" />
+
+          <div class="grid-2">
+            <div>
+              <label>¿Llevás cargadores?</label>
+              <select id="offerCargadores">
+                <option value="Con 1 cargador">Con 1 cargador</option>
+                <option value="Con 2 cargadores">Con 2 cargadores</option>
+                <option value="Conductor solo">Conductor solo</option>
+              </select>
+            </div>
+            <div>
+              <label>Tu oferta ($ ARS)</label>
+              <input id="offerMonto" type="number" value="95000" step="1000" />
+            </div>
+          </div>
+
+          <button class="btn btn-success" onclick="submitDriverOffer()">Enviar oferta</button>
+          <button class="btn btn-danger" onclick="arrepentirse('fletero')">↩ Arrepentirme / Cancelar viaje</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RUTA (MAPA CON MOVIMIENTO Y SEGUIMIENTO) -->
+    <section id="tab-ruta" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>Fletes y Cargas • Seguimiento GPS en vivo</span>
+          <span class="badge ok" id="gpsFollowBadge">Seguimiento: ACTIVO</span>
+        </div>
+        <p class="muted" id="routeSummaryText">Ruta: San Miguel de Tucumán → Santiago del Estero</p>
+
+        <div id="map"></div>
+
+        <div class="map-controls">
+          <button class="btn btn-primary btn-sm" id="btnToggleSim" onclick="toggleSimMovement()">▶ Movimiento GPS</button>
+          <button class="btn btn-secondary btn-sm" id="btnToggleFollow" onclick="toggleFollowCamera()">🎯 Seguir vehículo</button>
+          <button class="btn btn-secondary btn-sm" onclick="centerOnVehicle()">◎ Centrar ahora</button>
+        </div>
+
+        <div class="muted" id="coordsReadout" style="margin-top:8px;">Posición: -26.8083, -65.2176</div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MIS FLETES -->
+    <section id="tab-misfletes" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>Mis fletes</span>
+          <span class="badge" id="historyCountBadge">0 registros</span>
+        </div>
+        <p class="muted">Historial de fletes realizados, ofertas, envíos activos y arrepentimientos/cancelaciones (para fletero y quien envía).</p>
+        <div id="myFreightsList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BARRA INFERIOR DE 4 BOTONES -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-envia" onclick="switchTab('envia')">
+      <span>📦</span>
+      <span>Envía</span>
+    </button>
+    <button class="nav-item" id="nav-fletero" onclick="switchTab('fletero')">
+      <span>🚛</span>
+      <span>Fletero</span>
+    </button>
+    <button class="nav-item" id="nav-ruta" onclick="switchTab('ruta')">
+      <span>🗺️</span>
+      <span>Ruta</span>
+    </button>
+    <button class="nav-item" id="nav-misfletes" onclick="switchTab('misfletes')">
+      <span>📋</span>
+      <span>Mis fletes</span>
+    </button>
+  </nav>
+
+  <!-- MODAL 1: INGRESO / RECUPERACIÓN POR DNI + FOTO PERFIL -->
+  <div class="modal-backdrop" id="modalAccount">
+    <div class="modal-card">
+      <div class="card-title">
+        <span>Portal de ingreso y recuperación por DNI</span>
+        <button class="pill-btn" onclick="closeModal('modalAccount')">✕</button>
+      </div>
+      <p class="muted">
+        Todos entran por el mismo portal. Si borrás la app o cambiás de teléfono, ingresá tu <b>DNI</b> y recuperás tus datos y tu historial. Nunca compartimos teléfonos personales: todo es por chat interno.
+      </p>
+
+      <label>Número de DNI (clave de recuperación)</label>
+      <div class="grid-2">
+        <input id="accDni" type="text" placeholder="Ej: 30123456" />
+        <button class="btn btn-secondary btn-sm" onclick="recoverByDni()">🔍 Recuperar por DNI</button>
+      </div>
+
+      <label>Nombre y apellido</label>
+      <input id="accNombre" type="text" placeholder="Ej: Norberto Villarreal" />
+
+      <label>Perfil principal</label>
+      <select id="accRol">
+        <option value="envia">Quien envía ($0)</option>
+        <option value="fletero">Fletero / Conductor</option>
+      </select>
+
+      <label>Foto de perfil (obligatoria para seguridad)</label>
+      <input id="accFotoInput" type="file" accept="image/*" onchange="handleProfilePhoto(event)" />
+      <div class="muted" id="accFotoStatus">Foto: pendiente</div>
+
+      <button class="btn btn-primary" onclick="saveAccountByDni()">Guardar y entrar con DNI</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: PAPELES OBLIGATORIOS DEL FLETERO -->
+  <div class="modal-backdrop" id="modalDriverDocs">
+    <div class="modal-card">
+      <div class="card-title">
+        <span>Papeles obligatorios del fletero</span>
+        <button class="pill-btn" onclick="closeModal('modalDriverDocs')">✕</button>
+      </div>
+      <p class="muted">Para ofertar o tomar fletes es obligatorio cargar y tener vigentes estos 4 documentos:</p>
+
+      <label><input type="checkbox" id="docCedula" style="width:auto; margin-right:6px;" /> Cédula del vehículo cargada</label>
+      <label><input type="checkbox" id="docLicencia" style="width:auto; margin-right:6px;" /> Licencia de conducir vigente cargada</label>
+      <label><input type="checkbox" id="docSeguroAuto" style="width:auto; margin-right:6px;" /> Seguro automotor vigente cargado</label>
+      <label><input type="checkbox" id="docSeguroCarga" style="width:auto; margin-right:6px;" /> Seguro de carga (roturas / daños) cargado</label>
+
+      <button class="btn btn-success" onclick="saveDriverDocs()">Guardar habilitación de fletero</button>
+    </div>
+  </div>
+
+  <!-- MODAL 3: MEMBRESÍA DEL FLETERO -->
+  <div class="modal-backdrop" id="modalMembership">
+    <div class="modal-card">
+      <div class="card-title">
+        <span>Membresía Vixi Fletes & Cargas</span>
+        <button class="pill-btn" onclick="closeModal('modalMembership')">✕</button>
+      </div>
+      <p class="muted">
+        • <b>Quien envía:</b> $0 (gratis).<br />
+        • <b>Fletero:</b> <b>3 meses de prueba gratis</b> desde el alta. Luego <b>$50.000 ARS / mes</b> con vencimiento el <b>día 10</b> de cada mes.<br />
+        • Medios configurables: <b>Lemon (ARS)</b> o <b>GrabrFi (USD)</b>.
+      </p>
+      <div class="offer-box" id="membershipInfoBox"></div>
+      <button class="btn btn-primary" onclick="closeModal('modalMembership')">Entendido</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURACIÓN SUPABASE (OPCIONAL: completá URL y ANON_KEY cuando conectes)
+    // =========================================================================
+    const SUPABASE_URL = ""; // Ej: "https://TU-PROYECTO.supabase.co"
+    const SUPABASE_ANON_KEY = ""; // Ej: "eyJhbGciOi..."
+    const supabaseClient = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const STORAGE_KEY = "vixi_fletes_cargas_state_v1";
+
+    const DEFAULT_STATE = {
+      roleMode: "envia",
+      soundEnabled: true,
+      currentDni: "",
+      usersByDni: {
+        "30123456": {
+          dni: "30123456",
+          nombre: "Carlos Transporte",
+          rol: "fletero",
+          fotoOk: true,
+          altaDate: new Date().toISOString().slice(0, 10),
+          docs: { cedula: true, licencia: true, seguroAuto: true, seguroCarga: true }
+        }
+      },
+      cargoPhotoData: "",
+      freight: {
+        id: "FLT-1001",
+        tipo: "Flete chico",
+        origen: "San Miguel de Tucumán",
+        destino: "Santiago del Estero",
+        detalle: "1 heladera no frost, 1 lavarropas y 5 cajas",
+        cargadores: "1 cargador / ayudante",
+        estado: "abierto", // abierto | aceptada | completado | arrepentido_envia | arrepentido_fletero
+        offers: [
+          {
+            id: "OFR-1",
+            fleteroNombre: "Carlos Transporte",
+            vehiculo: "Camioneta con carro • Fajas, mantas, zorra",
+            cargadores: "Con 1 cargador",
+            monto: 95000
+          }
+        ],
+        messages: [
+          { sender: "Sistema Vixi", text: "Chat interno habilitado. Por seguridad no se muestran números de teléfono." }
+        ]
+      },
+      history: []
+    };
+
+    let state = loadState();
+    let mapInstance = null;
+    let vehicleMarker = null;
+    let routePolyline = null;
+    let simTimer = null;
+    let simIndex = 0;
+    let followVehicle = true;
+
+    // Puntos de recorrido entre San Miguel de Tucumán y Santiago del Estero
+    const routePoints = [
+      [-26.8083, -65.2176],
+      [-26.9500, -65.0500],
+      [-27.1500, -64.8200],
+      [-27.3800, -64.5800],
+      [-27.6000, -64.4000],
+      [-27.7834, -64.2642]
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (supabaseClient && state.currentDni) {
+        supabaseClient.from("usuarios_fletes").upsert({
+          dni: state.currentDni,
+          payload: state.usersByDni[state.currentDni] || null,
+          updated_at: new Date().toISOString()
+        }).catch(() => {});
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastBox");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 3600);
+    }
+
+    // =========================================================================
+    // 2. SONIDO / ALARMA CUANDO HAY FLETES DISPONIBLES
+    // =========================================================================
+    function playAlarmTone() {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [880, 1174.66, 880, 1318.5];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.13);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.14);
+          osc.stop(ctx.currentTime + idx * 0.14 + 0.14);
+        });
+      } catch (e) {}
+    }
+
+    function triggerFreightAlarm(messageText) {
+      playAlarmTone();
+      showToast("🚛 " + messageText);
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification("Vixi Fletes & Cargas", { body: messageText });
+        } catch (e) {}
+      } else if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission().catch(() => {});
+      }
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById("btnSoundToggle").textContent = state.soundEnabled ? "🔔 Alarma: ON" : "🔕 Alarma: OFF";
+      saveState();
+    }
+
+    // =========================================================================
+    // 3. PORTAL POR DNI + FOTO + PAPELES DE FLETERO
+    // =========================================================================
+    function handleProfilePhoto(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      document.getElementById("accFotoStatus").textContent = "Foto cargada: " + file.name;
+      document.getElementById("accFotoStatus").dataset.ok = "1";
+    }
+
+    function handleCargoPhoto(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.cargoPhotoData = reader.result;
+        showToast("Foto de carga lista");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function recoverByDni() {
+      const dni = (document.getElementById("accDni").value || "").trim();
+      if (!dni) return showToast("Ingresá un DNI para recuperar.");
+      const found = state.usersByDni[dni];
+      if (!found) {
+        return showToast("No se encontró ese DNI guardado aún. Completá tus datos y guardá.");
+      }
+      state.currentDni = dni;
+      document.getElementById("accNombre").value = found.nombre || "";
+      document.getElementById("accRol").value = found.rol || "envia";
+      document.getElementById("accFotoStatus").textContent = found.fotoOk ? "Foto de perfil recuperada ✓" : "Foto: pendiente";
+      document.getElementById("accFotoStatus").dataset.ok = found.fotoOk ? "1" : "";
+      setRoleMode(found.rol || "envia");
+      saveState();
+      renderAll();
+      showToast("Cuenta recuperada con DNI " + dni);
+    }
+
+    function saveAccountByDni() {
+      const dni = (document.getElementById("accDni").value || "").trim();
+      const nombre = (document.getElementById("accNombre").value || "").trim();
+      const rol = document.getElementById("accRol").value;
+      const fotoOk = document.getElementById("accFotoStatus").dataset.ok === "1" || Boolean(state.usersByDni[dni]?.fotoOk);
+
+      if (!dni || !nombre) {
+        return showToast("Completá DNI y nombre.");
+      }
+      if (!fotoOk) {
+        return showToast("Subí una foto de perfil por seguridad.");
+      }
+
+      const prev = state.usersByDni[dni] || {};
+      state.usersByDni[dni] = {
+        dni,
+        nombre,
+        rol,
+        fotoOk: true,
+        altaDate: prev.altaDate || new Date().toISOString().slice(0, 10),
+        docs: prev.docs || { cedula: false, licencia: false, seguroAuto: false, seguroCarga: false }
+      };
+      state.currentDni = dni;
+      setRoleMode(rol);
+      saveState();
+      closeModal("modalAccount");
+      renderAll();
+      showToast("Datos guardados para DNI " + dni);
+    }
+
+    function getActiveUser() {
+      return state.usersByDni[state.currentDni] || null;
+    }
+
+    function hasAllDriverDocs(user) {
+      if (!user || !user.docs) return false;
+      return Boolean(user.docs.cedula && user.docs.licencia && user.docs.seguroAuto && user.docs.seguroCarga);
+    }
+
+    function saveDriverDocs() {
+      const user = getActiveUser();
+      if (!user) {
+        closeModal("modalDriverDocs");
+        openModal("modalAccount");
+        return showToast("Primero ingresá con tu DNI.");
+      }
+      user.docs = {
+        cedula: document.getElementById("docCedula").checked,
+        licencia: document.getElementById("docLicencia").checked,
+        seguroAuto: document.getElementById("docSeguroAuto").checked,
+        seguroCarga: document.getElementById("docSeguroCarga").checked
+      };
+      saveState();
+      closeModal("modalDriverDocs");
+      renderAll();
+      showToast(hasAllDriverDocs(user) ? "Papeles y seguros completos: habilitado para ofertar." : "Guardado. Faltan papeles obligatorios para ofertar.");
+    }
+
+    // =========================================================================
+    // 4. PEDIDOS, OFERTAS, CHAT INTERNO, ARREPENTIMIENTO Y MIS FLETES
+    // =========================================================================
+    function publishFreight() {
+      const tipo = document.getElementById("fleteTipo").value;
+      const origen = (document.getElementById("fleteOrigen").value || "").trim();
+      const destino = (document.getElementById("fleteDestino").value || "").trim();
+      const detalle = (document.getElementById("fleteDetalle").value || "Carga general").trim();
+      const cargadores = document.getElementById("fleteCargadores").value;
+
+      state.freight = {
+        id: "FLT-" + Math.floor(1000 + Math.random() * 9000),
+        tipo,
+        origen,
+        destino,
+        detalle,
+        cargadores,
+        estado: "abierto",
+        offers: state.freight.offers || [],
+        messages: [
+          { sender: "Sistema Vixi", text: `Nuevo pedido ${tipo} (${origen} → ${destino}). Chat interno sin teléfonos.` }
+        ]
+      };
+
+      updateRouteTitle();
+      saveState();
+      renderAll();
+      triggerFreightAlarm("Tenés fletes disponibles: " + tipo + " (" + origen + " → " + destino + ").");
+    }
+
+    function submitDriverOffer() {
+      const user = getActiveUser();
+      if (!user) {
+        openModal("modalAccount");
+        return showToast("Ingresá con tu DNI para ofertar.");
+      }
+      if (!hasAllDriverDocs(user)) {
+        openModal("modalDriverDocs");
+        return showToast("Cargá cédula, licencia, seguro automotor y seguro de carga primero.");
+      }
+      const vehiculo = (document.getElementById("offerVehiculo").value || "Unidad de flete").trim();
+      const cargadores = document.getElementById("offerCargadores").value;
+      const monto = Number(document.getElementById("offerMonto").value || 0);
+      if (monto <= 0) return showToast("Ingresá un monto válido.");
+
+      state.freight.offers.unshift({
+        id: "OFR-" + Date.now(),
+        fleteroNombre: user.nombre,
+        vehiculo,
+        cargadores,
+        monto
+      });
+      saveState();
+      renderAll();
+      showToast("Oferta enviada por $" + monto.toLocaleString("es-AR"));
+    }
+
+    function acceptOffer(offerId) {
+      const offer = state.freight.offers.find(o => o.id === offerId);
+      if (!offer) return;
+      state.freight.estado = "aceptada";
+      state.freight.messages.push({
+        sender: "Sistema Vixi",
+        text: `Oferta elegida: ${offer.fleteroNombre} ($${offer.monto.toLocaleString("es-AR")}). Coordinen por este chat interno.`
+      });
+      state.history.unshift({
+        id: state.freight.id,
+        fecha: new Date().toLocaleDateString("es-AR"),
+        resumen: `${state.freight.tipo}: ${state.freight.origen} → ${state.freight.destino}`,
+        detalle: `${offer.fleteroNombre} • $${offer.monto.toLocaleString("es-AR")}`,
+        estado: "Aceptado"
+      });
+      saveState();
+      renderAll();
+      showToast("Oferta aceptada. Ya pueden hablar por chat interno.");
+    }
+
+    function arrepentirse(actor) {
+      const labelActor = actor === "fletero" ? "Fletero" : "Quien envía";
+      state.freight.estado = actor === "fletero" ? "arrepentido_fletero" : "arrepentido_envia";
+      state.history.unshift({
+        id: state.freight.id,
+        fecha: new Date().toLocaleDateString("es-AR"),
+        resumen: `${state.freight.tipo}: ${state.freight.origen} → ${state.freight.destino}`,
+        detalle: `Arrepentimiento / cancelación de: ${labelActor}`,
+        estado: "Arrepentido"
+      });
+      saveState();
+      renderAll();
+      showToast("Registro guardado en Mis fletes: arrepentimiento de " + labelActor + ".");
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById("chatInput");
+      const text = (input.value || "").trim();
+      if (!text) return;
+      const user = getActiveUser();
+      const sender = user ? `${user.nombre} (${user.rol === "fletero" ? "Fletero" : "Envía"})` : (state.roleMode === "fletero" ? "Fletero" : "Quien envía");
+      state.freight.messages.push({ sender, text });
+      input.value = "";
+      saveState();
+      renderFreightCard();
+    }
+
+    // =========================================================================
+    // 5. MAPA EN MOVIMIENTO Y SEGUIMIENTO (LEAFLET)
+    // =========================================================================
+    function initMap() {
+      if (mapInstance || !window.L) return;
+      mapInstance = L.map("map", { zoomControl: true }).setView(routePoints[0], 7);
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+        maxZoom: 18,
+        attribution: "© OSM / Carto"
+      }).addTo(mapInstance);
+
+      routePolyline = L.polyline(routePoints, {
+        color: "#38bdf8",
+        weight: 4,
+        dashArray: "8, 6"
+      }).addTo(mapInstance);
+
+      L.circleMarker(routePoints[0], { radius: 7, color: "#22c55e", fillColor: "#22c55e", fillOpacity: 1 }).addTo(mapInstance).bindPopup("Origen");
+      L.circleMarker(routePoints[routePoints.length - 1], { radius: 7, color: "#f59e0b", fillColor: "#f59e0b", fillOpacity: 1 }).addTo(mapInstance).bindPopup("Destino");
+
+      vehicleMarker = L.circleMarker(routePoints[simIndex], {
+        radius: 10,
+        color: "#ffffff",
+        weight: 2,
+        fillColor: "#0ea5e9",
+        fillOpacity: 1
+      }).addTo(mapInstance).bindPopup("Flete en movimiento");
+
+      updateCoordsText(routePoints[simIndex]);
+    }
+
+    function updateCoordsText(pt) {
+      document.getElementById("coordsReadout").textContent = `Posición: ${pt[0].toFixed(4)}, ${pt[1].toFixed(4)} • Vixi Fletes y Cargas`;
+    }
+
+    function stepMovement() {
+      simIndex = (simIndex + 1) % routePoints.length;
+      const pt = routePoints[simIndex];
+      if (vehicleMarker) {
+        vehicleMarker.setLatLng(pt);
+      }
+      if (mapInstance && followVehicle) {
+        mapInstance.panTo(pt, { animate: true });
+      }
+      updateCoordsText(pt);
+    }
+
+    function toggleSimMovement() {
+      initMap();
+      const btn = document.getElementById("btnToggleSim");
+      if (simTimer) {
+        clearInterval(simTimer);
+        simTimer = null;
+        btn.textContent = "▶ Movimiento GPS";
+      } else {
+        stepMovement();
+        simTimer = setInterval(stepMovement, 1600);
+        btn.textContent = "⏸ Pausar GPS";
+      }
+    }
+
+    function toggleFollowCamera() {
+      followVehicle = !followVehicle;
+      document.getElementById("btnToggleFollow").textContent = followVehicle ? "🎯 Seguir vehículo" : "🔓 Libre";
+      document.getElementById("gpsFollowBadge").textContent = followVehicle ? "Seguimiento: ACTIVO" : "Seguimiento: LIBRE";
+      if (followVehicle && mapInstance && vehicleMarker) {
+        mapInstance.panTo(vehicleMarker.getLatLng());
+      }
+    }
+
+    function centerOnVehicle() {
+      initMap();
+      if (mapInstance && vehicleMarker) {
+        mapInstance.setView(vehicleMarker.getLatLng(), 8, { animate: true });
+      }
+    }
+
+    function updateRouteTitle() {
+      document.getElementById("routeSummaryText").textContent =
+        `${state.freight.tipo}: ${state.freight.origen} → ${state.freight.destino}`;
+    }
+
+    // =========================================================================
+    // 6. NAVEGACIÓN, MODALES Y RENDER
+    // =========================================================================
+    function switchTab(tabName) {
+      ["envia", "fletero", "ruta", "misfletes"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
+        document.getElementById("nav-" + t).classList.toggle("active", t === tabName);
+      });
+      if (tabName === "ruta") {
+        initMap();
+        setTimeout(() => mapInstance && mapInstance.invalidateSize(), 150);
+      }
+      if (tabName === "misfletes") {
+        renderHistory();
+      }
+    }
+
+    function setRoleMode(mode) {
+      state.roleMode = mode;
+      document.getElementById("modeEnvia").classList.toggle("active", mode === "envia");
+      document.getElementById("modeFletero").classList.toggle("active", mode === "fletero");
+      saveState();
+    }
+
+    function openModal(id) {
+      const user = getActiveUser();
+      if (id === "modalDriverDocs" && user?.docs) {
+        document.getElementById("docCedula").checked = Boolean(user.docs.cedula);
+        document.getElementById("docLicencia").checked = Boolean(user.docs.licencia);
+        document.getElementById("docSeguroAuto").checked = Boolean(user.docs.seguroAuto);
+        document.getElementById("docSeguroCarga").checked = Boolean(user.docs.seguroCarga);
+      }
+      if (id === "modalMembership") {
+        const alta = user?.altaDate || "Hoy";
+        document.getElementById("membershipInfoBox").innerHTML = `
+          <div><b>Alta registrada:</b> ${alta}</div>
+          <div class="muted" style="margin-top:4px;">Prueba gratis de 3 meses activa para fleteros. Cuota mensual de $50.000 ARS con vencimiento el día 10.</div>
+        `;
+      }
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function renderFreightCard() {
+      const f = state.freight;
+      const statusBadgeMap = {
+        abierto: ["Abierto • Sin reloj", "badge"],
+        aceptada: ["Oferta aceptada", "badge ok"],
+        completado: ["Completado", "badge ok"],
+        arrepentido_envia: ["Arrepentido quien envía", "badge warn"],
+        arrepentido_fletero: ["Arrepentido fletero", "badge warn"]
+      };
+      const [stText, stClass] = statusBadgeMap[f.estado] || ["Abierto", "badge"];
+
+      const offersHtml = (f.offers || []).map(o => `
+        <div class="offer-box">
+          <div class="offer-top">
+            <div>
+              <b>${o.fleteroNombre}</b> • <span class="muted">${o.vehiculo}</span>
+              <div class="muted">${o.cargadores}</div>
+            </div>
+            <div class="price-tag">$${Number(o.monto).toLocaleString("es-AR")}</div>
+          </div>
+          <button class="btn btn-success btn-sm" style="margin-top:8px;" onclick="acceptOffer('${o.id}')">Elegir oferta</button>
+        </div>
+      `).join("");
+
+      const msgsHtml = (f.messages || []).map(m => `
+        <div class="msg">
+          <div class="msg-meta">${m.sender}</div>
+          <div>${m.text}</div>
+        </div>
+      `).join("");
+
+      const photoHtml = state.cargoPhotoData
+        ? `<img src="${state.cargoPhotoData}" alt="Foto de carga" style="width:100%; max-height:170px; object-fit:cover; border-radius:10px; margin-top:8px;" />`
+        : "";
+
+      document.getElementById("activeFreightCard").innerHTML = `
+        <div class="card-title">
+          <span>${f.tipo} (${f.id})</span>
+          <span class="${stClass}">${stText}</span>
+        </div>
+        <div class="muted"><b>Ruta:</b> ${f.origen} → ${f.destino}</div>
+        <div class="muted"><b>Carga:</b> ${f.detalle} • <b>${f.cargadores}</b></div>
+        ${photoHtml}
+
+        <div style="margin-top:12px;"><b>Ofertas recibidas (sin reloj)</b></div>
+        ${offersHtml || '<div class="muted">Todavía no hay ofertas.</div>'}
+
+        <button class="btn btn-danger" onclick="arrepentirse('envia')">↩ Arrepentirse / Cancelar envío</button>
+
+        <div style="margin-top:14px;"><b>Chat interno (sin exponer teléfonos)</b></div>
+        <div class="chat-box">${msgsHtml}</div>
+        <div class="grid-2" style="margin-top:8px;">
+          <input id="chatInput" type="text" placeholder="Escribí por chat interno..." />
+          <button class="btn btn-primary btn-sm" onclick="sendChatMessage()">Enviar</button>
+        </div>
+      `;
+    }
+
+    function renderHistory() {
+      const list = document.getElementById("myFreightsList");
+      document.getElementById("historyCountBadge").textContent = state.history.length + " registros";
+      if (!state.history.length) {
+        list.innerHTML = '<div class="muted" style="margin-top:8px;">Todavía no hay fletes guardados en tu historial.</div>';
+        return;
+      }
+      list.innerHTML = state.history.map(h => `
+        <div class="offer-box">
+          <div class="offer-top">
+            <div>
+              <b>${h.id}</b> • <span class="muted">${h.fecha}</span>
+              <div>${h.resumen}</div>
+              <div class="muted">${h.detalle}</div>
+            </div>
+            <span class="badge">${h.estado}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAll() {
+      const user = getActiveUser();
+      document.getElementById("activeUserLabel").textContent = user
+        ? `${user.nombre} • DNI ${user.dni}`
+        : "Sin sesión (ingresá con DNI)";
+
+      const docsOk = hasAllDriverDocs(user);
+      const badge = document.getElementById("docsStatusBadge");
+      badge.textContent = docsOk ? "Papeles y seguros OK" : "Papeles pendientes";
+      badge.className = docsOk ? "badge ok" : "badge warn";
+
+      document.getElementById("btnSoundToggle").textContent = state.soundEnabled ? "🔔 Alarma: ON" : "🔕 Alarma: OFF";
+      updateRouteTitle();
+      renderFreightCard();
+      renderHistory();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
