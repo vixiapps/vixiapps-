@@ -962,6 +962,9 @@
             const p = data[0];
             const esChoferRemoto = String(p.rol || "").toLowerCase() === "chofer";
             const habilitadoRemoto = Boolean(p.acepto_terminos);
+            const rolPrevioLocal = (encontrado && encontrado.rolGuardado) || (localGuardado && localGuardado.rolGuardado) || rol;
+            const esSoloPasajeroPrevio = rolPrevioLocal === "pasajero" && Boolean(encontrado && encontrado.pasajeroHabilitado) && !Boolean(encontrado && encontrado.choferHabilitado);
+
             encontrado = {
               ...(encontrado || {}),
               id: p.id || ("dni_" + dniActual),
@@ -971,17 +974,18 @@
               correo: (encontrado && encontrado.correo) || "",
               fechaAlta: p.fecha_aceptacion || (encontrado && encontrado.fechaAlta) || new Date().toISOString(),
               pasajeroHabilitado: habilitadoRemoto || Boolean(encontrado && encontrado.pasajeroHabilitado),
-              choferHabilitado: (esChoferRemoto && habilitadoRemoto) || Boolean(encontrado && encontrado.choferHabilitado),
+              choferHabilitado: esSoloPasajeroPrevio ? false : ((esChoferRemoto && habilitadoRemoto) || Boolean(encontrado && encontrado.choferHabilitado)),
+              rolGuardado: esSoloPasajeroPrevio ? "pasajero" : rolPrevioLocal,
               docsCargados: (encontrado && encontrado.docsCargados) || {
                 foto: habilitadoRemoto ? "Verificado en cuenta" : "",
                 dniFrente: habilitadoRemoto ? "Verificado en cuenta" : "",
                 dniDorso: habilitadoRemoto ? "Verificado en cuenta" : "",
-                cedula: (esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : "",
-                licencia: (esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : "",
-                seguro: (esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : ""
+                cedula: (!esSoloPasajeroPrevio && esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : "",
+                licencia: (!esSoloPasajeroPrevio && esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : "",
+                seguro: (!esSoloPasajeroPrevio && esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : ""
               }
             };
-            bloqueoActivo = Boolean(p.bloqueado);
+            bloqueoActivo = esSoloPasajeroPrevio ? false : Boolean(p.bloqueado);
           }
         } catch (e) {}
       }
@@ -1015,11 +1019,14 @@
     function aplicarDatosAlFormularioYUI(datos) {
       if (!datos) return;
       const dniLimpio = normalizarDni(datos.dni);
+      const esSoloPasajero = Boolean(datos.pasajeroHabilitado) && !Boolean(datos.choferHabilitado);
+
       usuarioActual = {
         ...usuarioActual,
         ...datos,
         dni: dniLimpio || datos.dni || "",
         id: dniLimpio ? ("dni_" + dniLimpio) : (datos.id || usuarioActual.id),
+        choferHabilitado: esSoloPasajero ? false : Boolean(datos.choferHabilitado),
         docsCargados: {
           ...usuarioActual.docsCargados,
           ...(datos.docsCargados || {})
@@ -1030,7 +1037,9 @@
         localStorage.setItem("vixi_ultimo_dni_conocido", dniLimpio);
       }
 
-      if (datos.rolGuardado === "chofer" || datos.rolGuardado === "pasajero") {
+      if (esSoloPasajero) {
+        rol = "pasajero";
+      } else if (datos.rolGuardado === "chofer" || datos.rolGuardado === "pasajero") {
         rol = datos.rolGuardado;
       }
 
@@ -1050,6 +1059,12 @@
       if (avatarEl) {
         avatarEl.src = usuarioActual.fotoDataUrl || LOGO_URBANO_URL;
       }
+
+      const esPas = rol === "pasajero";
+      document.getElementById("tabPasajero").classList.toggle("activo", esPas);
+      document.getElementById("tabChofer").classList.toggle("activo", !esPas);
+      document.getElementById("bloquePasajero").classList.toggle("oculto", !esPas);
+      document.getElementById("bloqueChofer").classList.toggle("oculto", esPas);
 
       actualizarBadgesDocs();
       renderizarBadgePulgaresPerfil();
@@ -1094,6 +1109,9 @@
             const p = data[0];
             const esChoferRemoto = String(p.rol || "").toLowerCase() === "chofer";
             const habilitadoRemoto = Boolean(p.acepto_terminos);
+            const rolPrevioLocal = (encontrado && encontrado.rolGuardado) || rol;
+            const esSoloPasajeroPrevio = rolPrevioLocal === "pasajero" && Boolean(encontrado && encontrado.pasajeroHabilitado) && !Boolean(encontrado && encontrado.choferHabilitado);
+
             encontrado = {
               ...(encontrado || {}),
               id: p.id || ("dni_" + dniBuscado),
@@ -1103,17 +1121,18 @@
               correo: (encontrado && encontrado.correo) || "",
               fechaAlta: p.fecha_aceptacion || (encontrado && encontrado.fechaAlta) || new Date().toISOString(),
               pasajeroHabilitado: habilitadoRemoto || Boolean(encontrado && encontrado.pasajeroHabilitado),
-              choferHabilitado: (esChoferRemoto && habilitadoRemoto) || Boolean(encontrado && encontrado.choferHabilitado),
+              choferHabilitado: esSoloPasajeroPrevio ? false : ((esChoferRemoto && habilitadoRemoto) || Boolean(encontrado && encontrado.choferHabilitado)),
+              rolGuardado: esSoloPasajeroPrevio ? "pasajero" : rolPrevioLocal,
               docsCargados: (encontrado && encontrado.docsCargados) || {
                 foto: habilitadoRemoto ? "Verificado en cuenta" : "",
                 dniFrente: habilitadoRemoto ? "Verificado en cuenta" : "",
                 dniDorso: habilitadoRemoto ? "Verificado en cuenta" : "",
-                cedula: (esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : "",
-                licencia: (esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : "",
-                seguro: (esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : ""
+                cedula: (!esSoloPasajeroPrevio && esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : "",
+                licencia: (!esSoloPasajeroPrevio && esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : "",
+                seguro: (!esSoloPasajeroPrevio && esChoferRemoto && habilitadoRemoto) ? "Verificado en cuenta" : ""
               }
             };
-            bloqueoActivo = Boolean(p.bloqueado);
+            bloqueoActivo = esSoloPasajeroPrevio ? false : Boolean(p.bloqueado);
           }
         } catch (e) {}
       }
@@ -2377,11 +2396,6 @@
       const guardado = leerStorageSeguro(STORAGE_KEY_URBANO);
       if (guardado && (guardado.dni || guardado.nombre)) {
         aplicarDatosAlFormularioYUI(guardado);
-        const esPas = rol === "pasajero";
-        document.getElementById("tabPasajero").classList.toggle("activo", esPas);
-        document.getElementById("tabChofer").classList.toggle("activo", !esPas);
-        document.getElementById("bloquePasajero").classList.toggle("oculto", !esPas);
-        document.getElementById("bloqueChofer").classList.toggle("oculto", esPas);
       }
 
       await reconocerPorDniAlActualizar();
