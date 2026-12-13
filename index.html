@@ -1758,11 +1758,16 @@
     async function actualizarEstadoViajeRemoto(campos) {
       if (!sb || !viaje || !viaje.id) return;
       try {
-        await sb
+        const { error } = await sb
           .from("pedidos_viaje_vixi")
           .update(campos)
           .eq("id", viaje.id);
-      } catch (e) {}
+        if (error) {
+          console.error("Error actualizando pedido en Supabase:", error);
+        }
+      } catch (e) {
+        console.error("Excepción actualizando pedido:", e);
+      }
     }
 
     function mapearPedidoRemotoAViaje(row) {
@@ -1822,12 +1827,17 @@
           }
 
           if (!viaje || pedidoPendienteParaChofer) {
-            const { data: pendientes } = await sb
+            const { data: pendientes, error } = await sb
               .from("pedidos_viaje_vixi")
               .select("*")
               .eq("estado", "buscando_chofer")
               .order("created_at", { ascending: false })
               .limit(5);
+
+            if (error) {
+              console.error("Error leyendo pedidos_viaje_vixi:", error);
+              return;
+            }
 
             const valido = (pendientes || []).find(r => !pedidosRechazadosIds.has(String(r.id)));
             if (valido) {
@@ -1880,13 +1890,15 @@
             resetearTodo();
           }
         }
-      } catch (e) {}
+      } catch (e) {
+        console.error("Error en sincronizarViajesDesdeSupabase:", e);
+      }
     }
 
     function iniciarSincronizacionViajes() {
       if (intervaloSyncViajes) clearInterval(intervaloSyncViajes);
       sincronizarViajesDesdeSupabase();
-      intervaloSyncViajes = setInterval(sincronizarViajesDesdeSupabase, 2500);
+      intervaloSyncViajes = setInterval(sincronizarViajesDesdeSupabase, 2000);
 
       if (sb && !window._vixiRealtimeSuscripto) {
         window._vixiRealtimeSuscripto = true;
@@ -1912,17 +1924,8 @@
       await sincronizarViajesDesdeSupabase();
 
       if (!viaje) {
-        const dirs = obtenerListaDirecciones();
-        if (dirs.length < 2) {
-          alert("No hay pedidos cargados todavía.");
-          return;
-        }
-        viaje = {
-          tramos: dirs,
-          km: distanciaKm,
-          montoArs: calcArs(distanciaKm),
-          codigo: String(Math.floor(1000 + Math.random() * 9000))
-        };
+        alert("No hay pedidos cargados todavía.");
+        return;
       }
       pedidoPendienteParaChofer = false;
       mostrarTarjetaOfertaChofer();
@@ -2010,7 +2013,7 @@
 
       if (sb) {
         try {
-          const { data } = await sb
+          const { data, error } = await sb
             .from("pedidos_viaje_vixi")
             .insert({
               origen: dirs[0],
@@ -2023,10 +2026,17 @@
             })
             .select("id")
             .maybeSingle();
+          if (error) {
+            console.error("Error insertando pedido en Supabase:", error);
+            alert("No se pudo publicar el viaje en Supabase: " + error.message);
+            return;
+          }
           if (data && data.id) {
             pedidoIdRemoto = data.id;
           }
-        } catch (e) {}
+        } catch (e) {
+          console.error("Excepción insertando pedido:", e);
+        }
       }
 
       viaje = {
@@ -2038,12 +2048,10 @@
         estado: "buscando_chofer"
       };
 
-      pedidoPendienteParaChofer = true;
       document.getElementById("pasCodigo").textContent = "Código: " + viaje.codigo;
       document.getElementById("pasRutaConfirmada").textContent = dirs.join(" → ") + " • " + fmtMoneda(viaje.montoArs);
       document.getElementById("pasPedir").classList.add("oculto");
       document.getElementById("pasEsperando").classList.remove("oculto");
-      document.getElementById("choContador").textContent = "Solicitudes: 1";
       tocarTimbrePedido();
     }
 
