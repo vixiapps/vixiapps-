@@ -11,8 +11,8 @@
   <link rel="icon" type="image/jpeg" href="./logourbano.jpeg?v=20261211" />
   <link rel="apple-touch-icon" href="./logourbano.jpeg?v=20261211" />
   <link rel="manifest" href="./manifest.json?v=20261211" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -1060,14 +1060,26 @@
     });
 
     const mapa = L.map("mapaReal", { zoomControl: false }).setView([-26.832, -65.208], 15);
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
-      maxZoom: 18,
-      attribution: "© Esri"
-    }).addTo(mapa);
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
-      maxZoom: 18,
-      pane: "overlayPane"
-    }).addTo(mapa);
+    const capaCartoOscura = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+      subdomains: "abcd",
+      maxZoom: 19,
+      attribution: "© OpenStreetMap © CARTO"
+    });
+    const capaOsm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "© OpenStreetMap"
+    });
+    let osmActivada = false;
+    capaCartoOscura.on("tileerror", () => {
+      if (!osmActivada) {
+        osmActivada = true;
+        capaOsm.addTo(mapa);
+      }
+    });
+    capaCartoOscura.addTo(mapa);
+    window.addEventListener("load", () => { try { mapa.invalidateSize(); } catch (e) {} });
+    setTimeout(() => { try { mapa.invalidateSize(); } catch (e) {} }, 150);
+    setTimeout(() => { try { mapa.invalidateSize(); } catch (e) {} }, 800);
 
     mapa.on("dragstart", () => {
       seguirAutoGps = false;
@@ -1397,8 +1409,7 @@
 
       document.getElementById("inpComprobanteMembresia").value = "";
       alert(
-        "Pago informado ($50.000 ARS).
-" +
+        "Pago informado ($50.000 ARS).\n" +
         "Queda pendiente de verificación en Lemon ($lemontag: norber2212 / Alias: njv2026 / CVU: 0000168300000015976372) o GrabrFi USD para desbloquear/validar el mes " +
         estado.mesActual + "."
       );
@@ -2340,12 +2351,8 @@
         return;
       }
       const irApk = confirm(
-        "Instalador Vixi Urbano:
-
-" +
-        "• En Chrome / Android: podés instalar la app desde el menú (⋮ → Instalar aplicación o Agregar a pantalla principal) o bajar el APK directo desde el Release V1.0 en GitHub.
-
-" +
+        "Instalador Vixi Urbano:\n\n" +
+        "• En Chrome / Android: podés instalar la app desde el menú (⋮ → Instalar aplicación o Agregar a pantalla principal) o bajar el APK directo desde el Release V1.0 en GitHub.\n\n" +
         "¿Querés abrir ahora el enlace del APK (Release V1.0)?"
       );
       if (irApk) {
@@ -2354,14 +2361,12 @@
     }
 
     if ("caches" in window) {
-      caches.keys().then((keys) => {
-        keys.forEach((k) => {
-          if (!k.includes("20261211")) caches.delete(k);
-        });
-      });
+      caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
     }
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js?v=20261211").then((reg) => reg.update()).catch(() => {});
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        regs.forEach((r) => r.unregister());
+      }).catch(() => {});
     }
 
     (function inicializarCuentaGuardada() {
