@@ -40,7 +40,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-  <!-- Supabase JS (opcional: funciona con o sin claves configuradas) -->
+  <!-- Supabase JS -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
@@ -691,8 +691,10 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "";
-    const SUPABASE_ANON_KEY = "";
+    const SUPABASE_URL = "https://tfgpbrqmvfasjqutfkwc.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
+    const STORAGE_BUCKET = "fletes-archivos";
+
     const supabaseClient = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
@@ -714,6 +716,7 @@
         }
       },
       cargoPhotoData: "",
+      cargoPhotoUrl: "",
       freight: {
         id: "FLT-1001",
         tipo: "Flete chico",
@@ -765,14 +768,67 @@
       }
     }
 
+    async function uploadFileToBucket(file, folder) {
+      if (!supabaseClient || !file) return "";
+      try {
+        const cleanName = `${folder}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        const { error } = await supabaseClient.storage.from(STORAGE_BUCKET).upload(cleanName, file, { upsert: true });
+        if (error) return "";
+        const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(cleanName);
+        return data?.publicUrl || "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    async function syncUserToSupabase(user) {
+      if (!supabaseClient || !user || !user.dni) return;
+      try {
+        await supabaseClient.from("usuarios_fletes").upsert({
+          dni: user.dni,
+          nombre: user.nombre,
+          rol: user.rol,
+          foto_perfil_url: user.fotoPerfilUrl || null,
+          fecha_alta: user.altaDate || new Date().toISOString().slice(0, 10),
+          payload: user,
+          updated_at: new Date().toISOString()
+        });
+
+        if (user.rol === "fletero" && user.docs) {
+          await supabaseClient.from("documentos_fletero").upsert({
+            dni_fletero: user.dni,
+            habilitado: hasAllDriverDocs(user),
+            updated_at: new Date().toISOString()
+          });
+        }
+      } catch (e) {}
+    }
+
+    async function syncFreightToSupabase(freight) {
+      if (!supabaseClient || !freight || !freight.id) return;
+      try {
+        const pt = routePoints[simIndex] || routePoints[0];
+        await supabaseClient.from("pedidos_flete").upsert({
+          id: freight.id,
+          dni_cliente: state.currentDni || null,
+          tipo: freight.tipo,
+          origen: freight.origen,
+          destino: freight.destino,
+          detalle: freight.detalle,
+          cargadores_requeridos: freight.cargadores,
+          foto_carga_url: state.cargoPhotoUrl || null,
+          estado: freight.estado,
+          latitud: pt[0],
+          longitud: pt[1]
+        });
+      } catch (e) {}
+    }
+
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (supabaseClient && state.currentDni) {
-        supabaseClient.from("usuarios_fletes").upsert({
-          dni: state.currentDni,
-          payload: state.usersByDni[state.currentDni] || null,
-          updated_at: new Date().toISOString()
-        }).catch(() => {});
+      const activeUser = getActiveUser();
+      if (activeUser) {
+        syncUserToSupabase(activeUser);
       }
     }
 
@@ -822,31 +878,62 @@
       saveState();
     }
 
-    function handleProfilePhoto(e) {
+    async function handleProfilePhoto(e) {
       const file = e.target.files?.[0];
       if (!file) return;
-      document.getElementById("accFotoStatus").textContent = "Foto cargada: " + file.name;
-      document.getElementById("accFotoStatus").dataset.ok = "1";
+      const statusEl = document.getElementById("accFotoStatus");
+      statusEl.textContent = "Foto cargada: " + file.name;
+      statusEl.dataset.ok = "1";
+      const uploadedUrl = await uploadFileToBucket(file, "perfiles");
+      if (uploadedUrl) {
+        statusEl.dataset.url = uploadedUrl;
+      }
     }
 
-    function handleCargoPhoto(e) {
+    async function handleCargoPhoto(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         state.cargoPhotoData = reader.result;
-        showToast("Foto de carga lista");
+        renderFreightCard();
       };
       reader.readAsDataURL(file);
+      const uploadedUrl = await uploadFileToBucket(file, "cargas");
+      if (uploadedUrl) {
+        state.cargoPhotoUrl = uploadedUrl;
+      }
+      saveState();
+      showToast("Foto de carga lista");
     }
 
-    function recoverByDni() {
+    async function recoverByDni() {
       const dni = (document.getElementById("accDni").value || "").trim();
       if (!dni) return showToast("Ingresá un DNI para recuperar.");
-      const found = state.usersByDni[dni];
-      if (!found) {
-        return showToast("No se encontró ese DNI guardado aún. Completá tus datos y guardá.");
+
+      let found = state.usersByDni[dni];
+      if (!found && supabaseClient) {
+        try {
+          const { data } = await supabaseClient.from("usuarios_fletes").select("*").eq("dni", dni).maybeSingle();
+          if (data) {
+            found = data.payload || {
+              dni: data.dni,
+              nombre: data.nombre,
+              rol: data.rol,
+              fotoOk: Boolean(data.foto_perfil_url),
+              fotoPerfilUrl: data.foto_perfil_url || "",
+              altaDate: data.fecha_alta || new Date().toISOString().slice(0, 10),
+              docs: { cedula: false, licencia: false, seguroAuto: false, seguroCarga: false }
+            };
+            state.usersByDni[dni] = found;
+          }
+        } catch (e) {}
       }
+
+      if (!found) {
+        return showToast("No se encontró ese DNI aún. Completá tus datos y guardá.");
+      }
+
       state.currentDni = dni;
       document.getElementById("accNombre").value = found.nombre || "";
       document.getElementById("accRol").value = found.rol || "envia";
@@ -862,7 +949,8 @@
       const dni = (document.getElementById("accDni").value || "").trim();
       const nombre = (document.getElementById("accNombre").value || "").trim();
       const rol = document.getElementById("accRol").value;
-      const fotoOk = document.getElementById("accFotoStatus").dataset.ok === "1" || Boolean(state.usersByDni[dni]?.fotoOk);
+      const fotoEl = document.getElementById("accFotoStatus");
+      const fotoOk = fotoEl.dataset.ok === "1" || Boolean(state.usersByDni[dni]?.fotoOk);
 
       if (!dni || !nombre) {
         return showToast("Completá DNI y nombre.");
@@ -877,6 +965,7 @@
         nombre,
         rol,
         fotoOk: true,
+        fotoPerfilUrl: fotoEl.dataset.url || prev.fotoPerfilUrl || "",
         altaDate: prev.altaDate || new Date().toISOString().slice(0, 10),
         docs: prev.docs || { cedula: false, licencia: false, seguroAuto: false, seguroCarga: false }
       };
@@ -939,11 +1028,12 @@
 
       updateRouteTitle();
       saveState();
+      syncFreightToSupabase(state.freight);
       renderAll();
       triggerFreightAlarm("Tenés fletes disponibles: " + tipo + " (" + origen + " → " + destino + ").");
     }
 
-    function submitDriverOffer() {
+    async function submitDriverOffer() {
       const user = getActiveUser();
       if (!user) {
         openModal("modalAccount");
@@ -958,14 +1048,31 @@
       const monto = Number(document.getElementById("offerMonto").value || 0);
       if (monto <= 0) return showToast("Ingresá un monto válido.");
 
-      state.freight.offers.unshift({
+      const offerObj = {
         id: "OFR-" + Date.now(),
         fleteroNombre: user.nombre,
         vehiculo,
         cargadores,
         monto
-      });
+      };
+      state.freight.offers.unshift(offerObj);
       saveState();
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("ofertas_flete").insert({
+            id: offerObj.id,
+            pedido_id: state.freight.id,
+            dni_fletero: user.dni,
+            fletero_nombre: offerObj.fleteroNombre,
+            vehiculo: offerObj.vehiculo,
+            cargadores: offerObj.cargadores,
+            monto_ars: offerObj.monto,
+            estado: "pendiente"
+          });
+        } catch (e) {}
+      }
+
       renderAll();
       showToast("Oferta enviada por $" + monto.toLocaleString("es-AR"));
     }
@@ -986,6 +1093,7 @@
         estado: "Aceptado"
       });
       saveState();
+      syncFreightToSupabase(state.freight);
       renderAll();
       showToast("Oferta aceptada. Ya pueden hablar por chat interno.");
     }
@@ -1001,11 +1109,12 @@
         estado: "Arrepentido"
       });
       saveState();
+      syncFreightToSupabase(state.freight);
       renderAll();
       showToast("Registro guardado en Mis fletes: arrepentimiento de " + labelActor + ".");
     }
 
-    function sendChatMessage() {
+    async function sendChatMessage() {
       const input = document.getElementById("chatInput");
       const text = (input.value || "").trim();
       if (!text) return;
@@ -1014,6 +1123,17 @@
       state.freight.messages.push({ sender, text });
       input.value = "";
       saveState();
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("mensajes_flete").insert({
+            pedido_id: state.freight.id,
+            remitente: sender,
+            mensaje: text
+          });
+        } catch (e) {}
+      }
+
       renderFreightCard();
     }
 
