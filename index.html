@@ -330,7 +330,7 @@
         <div id="pasEnCurso" class="oculto">
           <div style="font-size:15px; font-weight:900; color:#4ADE80;">🟢 Viaje en curso</div>
           <div style="font-size:13px; color:#CBD5E1; margin-top:6px;" id="pasDetalleCurso"></div>
-          <div style="font-size:11px; color:#94A3B8; margin-top:4px;">Se cerrará automáticamente cuando el chofer finalice el viaje.</div>
+          <div style="font-size:11px; color:#94A3B8; margin-top:4px;">Al finalizar el viaje el chofer, te aparecerá la ventana para calificar al chofer.</div>
           <button type="button" class="btn-cancelar-viaje" onclick="cancelarViaje('pasajero')">Cancelar viaje</button>
         </div>
       </div>
@@ -704,6 +704,7 @@
     let ultimoSyncGpsTs = 0;
 
     let pulgarCalificacionActual = "up";
+    let colaCalificacionesPendientes = [];
     let calificacionesPorDni = leerStorageSeguro(STORAGE_KEY_CALIFICACIONES) || {};
 
     let usuarioActual = {
@@ -835,21 +836,39 @@
       document.getElementById("panelResenasLista").style.display = "block";
     }
 
-    function abrirModalCalificacionViaje() {
+    function mostrarSiguienteCalificacionEnCola() {
+      if (!colaCalificacionesPendientes.length) {
+        document.getElementById("panelCalificacion").style.display = "none";
+        return;
+      }
+      const turno = colaCalificacionesPendientes[0];
       pulgarCalificacionActual = "up";
       document.getElementById("btnCalifUp").classList.add("active");
       document.getElementById("btnCalifDown").classList.remove("active");
       document.getElementById("txtResenaCalificacion").value = "";
-      document.getElementById("tituloModalCalificacion").textContent = rol === "chofer"
-        ? "Calificar pasajero • Viaje finalizado"
-        : "Calificar chofer • Viaje finalizado";
-      document.getElementById("subtituloModalCalificacion").textContent =
-        "Elegí 👍 (buena) o 👎 (mala) y escribí una reseña breve.";
+
+      if (turno === "chofer_califica_pasajero") {
+        document.getElementById("tituloModalCalificacion").textContent = "Calificar pasajero • Viaje finalizado";
+        document.getElementById("subtituloModalCalificacion").textContent =
+          "Elegí 👍 (buena) o 👎 (mala) sobre el pasajero y dejá una reseña breve.";
+      } else {
+        document.getElementById("tituloModalCalificacion").textContent = "Calificar chofer • Viaje finalizado";
+        document.getElementById("subtituloModalCalificacion").textContent =
+          "Elegí 👍 (buena) o 👎 (mala) sobre el chofer y dejá una reseña breve.";
+      }
       document.getElementById("panelCalificacion").style.display = "block";
     }
 
+    function iniciarFlujoCalificacionAlFinalizar() {
+      colaCalificacionesPendientes = ["chofer_califica_pasajero", "pasajero_califica_chofer"];
+      mostrarSiguienteCalificacionEnCola();
+    }
+
     function cerrarModalCalificacion() {
-      document.getElementById("panelCalificacion").style.display = "none";
+      if (colaCalificacionesPendientes.length > 0) {
+        colaCalificacionesPendientes.shift();
+      }
+      mostrarSiguienteCalificacionEnCola();
     }
 
     function seleccionarPulgarCalif(tipo) {
@@ -861,11 +880,16 @@
     async function guardarCalificacionViaje() {
       const resena = (document.getElementById("txtResenaCalificacion").value || "").trim();
       const dniObjetivo = normalizarDni(usuarioActual.dni) || "sin_dni";
+      const turnoActual = colaCalificacionesPendientes[0] || "chofer_califica_pasajero";
+      const esTurnoChofer = turnoActual === "chofer_califica_pasajero";
+      const rolCalificado = esTurnoChofer ? "pasajero" : "chofer";
+      const autorEtiqueta = esTurnoChofer ? "Chofer" : "Pasajero";
+
       const registro = {
         pulgar: pulgarCalificacionActual,
         resena,
-        rolCalificado: rol === "chofer" ? "pasajero" : "chofer",
-        por: usuarioActual.nombre || rol,
+        rolCalificado,
+        por: usuarioActual.nombre ? `${usuarioActual.nombre} (${autorEtiqueta})` : autorEtiqueta,
         fecha: new Date().toLocaleDateString("es-AR")
       };
 
@@ -878,13 +902,15 @@
       if (sb) {
         try {
           await sb.from("mensajes_viaje").insert({
-            mensaje: `[CALIFICACION_URBANO] Rol:${registro.rolCalificado} | Pulgar:${pulgarCalificacionActual === "down" ? "👎 MAL" : "👍 BIEN"} | DNI:${dniObjetivo} | Resena:${resena || "Sin reseña"} | Por:${registro.por}`
+            mensaje: `[CALIFICACION_URBANO] ${autorEtiqueta} -> ${rolCalificado} | Pulgar:${pulgarCalificacionActual === "down" ? "👎 MAL" : "👍 BIEN"} | DNI:${dniObjetivo} | Resena:${resena || "Sin reseña"} | Por:${registro.por}`
           });
         } catch (e) {}
       }
 
-      cerrarModalCalificacion();
-      alert(pulgarCalificacionActual === "down" ? "Calificación 👎 guardada." : "Calificación 👍 guardada.");
+      if (colaCalificacionesPendientes.length > 0) {
+        colaCalificacionesPendientes.shift();
+      }
+      mostrarSiguienteCalificacionEnCola();
     }
 
     async function reconocerPorDniAlActualizar() {
@@ -1869,6 +1895,12 @@
       document.getElementById("choPasoCobrar").classList.add("oculto");
       document.getElementById("choEstadoViaje").textContent = "En camino al usuario";
       document.getElementById("choInfoViaje").textContent = "Subida: " + viaje.tramos[0];
+
+      document.getElementById("pasPedir").classList.add("oculto");
+      document.getElementById("pasEsperando").classList.add("oculto");
+      document.getElementById("pasEnCurso").classList.remove("oculto");
+      document.getElementById("pasDetalleCurso").textContent =
+        viaje.tramos.join(" → ") + " • Total: " + fmtMoneda(viaje.montoArs);
     }
 
     function choMarcarLlegue() {
@@ -1923,8 +1955,8 @@
     function choFinalizarYCobrar() {
       const cobroTxt = fmtMoneda(viaje ? viaje.montoArs : 0);
       resetearTodo();
-      abrirModalCalificacionViaje();
       alert("Cobro registrado: " + cobroTxt);
+      iniciarFlujoCalificacionAlFinalizar();
     }
 
     function cancelarViaje(quienCancela) {
