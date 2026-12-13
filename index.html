@@ -1693,6 +1693,9 @@
           .filter(Boolean)
           .forEach(p => lista.push(p));
       }
+      if (lista.length === 1 && viaje && Array.isArray(viaje.tramos) && viaje.tramos.length >= 2) {
+        return viaje.tramos;
+      }
       return lista;
     }
 
@@ -1773,7 +1776,6 @@
         const { data, error } = await sb
           .from("pedidos_viaje_vixi")
           .select("*")
-          .eq("estado", "buscando_chofer")
           .limit(10);
 
         if (error || !data || !data.length) {
@@ -1781,7 +1783,8 @@
           return;
         }
 
-        const disponibles = data.filter(p => !pedidosRechazadosIds.has(String(p.id)));
+        const pendientes = data.filter(p => !p.estado || p.estado === "buscando_chofer");
+        const disponibles = pendientes.filter(p => !pedidosRechazadosIds.has(String(p.id)));
         document.getElementById("choContador").textContent = "Solicitudes: " + disponibles.length;
 
         for (const row of disponibles) {
@@ -1827,11 +1830,11 @@
           const { data } = await sb
             .from("pedidos_viaje_vixi")
             .select("*")
-            .eq("estado", "buscando_chofer")
             .limit(10);
 
           if (data && data.length > 0) {
-            const candidato = data.find(p => !pedidosRechazadosIds.has(String(p.id))) || data[0];
+            const pendientes = data.filter(p => !p.estado || p.estado === "buscando_chofer");
+            const candidato = pendientes.find(p => !pedidosRechazadosIds.has(String(p.id))) || pendientes[0];
             if (candidato) {
               presentarOfertaPedido(candidato);
               return;
@@ -1937,7 +1940,7 @@
 
     async function insertarPedidoEnSupabase(dirs, montoArsCalc, cod) {
       if (!sb) return null;
-      const basePayload = {
+      let payload = {
         origen: dirs[0],
         destino: dirs.slice(1).join(" → "),
         distancia_km: distanciaKm,
@@ -1947,20 +1950,20 @@
         estado: "buscando_chofer"
       };
 
-      const res1 = await sb.from("pedidos_viaje_vixi").insert(basePayload).select().single();
-      if (!res1.error && res1.data) return res1.data;
+      for (let intento = 0; intento < 8; intento++) {
+        const res = await sb.from("pedidos_viaje_vixi").insert(payload).select().single();
+        if (!res.error && res.data) return res.data;
 
-      // Reintentar sin codigo_viaje si la tabla aún no tiene esa columna
-      if (res1.error && String(res1.error.message || "").includes("codigo_viaje")) {
-        const sinCodigo = { ...basePayload };
-        delete sinCodigo.codigo_viaje;
-        const res2 = await sb.from("pedidos_viaje_vixi").insert(sinCodigo).select().single();
-        if (!res2.error && res2.data) return res2.data;
-        alert("No se pudo publicar el viaje en Supabase: " + (res2.error ? res2.error.message : "Error desconocido"));
+        const msg = String((res.error && res.error.message) || "");
+        const matchCol = msg.match(/Could not find the '([^']+)' column/);
+        if (matchCol && matchCol[1] && Object.prototype.hasOwnProperty.call(payload, matchCol[1])) {
+          delete payload[matchCol[1]];
+          continue;
+        }
+
+        alert("No se pudo publicar el viaje en Supabase: " + (msg || "Error desconocido"));
         return null;
       }
-
-      alert("No se pudo publicar el viaje en Supabase: " + (res1.error ? res1.error.message : "Error desconocido"));
       return null;
     }
 
