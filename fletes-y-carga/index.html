@@ -796,7 +796,7 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    const STORAGE_KEY = "vixi_fletes_cargas_state_v7";
+    const STORAGE_KEY = "vixi_fletes_cargas_state_v8";
 
     const DRIVER_DOC_FIELDS = [
       { key: "fotoPerfil", statusId: "statusDriverFoto", label: "Foto de perfil" },
@@ -1032,15 +1032,27 @@
 
     async function syncUserToSupabase(user, role) {
       if (!supabaseClient || !user || !user.dni) return;
+      const altaDate = user.altaDate || new Date().toISOString().slice(0, 10);
       try {
         await supabaseClient.from("usuarios_fletes").upsert({
           dni: `${role}_${user.dni}`,
           nombre: user.nombre,
           rol: role,
           foto_perfil_url: user.fotoPerfilUrl || user.docs?.fotoPerfil?.url || null,
-          fecha_alta: user.altaDate || new Date().toISOString().slice(0, 10),
+          fecha_alta: altaDate,
           payload: user,
           updated_at: new Date().toISOString()
+        });
+      } catch (e) {}
+
+      try {
+        await supabaseClient.from("perfiles").upsert({
+          id: `flete_${role}_${user.dni}`,
+          nombre: user.nombre,
+          dni: user.dni,
+          rol: role === "fletero" ? "chofer" : "pasajero",
+          servicio: "flete",
+          creado_en: altaDate
         });
       } catch (e) {}
     }
