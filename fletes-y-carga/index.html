@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Vixi Fletes & Cargas</title>
 
-  <!-- Íconos PWA / APK (192x192 y 512x512) -->
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
+  <!-- Logo principal y soporte PWA / APK -->
+  <link rel="icon" type="image/jpeg" href="logo-principal.jpg" />
+  <link rel="apple-touch-icon" href="logo-principal.jpg" />
 
   <!-- Leaflet para mapa en movimiento y seguimiento -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -422,7 +422,7 @@
   <header class="app-header">
     <div class="brand-row">
       <div class="brand-left">
-        <img src="icon-192.png" alt="Vixi Fletes y Cargas" class="brand-logo" onerror="this.style.display='none'" />
+        <img src="logo-principal.jpg" alt="Vixi Fletes y Cargas" class="brand-logo" onerror="this.style.display='none'" />
         <div>
           <div class="brand-title">Vixi Fletes & Cargas</div>
           <div class="brand-sub">FLETES Y CARGAS • ENVÍOS $0 PARA QUIEN ENVÍA</div>
@@ -670,8 +670,8 @@
     // =========================================================================
     // 1. CONFIGURACIÓN SUPABASE (OPCIONAL: completá URL y ANON_KEY cuando conectes)
     // =========================================================================
-    const SUPABASE_URL = ""; // Ej: "https://TU-PROYECTO.supabase.co"
-    const SUPABASE_ANON_KEY = ""; // Ej: "eyJhbGciOi..."
+    const SUPABASE_URL = "";
+    const SUPABASE_ANON_KEY = "";
     const supabaseClient = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
@@ -700,7 +700,7 @@
         destino: "Santiago del Estero",
         detalle: "1 heladera no frost, 1 lavarropas y 5 cajas",
         cargadores: "1 cargador / ayudante",
-        estado: "abierto", // abierto | aceptada | completado | arrepentido_envia | arrepentido_fletero
+        estado: "abierto",
         offers: [
           {
             id: "OFR-1",
@@ -725,7 +725,6 @@
     let simIndex = 0;
     let followVehicle = true;
 
-    // Puntos de recorrido entre San Miguel de Tucumán y Santiago del Estero
     const routePoints = [
       [-26.8083, -65.2176],
       [-26.9500, -65.0500],
@@ -764,9 +763,6 @@
       showToast._t = setTimeout(() => el.classList.remove("show"), 3600);
     }
 
-    // =========================================================================
-    // 2. SONIDO / ALARMA CUANDO HAY FLETES DISPONIBLES
-    // =========================================================================
     function playAlarmTone() {
       if (!state.soundEnabled) return;
       try {
@@ -805,9 +801,6 @@
       saveState();
     }
 
-    // =========================================================================
-    // 3. PORTAL POR DNI + FOTO + PAPELES DE FLETERO
-    // =========================================================================
     function handleProfilePhoto(e) {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -902,9 +895,6 @@
       showToast(hasAllDriverDocs(user) ? "Papeles y seguros completos: habilitado para ofertar." : "Guardado. Faltan papeles obligatorios para ofertar.");
     }
 
-    // =========================================================================
-    // 4. PEDIDOS, OFERTAS, CHAT INTERNO, ARREPENTIMIENTO Y MIS FLETES
-    // =========================================================================
     function publishFreight() {
       const tipo = document.getElementById("fleteTipo").value;
       const origen = (document.getElementById("fleteOrigen").value || "").trim();
@@ -1006,9 +996,6 @@
       renderFreightCard();
     }
 
-    // =========================================================================
-    // 5. MAPA EN MOVIMIENTO Y SEGUIMIENTO (LEAFLET)
-    // =========================================================================
     function initMap() {
       if (mapInstance || !window.L) return;
       mapInstance = L.map("map", { zoomControl: true }).setView(routePoints[0], 7);
@@ -1088,9 +1075,6 @@
         `${state.freight.tipo}: ${state.freight.origen} → ${state.freight.destino}`;
     }
 
-    // =========================================================================
-    // 6. NAVEGACIÓN, MODALES Y RENDER
-    // =========================================================================
     function switchTab(tabName) {
       ["envia", "fletero", "ruta", "misfletes"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
