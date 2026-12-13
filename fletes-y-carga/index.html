@@ -212,6 +212,39 @@
       font-family: inherit;
     }
 
+    .recover-banner {
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .doc-upload-box {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+
+    .doc-upload-box label {
+      margin: 0 0 6px 0;
+      color: var(--text);
+    }
+
+    .doc-upload-box input[type="file"] {
+      padding: 7px 8px;
+      font-size: 12px;
+    }
+
+    .file-saved-ok {
+      color: #4ade80;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -281,6 +314,11 @@
       border-radius: 12px;
       padding: 11px;
       margin-top: 10px;
+    }
+
+    .offer-box.selected-offer {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.1);
     }
 
     .offer-top {
@@ -448,7 +486,7 @@
           <div class="brand-sub" id="brandSubText">FLETES Y CARGAS • ENVÍOS $0 PARA QUIEN ENVÍA</div>
         </div>
       </div>
-      <button class="logged-user-badge" id="topRightUserBtn" onclick="openModal('modalOnboarding')">🪪 Ingresar / DNI</button>
+      <button class="logged-user-badge" id="topRightUserBtn" onclick="openCurrentRoleAuth()">🪪 Ingresar / DNI</button>
     </div>
   </header>
 
@@ -459,7 +497,7 @@
     <section id="tab-cliente">
       <div class="card">
         <div class="panel-toolbar">
-          <button class="pill-btn" onclick="openModal('modalOnboarding')">🪪 DNI / Recuperar</button>
+          <button class="pill-btn" onclick="openModal('modalClientAuth')">🪪 Mi cuenta / DNI</button>
         </div>
 
         <div class="card-title">
@@ -509,14 +547,6 @@
       </div>
 
       <div id="activeFreightCard" class="card"></div>
-
-      <div class="card">
-        <div class="card-title">
-          <span>Mis fletes (Cliente)</span>
-          <span class="badge history-count-badge">0 registros</span>
-        </div>
-        <div class="my-freights-container"></div>
-      </div>
     </section>
 
     <!-- SECCIÓN 2: RUTA (CENTRO) -->
@@ -546,8 +576,7 @@
         <div class="panel-toolbar">
           <button class="pill-btn" id="btnDriverAlarm" onclick="toggleConstantAlarm()">🔔 Alarma: ON</button>
           <button class="pill-btn" onclick="stopConstantAlarm()">⏹ Cortar sonido</button>
-          <button class="pill-btn" onclick="openModal('modalOnboarding')">🪪 DNI / Recuperar</button>
-          <button class="pill-btn" onclick="openModal('modalDriverDocs')">📄 Papeles</button>
+          <button class="pill-btn" onclick="openModal('modalDriverAuth')">🪪 Habilitación / DNI</button>
           <button class="pill-btn" onclick="openModal('modalMembership')">💳 Membresía</button>
         </div>
 
@@ -560,7 +589,7 @@
 
       <div class="card">
         <div class="card-title">
-          <span>Ofertar en el flete del cliente</span>
+          <span>Ofertar en el pedido abierto</span>
           <span class="badge">Oferta sin reloj</span>
         </div>
         <div id="driverOfferForm">
@@ -586,14 +615,6 @@
           <button class="btn btn-danger" onclick="arrepentirse('fletero')">↩ Arrepentirme / Cancelar viaje</button>
         </div>
       </div>
-
-      <div class="card">
-        <div class="card-title">
-          <span>Mis fletes (Fletero)</span>
-          <span class="badge history-count-badge">0 registros</span>
-        </div>
-        <div class="my-freights-container"></div>
-      </div>
     </section>
   </main>
 
@@ -612,29 +633,107 @@
     </button>
   </nav>
 
-  <!-- MODAL INGRESO / RECUPERACIÓN POR DNI + ACEPTACIÓN LEGAL -->
-  <div class="modal-backdrop" id="modalOnboarding">
+  <!-- MODAL INGRESO / RECUPERACIÓN CLIENTE -->
+  <div class="modal-backdrop" id="modalClientAuth">
     <div class="modal-card">
       <div class="card-title">
-        <span>Ingreso, recuperación por DNI y aceptación legal</span>
-        <button class="pill-btn" onclick="closeModal('modalOnboarding')">✕</button>
+        <span>Cuenta del Cliente</span>
+        <button class="pill-btn" onclick="closeModal('modalClientAuth')">✕</button>
       </div>
-      <p class="muted">
-        Cargá tu <b>DNI</b> y <b>nombre</b> (o recuperá por DNI) y aceptá los términos legales antes de operar.
-      </p>
-
-      <label>Número de DNI (clave de recuperación)</label>
-      <div class="grid-2">
-        <input id="accDni" type="text" placeholder="Ej: 30123456" />
-        <button class="btn btn-secondary btn-sm" onclick="recoverByDni()">🔍 Recuperar por DNI</button>
+      <div class="recover-banner">
+        <div class="muted" style="color:#ffffff; font-weight:700;">¿Ya te registraste como cliente?</div>
+        <div class="grid-2" style="margin-top:6px;">
+          <input id="clientRecoverDni" type="text" placeholder="Ingresá tu DNI" />
+          <button class="btn btn-primary btn-sm" onclick="recoverRoleByDni('cliente')">Recuperar por DNI</button>
+        </div>
       </div>
 
       <label>Nombre y apellido</label>
-      <input id="accNombre" type="text" placeholder="Ej: María Paula Saez" />
+      <input id="clientNombre" type="text" placeholder="Ej: María Paula Sáez" />
+
+      <label>Número de DNI</label>
+      <input id="clientDni" type="text" placeholder="Ej: 30123456" />
 
       <label>Foto de perfil</label>
-      <input id="accFotoInput" type="file" accept="image/*" onchange="handleProfilePhoto(event)" />
-      <div class="muted" id="accFotoStatus">Foto: pendiente</div>
+      <input id="clientFotoInput" type="file" accept="image/*" onchange="handleRoleFoto('cliente', event)" />
+      <div class="file-saved-ok" id="clientFotoStatus"></div>
+
+      <button class="btn btn-success" onclick="saveClientAuth()">Guardar y continuar</button>
+    </div>
+  </div>
+
+  <!-- MODAL HABILITACIÓN DE CUENTA • FLETERO -->
+  <div class="modal-backdrop" id="modalDriverAuth">
+    <div class="modal-card">
+      <div class="card-title">
+        <span>Habilitación de cuenta • Fletero</span>
+        <button class="pill-btn" onclick="closeModal('modalDriverAuth')">✕</button>
+      </div>
+
+      <div class="recover-banner">
+        <div class="muted" style="color:#ffffff; font-weight:700;">¿Ya te registraste en Vixi Fletes & Cargas?</div>
+        <div class="grid-2" style="margin-top:6px;">
+          <input id="driverRecoverDni" type="text" placeholder="Ingresá tu DNI" />
+          <button class="btn btn-primary btn-sm" onclick="recoverRoleByDni('fletero')">Recuperar por DNI</button>
+        </div>
+      </div>
+
+      <label>Nombre y apellido</label>
+      <input id="driverNombre" type="text" placeholder="Ej: Juancito Pérez" />
+
+      <label>Número de DNI</label>
+      <input id="driverDni" type="text" placeholder="Ej: 28445112" />
+
+      <label>Correo electrónico (opcional)</label>
+      <input id="driverEmail" type="email" placeholder="Correo electrónico (opcional)" />
+
+      <div class="doc-upload-box">
+        <label>Foto de perfil:</label>
+        <input id="fileDriverFoto" type="file" accept="image/*" onchange="handleDriverDocUpload('fotoPerfil', event)" />
+        <div class="file-saved-ok" id="statusDriverFoto"></div>
+      </div>
+
+      <div class="doc-upload-box">
+        <label>DNI frente:</label>
+        <input id="fileDniFrente" type="file" accept="image/*,application/pdf" onchange="handleDriverDocUpload('dniFrente', event)" />
+        <div class="file-saved-ok" id="statusDniFrente"></div>
+      </div>
+
+      <div class="doc-upload-box">
+        <label>DNI dorso:</label>
+        <input id="fileDniDorso" type="file" accept="image/*,application/pdf" onchange="handleDriverDocUpload('dniDorso', event)" />
+        <div class="file-saved-ok" id="statusDniDorso"></div>
+      </div>
+
+      <div class="doc-upload-box">
+        <label>Cédula del automotor:</label>
+        <input id="fileCedulaAuto" type="file" accept="image/*,application/pdf" onchange="handleDriverDocUpload('cedulaAuto', event)" />
+        <div class="file-saved-ok" id="statusCedulaAuto"></div>
+      </div>
+
+      <div class="doc-upload-box">
+        <label>Licencia de conducir:</label>
+        <input id="fileLicenciaConducir" type="file" accept="image/*,application/pdf" onchange="handleDriverDocUpload('licenciaConducir', event)" />
+        <div class="file-saved-ok" id="statusLicenciaConducir"></div>
+      </div>
+
+      <div class="doc-upload-box">
+        <label>Seguro de responsabilidad civil:</label>
+        <input id="fileSeguroRc" type="file" accept="image/*,application/pdf" onchange="handleDriverDocUpload('seguroRc', event)" />
+        <div class="file-saved-ok" id="statusSeguroRc"></div>
+      </div>
+
+      <div class="doc-upload-box">
+        <label>Seguro de carga (roturas / daños):</label>
+        <input id="fileSeguroCarga" type="file" accept="image/*,application/pdf" onchange="handleDriverDocUpload('seguroCarga', event)" />
+        <div class="file-saved-ok" id="statusSeguroCarga"></div>
+      </div>
+
+      <div class="offer-box" style="margin-top:12px;">
+        <div class="muted" style="color:#ffffff;">
+          <b>Membresía fletero ($50.000 ARS/mes):</b> 3 meses gratis desde que te anotás; después corre el <b>día 10 de cada mes</b> en ARS (Lemon / CVU / Alias) o pagos internacionales en USD (GrabrFi SWIFT / ACH / USDT Polygon) o Bitcoin.
+        </div>
+      </div>
 
       <label>Situación legal de uso e intermediación</label>
       <div class="legal-box">
@@ -642,7 +741,7 @@
 
         <b>1. Naturaleza del Servicio e Intermediación Tecnológica:</b> La plataforma VIXI Fletes & Cargas (en adelante, "la Plataforma") es una herramienta tecnológica de intermediación cuyo único objeto es conectar de manera independiente a usuarios particulares o comerciales (en adelante, "Clientes" y "Fleteros") para coordinar fletes, mudanzas y traslados de cargas. La Plataforma no es empresa de transporte, ni operador logístico, ni depositario de mercaderías, ni mantiene relación laboral, mandato o sociedad con los Clientes o Fleteros.<br /><br />
 
-        <b>2. Capacidad Legal, Registro y Validación de Identidad:</b> El uso está restringido a mayores de 18 años con plena capacidad legal. El Cliente acredita su identidad con foto de perfil y DNI. El Fletero debe presentar foto de perfil, Licencia de Conducir vigente acorde a la categoría del vehículo, Cédula de Identificación del Vehículo (Cédula Verde/Digital), Póliza de Seguro Automotor vigente (Responsabilidad Civil) y Seguro de Carga vigente (cobertura por roturas, daños o siniestros). La verificación se realiza bajo principio de buena fe administrativo, sin implicar certificación estatal ni eximir al Fletero de su responsabilidad.<br /><br />
+        <b>2. Capacidad Legal, Registro y Validación de Identidad:</b> El uso está restringido a mayores de 18 años con plena capacidad legal. El Cliente acredita su identidad con foto de perfil y DNI. El Fletero debe presentar foto de perfil, DNI frente y dorso, Licencia de Conducir vigente acorde a la categoría del vehículo, Cédula de Identificación del Vehículo (Cédula Verde/Digital), Póliza de Seguro Automotor vigente (Responsabilidad Civil) y Seguro de Carga vigente (cobertura por roturas, daños o siniestros). La verificación se realiza bajo principio de buena fe administrativo, sin implicar certificación estatal ni eximir al Fletero de su responsabilidad.<br /><br />
 
         <b>3. Modalidad Económica y Membresía:</b> Para el Cliente la publicación y uso de la Plataforma tiene costo $0. El Fletero acuerda directamente el valor del flete con el Cliente mediante oferta libre y abona una membresía mensual por uso de la herramienta tecnológica luego de su período de prueba.<br /><br />
 
@@ -660,27 +759,11 @@
       </div>
 
       <label style="margin-top:10px;">
-        <input type="checkbox" id="acceptLegalCheck" style="width:auto; margin-right:6px;" />
-        Acepto la situación legal de uso y la exención de responsabilidad por intermediación.
+        <input type="checkbox" id="acceptDriverLegalCheck" style="width:auto; margin-right:6px;" />
+        Acepto el Reglamento, Términos y Condiciones de Uso de VIXI Fletes & Cargas.
       </label>
 
-      <button class="btn btn-primary" onclick="saveOnboarding()">Aceptar y continuar</button>
-    </div>
-  </div>
-
-  <!-- MODAL PAPELES DEL FLETERO -->
-  <div class="modal-backdrop" id="modalDriverDocs">
-    <div class="modal-card">
-      <div class="card-title">
-        <span>Papeles obligatorios del fletero</span>
-        <button class="pill-btn" onclick="closeModal('modalDriverDocs')">✕</button>
-      </div>
-      <p class="muted">Cargá y marcá tus 4 documentos obligatorios para ofertar:</p>
-      <label><input type="checkbox" id="docCedula" style="width:auto; margin-right:6px;" /> Cédula del vehículo</label>
-      <label><input type="checkbox" id="docLicencia" style="width:auto; margin-right:6px;" /> Licencia de conducir vigente</label>
-      <label><input type="checkbox" id="docSeguroAuto" style="width:auto; margin-right:6px;" /> Seguro automotor vigente</label>
-      <label><input type="checkbox" id="docSeguroCarga" style="width:auto; margin-right:6px;" /> Seguro de carga (roturas / daños)</label>
-      <button class="btn btn-success" onclick="saveDriverDocs()">Guardar papeles</button>
+      <button class="btn btn-success" onclick="saveDriverAuth()">Guardar y habilitar</button>
     </div>
   </div>
 
@@ -710,7 +793,17 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    const STORAGE_KEY = "vixi_fletes_cargas_state_v3";
+    const STORAGE_KEY = "vixi_fletes_cargas_state_v6";
+
+    const DRIVER_DOC_FIELDS = [
+      { key: "fotoPerfil", statusId: "statusDriverFoto", label: "Foto de perfil" },
+      { key: "dniFrente", statusId: "statusDniFrente", label: "DNI frente" },
+      { key: "dniDorso", statusId: "statusDniDorso", label: "DNI dorso" },
+      { key: "cedulaAuto", statusId: "statusCedulaAuto", label: "Cédula del automotor" },
+      { key: "licenciaConducir", statusId: "statusLicenciaConducir", label: "Licencia de conducir" },
+      { key: "seguroRc", statusId: "statusSeguroRc", label: "Seguro de responsabilidad civil" },
+      { key: "seguroCarga", statusId: "statusSeguroCarga", label: "Seguro de carga (roturas / daños)" }
+    ];
 
     const PESO_CURRENCIES = {
       "ARS": { symbol: "$", code: "ARS" },
@@ -753,27 +846,34 @@
     const DEFAULT_STATE = {
       activeTab: "cliente",
       alarmEnabled: true,
-      legalAccepted: false,
       pesoCode: "ARS",
       lang: "es",
-      currentDni: "",
-      usersByDni: {},
+      sessions: {
+        cliente: null,
+        fletero: null
+      },
+      profilesByDni: {
+        cliente: {},
+        fletero: {}
+      },
       cargoPhotoData: "",
       cargoPhotoUrl: "",
       freight: {
         id: "FLT-1001",
+        clienteNombre: "Cliente",
+        clienteDni: "",
         tipo: "Flete chico",
         origen: "San Miguel de Tucumán",
         destino: "Santiago del Estero",
         detalle: "1 heladera no frost, 1 lavarropas y 5 cajas",
         cargadores: "1 cargador / ayudante",
         estado: "abierto",
+        acceptedOfferId: null,
         offers: [],
         messages: [
           { sender: "Sistema Vixi", text: "Chat interno habilitado. Sin teléfonos personales." }
         ]
-      },
-      history: []
+      }
     };
 
     let state = loadState();
@@ -802,6 +902,10 @@
       } catch (e) {
         return structuredClone(DEFAULT_STATE);
       }
+    }
+
+    function getCurrentRole() {
+      return state.activeTab === "fletero" ? "fletero" : "cliente";
     }
 
     function getPesoConfig() {
@@ -922,14 +1026,14 @@
       }
     }
 
-    async function syncUserToSupabase(user) {
+    async function syncUserToSupabase(user, role) {
       if (!supabaseClient || !user || !user.dni) return;
       try {
         await supabaseClient.from("usuarios_fletes").upsert({
-          dni: user.dni,
+          dni: `${role}_${user.dni}`,
           nombre: user.nombre,
-          rol: user.rol || "usuario",
-          foto_perfil_url: user.fotoPerfilUrl || null,
+          rol: role,
+          foto_perfil_url: user.fotoPerfilUrl || user.docs?.fotoPerfil?.url || null,
           fecha_alta: user.altaDate || new Date().toISOString().slice(0, 10),
           payload: user,
           updated_at: new Date().toISOString()
@@ -943,7 +1047,8 @@
         const pt = routePoints[simIndex] || routePoints[0];
         await supabaseClient.from("pedidos_flete").upsert({
           id: freight.id,
-          dni_cliente: state.currentDni || null,
+          dni_cliente: freight.clienteDni || state.sessions.cliente?.dni || null,
+          cliente_nombre: freight.clienteNombre || "Cliente",
           tipo: freight.tipo,
           origen: freight.origen,
           destino: freight.destino,
@@ -953,7 +1058,8 @@
           estado: freight.estado,
           latitud: pt[0],
           longitud: pt[1],
-          offers_json: freight.offers || []
+          offers_json: freight.offers || [],
+          accepted_offer_id: freight.acceptedOfferId || null
         });
       } catch (e) {}
     }
@@ -972,12 +1078,15 @@
           state.freight = {
             ...state.freight,
             id: data.id,
+            clienteNombre: data.cliente_nombre || state.freight.clienteNombre || "Cliente",
+            clienteDni: data.dni_cliente || state.freight.clienteDni || "",
             tipo: data.tipo || state.freight.tipo,
             origen: data.origen || state.freight.origen,
             destino: data.destino || state.freight.destino,
             detalle: data.detalle || state.freight.detalle,
             cargadores: data.cargadores_requeridos || state.freight.cargadores,
             estado: data.estado || "abierto",
+            acceptedOfferId: data.accepted_offer_id || state.freight.acceptedOfferId || null,
             offers: remoteOffers
           };
           if (data.foto_carga_url) {
@@ -993,9 +1102,11 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      const activeUser = getActiveUser();
-      if (activeUser) {
-        syncUserToSupabase(activeUser);
+      if (state.sessions?.cliente) {
+        syncUserToSupabase(state.sessions.cliente, "cliente");
+      }
+      if (state.sessions?.fletero) {
+        syncUserToSupabase(state.sessions.fletero, "fletero");
       }
     }
 
@@ -1005,18 +1116,6 @@
       el.classList.add("show");
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => el.classList.remove("show"), 3600);
-    }
-
-    async function handleProfilePhoto(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const statusEl = document.getElementById("accFotoStatus");
-      statusEl.textContent = "Foto cargada: " + file.name;
-      statusEl.dataset.ok = "1";
-      const uploadedUrl = await uploadFileToBucket(file, "perfiles");
-      if (uploadedUrl) {
-        statusEl.dataset.url = uploadedUrl;
-      }
     }
 
     async function handleCargoPhoto(e) {
@@ -1037,104 +1136,187 @@
       showToast("Foto de carga lista");
     }
 
-    async function recoverByDni() {
-      const dni = (document.getElementById("accDni").value || "").trim();
+    async function handleRoleFoto(role, e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const statusEl = document.getElementById("clientFotoStatus");
+      statusEl.textContent = "✓ Archivo guardado: " + file.name;
+      statusEl.dataset.fileName = file.name;
+      const uploadedUrl = await uploadFileToBucket(file, `perfiles/${role}`);
+      if (uploadedUrl) {
+        statusEl.dataset.url = uploadedUrl;
+      }
+    }
+
+    async function handleDriverDocUpload(docKey, e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const dni = (document.getElementById("driverDni").value || state.sessions.fletero?.dni || "sin_dni").trim();
+      const uploadedUrl = await uploadFileToBucket(file, `fletero_docs/${dni}/${docKey}`);
+      const existing = state.profilesByDni.fletero[dni] || state.sessions.fletero || { docs: {} };
+      existing.docs = existing.docs || {};
+      existing.docs[docKey] = {
+        name: file.name,
+        url: uploadedUrl || "",
+        uploadedAt: new Date().toISOString()
+      };
+      if (dni && dni !== "sin_dni") {
+        state.profilesByDni.fletero[dni] = existing;
+      }
+      if (state.sessions.fletero?.dni === dni) {
+        state.sessions.fletero.docs = existing.docs;
+      }
+      saveState();
+      refreshDriverDocStatuses(existing.docs);
+      showToast("✓ Archivo guardado: " + file.name);
+    }
+
+    function refreshDriverDocStatuses(docsObj = {}) {
+      DRIVER_DOC_FIELDS.forEach(f => {
+        const el = document.getElementById(f.statusId);
+        if (!el) return;
+        const item = docsObj?.[f.key];
+        el.textContent = item?.name ? `✓ Archivo guardado: ${item.name}` : "";
+      });
+    }
+
+    async function recoverRoleByDni(role) {
+      const recoverInputId = role === "fletero" ? "driverRecoverDni" : "clientRecoverDni";
+      const dni = (document.getElementById(recoverInputId).value || "").trim();
       if (!dni) return showToast("Ingresá un DNI para recuperar.");
 
-      let found = state.usersByDni[dni];
+      let found = state.profilesByDni?.[role]?.[dni] || null;
       if (!found && supabaseClient) {
         try {
-          const { data } = await supabaseClient.from("usuarios_fletes").select("*").eq("dni", dni).maybeSingle();
-          if (data) {
-            found = data.payload || {
-              dni: data.dni,
-              nombre: data.nombre,
-              fotoOk: Boolean(data.foto_perfil_url),
-              fotoPerfilUrl: data.foto_perfil_url || "",
-              altaDate: data.fecha_alta || new Date().toISOString().slice(0, 10),
-              docs: { cedula: false, licencia: false, seguroAuto: false, seguroCarga: false }
-            };
-            state.usersByDni[dni] = found;
+          const { data } = await supabaseClient.from("usuarios_fletes").select("*").eq("dni", `${role}_${dni}`).maybeSingle();
+          if (data?.payload) {
+            found = data.payload;
+            state.profilesByDni[role][dni] = found;
           }
         } catch (e) {}
       }
 
       if (!found) {
-        return showToast("No se encontró ese DNI aún. Completá nombre y guardá.");
+        return showToast("No se encontró ese DNI en " + (role === "fletero" ? "Fletero" : "Cliente") + ".");
       }
 
-      state.currentDni = dni;
-      document.getElementById("accNombre").value = found.nombre || "";
-      document.getElementById("accFotoStatus").textContent = found.fotoOk ? "Foto recuperada ✓" : "Foto: pendiente";
-      document.getElementById("accFotoStatus").dataset.ok = found.fotoOk ? "1" : "";
+      if (role === "cliente") {
+        state.sessions.cliente = found;
+        if (state.freight.estado === "abierto" && state.freight.offers.length === 0) {
+          state.freight.clienteNombre = found.nombre || "Cliente";
+          state.freight.clienteDni = found.dni || "";
+        }
+        document.getElementById("clientDni").value = found.dni || "";
+        document.getElementById("clientNombre").value = found.nombre || "";
+        document.getElementById("clientFotoStatus").textContent = found.fotoName ? `✓ Archivo guardado: ${found.fotoName}` : "";
+        document.getElementById("clientFotoStatus").dataset.fileName = found.fotoName || "";
+        document.getElementById("clientFotoStatus").dataset.url = found.fotoPerfilUrl || "";
+      } else {
+        state.sessions.fletero = found;
+        document.getElementById("driverDni").value = found.dni || "";
+        document.getElementById("driverNombre").value = found.nombre || "";
+        document.getElementById("driverEmail").value = found.email || "";
+        document.getElementById("acceptDriverLegalCheck").checked = Boolean(found.legalAccepted);
+        refreshDriverDocStatuses(found.docs || {});
+      }
+
       saveState();
       renderAll();
-      showToast("Cuenta recuperada con DNI " + dni);
+      showToast("Cuenta recuperada: " + found.nombre);
     }
 
-    function saveOnboarding() {
-      const dni = (document.getElementById("accDni").value || "").trim();
-      const nombre = (document.getElementById("accNombre").value || "").trim();
-      const legalChecked = document.getElementById("acceptLegalCheck").checked;
-      const fotoEl = document.getElementById("accFotoStatus");
-      const fotoOk = fotoEl.dataset.ok === "1" || Boolean(state.usersByDni[dni]?.fotoOk);
+    function saveClientAuth() {
+      const dni = (document.getElementById("clientDni").value || "").trim();
+      const nombre = (document.getElementById("clientNombre").value || "").trim();
+      const fotoEl = document.getElementById("clientFotoStatus");
+      const prev = state.sessions.cliente || state.profilesByDni.cliente[dni] || {};
+      const fotoName = fotoEl.dataset.fileName || prev.fotoName || "";
+      const fotoPerfilUrl = fotoEl.dataset.url || prev.fotoPerfilUrl || "";
 
       if (!dni || !nombre) {
         return showToast("Completá tu nombre y tu DNI.");
       }
-      if (!fotoOk) {
-        return showToast("Cargá una foto de perfil.");
-      }
-      if (!legalChecked) {
-        return showToast("Tenés que aceptar la situación legal de uso para continuar.");
-      }
 
-      const prev = state.usersByDni[dni] || {};
-      state.usersByDni[dni] = {
+      const sessionObj = {
         dni,
         nombre,
-        fotoOk: true,
-        fotoPerfilUrl: fotoEl.dataset.url || prev.fotoPerfilUrl || "",
-        altaDate: prev.altaDate || new Date().toISOString().slice(0, 10),
-        docs: prev.docs || { cedula: false, licencia: false, seguroAuto: false, seguroCarga: false }
+        fotoName,
+        fotoPerfilUrl,
+        altaDate: prev.altaDate || new Date().toISOString().slice(0, 10)
       };
-      state.currentDni = dni;
-      state.legalAccepted = true;
-      saveState();
-      closeModal("modalOnboarding");
-      renderAll();
-      showToast("Ingreso guardado para " + nombre);
-    }
 
-    function getActiveUser() {
-      return state.usersByDni[state.currentDni] || null;
-    }
-
-    function hasAllDriverDocs(user) {
-      if (!user || !user.docs) return false;
-      return Boolean(user.docs.cedula && user.docs.licencia && user.docs.seguroAuto && user.docs.seguroCarga);
-    }
-
-    function saveDriverDocs() {
-      const user = getActiveUser();
-      if (!user) {
-        closeModal("modalDriverDocs");
-        openModal("modalOnboarding");
-        return showToast("Primero cargá tu nombre y DNI.");
+      state.sessions.cliente = sessionObj;
+      state.profilesByDni.cliente[dni] = sessionObj;
+      if (state.freight.estado === "abierto" && state.freight.offers.length === 0) {
+        state.freight.clienteNombre = nombre;
+        state.freight.clienteDni = dni;
       }
-      user.docs = {
-        cedula: document.getElementById("docCedula").checked,
-        licencia: document.getElementById("docLicencia").checked,
-        seguroAuto: document.getElementById("docSeguroAuto").checked,
-        seguroCarga: document.getElementById("docSeguroCarga").checked
-      };
       saveState();
-      closeModal("modalDriverDocs");
+      closeModal("modalClientAuth");
       renderAll();
-      showToast(hasAllDriverDocs(user) ? "Papeles habilitados para ofertar." : "Papeles guardados.");
+      showToast("Cliente logueado: " + nombre);
+    }
+
+    function hasAllDriverDocuments(driverObj) {
+      if (!driverObj) return false;
+      const requiredKeys = ["fotoPerfil", "dniFrente", "dniDorso", "cedulaAuto", "licenciaConducir", "seguroRc", "seguroCarga"];
+      const docs = driverObj.docs || {};
+      const hasAllFiles = requiredKeys.every(k => Boolean(docs[k]?.name));
+      return Boolean(driverObj.dni && driverObj.nombre && hasAllFiles && driverObj.legalAccepted);
+    }
+
+    function saveDriverAuth() {
+      const dni = (document.getElementById("driverDni").value || "").trim();
+      const nombre = (document.getElementById("driverNombre").value || "").trim();
+      const email = (document.getElementById("driverEmail").value || "").trim();
+      const legalAccepted = document.getElementById("acceptDriverLegalCheck").checked;
+      const prev = state.profilesByDni.fletero[dni] || state.sessions.fletero || {};
+
+      if (!dni || !nombre) {
+        return showToast("Completá tu nombre y tu DNI de fletero.");
+      }
+
+      const mergedDocs = { ...(prev.docs || {}), ...(state.sessions.fletero?.docs || {}) };
+      const driverObj = {
+        dni,
+        nombre,
+        email,
+        legalAccepted,
+        docs: mergedDocs,
+        altaDate: prev.altaDate || new Date().toISOString().slice(0, 10)
+      };
+
+      state.profilesByDni.fletero[dni] = driverObj;
+      state.sessions.fletero = driverObj;
+      saveState();
+
+      const missing = DRIVER_DOC_FIELDS.filter(f => !mergedDocs[f.key]?.name).map(f => f.label);
+      if (missing.length) {
+        renderAll();
+        return showToast("Falta subir: " + missing.join(", "));
+      }
+      if (!legalAccepted) {
+        renderAll();
+        return showToast("Aceptá los Términos y Condiciones para habilitar tu cuenta.");
+      }
+
+      closeModal("modalDriverAuth");
+      renderAll();
+      showToast("Fletero habilitado: " + nombre);
+    }
+
+    function openCurrentRoleAuth() {
+      const role = getCurrentRole();
+      openModal(role === "fletero" ? "modalDriverAuth" : "modalClientAuth");
     }
 
     function publishFreight() {
+      const clienteSession = state.sessions.cliente;
+      if (!clienteSession?.dni || !clienteSession?.nombre) {
+        openModal("modalClientAuth");
+        return showToast("Cargá tu nombre y DNI de cliente para publicar el pedido.");
+      }
+
       const tipo = document.getElementById("fleteTipo").value;
       const origen = (document.getElementById("fleteOrigen").value || "").trim();
       const destino = (document.getElementById("fleteDestino").value || "").trim();
@@ -1143,15 +1325,18 @@
 
       state.freight = {
         id: "FLT-" + Math.floor(1000 + Math.random() * 9000),
+        clienteNombre: clienteSession.nombre,
+        clienteDni: clienteSession.dni,
         tipo,
         origen,
         destino,
         detalle,
         cargadores,
         estado: "abierto",
+        acceptedOfferId: null,
         offers: [],
         messages: [
-          { sender: "Sistema Vixi", text: `Nuevo pedido ${tipo} (${origen} → ${destino}). Chat interno sin teléfonos.` }
+          { sender: "Sistema Vixi", text: `Pedido publicado por ${clienteSession.nombre} (DNI ${clienteSession.dni}). Chat interno habilitado.` }
         ]
       };
 
@@ -1161,19 +1346,16 @@
       syncFreightToSupabase(state.freight);
       renderAll();
       startConstantAlarmLoop();
-      showToast("Pedido publicado. Ya figura en Fletero con alarma activa.");
+      showToast("Pedido publicado por " + clienteSession.nombre + ".");
     }
 
     async function submitDriverOffer() {
-      const user = getActiveUser();
-      if (!user) {
-        openModal("modalOnboarding");
-        return showToast("Cargá tu DNI y nombre para ofertar.");
+      const driver = state.sessions.fletero;
+      if (!hasAllDriverDocuments(driver)) {
+        openModal("modalDriverAuth");
+        return showToast("Para ofertar tenés que cargar todos los papeles y aceptar los términos.");
       }
-      if (!hasAllDriverDocs(user)) {
-        openModal("modalDriverDocs");
-        return showToast("Cargá los 4 papeles del vehículo antes de ofertar.");
-      }
+
       const vehiculo = (document.getElementById("offerVehiculo").value || "Unidad de flete").trim();
       const cargadores = document.getElementById("offerCargadores").value;
       const monto = Number(document.getElementById("offerMonto").value || 0);
@@ -1181,12 +1363,14 @@
 
       const offerObj = {
         id: "OFR-" + Date.now(),
-        fleteroNombre: user.nombre,
+        fleteroNombre: driver.nombre,
+        fleteroDni: driver.dni,
         vehiculo,
         cargadores,
         monto
       };
-      state.freight.offers.unshift(offerObj);
+
+      state.freight.offers = [offerObj, ...(state.freight.offers || [])];
       saveState();
       await syncFreightToSupabase(state.freight);
 
@@ -1195,7 +1379,7 @@
           await supabaseClient.from("ofertas_flete").insert({
             id: offerObj.id,
             pedido_id: state.freight.id,
-            dni_fletero: user.dni,
+            dni_fletero: driver.dni,
             fletero_nombre: offerObj.fleteroNombre,
             vehiculo: offerObj.vehiculo,
             cargadores: offerObj.cargadores,
@@ -1206,54 +1390,46 @@
       }
 
       renderAll();
-      showToast("Oferta enviada por " + formatPesoAmount(monto));
+      showToast("Oferta enviada por " + driver.nombre + " (" + formatPesoAmount(monto) + ")");
     }
 
     function acceptOffer(offerId) {
       const offer = state.freight.offers.find(o => o.id === offerId);
       if (!offer) return;
       state.freight.estado = "aceptada";
+      state.freight.acceptedOfferId = offer.id;
       stopConstantAlarmLoop();
       state.freight.messages.push({
         sender: "Sistema Vixi",
-        text: `Oferta elegida: ${offer.fleteroNombre} (${formatPesoAmount(offer.monto)}).`
-      });
-      state.history.unshift({
-        id: state.freight.id,
-        fecha: new Date().toLocaleDateString("es-AR"),
-        resumen: `${state.freight.tipo}: ${state.freight.origen} → ${state.freight.destino}`,
-        detalle: `${offer.fleteroNombre} • ${formatPesoAmount(offer.monto)}`,
-        estado: "Aceptado"
+        text: `Oferta elegida: ${offer.fleteroNombre} (DNI ${offer.fleteroDni || "—"}) por ${formatPesoAmount(offer.monto)}.`
       });
       saveState();
       syncFreightToSupabase(state.freight);
       renderAll();
-      showToast("Oferta aceptada.");
+      showToast("Oferta elegida: " + offer.fleteroNombre + ".");
     }
 
     function arrepentirse(actor) {
       const labelActor = actor === "fletero" ? "Fletero" : "Cliente";
       state.freight.estado = actor === "fletero" ? "arrepentido_fletero" : "arrepentido_cliente";
       stopConstantAlarmLoop();
-      state.history.unshift({
-        id: state.freight.id,
-        fecha: new Date().toLocaleDateString("es-AR"),
-        resumen: `${state.freight.tipo}: ${state.freight.origen} → ${state.freight.destino}`,
-        detalle: `Arrepentimiento / cancelación de: ${labelActor}`,
-        estado: "Arrepentido"
+      state.freight.messages.push({
+        sender: "Sistema Vixi",
+        text: `Cancelación / arrepentimiento registrado por ${labelActor}.`
       });
       saveState();
       syncFreightToSupabase(state.freight);
       renderAll();
-      showToast("Registrado en Mis fletes: arrepentimiento de " + labelActor + ".");
+      showToast("Arrepentimiento / cancelación registrado por " + labelActor + ".");
     }
 
     async function sendChatMessage() {
       const input = document.getElementById("chatInput");
       const text = (input.value || "").trim();
       if (!text) return;
-      const user = getActiveUser();
-      const sender = user ? user.nombre : (state.activeTab === "fletero" ? "Fletero" : "Cliente");
+      const role = getCurrentRole();
+      const session = state.sessions[role];
+      const sender = session?.nombre || (role === "fletero" ? "Fletero" : "Cliente");
       state.freight.messages.push({ sender, text });
       input.value = "";
       saveState();
@@ -1366,10 +1542,9 @@
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
         document.getElementById("nav-" + t).classList.toggle("active", t === tabName);
       });
+      renderAll();
       if (tabName === "cliente" || tabName === "fletero") {
         pullLatestFreightFromSupabase();
-        renderFreightCard();
-        renderDriverIncomingFreight();
       }
       if (tabName === "ruta") {
         initMap();
@@ -1377,25 +1552,26 @@
     }
 
     function openModal(id) {
-      const user = getActiveUser();
-      if (id === "modalOnboarding") {
-        if (user) {
-          document.getElementById("accDni").value = user.dni || "";
-          document.getElementById("accNombre").value = user.nombre || "";
-        }
-        document.getElementById("acceptLegalCheck").checked = Boolean(state.legalAccepted);
+      if (id === "modalClientAuth") {
+        const c = state.sessions.cliente;
+        document.getElementById("clientDni").value = c?.dni || "";
+        document.getElementById("clientNombre").value = c?.nombre || "";
+        document.getElementById("clientFotoStatus").textContent = c?.fotoName ? `✓ Archivo guardado: ${c.fotoName}` : "";
       }
-      if (id === "modalDriverDocs" && user?.docs) {
-        document.getElementById("docCedula").checked = Boolean(user.docs.cedula);
-        document.getElementById("docLicencia").checked = Boolean(user.docs.licencia);
-        document.getElementById("docSeguroAuto").checked = Boolean(user.docs.seguroAuto);
-        document.getElementById("docSeguroCarga").checked = Boolean(user.docs.seguroCarga);
+      if (id === "modalDriverAuth") {
+        const d = state.sessions.fletero;
+        document.getElementById("driverDni").value = d?.dni || "";
+        document.getElementById("driverNombre").value = d?.nombre || "";
+        document.getElementById("driverEmail").value = d?.email || "";
+        document.getElementById("acceptDriverLegalCheck").checked = Boolean(d?.legalAccepted);
+        refreshDriverDocStatuses(d?.docs || {});
       }
       if (id === "modalMembership") {
-        const alta = user?.altaDate || "Hoy";
+        const d = state.sessions.fletero;
+        const alta = d?.altaDate || "Hoy";
         document.getElementById("membershipInfoBox").innerHTML = `
-          <div><b>Alta registrada:</b> ${alta}</div>
-          <div class="muted" style="margin-top:4px;">Prueba gratis de 3 meses activa para fleteros. Luego $50.000 ARS / mes con vencimiento el día 10.</div>
+          <div><b>Alta fletero:</b> ${alta}</div>
+          <div class="muted" style="margin-top:4px;">3 meses gratis desde el alta; luego $50.000 ARS/mes con vencimiento el día 10 de cada mes.</div>
         `;
       }
       document.getElementById(id).classList.add("open");
@@ -1411,12 +1587,15 @@
         ? `<img src="${state.cargoPhotoData}" alt="Foto de carga" style="width:100%; max-height:160px; object-fit:cover; border-radius:10px; margin-top:8px;" />`
         : (state.cargoPhotoUrl ? `<img src="${state.cargoPhotoUrl}" alt="Foto de carga" style="width:100%; max-height:160px; object-fit:cover; border-radius:10px; margin-top:8px;" />` : "");
 
+      const requesterDniText = f.clienteDni ? ` (DNI ${f.clienteDni})` : "";
+
       document.getElementById("driverIncomingFreightBox").innerHTML = `
         <div class="offer-box">
           <div class="offer-top">
             <div>
               <b>${f.tipo} (${f.id})</b> • <span class="badge">${f.estado}</span>
-              <div class="muted" style="margin-top:4px;"><b>Ruta:</b> ${f.origen} → ${f.destino}</div>
+              <div class="muted" style="margin-top:4px; color:#ffffff;"><b>Pide:</b> ${f.clienteNombre || "Cliente"}${requesterDniText}</div>
+              <div class="muted"><b>Ruta:</b> ${f.origen} → ${f.destino}</div>
               <div class="muted"><b>Carga:</b> ${f.detalle}</div>
               <div class="muted"><b>Cargadores:</b> ${f.cargadores}</div>
             </div>
@@ -1430,25 +1609,31 @@
       const f = state.freight;
       const statusBadgeMap = {
         abierto: ["Abierto • Sin reloj", "badge"],
-        aceptada: ["Oferta aceptada", "badge ok"],
+        aceptada: ["Oferta elegida", "badge ok"],
         completado: ["Completado", "badge ok"],
         arrepentido_cliente: ["Arrepentido cliente", "badge warn"],
         arrepentido_fletero: ["Arrepentido fletero", "badge warn"]
       };
       const [stText, stClass] = statusBadgeMap[f.estado] || ["Abierto", "badge"];
 
-      const offersHtml = (f.offers || []).map(o => `
-        <div class="offer-box">
-          <div class="offer-top">
-            <div>
-              <b>${o.fleteroNombre}</b> • <span class="muted">${o.vehiculo}</span>
-              <div class="muted">${o.cargadores}</div>
+      const offersHtml = (f.offers || []).map(o => {
+        const isSelected = f.acceptedOfferId === o.id;
+        const driverDniLabel = o.fleteroDni ? ` • DNI ${o.fleteroDni}` : "";
+        return `
+          <div class="offer-box ${isSelected ? "selected-offer" : ""}">
+            <div class="offer-top">
+              <div>
+                <b>Oferta de: ${o.fleteroNombre}${driverDniLabel}</b>
+                <div class="muted">${o.vehiculo} • ${o.cargadores}</div>
+              </div>
+              <div class="price-tag">${formatPesoAmount(o.monto)}</div>
             </div>
-            <div class="price-tag">${formatPesoAmount(o.monto)}</div>
+            ${isSelected
+              ? '<div class="file-saved-ok">✓ Oferta elegida y registrada en este pedido</div>'
+              : `<button class="btn btn-success btn-sm" style="margin-top:8px;" onclick="acceptOffer('${o.id}')">Elegir oferta</button>`}
           </div>
-          <button class="btn btn-success btn-sm" style="margin-top:8px;" onclick="acceptOffer('${o.id}')">Elegir oferta</button>
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
       const msgsHtml = (f.messages || []).map(m => `
         <div class="msg">
@@ -1461,11 +1646,14 @@
         ? `<img src="${state.cargoPhotoData}" alt="Foto de carga" style="width:100%; max-height:170px; object-fit:cover; border-radius:10px; margin-top:8px;" />`
         : "";
 
+      const requesterDniText = f.clienteDni ? ` • DNI ${f.clienteDni}` : "";
+
       document.getElementById("activeFreightCard").innerHTML = `
         <div class="card-title">
           <span>${f.tipo} (${f.id})</span>
           <span class="${stClass}">${stText}</span>
         </div>
+        <div class="muted" style="color:#ffffff;"><b>Pide:</b> ${f.clienteNombre || "Cliente"}${requesterDniText}</div>
         <div class="muted"><b>Ruta:</b> ${f.origen} → ${f.destino}</div>
         <div class="muted"><b>Carga:</b> ${f.detalle} • <b>${f.cargadores}</b></div>
         ${photoHtml}
@@ -1475,7 +1663,7 @@
 
         <button class="btn btn-danger" onclick="arrepentirse('cliente')">↩ Arrepentirme / Cancelar envío</button>
 
-        <div style="margin-top:14px;"><b>Chat interno (sin exponer teléfonos)</b></div>
+        <div style="margin-top:14px;"><b>Chat interno</b></div>
         <div class="chat-box">${msgsHtml}</div>
         <div class="grid-2" style="margin-top:8px;">
           <input id="chatInput" type="text" placeholder="Escribí por chat interno..." />
@@ -1484,38 +1672,17 @@
       `;
     }
 
-    function renderHistory() {
-      const listHtml = !state.history.length
-        ? '<div class="muted" style="margin-top:8px;">Todavía no hay fletes guardados.</div>'
-        : state.history.map(h => `
-          <div class="offer-box">
-            <div class="offer-top">
-              <div>
-                <b>${h.id}</b> • <span class="muted">${h.fecha}</span>
-                <div>${h.resumen}</div>
-                <div class="muted">${h.detalle}</div>
-              </div>
-              <span class="badge">${h.estado}</span>
-            </div>
-          </div>
-        `).join("");
-
-      document.querySelectorAll(".my-freights-container").forEach(el => {
-        el.innerHTML = listHtml;
-      });
-      document.querySelectorAll(".history-count-badge").forEach(el => {
-        el.textContent = state.history.length + " registros";
-      });
-    }
-
     function renderAll() {
-      const user = getActiveUser();
+      const role = getCurrentRole();
+      const activeSession = state.sessions?.[role] || null;
       const topBtn = document.getElementById("topRightUserBtn");
       if (topBtn) {
-        topBtn.textContent = user ? `👤 ${user.nombre}` : "🪪 Ingresar / DNI";
+        topBtn.textContent = activeSession?.nombre
+          ? `👤 ${activeSession.nombre}`
+          : (role === "fletero" ? "🪪 Habilitar Fletero" : "🪪 Ingresar / DNI");
       }
 
-      const docsOk = hasAllDriverDocs(user);
+      const docsOk = hasAllDriverDocuments(state.sessions.fletero);
       const badge = document.getElementById("docsStatusBadge");
       badge.textContent = docsOk ? "Papeles OK" : "Papeles pendientes";
       badge.className = docsOk ? "badge ok" : "badge warn";
@@ -1540,7 +1707,6 @@
       updateRouteTitle();
       renderFreightCard();
       renderDriverIncomingFreight();
-      renderHistory();
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -1553,9 +1719,6 @@
       pullLatestFreightFromSupabase();
       if (initialTab === "ruta") {
         initMap();
-      }
-      if (!state.legalAccepted || !getActiveUser()) {
-        openModal("modalOnboarding");
       }
       if (state.alarmEnabled && state.freight.estado === "abierto") {
         startConstantAlarmLoop();
