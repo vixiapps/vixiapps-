@@ -8,9 +8,33 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Vixi Fletes & Cargas</title>
 
-  <!-- Logo principal y soporte PWA / APK -->
-  <link rel="icon" type="image/jpeg" href="logo-principal.jpg" />
-  <link rel="apple-touch-icon" href="logo-principal.jpg" />
+  <!-- Logo principal e íconos 192 / 512 para web y APK -->
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png" />
+
+  <script>
+    (function () {
+      const manifestData = {
+        name: "Vixi Fletes & Cargas",
+        short_name: "Vixi Fletes",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#070d1a",
+        theme_color: "#070d1a",
+        icons: [
+          { src: "icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "icon-512.png", sizes: "512x512", type: "image/png" }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifestData)], { type: "application/manifest+json" });
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+  </script>
 
   <!-- Leaflet para mapa en movimiento y seguimiento -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -422,7 +446,7 @@
   <header class="app-header">
     <div class="brand-row">
       <div class="brand-left">
-        <img src="logo-principal.jpg" alt="Vixi Fletes y Cargas" class="brand-logo" onerror="this.style.display='none'" />
+        <img src="logo-principal.jpeg" alt="Vixi Fletes y Cargas" class="brand-logo" onerror="this.style.display='none'" />
         <div>
           <div class="brand-title">Vixi Fletes & Cargas</div>
           <div class="brand-sub">FLETES Y CARGAS • ENVÍOS $0 PARA QUIEN ENVÍA</div>
@@ -667,9 +691,6 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 1. CONFIGURACIÓN SUPABASE (OPCIONAL: completá URL y ANON_KEY cuando conectes)
-    // =========================================================================
     const SUPABASE_URL = "";
     const SUPABASE_ANON_KEY = "";
     const supabaseClient = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
