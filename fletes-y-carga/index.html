@@ -104,37 +104,15 @@
       margin-top: 2px;
     }
 
-    .sub-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-
-    .mode-switch {
-      display: inline-flex;
-      background: var(--bg-card);
+    .logged-user-badge {
+      background: var(--bg-card-2);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 3px;
-    }
-
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
+      padding: 6px 12px;
       font-size: 12px;
       font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 999px;
+      color: #ffffff;
       cursor: pointer;
-    }
-
-    .mode-btn.active {
-      background: var(--cyan-strong);
-      color: #04101d;
     }
 
     .pill-btn, a.pill-btn, select.pill-btn {
@@ -160,15 +138,6 @@
       gap: 6px;
       flex-wrap: wrap;
       margin: 8px 0 10px 0;
-    }
-
-    .identity-strip {
-      background: var(--bg-card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12px;
-      margin-bottom: 10px;
     }
 
     .container {
@@ -291,7 +260,7 @@
 
     #map {
       width: 100%;
-      height: 270px;
+      height: 300px;
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -359,7 +328,7 @@
       right: 0;
       z-index: 500;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       background: rgba(7, 13, 26, 0.97);
       border-top: 1px solid var(--border);
       padding: 6px 4px 10px 4px;
@@ -479,25 +448,18 @@
           <div class="brand-sub" id="brandSubText">FLETES Y CARGAS • ENVÍOS $0 PARA QUIEN ENVÍA</div>
         </div>
       </div>
-    </div>
-
-    <div class="sub-strip">
-      <div class="mode-switch">
-        <button class="mode-btn active" id="modeCliente" onclick="setRoleMode('cliente')">📦 Cliente ($0)</button>
-        <button class="mode-btn" id="modeFletero" onclick="setRoleMode('fletero')">🚛 Fletero</button>
-      </div>
-      <div class="muted" id="headerIdentityHint">Tocá Cliente o Fletero para entrar</div>
+      <button class="logged-user-badge" id="topRightUserBtn" onclick="openModal('modalOnboarding')">🪪 Ingresar / DNI</button>
     </div>
   </header>
 
   <div class="toast" id="toastBox"></div>
 
   <main class="container">
-    <!-- TAB 1: CLIENTE -->
+    <!-- SECCIÓN 1: CLIENTE -->
     <section id="tab-cliente">
       <div class="card">
-        <div class="identity-strip" id="clientIdentityBox">
-          <b>Cliente:</b> Sin cargar • <b>DNI:</b> — <button class="btn btn-secondary btn-sm" style="margin-left:8px;" onclick="openModal('modalOnboarding')">🪪 Cargar / Recuperar DNI</button>
+        <div class="panel-toolbar">
+          <button class="pill-btn" onclick="openModal('modalOnboarding')">🪪 DNI / Recuperar</button>
         </div>
 
         <div class="card-title">
@@ -547,15 +509,40 @@
       </div>
 
       <div id="activeFreightCard" class="card"></div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Mis fletes (Cliente)</span>
+          <span class="badge history-count-badge">0 registros</span>
+        </div>
+        <div class="my-freights-container"></div>
+      </div>
     </section>
 
-    <!-- TAB 2: FLETERO -->
-    <section id="tab-fletero" class="hidden">
+    <!-- SECCIÓN 2: RUTA (CENTRO) -->
+    <section id="tab-ruta" class="hidden">
       <div class="card">
-        <div class="identity-strip" id="driverIdentityBox">
-          <b>Fletero:</b> Sin cargar • <b>DNI:</b> —
+        <div class="card-title">
+          <span>Ruta • Seguimiento del envío</span>
+          <span class="badge ok" id="gpsFollowBadge">Seguimiento: ACTIVO</span>
+        </div>
+        <p class="muted" id="routeSummaryText">Ruta: San Miguel de Tucumán → Santiago del Estero</p>
+
+        <div id="map"></div>
+
+        <div class="map-controls">
+          <button class="btn btn-primary btn-sm" id="btnToggleSim" onclick="toggleSimMovement()">▶ Movimiento GPS</button>
+          <button class="btn btn-secondary btn-sm" id="btnToggleFollow" onclick="toggleFollowCamera()">🎯 Seguir vehículo</button>
+          <button class="btn btn-secondary btn-sm" onclick="centerOnVehicle()">◎ Centrar ahora</button>
         </div>
 
+        <div class="muted" id="coordsReadout" style="margin-top:8px;">Posición: -26.8083, -65.2176</div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: FLETERO -->
+    <section id="tab-fletero" class="hidden">
+      <div class="card">
         <div class="panel-toolbar">
           <button class="pill-btn" id="btnDriverAlarm" onclick="toggleConstantAlarm()">🔔 Alarma: ON</button>
           <button class="pill-btn" onclick="stopConstantAlarm()">⏹ Cortar sonido</button>
@@ -599,38 +586,13 @@
           <button class="btn btn-danger" onclick="arrepentirse('fletero')">↩ Arrepentirme / Cancelar viaje</button>
         </div>
       </div>
-    </section>
 
-    <!-- TAB 3: RUTA -->
-    <section id="tab-ruta" class="hidden">
       <div class="card">
         <div class="card-title">
-          <span>Fletes y Cargas • Seguimiento GPS en vivo</span>
-          <span class="badge ok" id="gpsFollowBadge">Seguimiento: ACTIVO</span>
+          <span>Mis fletes (Fletero)</span>
+          <span class="badge history-count-badge">0 registros</span>
         </div>
-        <p class="muted" id="routeSummaryText">Ruta: San Miguel de Tucumán → Santiago del Estero</p>
-
-        <div id="map"></div>
-
-        <div class="map-controls">
-          <button class="btn btn-primary btn-sm" id="btnToggleSim" onclick="toggleSimMovement()">▶ Movimiento GPS</button>
-          <button class="btn btn-secondary btn-sm" id="btnToggleFollow" onclick="toggleFollowCamera()">🎯 Seguir vehículo</button>
-          <button class="btn btn-secondary btn-sm" onclick="centerOnVehicle()">◎ Centrar ahora</button>
-        </div>
-
-        <div class="muted" id="coordsReadout" style="margin-top:8px;">Posición: -26.8083, -65.2176</div>
-      </div>
-    </section>
-
-    <!-- TAB 4: MIS FLETES -->
-    <section id="tab-misfletes" class="hidden">
-      <div class="card">
-        <div class="card-title">
-          <span>Mis fletes</span>
-          <span class="badge" id="historyCountBadge">0 registros</span>
-        </div>
-        <p class="muted">Historial de fletes, ofertas, envíos activos y arrepentimientos/cancelaciones.</p>
-        <div id="myFreightsList"></div>
+        <div class="my-freights-container"></div>
       </div>
     </section>
   </main>
@@ -640,21 +602,17 @@
       <span>📦</span>
       <span>Cliente</span>
     </button>
-    <button class="nav-item" id="nav-fletero" onclick="switchTab('fletero')">
-      <span>🚛</span>
-      <span>Fletero</span>
-    </button>
     <button class="nav-item" id="nav-ruta" onclick="switchTab('ruta')">
       <span>🗺️</span>
       <span>Ruta</span>
     </button>
-    <button class="nav-item" id="nav-misfletes" onclick="switchTab('misfletes')">
-      <span>📋</span>
-      <span>Mis fletes</span>
+    <button class="nav-item" id="nav-fletero" onclick="switchTab('fletero')">
+      <span>🚛</span>
+      <span>Fletero</span>
     </button>
   </nav>
 
-  <!-- MODAL INICIAL / INGRESO / RECUPERACIÓN POR DNI + ACEPTACIÓN LEGAL -->
+  <!-- MODAL INGRESO / RECUPERACIÓN POR DNI + ACEPTACIÓN LEGAL -->
   <div class="modal-backdrop" id="modalOnboarding">
     <div class="modal-card">
       <div class="card-title">
@@ -662,7 +620,7 @@
         <button class="pill-btn" onclick="closeModal('modalOnboarding')">✕</button>
       </div>
       <p class="muted">
-        Ingresá como <b>Cliente</b> o <b>Fletero</b>, cargá tu <b>DNI</b> y <b>nombre</b> (o recuperá por DNI) y aceptá los términos legales antes de operar.
+        Cargá tu <b>DNI</b> y <b>nombre</b> (o recuperá por DNI) y aceptá los términos legales antes de operar.
       </p>
 
       <label>Número de DNI (clave de recuperación)</label>
@@ -672,13 +630,7 @@
       </div>
 
       <label>Nombre y apellido</label>
-      <input id="accNombre" type="text" placeholder="Ej: Norberto Villarreal" />
-
-      <label>Perfil</label>
-      <select id="accRol">
-        <option value="cliente">Cliente ($0)</option>
-        <option value="fletero">Fletero / Conductor</option>
-      </select>
+      <input id="accNombre" type="text" placeholder="Ej: María Paula Saez" />
 
       <label>Foto de perfil</label>
       <input id="accFotoInput" type="file" accept="image/*" onchange="handleProfilePhoto(event)" />
@@ -758,7 +710,7 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    const STORAGE_KEY = "vixi_fletes_cargas_state_v2";
+    const STORAGE_KEY = "vixi_fletes_cargas_state_v3";
 
     const PESO_CURRENCIES = {
       "ARS": { symbol: "$", code: "ARS" },
@@ -774,27 +726,24 @@
     const I18N_TEXTS = {
       es: {
         clienteTab: "Cliente",
-        fleteroTab: "Fletero",
         rutaTab: "Ruta",
-        misFletesTab: "Mis fletes",
+        fleteroTab: "Fletero",
         publishBtn: "Publicar pedido de flete",
         sendOfferBtn: "Enviar oferta",
         downloadApk: "⬇️ Descargar app"
       },
       en: {
         clienteTab: "Client",
-        fleteroTab: "Carrier",
         rutaTab: "Route",
-        misFletesTab: "My freights",
+        fleteroTab: "Carrier",
         publishBtn: "Publish freight request",
         sendOfferBtn: "Send offer",
         downloadApk: "⬇️ Download app"
       },
       pt: {
         clienteTab: "Cliente",
-        fleteroTab: "Freteiro",
         rutaTab: "Rota",
-        misFletesTab: "Meus fretes",
+        fleteroTab: "Freteiro",
         publishBtn: "Publicar pedido de frete",
         sendOfferBtn: "Enviar oferta",
         downloadApk: "⬇️ Baixar app"
@@ -802,7 +751,7 @@
     };
 
     const DEFAULT_STATE = {
-      roleMode: "cliente",
+      activeTab: "cliente",
       alarmEnabled: true,
       legalAccepted: false,
       pesoCode: "ARS",
@@ -883,9 +832,8 @@
       const t = I18N_TEXTS[state.lang] || I18N_TEXTS.es;
       const mapNav = [
         ["#nav-cliente span:last-child", t.clienteTab],
-        ["#nav-fletero span:last-child", t.fleteroTab],
         ["#nav-ruta span:last-child", t.rutaTab],
-        ["#nav-misfletes span:last-child", t.misFletesTab]
+        ["#nav-fletero span:last-child", t.fleteroTab]
       ];
       mapNav.forEach(([sel, txt]) => {
         const el = document.querySelector(sel);
@@ -980,7 +928,7 @@
         await supabaseClient.from("usuarios_fletes").upsert({
           dni: user.dni,
           nombre: user.nombre,
-          rol: user.rol,
+          rol: user.rol || "usuario",
           foto_perfil_url: user.fotoPerfilUrl || null,
           fecha_alta: user.altaDate || new Date().toISOString().slice(0, 10),
           payload: user,
@@ -1004,7 +952,8 @@
           foto_carga_url: state.cargoPhotoUrl || null,
           estado: freight.estado,
           latitud: pt[0],
-          longitud: pt[1]
+          longitud: pt[1],
+          offers_json: freight.offers || []
         });
       } catch (e) {}
     }
@@ -1019,6 +968,7 @@
           .limit(1)
           .maybeSingle();
         if (data && data.id) {
+          const remoteOffers = Array.isArray(data.offers_json) ? data.offers_json : (state.freight.offers || []);
           state.freight = {
             ...state.freight,
             id: data.id,
@@ -1027,11 +977,13 @@
             destino: data.destino || state.freight.destino,
             detalle: data.detalle || state.freight.detalle,
             cargadores: data.cargadores_requeridos || state.freight.cargadores,
-            estado: data.estado || "abierto"
+            estado: data.estado || "abierto",
+            offers: remoteOffers
           };
           if (data.foto_carga_url) {
             state.cargoPhotoUrl = data.foto_carga_url;
           }
+          saveState();
           renderFreightCard();
           renderDriverIncomingFreight();
           updateRouteTitle();
@@ -1097,7 +1049,6 @@
             found = data.payload || {
               dni: data.dni,
               nombre: data.nombre,
-              rol: data.rol,
               fotoOk: Boolean(data.foto_perfil_url),
               fotoPerfilUrl: data.foto_perfil_url || "",
               altaDate: data.fecha_alta || new Date().toISOString().slice(0, 10),
@@ -1114,7 +1065,6 @@
 
       state.currentDni = dni;
       document.getElementById("accNombre").value = found.nombre || "";
-      document.getElementById("accRol").value = found.rol || state.roleMode;
       document.getElementById("accFotoStatus").textContent = found.fotoOk ? "Foto recuperada ✓" : "Foto: pendiente";
       document.getElementById("accFotoStatus").dataset.ok = found.fotoOk ? "1" : "";
       saveState();
@@ -1125,7 +1075,6 @@
     function saveOnboarding() {
       const dni = (document.getElementById("accDni").value || "").trim();
       const nombre = (document.getElementById("accNombre").value || "").trim();
-      const rol = document.getElementById("accRol").value;
       const legalChecked = document.getElementById("acceptLegalCheck").checked;
       const fotoEl = document.getElementById("accFotoStatus");
       const fotoOk = fotoEl.dataset.ok === "1" || Boolean(state.usersByDni[dni]?.fotoOk);
@@ -1144,7 +1093,6 @@
       state.usersByDni[dni] = {
         dni,
         nombre,
-        rol,
         fotoOk: true,
         fotoPerfilUrl: fotoEl.dataset.url || prev.fotoPerfilUrl || "",
         altaDate: prev.altaDate || new Date().toISOString().slice(0, 10),
@@ -1152,12 +1100,10 @@
       };
       state.currentDni = dni;
       state.legalAccepted = true;
-      state.roleMode = rol;
       saveState();
       closeModal("modalOnboarding");
-      switchTab(rol);
       renderAll();
-      showToast("Ingreso guardado para " + nombre + " (DNI " + dni + ")");
+      showToast("Ingreso guardado para " + nombre);
     }
 
     function getActiveUser() {
@@ -1215,7 +1161,7 @@
       syncFreightToSupabase(state.freight);
       renderAll();
       startConstantAlarmLoop();
-      showToast("Pedido publicado. Ya figura en el panel del fletero con alarma activa.");
+      showToast("Pedido publicado. Ya figura en Fletero con alarma activa.");
     }
 
     async function submitDriverOffer() {
@@ -1242,6 +1188,7 @@
       };
       state.freight.offers.unshift(offerObj);
       saveState();
+      await syncFreightToSupabase(state.freight);
 
       if (supabaseClient) {
         try {
@@ -1306,7 +1253,7 @@
       const text = (input.value || "").trim();
       if (!text) return;
       const user = getActiveUser();
-      const sender = user ? `${user.nombre} (${user.rol === "fletero" ? "Fletero" : "Cliente"})` : (state.roleMode === "fletero" ? "Fletero" : "Cliente");
+      const sender = user ? user.nombre : (state.activeTab === "fletero" ? "Fletero" : "Cliente");
       state.freight.messages.push({ sender, text });
       input.value = "";
       saveState();
@@ -1325,30 +1272,39 @@
     }
 
     function initMap() {
-      if (mapInstance || !window.L) return;
-      mapInstance = L.map("map", { zoomControl: true }).setView(routePoints[0], 7);
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-        maxZoom: 18,
-        attribution: "© OSM / Carto"
-      }).addTo(mapInstance);
+      if (!window.L) return;
+      if (!mapInstance) {
+        mapInstance = L.map("map", { zoomControl: true }).setView(routePoints[simIndex] || routePoints[0], 7);
+        L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+          maxZoom: 18,
+          attribution: "© OSM / Carto"
+        }).addTo(mapInstance);
 
-      routePolyline = L.polyline(routePoints, {
-        color: "#38bdf8",
-        weight: 4,
-        dashArray: "8, 6"
-      }).addTo(mapInstance);
+        routePolyline = L.polyline(routePoints, {
+          color: "#38bdf8",
+          weight: 4,
+          dashArray: "8, 6"
+        }).addTo(mapInstance);
 
-      L.circleMarker(routePoints[0], { radius: 7, color: "#22c55e", fillColor: "#22c55e", fillOpacity: 1 }).addTo(mapInstance).bindPopup("Origen");
-      L.circleMarker(routePoints[routePoints.length - 1], { radius: 7, color: "#f59e0b", fillColor: "#f59e0b", fillOpacity: 1 }).addTo(mapInstance).bindPopup("Destino");
+        L.circleMarker(routePoints[0], { radius: 7, color: "#22c55e", fillColor: "#22c55e", fillOpacity: 1 }).addTo(mapInstance).bindPopup("Origen");
+        L.circleMarker(routePoints[routePoints.length - 1], { radius: 7, color: "#f59e0b", fillColor: "#f59e0b", fillOpacity: 1 }).addTo(mapInstance).bindPopup("Destino");
 
-      vehicleMarker = L.circleMarker(routePoints[simIndex], {
-        radius: 10,
-        color: "#ffffff",
-        weight: 2,
-        fillColor: "#0ea5e9",
-        fillOpacity: 1
-      }).addTo(mapInstance).bindPopup("Flete en movimiento");
-
+        vehicleMarker = L.circleMarker(routePoints[simIndex], {
+          radius: 10,
+          color: "#ffffff",
+          weight: 2,
+          fillColor: "#0ea5e9",
+          fillOpacity: 1
+        }).addTo(mapInstance).bindPopup("Flete en movimiento");
+      }
+      setTimeout(() => {
+        if (mapInstance) {
+          mapInstance.invalidateSize();
+          if (vehicleMarker && followVehicle) {
+            mapInstance.panTo(vehicleMarker.getLatLng());
+          }
+        }
+      }, 160);
       updateCoordsText(routePoints[simIndex]);
     }
 
@@ -1404,35 +1360,25 @@
     }
 
     function switchTab(tabName) {
-      ["cliente", "fletero", "ruta", "misfletes"].forEach(t => {
+      state.activeTab = tabName;
+      saveState();
+      ["cliente", "ruta", "fletero"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
         document.getElementById("nav-" + t).classList.toggle("active", t === tabName);
       });
-      if (tabName === "fletero") {
+      if (tabName === "cliente" || tabName === "fletero") {
         pullLatestFreightFromSupabase();
+        renderFreightCard();
         renderDriverIncomingFreight();
       }
       if (tabName === "ruta") {
         initMap();
-        setTimeout(() => mapInstance && mapInstance.invalidateSize(), 150);
       }
-      if (tabName === "misfletes") {
-        renderHistory();
-      }
-    }
-
-    function setRoleMode(mode) {
-      state.roleMode = mode;
-      document.getElementById("modeCliente").classList.toggle("active", mode === "cliente");
-      document.getElementById("modeFletero").classList.toggle("active", mode === "fletero");
-      saveState();
-      switchTab(mode);
     }
 
     function openModal(id) {
       const user = getActiveUser();
       if (id === "modalOnboarding") {
-        document.getElementById("accRol").value = state.roleMode || "cliente";
         if (user) {
           document.getElementById("accDni").value = user.dni || "";
           document.getElementById("accNombre").value = user.nombre || "";
@@ -1539,41 +1485,35 @@
     }
 
     function renderHistory() {
-      const list = document.getElementById("myFreightsList");
-      document.getElementById("historyCountBadge").textContent = state.history.length + " registros";
-      if (!state.history.length) {
-        list.innerHTML = '<div class="muted" style="margin-top:8px;">Todavía no hay fletes guardados en tu historial.</div>';
-        return;
-      }
-      list.innerHTML = state.history.map(h => `
-        <div class="offer-box">
-          <div class="offer-top">
-            <div>
-              <b>${h.id}</b> • <span class="muted">${h.fecha}</span>
-              <div>${h.resumen}</div>
-              <div class="muted">${h.detalle}</div>
+      const listHtml = !state.history.length
+        ? '<div class="muted" style="margin-top:8px;">Todavía no hay fletes guardados.</div>'
+        : state.history.map(h => `
+          <div class="offer-box">
+            <div class="offer-top">
+              <div>
+                <b>${h.id}</b> • <span class="muted">${h.fecha}</span>
+                <div>${h.resumen}</div>
+                <div class="muted">${h.detalle}</div>
+              </div>
+              <span class="badge">${h.estado}</span>
             </div>
-            <span class="badge">${h.estado}</span>
           </div>
-        </div>
-      `).join("");
+        `).join("");
+
+      document.querySelectorAll(".my-freights-container").forEach(el => {
+        el.innerHTML = listHtml;
+      });
+      document.querySelectorAll(".history-count-badge").forEach(el => {
+        el.textContent = state.history.length + " registros";
+      });
     }
 
     function renderAll() {
       const user = getActiveUser();
-      const identityText = user
-        ? `<b>${user.nombre}</b> • <b>DNI:</b> ${user.dni}`
-        : `<b>Sin cargar</b> • <b>DNI:</b> —`;
-
-      document.getElementById("clientIdentityBox").innerHTML =
-        `<b>Cliente:</b> ${identityText} <button class="btn btn-secondary btn-sm" style="margin-left:8px;" onclick="openModal('modalOnboarding')">🪪 DNI / Recuperar</button>`;
-
-      document.getElementById("driverIdentityBox").innerHTML =
-        `<b>Fletero:</b> ${identityText}`;
-
-      document.getElementById("headerIdentityHint").textContent = user
-        ? `${user.nombre} • DNI ${user.dni}`
-        : "Completá DNI y términos";
+      const topBtn = document.getElementById("topRightUserBtn");
+      if (topBtn) {
+        topBtn.textContent = user ? `👤 ${user.nombre}` : "🪪 Ingresar / DNI";
+      }
 
       const docsOk = hasAllDriverDocs(user);
       const badge = document.getElementById("docsStatusBadge");
@@ -1604,8 +1544,16 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      const initialTab = ["cliente", "ruta", "fletero"].includes(state.activeTab) ? state.activeTab : "cliente";
+      ["cliente", "ruta", "fletero"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== initialTab);
+        document.getElementById("nav-" + t).classList.toggle("active", t === initialTab);
+      });
       renderAll();
       pullLatestFreightFromSupabase();
+      if (initialTab === "ruta") {
+        initMap();
+      }
       if (!state.legalAccepted || !getActiveUser()) {
         openModal("modalOnboarding");
       }
