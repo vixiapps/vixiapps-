@@ -176,12 +176,6 @@
       border-color: rgba(34, 197, 94, 0.35);
     }
 
-    .badge.bad {
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.4);
-    }
-
     .thumb-group {
       display: inline-flex;
       align-items: center;
@@ -243,6 +237,58 @@
       border-color: #ef4444;
       background: rgba(239, 68, 68, 0.18);
       color: #fca5a5;
+    }
+
+    .cargo-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .cargo-thumb-btn {
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-main);
+      cursor: pointer;
+      aspect-ratio: 4 / 3;
+    }
+
+    .cargo-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .pan-viewer-stage {
+      width: 100%;
+      height: 360px;
+      overflow: hidden;
+      position: relative;
+      background: #030711;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 8px;
+      touch-action: none;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pan-viewer-stage:active {
+      cursor: grabbing;
+    }
+
+    .pan-viewer-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      user-select: none;
+      -webkit-user-drag: none;
+      transform-origin: center center;
     }
 
     label {
@@ -328,12 +374,6 @@
     .btn-success {
       background: #16a34a;
       color: #ffffff;
-    }
-
-    .btn-warn {
-      background: rgba(245, 158, 11, 0.18);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.45);
     }
 
     .btn-danger {
@@ -518,7 +558,6 @@
 <body>
   <header class="app-header">
     <div class="top-standard-bar">
-      <button class="pill-btn" id="btnOpenAdminPanel" onclick="openAdminPanelModal()">🛡️ Panel admin</button>
       <a class="pill-btn" id="btnDownloadApk" href="https://github.com/vixiapps/vixiapps-/releases" target="_blank" rel="noopener">⬇️ Descargar app</a>
       <select class="pill-btn" id="currencyPesoSelect" aria-label="Simbología de pesos por país" onchange="setPesoCurrency(this.value)">
         <option value="$|ARS" selected>$ (ARS • Argentina)</option>
@@ -562,7 +601,7 @@
           <span id="publishCardTitle">Publicar flete o carga</span>
           <span class="badge">Pedido del día</span>
         </div>
-        <p class="muted">Subí foto de la carga, indicá origen, destino y cargadores.</p>
+        <p class="muted">Subí todas las fotos que necesites de la carga, indicá origen, destino y cargadores.</p>
 
         <label>Tipo de servicio</label>
         <select id="fleteTipo">
@@ -596,8 +635,8 @@
             </select>
           </div>
           <div>
-            <label>Foto de la carga</label>
-            <input id="fleteFotoInput" type="file" accept="image/*" onchange="handleCargoPhoto(event)" />
+            <label>Fotos de la carga (varias)</label>
+            <input id="fleteFotoInput" type="file" accept="image/*" multiple onchange="handleCargoPhoto(event)" />
           </div>
         </div>
 
@@ -689,6 +728,25 @@
       <span>Fletero</span>
     </button>
   </nav>
+
+  <!-- VISOR INTERACTIVO DE FOTOS DE CARGA (MOVER + ZOOM) -->
+  <div class="modal-backdrop" id="modalPhotoViewer">
+    <div class="modal-card">
+      <div class="card-title">
+        <span>Foto de carga • Mover y acercar</span>
+        <button class="pill-btn" onclick="closeModal('modalPhotoViewer')">✕</button>
+      </div>
+      <p class="muted">Arrastrá la imagen para moverla y usá los botones para acercar o alejar y ver bien el ancho, largo y detalle.</p>
+      <div class="pan-viewer-stage" id="panViewerStage">
+        <img id="panViewerImg" src="" alt="Vista ampliada de carga" />
+      </div>
+      <div class="map-controls">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="zoomPhotoViewer(0.35)">＋ Acercar</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="zoomPhotoViewer(-0.35)">－ Alejar</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="resetPhotoViewer()">↺ Centrar</button>
+      </div>
+    </div>
+  </div>
 
   <!-- INGRESO POR DNI O PRIMER REGISTRO -->
   <div class="modal-backdrop" id="modalEntryGate">
@@ -816,19 +874,6 @@
       </div>
       <div id="reviewsListBody"></div>
       <button class="btn btn-primary" onclick="closeModal('modalReviewsList')">Cerrar</button>
-    </div>
-  </div>
-
-  <!-- MODAL PANEL DE ADMINISTRADOR -->
-  <div class="modal-backdrop" id="modalAdminPanel">
-    <div class="modal-card">
-      <div class="card-title">
-        <span>🛡️ Panel de administrador • Usuarios</span>
-        <button class="pill-btn" onclick="closeModal('modalAdminPanel')">✕</button>
-      </div>
-      <p class="muted">Revisá 👍 / 👎 y las reseñas de cada usuario. Podés suspender, bloquear o eliminar la cuenta.</p>
-      <div id="adminUsersListBody"></div>
-      <button class="btn btn-secondary" onclick="closeModal('modalAdminPanel')">Cerrar</button>
     </div>
   </div>
 
@@ -999,8 +1044,9 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    const STORAGE_KEY = "vixi_fletes_cargas_state_v13";
+    const STORAGE_KEY = "vixi_fletes_cargas_state_v14";
     const LEGACY_STORAGE_KEYS = [
+      "vixi_fletes_cargas_state_v13",
       "vixi_fletes_cargas_state_v12",
       "vixi_fletes_cargas_state_v11",
       "vixi_fletes_cargas_state_v10",
@@ -1081,6 +1127,7 @@
       },
       moderationByUser: {},
       ratingsByUser: {},
+      cargoPhotos: [],
       cargoPhotoData: "",
       cargoPhotoUrl: "",
       freight: null
@@ -1097,6 +1144,13 @@
     let pendingRatingContext = null;
     let selectedThumbValue = "up";
 
+    let viewerScale = 1;
+    let viewerOffsetX = 0;
+    let viewerOffsetY = 0;
+    let viewerDragging = false;
+    let viewerDragStartX = 0;
+    let viewerDragStartY = 0;
+
     const routePoints = [
       [-26.8083, -65.2176],
       [-26.9500, -65.0500],
@@ -1105,6 +1159,85 @@
       [-27.6000, -64.4000],
       [-27.7834, -64.2642]
     ];
+
+    function getCargoPhotosList() {
+      const list = Array.isArray(state.cargoPhotos) ? [...state.cargoPhotos] : [];
+      if (!list.length && state.cargoPhotoData) list.push(state.cargoPhotoData);
+      if (!list.length && state.cargoPhotoUrl) list.push(state.cargoPhotoUrl);
+      return list;
+    }
+
+    function renderCargoGalleryHtml() {
+      const photos = getCargoPhotosList();
+      if (!photos.length) return "";
+      const thumbs = photos.map((src, idx) => `
+        <button type="button" class="cargo-thumb-btn" onclick="openCargoPhotoViewer(${idx})" title="Ver y mover foto ${idx + 1}">
+          <img src="${src}" alt="Foto de carga ${idx + 1}" />
+        </button>
+      `).join("");
+      return `
+        <div class="muted" style="margin-top:8px;"><b>Fotos de la carga (${photos.length}) — tocá para mover y acercar:</b></div>
+        <div class="cargo-gallery">${thumbs}</div>
+      `;
+    }
+
+    function applyPhotoViewerTransform() {
+      const img = document.getElementById("panViewerImg");
+      if (!img) return;
+      img.style.transform = `translate(${viewerOffsetX}px, ${viewerOffsetY}px) scale(${viewerScale})`;
+    }
+
+    function openCargoPhotoViewer(index = 0) {
+      const photos = getCargoPhotosList();
+      const src = photos[index] || photos[0];
+      if (!src) return;
+      document.getElementById("panViewerImg").src = src;
+      resetPhotoViewer();
+      openModal("modalPhotoViewer");
+    }
+
+    function zoomPhotoViewer(delta) {
+      viewerScale = Math.min(4, Math.max(1, Number((viewerScale + delta).toFixed(2))));
+      if (viewerScale === 1) {
+        viewerOffsetX = 0;
+        viewerOffsetY = 0;
+      }
+      applyPhotoViewerTransform();
+    }
+
+    function resetPhotoViewer() {
+      viewerScale = 1;
+      viewerOffsetX = 0;
+      viewerOffsetY = 0;
+      applyPhotoViewerTransform();
+    }
+
+    function setupPhotoPanListeners() {
+      const stage = document.getElementById("panViewerStage");
+      if (!stage) return;
+
+      stage.addEventListener("pointerdown", (e) => {
+        viewerDragging = true;
+        viewerDragStartX = e.clientX - viewerOffsetX;
+        viewerDragStartY = e.clientY - viewerOffsetY;
+        stage.setPointerCapture(e.pointerId);
+      });
+
+      stage.addEventListener("pointermove", (e) => {
+        if (!viewerDragging) return;
+        viewerOffsetX = e.clientX - viewerDragStartX;
+        viewerOffsetY = e.clientY - viewerDragStartY;
+        applyPhotoViewerTransform();
+      });
+
+      stage.addEventListener("pointerup", () => {
+        viewerDragging = false;
+      });
+
+      stage.addEventListener("pointercancel", () => {
+        viewerDragging = false;
+      });
+    }
 
     function loadState() {
       try {
@@ -1127,7 +1260,8 @@
           sessions: { ...structuredClone(DEFAULT_STATE.sessions), ...(parsed.sessions || {}) },
           profilesByDni: { ...structuredClone(DEFAULT_STATE.profilesByDni), ...(parsed.profilesByDni || {}) },
           moderationByUser: { ...(parsed.moderationByUser || {}) },
-          ratingsByUser: { ...(parsed.ratingsByUser || {}) }
+          ratingsByUser: { ...(parsed.ratingsByUser || {}) },
+          cargoPhotos: Array.isArray(parsed.cargoPhotos) ? parsed.cargoPhotos : []
         };
         if (merged.sessions?.cliente?.dni && merged.sessions?.cliente?.nombre) {
           merged.entryCompleted = true;
@@ -1290,43 +1424,6 @@
       return state.moderationByUser?.[getUserKey(role, cleanDni)] || "activo";
     }
 
-    function setUserModerationStatus(role, dni, status) {
-      const cleanDni = String(dni || "").trim();
-      if (!cleanDni) return;
-      state.moderationByUser = state.moderationByUser || {};
-      const key = getUserKey(role, cleanDni);
-      if (status === "eliminado") {
-        delete state.moderationByUser[key];
-        if (state.profilesByDni?.[role]?.[cleanDni]) {
-          delete state.profilesByDni[role][cleanDni];
-        }
-        if (state.sessions?.[role]?.dni === cleanDni) {
-          state.sessions[role] = null;
-        }
-        if (state.gateUser?.dni === cleanDni && role === "cliente") {
-          state.entryCompleted = false;
-          state.gateUser = structuredClone(DEFAULT_STATE.gateUser);
-        }
-        if (supabaseClient) {
-          supabaseClient.from("usuarios_fletes").delete().eq("dni", key).catch(() => {});
-        }
-        saveState();
-        syncGateVisibility();
-        renderAll();
-        openAdminPanelModal();
-        showToast("Cuenta eliminada");
-        return;
-      }
-      state.moderationByUser[key] = status;
-      if (supabaseClient) {
-        supabaseClient.from("usuarios_fletes").update({ estado_cuenta: status }).eq("dni", key).catch(() => {});
-      }
-      saveState();
-      renderAll();
-      openAdminPanelModal();
-      showToast(status === "bloqueado" ? "Usuario bloqueado" : status === "suspendido" ? "Usuario suspendido" : "Usuario habilitado");
-    }
-
     function getUserThumbSummary(role, dni) {
       const cleanDni = String(dni || "").trim();
       if (!cleanDni) return { up: 0, down: 0, reviews: [] };
@@ -1370,50 +1467,6 @@
           `).join("");
       }
       openModal("modalReviewsList");
-    }
-
-    function openAdminPanelModal() {
-      const entries = [];
-      ["cliente", "fletero"].forEach(role => {
-        const mapObj = state.profilesByDni?.[role] || {};
-        Object.values(mapObj).forEach(u => {
-          if (u?.dni) {
-            entries.push({ role, dni: u.dni, nombre: u.nombre || "Sin nombre" });
-          }
-        });
-        const sess = state.sessions?.[role];
-        if (sess?.dni && !entries.some(e => e.role === role && e.dni === sess.dni)) {
-          entries.push({ role, dni: sess.dni, nombre: sess.nombre || "Sin nombre" });
-        }
-      });
-
-      const bodyEl = document.getElementById("adminUsersListBody");
-      if (!entries.length) {
-        bodyEl.innerHTML = `<div class="muted">No hay usuarios registrados todavía.</div>`;
-      } else {
-        bodyEl.innerHTML = entries.map(item => {
-          const st = getUserModerationStatus(item.role, item.dni);
-          const badgeClass = st === "bloqueado" || st === "suspendido" ? "badge bad" : "badge ok";
-          const thumbs = renderThumbsHtml(item.role, item.dni, item.nombre);
-          return `
-            <div class="offer-box">
-              <div class="offer-top">
-                <div>
-                  <b>${item.nombre}</b> <span class="muted">• DNI ${item.dni} (${item.role})</span>
-                  <div style="margin-top:5px;">${thumbs} <span class="${badgeClass}">${st.toUpperCase()}</span></div>
-                </div>
-              </div>
-              <div class="map-controls" style="margin-top:8px;">
-                <button type="button" class="btn btn-warn btn-sm" onclick="setUserModerationStatus('${item.role}', '${item.dni}', 'suspendido')">Suspender</button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="setUserModerationStatus('${item.role}', '${item.dni}', 'bloqueado')">Bloquear</button>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="setUserModerationStatus('${item.role}', '${item.dni}', 'activo')">Habilitar</button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="setUserModerationStatus('${item.role}', '${item.dni}', 'eliminado')">Eliminar cuenta</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-      openModal("modalAdminPanel");
     }
 
     function selectThumbChoice(val) {
@@ -1510,6 +1563,7 @@
           } catch (e) {}
         }
         state.freight = null;
+        state.cargoPhotos = [];
         state.cargoPhotoData = "";
         state.cargoPhotoUrl = "";
         state.alarmEnabled = false;
@@ -1825,6 +1879,7 @@
       if (!supabaseClient || !freight || !freight.id) return;
       try {
         const pt = routePoints[simIndex] || routePoints[0];
+        const photos = getCargoPhotosList();
         await supabaseClient.from("pedidos_flete").upsert({
           id: freight.id,
           dni_cliente: freight.clienteDni || state.sessions.cliente?.dni || null,
@@ -1834,7 +1889,7 @@
           destino: freight.destino,
           detalle: freight.detalle,
           cargadores_requeridos: freight.cargadores,
-          foto_carga_url: state.cargoPhotoUrl || null,
+          foto_carga_url: state.cargoPhotoUrl || photos.find(p => p.startsWith("http")) || null,
           estado: freight.estado,
           latitud: pt[0],
           longitud: pt[1],
@@ -1885,6 +1940,10 @@
           };
           if (data.foto_carga_url) {
             state.cargoPhotoUrl = data.foto_carga_url;
+            state.cargoPhotos = Array.isArray(state.cargoPhotos) ? state.cargoPhotos : [];
+            if (!state.cargoPhotos.includes(data.foto_carga_url)) {
+              state.cargoPhotos.push(data.foto_carga_url);
+            }
           }
           if (state.freight.estado !== "abierto") {
             stopConstantAlarmLoop();
@@ -1917,21 +1976,30 @@
     }
 
     async function handleCargoPhoto(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        state.cargoPhotoData = reader.result;
-        renderFreightCard();
-        renderDriverSection();
-      };
-      reader.readAsDataURL(file);
-      const uploadedUrl = await uploadFileToBucket(file, "cargas");
-      if (uploadedUrl) {
-        state.cargoPhotoUrl = uploadedUrl;
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      state.cargoPhotos = Array.isArray(state.cargoPhotos) ? [...state.cargoPhotos] : [];
+
+      for (const file of files) {
+        const dataUrl = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => resolve("");
+          reader.readAsDataURL(file);
+        });
+        const uploadedUrl = await uploadFileToBucket(file, "cargas");
+        const bestSrc = dataUrl || uploadedUrl;
+        if (bestSrc && !state.cargoPhotos.includes(bestSrc)) {
+          state.cargoPhotos.push(bestSrc);
+        }
+        if (dataUrl) state.cargoPhotoData = dataUrl;
+        if (uploadedUrl) state.cargoPhotoUrl = uploadedUrl;
       }
+
       saveState();
-      showToast("Foto de carga lista");
+      renderFreightCard();
+      renderDriverSection();
+      showToast(`${files.length} foto(s) de carga agregada(s)`);
     }
 
     async function handleRoleFoto(role, e) {
@@ -2494,10 +2562,7 @@
         return;
       }
 
-      const photoHtml = state.cargoPhotoData
-        ? `<img src="${state.cargoPhotoData}" alt="Foto de carga" style="width:100%; max-height:160px; object-fit:cover; border-radius:10px; margin-top:8px;" />`
-        : (state.cargoPhotoUrl ? `<img src="${state.cargoPhotoUrl}" alt="Foto de carga" style="width:100%; max-height:160px; object-fit:cover; border-radius:10px; margin-top:8px;" />` : "");
-
+      const photosHtml = renderCargoGalleryHtml();
       const requesterName = f.clienteNombre || "Cliente";
       const requesterDniText = f.clienteDni ? ` • DNI ${f.clienteDni}` : "";
       const requesterThumbsHtml = renderThumbsHtml("cliente", f.clienteDni, requesterName);
@@ -2513,7 +2578,7 @@
               <div class="muted"><b>Cargadores:</b> ${f.cargadores}</div>
             </div>
           </div>
-          ${photoHtml}
+          ${photosHtml}
         </div>
       `;
 
@@ -2596,10 +2661,7 @@
         </div>
       `).join("");
 
-      const photoHtml = state.cargoPhotoData
-        ? `<img src="${state.cargoPhotoData}" alt="Foto de carga" style="width:100%; max-height:170px; object-fit:cover; border-radius:10px; margin-top:8px;" />`
-        : "";
-
+      const photosHtml = renderCargoGalleryHtml();
       const requesterName = f.clienteNombre || "Cliente";
       const requesterDniText = f.clienteDni ? ` • DNI ${f.clienteDni}` : "";
       const requesterThumbsHtml = renderThumbsHtml("cliente", f.clienteDni, requesterName);
@@ -2613,7 +2675,7 @@
         <div class="muted" style="color:#ffffff;"><b>Pide:</b> ${requesterName}${requesterDniText} ${requesterThumbsHtml}</div>
         <div class="muted"><b>Ruta:</b> ${f.origen} → ${f.destino}</div>
         <div class="muted"><b>Carga:</b> ${f.detalle} • <b>${f.cargadores}</b></div>
-        ${photoHtml}
+        ${photosHtml}
 
         <div style="margin-top:12px;"><b>${f.estado === "aceptada" || f.estado === "finalizado_parcial" ? "Fletero acordado" : "Ofertas recibidas"}</b></div>
         ${offersHtml || '<div class="muted">Todavía no hay ofertas.</div>'}
@@ -2678,6 +2740,7 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      setupPhotoPanListeners();
       syncGateVisibility();
       const initialTab = ["cliente", "ruta", "fletero"].includes(state.activeTab) ? state.activeTab : "cliente";
       ["cliente", "ruta", "fletero"].forEach(t => {
