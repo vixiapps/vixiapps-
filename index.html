@@ -15,7 +15,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #0B0F19; color: #F8FAFC; min-height: 100vh; overflow-x: hidden; }
 
     @keyframes destelloPedido {
@@ -1223,13 +1223,20 @@
       const dniMostrar = usuarioActual.dni || "Sin DNI";
       const asunto = `BLOQUEO MEMBRESIA CHOFER VIXI - ${nombreMostrar} (${estado.mesActual})`;
       const cuerpo =
-        `Chofer bloqueado por falta de pago de membresia ($50.000 ARS):\n` +
-        `- Nombre: ${nombreMostrar}\n` +
-        `- DNI: ${dniMostrar}\n` +
-        `- Rol: chofer\n` +
-        `- ID Perfil: ${usuarioActual.id}\n` +
-        `- Periodo: ${estado.mesActual} (vencimiento dia ${LEMON_DATOS.diaVencimientoMensual})\n` +
-        `- Destino Lemon: $lemontag ${LEMON_DATOS.lemontag} | Alias ${LEMON_DATOS.alias} | CVU ${LEMON_DATOS.cvu}\n` +
+        `Chofer bloqueado por falta de pago de membresia ($50.000 ARS):
+` +
+        `- Nombre: ${nombreMostrar}
+` +
+        `- DNI: ${dniMostrar}
+` +
+        `- Rol: chofer
+` +
+        `- ID Perfil: ${usuarioActual.id}
+` +
+        `- Periodo: ${estado.mesActual} (vencimiento dia ${LEMON_DATOS.diaVencimientoMensual})
+` +
+        `- Destino Lemon: $lemontag ${LEMON_DATOS.lemontag} | Alias ${LEMON_DATOS.alias} | CVU ${LEMON_DATOS.cvu}
+` +
         `- Destino Internacional GrabrFi (USD): USDT Polygon ${LEMON_DATOS.grabrfiUsdtPolygon} | SWIFT ${LEMON_DATOS.grabrfiSwift} / Cuenta ${LEMON_DATOS.grabrfiCuenta}`;
 
       if (sb) {
@@ -1331,9 +1338,11 @@
       const rolLimpio = String(rol || "pasajero").toLowerCase().trim() === "chofer" ? "chofer" : "pasajero";
       const dniLimpio = normalizarDni(usuarioActual.dni);
       const idPersistente = String(usuarioActual.id || "").trim() || (dniLimpio ? ("dni_" + dniLimpio) : ("u_" + Date.now()));
-      const payload = {
+      let payload = {
         id: idPersistente,
         nombre: String(usuarioActual.nombre || "Usuario Vixi Urbano").trim(),
+        dni: dniLimpio || null,
+        correo: usuarioActual.correo ? String(usuarioActual.correo).trim() : null,
         telefono: dniLimpio || (usuarioActual.telefono ? String(usuarioActual.telefono).trim() : null),
         rol: rolLimpio,
         estado_verificacion: cuentaHabilitada ? "verificado" : "pendiente",
@@ -1342,12 +1351,19 @@
         bloqueado: rolLimpio === "chofer" ? Boolean(bloqueoActivo) : false,
         ...extra
       };
-      try {
+
+      for (let i = 0; i < 8; i++) {
         const { error } = await sb.from("perfiles").upsert(payload, { onConflict: "id" });
-        if (error) {
-          console.warn("Aviso Supabase perfiles:", error.message);
+        if (!error) return;
+        const msg = String(error.message || "");
+        const matchCol = msg.match(/Could not find the '([^']+)' column/);
+        if (matchCol && matchCol[1] && Object.prototype.hasOwnProperty.call(payload, matchCol[1])) {
+          delete payload[matchCol[1]];
+          continue;
         }
-      } catch (e) {}
+        console.warn("Aviso Supabase perfiles:", msg);
+        break;
+      }
     }
 
     function copiarDato(texto) {
@@ -1381,7 +1397,8 @@
 
       document.getElementById("inpComprobanteMembresia").value = "";
       alert(
-        "Pago informado ($50.000 ARS).\n" +
+        "Pago informado ($50.000 ARS).
+" +
         "Queda pendiente de verificación en Lemon ($lemontag: norber2212 / Alias: njv2026 / CVU: 0000168300000015976372) o GrabrFi USD para desbloquear/validar el mes " +
         estado.mesActual + "."
       );
@@ -1910,18 +1927,21 @@
 
     async function insertarPedidoEnSupabase(dirs, montoArsCalc, cod) {
       if (!sb) return null;
+      const cod4 = String(cod || "").replace(/\D+/g, "").slice(0, 4).padStart(4, "0");
       let payload = {
         origen: dirs[0],
         destino: dirs.slice(1).join(" → "),
         distancia_km: distanciaKm,
         monto_ars: montoArsCalc,
         vehiculo: vehiculo,
+        zona: "urbano",
         modalidad: "urbano",
-        codigo_viaje: cod,
+        codigo_viaje: cod4,
+        codigo_inicio: cod4,
         estado: "buscando_chofer"
       };
 
-      for (let intento = 0; intento < 8; intento++) {
+      for (let intento = 0; intento < 10; intento++) {
         const res = await sb.from("pedidos_viaje_vixi").insert(payload).select().single();
         if (!res.error && res.data) return res.data;
 
@@ -2320,8 +2340,12 @@
         return;
       }
       const irApk = confirm(
-        "Instalador Vixi Urbano:\n\n" +
-        "• En Chrome / Android: podés instalar la app desde el menú (⋮ → Instalar aplicación o Agregar a pantalla principal) o bajar el APK directo desde el Release V1.0 en GitHub.\n\n" +
+        "Instalador Vixi Urbano:
+
+" +
+        "• En Chrome / Android: podés instalar la app desde el menú (⋮ → Instalar aplicación o Agregar a pantalla principal) o bajar el APK directo desde el Release V1.0 en GitHub.
+
+" +
         "¿Querés abrir ahora el enlace del APK (Release V1.0)?"
       );
       if (irApk) {
