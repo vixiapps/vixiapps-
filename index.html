@@ -56,6 +56,7 @@
 
     .mapa-wrap { position: relative; height: 350px; width: 100%; background: #0B1120; }
     #mapaReal { height: 100%; width: 100%; z-index: 1; background: #0B1120; }
+    #mapaReal .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(92%); }
     .leaflet-control-attribution { font-size: 9px !important; opacity: 0.6; }
 
     .cursor-gps-wrap { background: transparent; border: none; }
@@ -1060,23 +1061,22 @@
     });
 
     const mapa = L.map("mapaReal", { zoomControl: false }).setView([-26.832, -65.208], 15);
-    const capaCartoOscura = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-      subdomains: "abcd",
-      maxZoom: 19,
-      attribution: "© OpenStreetMap © CARTO"
-    });
-    const capaOsm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    const capaOsm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "© OpenStreetMap"
     });
-    let osmActivada = false;
-    capaCartoOscura.on("tileerror", () => {
-      if (!osmActivada) {
-        osmActivada = true;
-        capaOsm.addTo(mapa);
+    const capaEsri = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 19,
+      attribution: "© Esri"
+    });
+    let esriActivada = false;
+    capaOsm.on("tileerror", () => {
+      if (!esriActivada) {
+        esriActivada = true;
+        capaEsri.addTo(mapa);
       }
     });
-    capaCartoOscura.addTo(mapa);
+    capaOsm.addTo(mapa);
     window.addEventListener("load", () => { try { mapa.invalidateSize(); } catch (e) {} });
     setTimeout(() => { try { mapa.invalidateSize(); } catch (e) {} }, 150);
     setTimeout(() => { try { mapa.invalidateSize(); } catch (e) {} }, 800);
