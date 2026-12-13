@@ -1774,7 +1774,6 @@
           .from("pedidos_viaje_vixi")
           .select("*")
           .eq("estado", "buscando_chofer")
-          .order("created_at", { ascending: false })
           .limit(10);
 
         if (error || !data || !data.length) {
@@ -1799,18 +1798,16 @@
       if (!sb || rol !== "chofer" || !cuentaHabilitada || bloqueoActivo) return;
 
       buscarPedidosPendientesEnZona();
-      timerSondeoPedidos = setInterval(buscarPedidosPendientesEnZona, 3000);
+      timerSondeoPedidos = setInterval(buscarPedidosPendientesEnZona, 2500);
 
       try {
         canalPedidosRealtime = sb
           .channel("vixi-pedidos-chofer")
           .on(
             "postgres_changes",
-            { event: "INSERT", schema: "public", table: "pedidos_viaje_vixi" },
-            (payload) => {
-              if (payload && payload.new && payload.new.estado === "buscando_chofer") {
-                buscarPedidosPendientesEnZona();
-              }
+            { event: "*", schema: "public", table: "pedidos_viaje_vixi" },
+            () => {
+              buscarPedidosPendientesEnZona();
             }
           )
           .subscribe();
@@ -1831,7 +1828,6 @@
             .from("pedidos_viaje_vixi")
             .select("*")
             .eq("estado", "buscando_chofer")
-            .order("created_at", { ascending: false })
             .limit(10);
 
           if (data && data.length > 0) {
@@ -1939,6 +1935,35 @@
       refrescarTarifas();
     }
 
+    async function insertarPedidoEnSupabase(dirs, montoArsCalc, cod) {
+      if (!sb) return null;
+      const basePayload = {
+        origen: dirs[0],
+        destino: dirs.slice(1).join(" → "),
+        distancia_km: distanciaKm,
+        monto_ars: montoArsCalc,
+        vehiculo: vehiculo,
+        codigo_viaje: cod,
+        estado: "buscando_chofer"
+      };
+
+      const res1 = await sb.from("pedidos_viaje_vixi").insert(basePayload).select().single();
+      if (!res1.error && res1.data) return res1.data;
+
+      // Reintentar sin codigo_viaje si la tabla aún no tiene esa columna
+      if (res1.error && String(res1.error.message || "").includes("codigo_viaje")) {
+        const sinCodigo = { ...basePayload };
+        delete sinCodigo.codigo_viaje;
+        const res2 = await sb.from("pedidos_viaje_vixi").insert(sinCodigo).select().single();
+        if (!res2.error && res2.data) return res2.data;
+        alert("No se pudo publicar el viaje en Supabase: " + (res2.error ? res2.error.message : "Error desconocido"));
+        return null;
+      }
+
+      alert("No se pudo publicar el viaje en Supabase: " + (res1.error ? res1.error.message : "Error desconocido"));
+      return null;
+    }
+
     async function pedirViaje() {
       if (!cuentaHabilitada) {
         abrirPanel("cuenta");
@@ -1958,29 +1983,10 @@
         codigo: cod
       };
 
-      if (sb) {
-        try {
-          const { data, error } = await sb
-            .from("pedidos_viaje_vixi")
-            .insert({
-              origen: dirs[0],
-              destino: dirs.slice(1).join(" → "),
-              distancia_km: distanciaKm,
-              monto_ars: montoArsCalc,
-              vehiculo: vehiculo,
-              codigo_viaje: cod,
-              pasajero_nombre: usuarioActual.nombre || "Pasajero",
-              pasajero_dni: usuarioActual.dni || "",
-              estado: "buscando_chofer"
-            })
-            .select()
-            .single();
-
-          if (!error && data && data.id) {
-            pedidoIdActual = data.id;
-            viaje.id = data.id;
-          }
-        } catch (e) {}
+      const insertado = await insertarPedidoEnSupabase(dirs, montoArsCalc, cod);
+      if (insertado && insertado.id) {
+        pedidoIdActual = insertado.id;
+        viaje.id = insertado.id;
       }
 
       pedidoPendienteParaChofer = true;
@@ -2031,11 +2037,7 @@
         try {
           await sb
             .from("pedidos_viaje_vixi")
-            .update({
-              estado: "aceptado",
-              chofer_nombre: usuarioActual.nombre || "Chofer",
-              chofer_dni: usuarioActual.dni || ""
-            })
+            .update({ estado: "aceptado" })
             .eq("id", idViaje);
         } catch (e) {}
       }
