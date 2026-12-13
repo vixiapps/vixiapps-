@@ -286,7 +286,6 @@
         </div>
       </div>
 
-      <!-- PASAJERO -->
       <div id="bloquePasajero">
         <div id="pasPedir">
           <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px;">
@@ -340,7 +339,6 @@
         </div>
       </div>
 
-      <!-- CHOFER -->
       <div id="bloqueChofer" class="oculto">
         <div id="choRadar">
           <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -404,7 +402,6 @@
     </section>
   </div>
 
-  <!-- MODAL FLOTANTE CALIFICACIÓN (👍 / 👎) Y RESEÑA BREVE AL FINALIZAR VIAJE -->
   <div id="panelCalificacion" class="panel-drawer">
     <div class="panel-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -428,7 +425,6 @@
     </div>
   </div>
 
-  <!-- MODAL VER RESEÑAS GUARDADAS -->
   <div id="panelResenasLista" class="panel-drawer">
     <div class="panel-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -440,7 +436,6 @@
     </div>
   </div>
 
-  <!-- PANEL MI CUENTA -->
   <div id="panelCuenta" class="panel-drawer">
     <div class="panel-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -448,7 +443,6 @@
         <button type="button" id="btnCerrarPanelCuenta" class="btn-x-oferta" onclick="intentarCerrarPanelCuenta()">✕</button>
       </div>
 
-      <!-- RECUPERAR CUENTA POR DNI -->
       <div class="box-recuperar-dni">
         <div style="font-size:12px; font-weight:800; color:#7DD3FC;">¿Ya te registraste antes en Vixi Urbano?</div>
         <div class="fila-dni-rec">
@@ -516,7 +510,6 @@
     </div>
   </div>
 
-  <!-- PANEL MEMBRESÍA Y BLOQUEO (SOLO CHOFER) -->
   <div id="panelMembresia" class="panel-drawer">
     <div class="panel-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -613,7 +606,6 @@
     </div>
   </div>
 
-  <!-- PANEL MENSAJES -->
   <div id="panelMensajes" class="panel-drawer">
     <div class="panel-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -709,20 +701,18 @@
     let audioCtxGlobal = null;
     let deferredPromptPwa = null;
 
-    // Seguimiento GPS continuo en tiempo real
     let watchGpsId = null;
     let seguirAutoGps = true;
     let ultimaPosGps = null;
     let ultimoSyncGpsTs = 0;
 
-    // Calificación (👍 / 👎) y reseña breve
     let pulgarCalificacionActual = "up";
     let colaCalificacionesPendientes = [];
     let ultimoCobroTexto = "";
     let calificacionesPorDni = leerStorageSeguro(STORAGE_KEY_CALIFICACIONES) || {};
 
     let usuarioActual = {
-      id: localStorage.getItem("vixi_perfil_id") || ("u_" + Date.now()),
+      id: "u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
       nombre: "",
       dni: "",
       telefono: "",
@@ -738,9 +728,9 @@
         licencia: "",
         seguro: ""
       },
-      fechaAlta: localStorage.getItem("vixi_fecha_alta") || new Date().toISOString(),
-      ultimoMesPagado: localStorage.getItem("vixi_ultimo_mes_pagado") || "",
-      notificacionEnviadaClave: localStorage.getItem("vixi_notif_morosidad") || ""
+      fechaAlta: new Date().toISOString(),
+      ultimoMesPagado: "",
+      notificacionEnviadaClave: ""
     };
 
     function normalizarDni(valor) {
@@ -756,10 +746,6 @@
         const vSess = sessionStorage.getItem(clave);
         if (vSess) return JSON.parse(vSess);
       } catch (e) {}
-      try {
-        const match = document.cookie.match(new RegExp("(?:^|; )" + clave + "=([^;]*)"));
-        if (match && match[1]) return JSON.parse(decodeURIComponent(match[1]));
-      } catch (e) {}
       return null;
     }
 
@@ -767,22 +753,16 @@
       const json = JSON.stringify(obj);
       try { localStorage.setItem(clave, json); } catch (e) {}
       try { sessionStorage.setItem(clave, json); } catch (e) {}
-      try {
-        const copiaLigera = { ...obj, fotoDataUrl: "" };
-        document.cookie = clave + "=" + encodeURIComponent(JSON.stringify(copiaLigera)) + "; path=/; max-age=31536000; SameSite=Lax";
-      } catch (e) {}
     }
 
     function guardarEstadoLocalCompleto() {
       const dniLimpio = normalizarDni(usuarioActual.dni);
       if (dniLimpio) {
         usuarioActual.dni = dniLimpio;
-        usuarioActual.id = "dni_" + dniLimpio;
       }
-      localStorage.setItem("vixi_perfil_id", usuarioActual.id);
-      localStorage.setItem("vixi_fecha_alta", usuarioActual.fechaAlta);
-      localStorage.setItem("vixi_ultimo_mes_pagado", usuarioActual.ultimoMesPagado || "");
-      localStorage.setItem("vixi_notif_morosidad", usuarioActual.notificacionEnviadaClave || "");
+      if (!usuarioActual.id) {
+        usuarioActual.id = dniLimpio ? ("dni_" + dniLimpio) : ("u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7));
+      }
       escribirStorageSeguro(STORAGE_KEY_CALIFICACIONES, calificacionesPorDni);
 
       const snapshot = {
@@ -957,7 +937,7 @@
         ...usuarioActual,
         ...datos,
         dni: dniLimpio || datos.dni || "",
-        id: dniLimpio ? ("dni_" + dniLimpio) : (datos.id || usuarioActual.id),
+        id: datos.id || (dniLimpio ? ("dni_" + dniLimpio) : usuarioActual.id),
         docsCargados: {
           ...usuarioActual.docsCargados,
           ...(datos.docsCargados || {})
@@ -1172,7 +1152,7 @@
       }
       watchGpsId = navigator.geolocation.watchPosition(
         (pos) => actualizarPosicionVehiculoEnVivo(pos),
-        (err) => console.warn("Aviso GPS en movimiento:", err && err.message ? err.message : err),
+        () => {},
         {
           enableHighAccuracy: true,
           maximumAge: 1000,
@@ -1350,7 +1330,7 @@
       if (!sb) return;
       const rolLimpio = String(rol || "pasajero").toLowerCase().trim() === "chofer" ? "chofer" : "pasajero";
       const dniLimpio = normalizarDni(usuarioActual.dni);
-      const idPersistente = dniLimpio ? ("dni_" + dniLimpio) : String(usuarioActual.id || "").trim();
+      const idPersistente = String(usuarioActual.id || "").trim() || (dniLimpio ? ("dni_" + dniLimpio) : ("u_" + Date.now()));
       const payload = {
         id: idPersistente,
         nombre: String(usuarioActual.nombre || "Usuario Vixi Urbano").trim(),
@@ -1710,16 +1690,6 @@
           return distKm <= RADIO_ZONA_KM;
         }
       }
-      const origenTxt = row.origen || (Array.isArray(row.tramos) && row.tramos[0]);
-      if (origenTxt) {
-        try {
-          const cOri = await geocodificar(origenTxt);
-          if (cOri) {
-            const distKm = mapa.distance([ultimaPosGps.lat, ultimaPosGps.lng], cOri) / 1000;
-            return distKm <= RADIO_ZONA_KM;
-          }
-        } catch (e) {}
-      }
       return true;
     }
 
@@ -1946,6 +1916,7 @@
         distancia_km: distanciaKm,
         monto_ars: montoArsCalc,
         vehiculo: vehiculo,
+        modalidad: "urbano",
         codigo_viaje: cod,
         estado: "buscando_chofer"
       };
@@ -1987,7 +1958,9 @@
       };
 
       const insertado = await insertarPedidoEnSupabase(dirs, montoArsCalc, cod);
-      if (insertado && insertado.id) {
+      if (!insertado) return;
+
+      if (insertado.id) {
         pedidoIdActual = insertado.id;
         viaje.id = insertado.id;
       }
@@ -2258,7 +2231,7 @@
       cuentaHabilitada = true;
       usuarioActual.nombre = nom;
       usuarioActual.dni = dni;
-      usuarioActual.id = "dni_" + dni;
+      usuarioActual.id = "u_" + dni + "_" + Math.random().toString(36).slice(2, 6);
       usuarioActual.telefono = tel || dni;
       usuarioActual.correo = cor;
       usuarioActual.pasajeroHabilitado = true;
@@ -2356,7 +2329,6 @@
       }
     }
 
-    // Limpiar caché viejo del Service Worker para que tome el logo nuevo de Vixi Urbano
     if ("caches" in window) {
       caches.keys().then((keys) => {
         keys.forEach((k) => {
@@ -2368,7 +2340,6 @@
       navigator.serviceWorker.register("./sw.js?v=20261211").then((reg) => reg.update()).catch(() => {});
     }
 
-    // Restaurar sesión guardada de chofer / pasajero y arrancar GPS en vivo al iniciar
     (function inicializarCuentaGuardada() {
       const guardado = leerStorageSeguro(STORAGE_KEY_URBANO);
       if (guardado && (guardado.dni || guardado.nombre)) {
