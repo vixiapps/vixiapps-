@@ -81,8 +81,8 @@
     }
 
     .brand-logo {
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
       border-radius: 12px;
       object-fit: cover;
       border: 1px solid var(--cyan);
@@ -90,17 +90,17 @@
     }
 
     .brand-title {
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 800;
       line-height: 1.15;
       color: #ffffff;
     }
 
     .brand-sub {
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 800;
       color: var(--cyan);
-      letter-spacing: 0.3px;
+      letter-spacing: 0.4px;
       margin-top: 2px;
     }
 
@@ -483,7 +483,7 @@
         <img src="logo-principal.jpeg" alt="Vixi Fletes y Cargas" class="brand-logo" onerror="this.style.display='none'" />
         <div>
           <div class="brand-title">Vixi Fletes & Cargas</div>
-          <div class="brand-sub" id="brandSubText">FLETES Y CARGAS • ENVÍOS $0 PARA QUIEN ENVÍA</div>
+          <div class="brand-sub" id="brandSubText">FLETE Y CARGA</div>
         </div>
       </div>
       <button class="logged-user-badge" id="topRightUserBtn" onclick="openCurrentRoleAuth()">🪪 Ingresar / DNI</button>
@@ -501,8 +501,8 @@
         </div>
 
         <div class="card-title">
-          <span id="publishCardTitle">Publicar flete o carga ($0)</span>
-          <span class="badge ok">Sin comisión al cliente</span>
+          <span id="publishCardTitle">Publicar flete o carga</span>
+          <span class="badge">Pedido del día</span>
         </div>
         <p class="muted">Subí foto de la carga, indicá origen, destino y cargadores.</p>
 
@@ -576,7 +576,6 @@
         <div class="panel-toolbar">
           <button class="pill-btn" id="btnDriverAlarm" onclick="toggleConstantAlarm()">🔔 Alarma: ON</button>
           <button class="pill-btn" onclick="stopConstantAlarm()">⏹ Cortar sonido</button>
-          <button class="pill-btn" onclick="openModal('modalDriverAuth')">🪪 Habilitación / DNI</button>
           <button class="pill-btn" onclick="openModal('modalMembership')">💳 Membresía</button>
         </div>
 
@@ -587,7 +586,7 @@
         <div id="driverIncomingFreightBox"></div>
       </div>
 
-      <div class="card">
+      <div id="driverOfferCard" class="card">
         <div class="card-title">
           <span>Ofertar en el pedido abierto</span>
           <span class="badge">Oferta sin reloj</span>
@@ -615,6 +614,8 @@
           <button class="btn btn-danger" onclick="arrepentirse('fletero')">↩ Arrepentirme / Cancelar viaje</button>
         </div>
       </div>
+
+      <div id="driverAssignedChatCard" class="card hidden"></div>
     </section>
   </main>
 
@@ -633,7 +634,7 @@
     </button>
   </nav>
 
-  <!-- MODAL INGRESO / RECUPERACIÓN CLIENTE -->
+  <!-- MODAL INGRESO / RECUPERACIÓN CLIENTE + CONDICIONES DE USO -->
   <div class="modal-backdrop" id="modalClientAuth">
     <div class="modal-card">
       <div class="card-title">
@@ -657,6 +658,21 @@
       <label>Foto de perfil</label>
       <input id="clientFotoInput" type="file" accept="image/*" onchange="handleRoleFoto('cliente', event)" />
       <div class="file-saved-ok" id="clientFotoStatus"></div>
+
+      <label>Condiciones de uso e intermediación</label>
+      <div class="legal-box">
+        <b>TÉRMINOS Y CONDICIONES GENERALES DE USO, REGLAMENTO Y EXENCIÓN DE RESPONSABILIDAD – VIXI FLETES & CARGAS</b><br /><br />
+        <b>1. Naturaleza del Servicio e Intermediación Tecnológica:</b> VIXI Fletes & Cargas es una herramienta tecnológica de intermediación para conectar de manera independiente a Clientes y Fleteros. La Plataforma no es empresa de transporte, ni operador logístico, ni depositario de mercaderías, ni mantiene relación laboral con los usuarios.<br /><br />
+        <b>2. Identidad y Verificación:</b> El Cliente acredita su identidad con nombre, DNI y foto de perfil. El Fletero acredita su identidad y documentación vehicular y de carga correspondiente.<br /><br />
+        <b>3. Exención de Responsabilidad por Cargas:</b> VIXI actúa como intermediario de contacto y no se hace responsable por pérdida, robo, hurto, extravío, faltante, demora, rotura, daño o siniestro de la carga. La custodia y acuerdo del traslado corresponden exclusivamente al Cliente y al Fletero.<br /><br />
+        <b>4. Licitud de la Carga y Normativa Vigente:</b> Queda estrictamente prohibido trasladar bienes ilícitos o restringidos por ley. La responsabilidad por el contenido de la carga recae sobre quien despacha o transporta.<br /><br />
+        <b>5. Datos Personales y Geolocalización:</b> Los datos, registros y mensajes internos se utilizan para operar la plataforma y brindar seguridad conforme a la normativa aplicable.
+      </div>
+
+      <label style="margin-top:10px;">
+        <input type="checkbox" id="acceptClientLegalCheck" style="width:auto; margin-right:6px;" />
+        Acepto el Reglamento, Términos y Condiciones de Uso de VIXI Fletes & Cargas.
+      </label>
 
       <button class="btn btn-success" onclick="saveClientAuth()">Guardar y continuar</button>
     </div>
@@ -735,27 +751,14 @@
         </div>
       </div>
 
-      <label>Situación legal de uso e intermediación</label>
+      <label>Condiciones de uso e intermediación</label>
       <div class="legal-box">
         <b>TÉRMINOS Y CONDICIONES GENERALES DE USO, REGLAMENTO Y EXENCIÓN DE RESPONSABILIDAD – VIXI FLETES & CARGAS</b><br /><br />
-
-        <b>1. Naturaleza del Servicio e Intermediación Tecnológica:</b> La plataforma VIXI Fletes & Cargas (en adelante, "la Plataforma") es una herramienta tecnológica de intermediación cuyo único objeto es conectar de manera independiente a usuarios particulares o comerciales (en adelante, "Clientes" y "Fleteros") para coordinar fletes, mudanzas y traslados de cargas. La Plataforma no es empresa de transporte, ni operador logístico, ni depositario de mercaderías, ni mantiene relación laboral, mandato o sociedad con los Clientes o Fleteros.<br /><br />
-
-        <b>2. Capacidad Legal, Registro y Validación de Identidad:</b> El uso está restringido a mayores de 18 años con plena capacidad legal. El Cliente acredita su identidad con foto de perfil y DNI. El Fletero debe presentar foto de perfil, DNI frente y dorso, Licencia de Conducir vigente acorde a la categoría del vehículo, Cédula de Identificación del Vehículo (Cédula Verde/Digital), Póliza de Seguro Automotor vigente (Responsabilidad Civil) y Seguro de Carga vigente (cobertura por roturas, daños o siniestros). La verificación se realiza bajo principio de buena fe administrativo, sin implicar certificación estatal ni eximir al Fletero de su responsabilidad.<br /><br />
-
-        <b>3. Modalidad Económica y Membresía:</b> Para el Cliente la publicación y uso de la Plataforma tiene costo $0. El Fletero acuerda directamente el valor del flete con el Cliente mediante oferta libre y abona una membresía mensual por uso de la herramienta tecnológica luego de su período de prueba.<br /><br />
-
-        <b>4. Exención Total de Responsabilidad por Cargas, Pérdida, Robo o Extravío (Normativa Nacional e Internacional):</b> Bajo los principios generales de intermediación digital, corretaje tecnológico y limitación de responsabilidad por hechos de terceros del derecho civil y comercial internacional (incluyendo el Código Civil y Comercial de la Nación Argentina —arts. 1280 y ss. sobre contrato de transporte aplicable exclusivamente entre cargador y porteador efectivo—, Convenio CMR, Reglas de La Haya-Visby y principios UNIDROIT de contratación comercial internacional), VIXI Fletes & Cargas actúa exclusivamente como intermediario de contacto y <b>no se hace responsable</b> bajo ningún concepto por pérdida, robo, hurto, extravío, faltante, merma, demora, rotura, daño, avería, vicio propio, decomiso o siniestro de ningún tipo respecto de fletes, mudanzas, cargas generales, cargas frágiles, cargas de valor o cargas especiales. Toda custodia, estiba, manipulación y seguro de la mercadería recae exclusiva y solidariamente sobre el Fletero transportista y el Cliente cargador.<br /><br />
-
-        <b>5. Declaración Jurada de Licitud de la Carga (Código Penal y Leyes Especiales):</b> Queda estrictamente prohibido trasladar estupefacientes (Ley 23.737), armas, explosivos, mercadería de contrabando (Ley 22.415) o bienes de origen ilícito. La responsabilidad penal, aduanera y civil por el contenido de la carga recae exclusivamente sobre el Cliente propietario y/o quien despache el bulto.<br /><br />
-
-        <b>6. Exención Vial, Administrativa y Jurisdiccional (Cláusula Anti-Secuestro):</b> El Fletero actúa por cuenta propia y bajo su exclusiva responsabilidad. La Plataforma queda exonerada de toda responsabilidad civil, penal o administrativa por accidentes de tránsito (Ley N° 24.449), lesiones, daños materiales, multas, infracciones, acarreo, retención o secuestro vehicular por autoridades de tránsito, transporte, Gendarmería o Aduana, obligándose el Fletero a mantener indemne a VIXI.<br /><br />
-
-        <b>7. Operativa Regional e Internacional:</b> Los usuarios que operen en Argentina o países limítrofes/internacionales se obligan a cumplir íntegramente las leyes de tránsito, seguros, migraciones y aduanas de cada jurisdicción, deslindando a VIXI de toda sanción o retención fronteriza.<br /><br />
-
-        <b>8. Protección de Datos Personales y Geolocalización (Ley N° 25.326):</b> Los datos identificatorios, documentación cargada, fotos, chats internos y registros GPS son tratados exclusivamente para operar la Plataforma y brindar seguridad, autorizando su entrega únicamente ante requerimiento formal de autoridad judicial o policial competente.<br /><br />
-
-        <b>9. Aceptación Expresa:</b> Al marcar la casilla de aceptación, registrarse y utilizar la Plataforma, el Cliente y/o Fletero declara haber leído, comprendido y aceptado de forma plena e incondicional la totalidad del presente Reglamento y Términos de Uso.
+        <b>1. Naturaleza del Servicio e Intermediación Tecnológica:</b> VIXI Fletes & Cargas es una herramienta tecnológica de intermediación para conectar de manera independiente a Clientes y Fleteros. La Plataforma no es empresa de transporte, ni operador logístico, ni depositario de mercaderías, ni mantiene relación laboral con los usuarios.<br /><br />
+        <b>2. Documentación y Responsabilidad del Fletero:</b> El Fletero debe presentar foto de perfil, DNI frente y dorso, Cédula del automotor, Licencia de conducir, Seguro de responsabilidad civil y Seguro de carga vigentes. El Fletero actúa por cuenta propia y bajo su exclusiva responsabilidad.<br /><br />
+        <b>3. Exención de Responsabilidad por Cargas y Tránsito:</b> VIXI no se hace responsable por pérdida, robo, extravío, demora, rotura, daño o siniestro de la carga, ni por multas, infracciones, retenciones o accidentes viales.<br /><br />
+        <b>4. Licitud de la Carga y Normativa Vigente:</b> Queda prohibido trasladar bienes ilícitos o restringidos por ley.<br /><br />
+        <b>5. Datos Personales y Geolocalización:</b> Los datos, registros y mensajes internos se utilizan para operar la plataforma y brindar seguridad conforme a la normativa aplicable.
       </div>
 
       <label style="margin-top:10px;">
@@ -775,7 +778,7 @@
         <button class="pill-btn" onclick="closeModal('modalMembership')">✕</button>
       </div>
       <p class="muted">
-        • <b>Cliente:</b> $0 (gratis).<br />
+        • <b>Cliente:</b> $0.<br />
         • <b>Fletero:</b> <b>3 meses de prueba gratis</b> desde el alta. Luego <b>$50.000 ARS / mes</b> con vencimiento el <b>día 10</b> de cada mes.<br />
         • Medios: <b>Lemon (ARS)</b> o <b>GrabrFi (USD)</b>.
       </p>
@@ -793,7 +796,7 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    const STORAGE_KEY = "vixi_fletes_cargas_state_v6";
+    const STORAGE_KEY = "vixi_fletes_cargas_state_v7";
 
     const DRIVER_DOC_FIELDS = [
       { key: "fotoPerfil", statusId: "statusDriverFoto", label: "Foto de perfil" },
@@ -869,9 +872,10 @@
         cargadores: "1 cargador / ayudante",
         estado: "abierto",
         acceptedOfferId: null,
+        assignedDriverDni: null,
         offers: [],
         messages: [
-          { sender: "Sistema Vixi", text: "Chat interno habilitado. Sin teléfonos personales." }
+          { sender: "Sistema Vixi", text: "Chat interno habilitado." }
         ]
       }
     };
@@ -923,7 +927,7 @@
       state.pesoCode = code || "ARS";
       saveState();
       renderFreightCard();
-      renderDriverIncomingFreight();
+      renderDriverSection();
     }
 
     function setAppLanguage(lang) {
@@ -1059,7 +1063,8 @@
           latitud: pt[0],
           longitud: pt[1],
           offers_json: freight.offers || [],
-          accepted_offer_id: freight.acceptedOfferId || null
+          accepted_offer_id: freight.acceptedOfferId || null,
+          assigned_driver_dni: freight.assignedDriverDni || null
         });
       } catch (e) {}
     }
@@ -1087,14 +1092,18 @@
             cargadores: data.cargadores_requeridos || state.freight.cargadores,
             estado: data.estado || "abierto",
             acceptedOfferId: data.accepted_offer_id || state.freight.acceptedOfferId || null,
+            assignedDriverDni: data.assigned_driver_dni || state.freight.assignedDriverDni || null,
             offers: remoteOffers
           };
           if (data.foto_carga_url) {
             state.cargoPhotoUrl = data.foto_carga_url;
           }
+          if (state.freight.estado !== "abierto") {
+            stopConstantAlarmLoop();
+          }
           saveState();
           renderFreightCard();
-          renderDriverIncomingFreight();
+          renderDriverSection();
           updateRouteTitle();
         }
       } catch (e) {}
@@ -1125,7 +1134,7 @@
       reader.onload = () => {
         state.cargoPhotoData = reader.result;
         renderFreightCard();
-        renderDriverIncomingFreight();
+        renderDriverSection();
       };
       reader.readAsDataURL(file);
       const uploadedUrl = await uploadFileToBucket(file, "cargas");
@@ -1211,6 +1220,7 @@
         document.getElementById("clientFotoStatus").textContent = found.fotoName ? `✓ Archivo guardado: ${found.fotoName}` : "";
         document.getElementById("clientFotoStatus").dataset.fileName = found.fotoName || "";
         document.getElementById("clientFotoStatus").dataset.url = found.fotoPerfilUrl || "";
+        document.getElementById("acceptClientLegalCheck").checked = Boolean(found.legalAccepted);
       } else {
         state.sessions.fletero = found;
         document.getElementById("driverDni").value = found.dni || "";
@@ -1228,6 +1238,7 @@
     function saveClientAuth() {
       const dni = (document.getElementById("clientDni").value || "").trim();
       const nombre = (document.getElementById("clientNombre").value || "").trim();
+      const legalAccepted = document.getElementById("acceptClientLegalCheck").checked;
       const fotoEl = document.getElementById("clientFotoStatus");
       const prev = state.sessions.cliente || state.profilesByDni.cliente[dni] || {};
       const fotoName = fotoEl.dataset.fileName || prev.fotoName || "";
@@ -1236,12 +1247,16 @@
       if (!dni || !nombre) {
         return showToast("Completá tu nombre y tu DNI.");
       }
+      if (!legalAccepted) {
+        return showToast("Aceptá los Términos y Condiciones de Uso para continuar.");
+      }
 
       const sessionObj = {
         dni,
         nombre,
         fotoName,
         fotoPerfilUrl,
+        legalAccepted: true,
         altaDate: prev.altaDate || new Date().toISOString().slice(0, 10)
       };
 
@@ -1254,7 +1269,7 @@
       saveState();
       closeModal("modalClientAuth");
       renderAll();
-      showToast("Cliente logueado: " + nombre);
+      showToast("Cliente habilitado: " + nombre);
     }
 
     function hasAllDriverDocuments(driverObj) {
@@ -1312,9 +1327,9 @@
 
     function publishFreight() {
       const clienteSession = state.sessions.cliente;
-      if (!clienteSession?.dni || !clienteSession?.nombre) {
+      if (!clienteSession?.dni || !clienteSession?.nombre || !clienteSession?.legalAccepted) {
         openModal("modalClientAuth");
-        return showToast("Cargá tu nombre y DNI de cliente para publicar el pedido.");
+        return showToast("Completá tu nombre, DNI y aceptá las condiciones de uso para publicar.");
       }
 
       const tipo = document.getElementById("fleteTipo").value;
@@ -1334,6 +1349,7 @@
         cargadores,
         estado: "abierto",
         acceptedOfferId: null,
+        assignedDriverDni: null,
         offers: [],
         messages: [
           { sender: "Sistema Vixi", text: `Pedido publicado por ${clienteSession.nombre} (DNI ${clienteSession.dni}). Chat interno habilitado.` }
@@ -1353,7 +1369,11 @@
       const driver = state.sessions.fletero;
       if (!hasAllDriverDocuments(driver)) {
         openModal("modalDriverAuth");
-        return showToast("Para ofertar tenés que cargar todos los papeles y aceptar los términos.");
+        return showToast("Para ofertar tenés que cargar todos los papeles y aceptar las condiciones de uso.");
+      }
+
+      if (state.freight.estado !== "abierto") {
+        return showToast("Este pedido ya no está abierto para nuevas ofertas.");
       }
 
       const vehiculo = (document.getElementById("offerVehiculo").value || "Unidad de flete").trim();
@@ -1398,20 +1418,24 @@
       if (!offer) return;
       state.freight.estado = "aceptada";
       state.freight.acceptedOfferId = offer.id;
+      state.freight.assignedDriverDni = offer.fleteroDni || null;
+      state.alarmEnabled = false;
       stopConstantAlarmLoop();
       state.freight.messages.push({
         sender: "Sistema Vixi",
-        text: `Oferta elegida: ${offer.fleteroNombre} (DNI ${offer.fleteroDni || "—"}) por ${formatPesoAmount(offer.monto)}.`
+        text: `Viaje acordado y aceptado con ${offer.fleteroNombre} (DNI ${offer.fleteroDni || "—"}) por ${formatPesoAmount(offer.monto)}.`
       });
       saveState();
       syncFreightToSupabase(state.freight);
       renderAll();
-      showToast("Oferta elegida: " + offer.fleteroNombre + ".");
+      showToast("Viaje aceptado con " + offer.fleteroNombre + ". Alarma detenida.");
     }
 
     function arrepentirse(actor) {
       const labelActor = actor === "fletero" ? "Fletero" : "Cliente";
       state.freight.estado = actor === "fletero" ? "arrepentido_fletero" : "arrepentido_cliente";
+      state.freight.assignedDriverDni = null;
+      state.alarmEnabled = false;
       stopConstantAlarmLoop();
       state.freight.messages.push({
         sender: "Sistema Vixi",
@@ -1425,7 +1449,7 @@
 
     async function sendChatMessage() {
       const input = document.getElementById("chatInput");
-      const text = (input.value || "").trim();
+      const text = (input?.value || "").trim();
       if (!text) return;
       const role = getCurrentRole();
       const session = state.sessions[role];
@@ -1445,6 +1469,7 @@
       }
 
       renderFreightCard();
+      renderDriverSection();
     }
 
     function initMap() {
@@ -1556,6 +1581,7 @@
         const c = state.sessions.cliente;
         document.getElementById("clientDni").value = c?.dni || "";
         document.getElementById("clientNombre").value = c?.nombre || "";
+        document.getElementById("acceptClientLegalCheck").checked = Boolean(c?.legalAccepted);
         document.getElementById("clientFotoStatus").textContent = c?.fotoName ? `✓ Archivo guardado: ${c.fotoName}` : "";
       }
       if (id === "modalDriverAuth") {
@@ -1581,19 +1607,38 @@
       document.getElementById(id).classList.remove("open");
     }
 
-    function renderDriverIncomingFreight() {
+    function renderDriverSection() {
       const f = state.freight;
+      const driver = state.sessions.fletero;
+      const isAccepted = f.estado === "aceptada";
+      const isAssignedToCurrentDriver = Boolean(
+        isAccepted && driver?.dni && f.assignedDriverDni && String(driver.dni) === String(f.assignedDriverDni)
+      );
+
+      const incomingBox = document.getElementById("driverIncomingFreightBox");
+      const offerCard = document.getElementById("driverOfferCard");
+      const assignedChatCard = document.getElementById("driverAssignedChatCard");
+
+      if (isAccepted && !isAssignedToCurrentDriver) {
+        incomingBox.innerHTML = `
+          <div class="muted">Este pedido ya fue aceptado por el cliente con otro fletero y salió de tu tablero.</div>
+        `;
+        offerCard.classList.add("hidden");
+        assignedChatCard.classList.add("hidden");
+        return;
+      }
+
       const photoHtml = state.cargoPhotoData
         ? `<img src="${state.cargoPhotoData}" alt="Foto de carga" style="width:100%; max-height:160px; object-fit:cover; border-radius:10px; margin-top:8px;" />`
         : (state.cargoPhotoUrl ? `<img src="${state.cargoPhotoUrl}" alt="Foto de carga" style="width:100%; max-height:160px; object-fit:cover; border-radius:10px; margin-top:8px;" />` : "");
 
       const requesterDniText = f.clienteDni ? ` (DNI ${f.clienteDni})` : "";
 
-      document.getElementById("driverIncomingFreightBox").innerHTML = `
-        <div class="offer-box">
+      incomingBox.innerHTML = `
+        <div class="offer-box ${isAssignedToCurrentDriver ? "selected-offer" : ""}">
           <div class="offer-top">
             <div>
-              <b>${f.tipo} (${f.id})</b> • <span class="badge">${f.estado}</span>
+              <b>${f.tipo} (${f.id})</b> • <span class="badge ${isAssignedToCurrentDriver ? "ok" : ""}">${isAssignedToCurrentDriver ? "Asignado a vos" : f.estado}</span>
               <div class="muted" style="margin-top:4px; color:#ffffff;"><b>Pide:</b> ${f.clienteNombre || "Cliente"}${requesterDniText}</div>
               <div class="muted"><b>Ruta:</b> ${f.origen} → ${f.destino}</div>
               <div class="muted"><b>Carga:</b> ${f.detalle}</div>
@@ -1603,20 +1648,49 @@
           ${photoHtml}
         </div>
       `;
+
+      if (isAssignedToCurrentDriver) {
+        offerCard.classList.add("hidden");
+        assignedChatCard.classList.remove("hidden");
+        const msgsHtml = (f.messages || []).map(m => `
+          <div class="msg">
+            <div class="msg-meta">${m.sender}</div>
+            <div>${m.text}</div>
+          </div>
+        `).join("");
+        assignedChatCard.innerHTML = `
+          <div class="card-title">
+            <span>Viaje aceptado • Chat con el cliente</span>
+            <span class="badge ok">Activo</span>
+          </div>
+          <div class="chat-box">${msgsHtml}</div>
+          <div class="grid-2" style="margin-top:8px;">
+            <input id="chatInput" type="text" placeholder="Escribí por chat interno..." />
+            <button class="btn btn-primary btn-sm" onclick="sendChatMessage()">Enviar</button>
+          </div>
+        `;
+      } else {
+        offerCard.classList.remove("hidden");
+        assignedChatCard.classList.add("hidden");
+      }
     }
 
     function renderFreightCard() {
       const f = state.freight;
       const statusBadgeMap = {
         abierto: ["Abierto • Sin reloj", "badge"],
-        aceptada: ["Oferta elegida", "badge ok"],
+        aceptada: ["Viaje aceptado", "badge ok"],
         completado: ["Completado", "badge ok"],
         arrepentido_cliente: ["Arrepentido cliente", "badge warn"],
         arrepentido_fletero: ["Arrepentido fletero", "badge warn"]
       };
       const [stText, stClass] = statusBadgeMap[f.estado] || ["Abierto", "badge"];
 
-      const offersHtml = (f.offers || []).map(o => {
+      const offersList = f.estado === "aceptada" && f.acceptedOfferId
+        ? (f.offers || []).filter(o => o.id === f.acceptedOfferId)
+        : (f.offers || []);
+
+      const offersHtml = offersList.map(o => {
         const isSelected = f.acceptedOfferId === o.id;
         const driverDniLabel = o.fleteroDni ? ` • DNI ${o.fleteroDni}` : "";
         return `
@@ -1629,8 +1703,8 @@
               <div class="price-tag">${formatPesoAmount(o.monto)}</div>
             </div>
             ${isSelected
-              ? '<div class="file-saved-ok">✓ Oferta elegida y registrada en este pedido</div>'
-              : `<button class="btn btn-success btn-sm" style="margin-top:8px;" onclick="acceptOffer('${o.id}')">Elegir oferta</button>`}
+              ? '<div class="file-saved-ok">✓ Viaje aceptado según acuerdo</div>'
+              : `<button class="btn btn-success btn-sm" style="margin-top:8px;" onclick="acceptOffer('${o.id}')">Aceptar viaje</button>`}
           </div>
         `;
       }).join("");
@@ -1658,10 +1732,10 @@
         <div class="muted"><b>Carga:</b> ${f.detalle} • <b>${f.cargadores}</b></div>
         ${photoHtml}
 
-        <div style="margin-top:12px;"><b>Ofertas recibidas (sin reloj)</b></div>
+        <div style="margin-top:12px;"><b>${f.estado === "aceptada" ? "Fletero acordado" : "Ofertas recibidas (sin reloj)"}</b></div>
         ${offersHtml || '<div class="muted">Todavía no hay ofertas.</div>'}
 
-        <button class="btn btn-danger" onclick="arrepentirse('cliente')">↩ Arrepentirme / Cancelar envío</button>
+        ${f.estado !== "aceptada" ? `<button class="btn btn-danger" onclick="arrepentirse('cliente')">↩ Arrepentirme / Cancelar envío</button>` : ""}
 
         <div style="margin-top:14px;"><b>Chat interno</b></div>
         <div class="chat-box">${msgsHtml}</div>
@@ -1706,7 +1780,7 @@
       applyLanguageTexts();
       updateRouteTitle();
       renderFreightCard();
-      renderDriverIncomingFreight();
+      renderDriverSection();
     }
 
     window.addEventListener("DOMContentLoaded", () => {
