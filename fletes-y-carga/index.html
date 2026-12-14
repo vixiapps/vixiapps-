@@ -33,7 +33,7 @@
       --danger: #ef4444;
     }
 
-    * {
+- {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
@@ -558,7 +558,7 @@
 <body>
   <header class="app-header">
     <div class="top-standard-bar">
-      <button type="button" class="pill-btn" id="btnDownloadApk" onclick="installFreightApp()">⬇️ Instalar app</button>
+      <button type="button" class="pill-btn" id="btnDownloadApk" onclick="installFreightApp()">⬇️ Descargar APK</button>
       <select class="pill-btn" id="currencyPesoSelect" aria-label="Simbología de pesos por país" onchange="setPesoCurrency(this.value)">
         <option value="$|ARS" selected>$ (ARS • Argentina)</option>
         <option value="$|MXN">$ (MXN • México)</option>
@@ -1082,7 +1082,7 @@
         fleteroTab: "Fletero",
         publishBtn: "Publicar pedido de flete",
         sendOfferBtn: "Enviar oferta",
-        downloadApk: "⬇️ Instalar app"
+        downloadApk: "⬇️ Descargar APK"
       },
       en: {
         clienteTab: "Client",
@@ -1090,7 +1090,7 @@
         fleteroTab: "Carrier",
         publishBtn: "Publish freight request",
         sendOfferBtn: "Send offer",
-        downloadApk: "⬇️ Install app"
+        downloadApk: "⬇️ Download APK"
       },
       pt: {
         clienteTab: "Cliente",
@@ -1098,7 +1098,7 @@
         fleteroTab: "Freteiro",
         publishBtn: "Publicar pedido de frete",
         sendOfferBtn: "Enviar oferta",
-        downloadApk: "⬇️ Instalar app"
+        downloadApk: "⬇️ Baixar APK"
       }
     };
 
@@ -1143,21 +1143,19 @@
     let followVehicle = true;
     let pendingRatingContext = null;
     let selectedThumbValue = "up";
-    let deferredInstallPrompt = null;
 
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-    });
+    // Reemplazá esta URL si el tag o nombre de archivo en GitHub Releases es distinto
+    const FREIGHT_APK_URL = "https://github.com/vixiapps/vixiapps-/releases/download/fletes-v1.0/Vixi.Fletes.apk";
 
-    async function installFreightApp() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        return;
-      }
-      showToast("Para instalar Vixi Fletes & Cargas: abrí el menú del navegador (⋮) y tocá 'Instalar aplicación' o 'Agregar a pantalla principal'.");
+    function installFreightApp() {
+      const link = document.createElement("a");
+      link.href = FREIGHT_APK_URL;
+      link.setAttribute("download", "Vixi.Fletes.apk");
+      link.setAttribute("rel", "noopener");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("Descargando APK de Vixi Fletes & Cargas...");
     }
 
     let viewerScale = 1;
