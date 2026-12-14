@@ -8,46 +8,274 @@
   <style>
     :root {
       --bg: #070d19;
-      --panel: #0e172a;
-      --panel-2: #13203a;
-      --border: #1e2f4d;
-      --text: #e8eef8;
-      --muted: #8fa2c2;
-      --accent: #22d3ee;
-      --accent-2: #2563eb;
+      --surface: #0e172a;
+      --surface-2: #14223d;
+      --surface-3: #1b2c4e;
+      --border: #24385e;
+      --text: #eef4ff;
+      --muted: #94a8c9;
+      --primary: #ea583c;
+      --primary-2: #22d3ee;
       --ok: #10b981;
+      --bad: #ef4444;
       --warn: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14px; }
-    .app { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
-    h1, h2, h3 { font-weight: 700; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    input, select, button {
-      background: var(--panel-2);
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(7, 13, 25, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #ff7b54);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 14px rgba(234, 88, 60, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.2px;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--primary-2);
+      font-weight: 600;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    select, input, textarea, button {
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
     }
-    input, select { flex: 1; min-width: 150px; }
-    button { cursor: pointer; font-weight: 600; transition: 0.15s ease; }
-    button:hover { border-color: var(--accent); }
-    button.primary { background: linear-gradient(135deg, var(--accent-2), #0284c7); border: none; color: #fff; }
-    button.ok { background: var(--ok); border: none; color: #052e16; }
-    button.warn { background: var(--warn); border: none; color: #271500; }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--primary-2);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.12s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:hover {
+      border-color: var(--primary-2);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #d9482c);
+      border: none;
+      color: #fff;
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #0891b2, var(--primary-2));
+      border: none;
+      color: #04131c;
+    }
+
+    .btn-ok {
+      background: var(--ok);
+      border: none;
+      color: #042217;
+    }
+
+    .btn-warn {
+      background: var(--warn);
+      border: none;
+      color: #241400;
+    }
+
+    .btn-danger {
+      background: var(--bad);
+      border: none;
+      color: #fff;
+    }
+
+    .sound-alert-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid var(--warn);
+      color: #fde68a;
+      padding: 10px 14px;
+      margin: 12px auto 0;
+      max-width: 820px;
+      border-radius: 12px;
+      animation: pulseAlert 1s infinite alternate;
+    }
+
+    .sound-alert-banner.active {
+      display: flex;
+    }
+
+    @keyframes pulseAlert {
+      from { box-shadow: 0 0 0 rgba(245, 158, 11, 0); }
+      to { box-shadow: 0 0 18px rgba(245, 158, 11, 0.35); }
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 14px auto 0;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--primary-2);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      font-weight: 700;
+    }
+
+    .pill-orange {
+      background: rgba(234, 88, 60, 0.16);
+      color: #ff947d;
+      border-color: rgba(234, 88, 60, 0.38);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+    }
+
+    .point-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .point-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
     #map {
       width: 100%;
-      height: 320px;
+      height: 310px;
       border-radius: 12px;
-      overflow: hidden;
       border: 1px solid var(--border);
-      background: #1a2538;
+      overflow: hidden;
+      background: #101b30;
     }
-    .tramo-box {
-      background: var(--panel-2);
+
+    .clock-24-panel {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .time-inputs-24 {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .time-inputs-24 input {
+      width: 62px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      padding: 8px 6px;
+    }
+
+    .tramo-item {
+      background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
@@ -56,376 +284,1083 @@
       align-items: center;
       gap: 10px;
       margin-top: 8px;
+      flex-wrap: wrap;
     }
-    .tramo-box input { max-width: 130px; text-align: right; font-weight: 700; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .clock-wrap { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
-    canvas#clock { background: var(--panel-2); border-radius: 50%; border: 1px solid var(--border); cursor: pointer; }
-    .pax-card {
-      background: var(--panel-2);
+
+    .tramo-item input {
+      width: 130px;
+      text-align: right;
+      font-weight: 800;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stepper span {
+      min-width: 32px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .pax-row {
+      background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
       margin-top: 8px;
     }
-    .stars button { padding: 6px 9px; font-size: 14px; }
-    .stars button.active { background: var(--warn); color: #111; border-color: var(--warn); }
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 12px;
+
+    .thumb-group {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .thumb-btn {
+      padding: 6px 10px;
+      font-size: 14px;
+      border-radius: 8px;
+    }
+
+    .thumb-btn.active-up {
+      background: var(--ok);
+      color: #042217;
+      border-color: var(--ok);
+    }
+
+    .thumb-btn.active-down {
+      background: var(--bad);
+      color: #fff;
+      border-color: var(--bad);
+    }
+
+    .chat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .msg {
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      max-width: 85%;
+    }
+
+    .msg.driver {
       background: rgba(34, 211, 238, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(34, 211, 238, 0.35);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      align-self: flex-start;
+    }
+
+    .msg.passenger {
+      background: rgba(234, 88, 60, 0.18);
+      border: 1px solid rgba(234, 88, 60, 0.35);
+      align-self: flex-end;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(14, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 4px;
+    }
+
+    .nav-btn.active {
+      color: var(--primary-2);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .row-gap {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="card">
-      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+  <!-- BARRA SUPERIOR: IDIOMA, MONEDA, MEMBRESÍA Y MI CUENTA -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2C7.8 2 4.5 5.3 4.5 9.5C4.5 15.1 12 22 12 22C12 22 19.5 15.1 19.5 9.5C19.5 5.3 16.2 2 12 2Z" fill="#fff"/>
+          <circle cx="12" cy="9.5" r="3.2" fill="#ea583c"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">VIXI INTERURBANO</div>
+        <div class="brand-sub" id="modelTag">0% comisión · Solo membresía</div>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <select id="langSelect" aria-label="Idioma">
+        <option value="es">ES · Español</option>
+        <option value="pt">PT · Português</option>
+        <option value="en">EN · English</option>
+      </select>
+
+      <select id="currencySelect" aria-label="Moneda">
+        <option value="ARS" data-rate="1" data-symbol="$AR">🇦🇷 ARS ($AR)</option>
+        <option value="USD" data-rate="0.001" data-symbol="US$">🇺🇸 USD (US$)</option>
+        <option value="BRL" data-rate="0.0055" data-symbol="R$">🇧🇷 BRL (R$)</option>
+        <option value="CLP" data-rate="0.95" data-symbol="CLP$">🇨🇱 CLP (CLP$)</option>
+        <option value="UYU" data-rate="0.042" data-symbol="$U">🇺🇾 UYU ($U)</option>
+        <option value="PYG" data-rate="7.6" data-symbol="₲">🇵🇾 PYG (₲)</option>
+        <option value="PEN" data-rate="0.0037" data-symbol="S/">🇵🇪 PEN (S/)</option>
+        <option value="COP" data-rate="4.1" data-symbol="COL$">🇨🇴 COP (COL$)</option>
+        <option value="MXN" data-rate="0.02" data-symbol="MX$">🇲🇽 MXN (MX$)</option>
+        <option value="EUR" data-rate="0.00092" data-symbol="€">🇪🇺 EUR (€)</option>
+      </select>
+
+      <button class="btn-cyan" id="btnTopMembership">Membresía</button>
+      <button class="btn-primary" id="btnTopAccount">Mi Cuenta</button>
+    </div>
+  </header>
+
+  <!-- ALERTA SONORA DE RESERVA (CON BOTÓN PARA DETENER) -->
+  <div class="sound-alert-banner" id="soundAlertBanner">
+    <div>
+      <strong id="alertTitle">🔔 Nueva reserva recibida</strong>
+      <div class="muted" id="alertDetail" style="color:#fef3c7;">Sonido activo hasta que confirmes la lectura.</div>
+    </div>
+    <button class="btn-danger" id="btnStopSound">Detener sonido</button>
+  </div>
+
+  <main class="container">
+    <!-- SECCIÓN 1: PUBLICAR / RUTA / MAPA / RELOJ 24H -->
+    <section class="card" id="secPublish">
+      <div class="card-header">
         <div>
-          <h2>Vixi Interurbano</h2>
-          <p class="muted">Rutas, tiempos reales por mapa, precios por tramo y calificaciones</p>
+          <h2 id="lblPublishTitle">Publicar viaje interurbano</h2>
+          <p class="muted" id="lblPublishSub">Indicá provincia/estado, localidad y calle exacta o tocá el mapa para fijar cada punto.</p>
         </div>
-        <span class="badge" id="statusBadge">Listo</span>
+        <div class="row-gap">
+          <button id="modeSelectorTarget" class="pill pill-orange" title="Punto donde aplica el clic en el mapa">Clic mapa: Salida</button>
+          <span class="pill" id="routeStatus">Mapa listo</span>
+        </div>
       </div>
 
-      <div class="row" style="margin-bottom:8px;">
-        <input id="origenInput" placeholder="Origen (ej: San Miguel de Tucumán)" value="San Miguel de Tucumán" />
-        <input id="paradaInput" placeholder="Parada intermedia opcional (ej: Termas de Río Hondo)" value="Termas de Río Hondo" />
-        <input id="destinoInput" placeholder="Destino final (ej: Santiago del Estero)" value="Santiago del Estero" />
+      <!-- PUNTO 1: SALIDA -->
+      <div class="point-box">
+        <div class="point-title">
+          <span>1. Lugar de salida</span>
+          <button type="button" id="btnSetMapOrigin" style="padding:4px 8px; font-size:11px;">Fijar con clic en mapa</button>
+        </div>
+        <div class="grid-3">
+          <input id="origRegion" placeholder="Provincia / Estado / Región" value="Tucumán" />
+          <input id="origCity" placeholder="Localidad / Ciudad" value="San Miguel de Tucumán" />
+          <input id="origStreet" placeholder="Calle y altura exacta" value="Avenida Brígido Terán 286" />
+        </div>
       </div>
 
-      <div class="row" style="margin-bottom:10px;">
-        <button class="primary" id="btnCalcular">Calcular tiempos y tramos</button>
-        <select id="tileLayerSelect" title="Capa del mapa">
-          <option value="osm">Mapa Urbano / Calles (OSM)</option>
-          <option value="cartoLight">Mapa Claro (CartoDB)</option>
-          <option value="cartoDark">Mapa Oscuro (CartoDB)</option>
-        </select>
+      <!-- PUNTO 2: PARADA INTERMEDIA (OPCIONAL) -->
+      <div class="point-box">
+        <div class="point-title">
+          <span>2. Parada intermedia (opcional)</span>
+          <div class="row-gap">
+            <label class="muted" style="display:flex; align-items:center; gap:4px; cursor:pointer;">
+              <input type="checkbox" id="stopEnabled" checked style="width:auto;" /> Activa
+            </label>
+            <button type="button" id="btnSetMapStop" style="padding:4px 8px; font-size:11px;">Fijar con clic en mapa</button>
+          </div>
+        </div>
+        <div class="grid-3" id="stopFields">
+          <input id="stopRegion" placeholder="Provincia / Estado de parada" value="Santiago del Estero" />
+          <input id="stopCity" placeholder="Localidad / Ciudad de parada" value="Termas de Río Hondo" />
+          <input id="stopStreet" placeholder="Calle o punto exacto de parada" value="Avenida Belgrano 450" />
+        </div>
       </div>
 
+      <!-- PUNTO 3: DESTINO FINAL -->
+      <div class="point-box">
+        <div class="point-title">
+          <span>3. Destino final</span>
+          <button type="button" id="btnSetMapDest" style="padding:4px 8px; font-size:11px;">Fijar con clic en mapa</button>
+        </div>
+        <div class="grid-3">
+          <input id="destRegion" placeholder="Provincia / Estado de destino" value="Santiago del Estero" />
+          <input id="destCity" placeholder="Localidad / Ciudad de destino" value="Santiago del Estero" />
+          <input id="destStreet" placeholder="Calle y altura exacta de destino" value="Perú 636" />
+        </div>
+      </div>
+
+      <div class="row-gap" style="margin-bottom:10px;">
+        <button class="btn-primary" id="btnCalcRoute">Calcular tiempos y tramos según mapa</button>
+        <button class="btn-cyan" id="btnStartTrip">Iniciar seguimiento en mapa</button>
+        <button id="btnResetTrip">Reiniciar posición</button>
+        <button class="btn-warn" id="btnSimulateBooking">Simular nueva reserva (sonido + chat)</button>
+      </div>
+
+      <!-- MAPA INTERACTIVO -->
       <div id="map"></div>
+      <div class="muted" style="margin-top:6px;" id="tripTelemetry">
+        Estado: Chofer esperando pasajeros en el punto de salida.
+      </div>
 
-      <div class="clock-wrap">
-        <canvas id="clock" width="136" height="136" title="Tocá o arrastrá la aguja (24h)"></canvas>
+      <!-- RELOJ ESTRICTO 24 HORAS (00:00 A 23:59) -->
+      <div class="clock-24-panel">
+        <div>
+          <div class="muted" style="margin-bottom:4px;">Reloj 24 horas · Salida</div>
+          <div class="time-inputs-24">
+            <input type="number" id="hour24Input" min="0" max="23" value="08" aria-label="Hora 24h" />
+            <span style="font-size:20px; font-weight:800;">:</span>
+            <input type="number" id="min24Input" min="0" max="59" step="5" value="00" aria-label="Minutos" />
+          </div>
+        </div>
+
         <div style="flex:1; min-width:220px;">
-          <div style="font-size:20px; font-weight:700;" id="salidaLabel">Salida: 08:00 hs</div>
-          <div class="muted" id="resumenRuta">Calculá una ruta para ver km, tiempos y llegada estimada.</div>
-          <div class="row" style="margin-top:8px;">
-            <button id="minus15">-15m</button>
-            <button id="plus15">+15m</button>
-            <button id="plus1h">+1h</button>
+          <div style="font-size:16px; font-weight:800;" id="departureSummary">Salida: 08:00 hs (24h)</div>
+          <div class="muted" id="arrivalSummary">Calculá la ruta para ver tiempos exactos de cada tramo.</div>
+          <div class="row-gap" style="margin-top:8px;">
+            <button type="button" id="stepMinus15">-15m</button>
+            <button type="button" id="stepPlus15">+15m</button>
+            <button type="button" id="stepPlus60">+1h</button>
           </div>
         </div>
       </div>
 
-      <div id="tramosContainer" style="margin-top:12px;"></div>
-    </div>
+      <!-- PRECIO POR ASIENTO EN CADA TRAMO + ASIENTOS + REGRESO -->
+      <div id="tramosList" style="margin-top:10px;"></div>
 
-    <div class="card">
-      <h3>Simulador de viaje y calificaciones de pasajeros</h3>
-      <p class="muted" style="margin-top:4px;">
-        Al llegar a una parada intermedia (ej. Termas) calificás a los pasajeros que bajan ahí; al finalizar todo el viaje calificás a todos los pasajeros llevados.
-      </p>
+      <div class="grid-2" style="margin-top:10px;">
+        <div class="point-box" style="margin-bottom:0;">
+          <div class="muted">Asientos disponibles</div>
+          <div class="stepper" style="margin-top:6px;">
+            <button type="button" id="seatMinus">-</button>
+            <span id="seatCount">4</span>
+            <button type="button" id="seatPlus">+</button>
+            <label class="muted" style="margin-left:8px; display:flex; align-items:center; gap:4px; cursor:pointer;">
+              <input type="checkbox" id="isVanCheck" style="width:auto;" /> Combi / Van
+            </label>
+          </div>
+        </div>
 
-      <div class="row" style="margin-top:10px;">
-        <button class="warn" id="btnLlegarParada">Llegar a parada intermedia (calificar los que bajan)</button>
-        <button class="ok" id="btnFinalizarViaje">Finalizar todo el viaje (calificar a todos)</button>
+        <div class="point-box" style="margin-bottom:0;">
+          <div class="muted">Viaje de regreso (24h)</div>
+          <div class="row-gap" style="margin-top:6px;">
+            <label class="muted" style="display:flex; align-items:center; gap:4px; cursor:pointer;">
+              <input type="checkbox" id="returnTripCheck" style="width:auto;" /> Publicar regreso
+            </label>
+            <input type="number" id="retHour24" min="0" max="23" value="18" style="width:54px; text-align:center; padding:5px;" />
+            <span>:</span>
+            <input type="number" id="retMin24" min="0" max="59" step="5" value="00" style="width:54px; text-align:center; padding:5px;" />
+          </div>
+        </div>
       </div>
 
-      <div id="calificacionesContainer" style="margin-top:10px;"></div>
-    </div>
-  </div>
+      <div style="margin-top:10px;">
+        <input id="tripComment" style="width:100%;" placeholder="Comentario sobre el viaje (ej: espacio para valijas, mascotas, etc.)" />
+      </div>
+
+      <div class="row-gap" style="margin-top:10px;">
+        <button class="btn-primary" id="btnPublishTrip" style="flex:1; padding:11px;">Confirmar y publicar viaje</button>
+      </div>
+      <div class="muted" id="publishConfirmMsg" style="margin-top:6px;"></div>
+    </section>
+
+    <!-- SECCIÓN 2: CALIFICACIONES POR TRAMO / PARADA / FIN DE VIAJE (DEDO ARRIBA / DEDO ABAJO) -->
+    <section class="card" id="secRatings">
+      <div class="card-header">
+        <div>
+          <h3>Calificaciones al finalizar tramo o viaje (👍 / 👎)</h3>
+          <p class="muted">Al llegar a una parada intermedia calificás a quienes bajan ahí; al finalizar el viaje calificás a todos y se habilita el 👍 / 👎 hacia el chofer.</p>
+        </div>
+      </div>
+
+      <div class="row-gap">
+        <button class="btn-warn" id="btnArriveStop">Llegar a parada intermedia (calificar los que bajan)</button>
+        <button class="btn-ok" id="btnFinishFullTrip">Finalizar todo el viaje (calificar a todos + chofer)</button>
+      </div>
+
+      <div id="passengerRatingsBox" style="margin-top:10px;"></div>
+
+      <div class="pax-row" id="driverRatingCard" style="margin-top:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div>
+            <strong>Calificación del pasajero hacia el chofer</strong>
+            <div class="muted" id="driverRatingStatus">Se habilita al finalizar el viaje (o podés probarlo al marcar viaje finalizado).</div>
+          </div>
+          <div class="thumb-group">
+            <button type="button" class="thumb-btn" id="drvThumbUp" disabled>👍 Dedo arriba</button>
+            <button type="button" class="thumb-btn" id="drvThumbDown" disabled>👎 Dedo abajo</button>
+          </div>
+        </div>
+        <input id="driverRatingNote" style="width:100%; margin-top:8px;" placeholder="Comentario sobre el chofer (opcional)..." />
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: MENSAJERO INTERNO CHOFER <-> PASAJERO (SIN TELÉFONO) -->
+    <section class="card" id="secMessenger">
+      <div class="card-header">
+        <div>
+          <h3>Mensajero interno (Chofer ↔ Pasajero)</h3>
+          <p class="muted">Comunicación directa dentro de la app sin exponer número de teléfono.</p>
+        </div>
+        <span class="pill" id="msgCountPill">2 mensajes</span>
+      </div>
+
+      <div class="chat-box" id="chatBox"></div>
+
+      <div class="row-gap">
+        <select id="chatSender" style="max-width:140px;">
+          <option value="driver">Enviar como Chofer</option>
+          <option value="passenger">Enviar como Pasajero</option>
+        </select>
+        <input id="chatInput" placeholder="Escribí un mensaje..." style="flex:1;" />
+        <button class="btn-cyan" id="btnSendMsg">Enviar</button>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: MI CUENTA (EXCLUSIVA CHOFERES) Y MEMBRESÍA -->
+    <section class="card" id="secAccount">
+      <div class="card-header">
+        <div>
+          <h3>Mi Cuenta (Choferes) & Membresía</h3>
+          <p class="muted">Sin comisiones por viaje: el chofer opera mediante membresía. Datos listos para consultar desde tu panel externo / Zopabase.</p>
+        </div>
+        <span class="pill pill-orange">Solo Choferes</span>
+      </div>
+
+      <div id="driverAccountPanel">
+        <div class="grid-2">
+          <div class="point-box" style="margin-bottom:0;">
+            <div style="font-weight:700; margin-bottom:6px;">Estado de Membresía Chofer</div>
+            <div class="muted" id="membershipSummary">Plan: Mensual Activo · 0% comisión por asiento</div>
+            <div class="row-gap" style="margin-top:8px;">
+              <select id="membershipPlanSelect">
+                <option value="mensual_15000">Mensual Chofer · $AR 15.000 / mes</option>
+                <option value="semanal_5000">Semanal Chofer · $AR 5.000 / sem</option>
+                <option value="anual_140000">Anual Chofer · $AR 140.000 / año</option>
+              </select>
+              <button class="btn-ok" id="btnActivateMembership">Activar / Renovar</button>
+            </div>
+          </div>
+
+          <div class="point-box" style="margin-bottom:0;">
+            <div style="font-weight:700; margin-bottom:6px;">Formas de pago habilitadas (Chofer)</div>
+            <div class="row-gap">
+              <label class="muted" style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+                <input type="checkbox" class="pay-method" value="Mercado Pago" checked style="width:auto;" /> Mercado Pago
+              </label>
+              <label class="muted" style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+                <input type="checkbox" class="pay-method" value="Transferencia CBU/CVU" checked style="width:auto;" /> Transferencia CBU/CVU
+              </label>
+              <label class="muted" style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+                <input type="checkbox" class="pay-method" value="Tarjeta Crédito/Débito" checked style="width:auto;" /> Tarjeta
+              </label>
+              <label class="muted" style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+                <input type="checkbox" class="pay-method" value="Efectivo" style="width:auto;" /> Efectivo
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="point-box" style="margin-top:10px; margin-bottom:0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong>Payload listo para tu panel externo / Zopabase</strong>
+            <button type="button" id="btnCopySyncJson" style="padding:5px 10px; font-size:12px;">Copiar JSON</button>
+          </div>
+          <pre id="adminSyncPayload" style="margin-top:8px; font-size:11px; color:#bae6fd; white-space:pre-wrap; word-break:break-word;"></pre>
+        </div>
+      </div>
+
+      <div id="passengerAccountNotice" class="point-box hidden" style="margin-bottom:0;">
+        <strong>Modo Pasajero activo:</strong> La sección <em>Mi Cuenta</em> de gestión de membresía y cobros está habilitada exclusivamente para choferes.
+      </div>
+    </section>
+  </main>
+
+  <!-- BARRA INFERIOR -->
+  <nav class="bottom-nav" aria-label="Navegación">
+    <button type="button" class="nav-btn active" data-target="secPublish">
+      <span>🗺️</span>
+      <span>Ruta/Mapa</span>
+    </button>
+    <button type="button" class="nav-btn" data-target="secRatings">
+      <span>👍</span>
+      <span>Calificar</span>
+    </button>
+    <button type="button" class="nav-btn" data-target="secMessenger">
+      <span>💬</span>
+      <span>Mensajes</span>
+    </button>
+    <button type="button" class="nav-btn" data-target="secAccount">
+      <span>💳</span>
+      <span>Mi Cuenta</span>
+    </button>
+    <button type="button" class="nav-btn" id="navRoleToggle">
+      <span>🚗</span>
+      <span id="roleLabel">Rol: Chofer</span>
+    </button>
+  </nav>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const LAYERS = {
-      osm: {
-        url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        opts: { maxZoom: 19, attribution: "© OpenStreetMap" }
-      },
-      cartoLight: {
-        url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-        opts: { maxZoom: 20, attribution: "© CARTO" }
-      },
-      cartoDark: {
-        url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-        opts: { maxZoom: 20, attribution: "© CARTO" }
-      }
+    // --- ESTADO GLOBAL ---
+    let currentRole = "driver"; // "driver" | "passenger"
+    let mapClickMode = "origin"; // "origin" | "stop" | "dest"
+    let departureMinutes = 8 * 60; // 08:00 (24h)
+    let seatCount = 4;
+    let tripFinishedFull = false;
+
+    const points = {
+      origin: { lat: -26.8241, lon: -65.2226, label: "Av. Brígido Terán 286, San Miguel de Tucumán" },
+      stop: { lat: -27.4956, lon: -64.8639, label: "Av. Belgrano 450, Termas de Río Hondo" },
+      dest: { lat: -27.7834, lon: -64.2642, label: "Perú 636, Santiago del Estero" }
     };
 
-    const map = L.map("map", { zoomControl: true }).setView([-26.8241, -65.2226], 7);
-    let currentLayer = L.tileLayer(LAYERS.osm.url, LAYERS.osm.opts).addTo(map);
-    let routeLayer = null;
-    let markersGroup = L.layerGroup().addTo(map);
+    let segments = [];
+    let routeCoords = [];
+    let animTimer = null;
+    let animIndex = 0;
 
-    document.getElementById("tileLayerSelect").addEventListener("change", (e) => {
-      map.removeLayer(currentLayer);
-      const spec = LAYERS[e.target.value];
-      currentLayer = L.tileLayer(spec.url, spec.opts).addTo(map);
-    });
-
-    let salidaMinutos = 8 * 60; // 08:00
-    let tramosData = [];
-
-    const pasajeros = [
-      { id: "p1", nombre: "Lucía Gómez", bajaEn: "parada", rating: 0, nota: "" },
-      { id: "p2", nombre: "Martín Paz", bajaEn: "parada", rating: 0, nota: "" },
-      { id: "p3", nombre: "Sofía Herrera", bajaEn: "final", rating: 0, nota: "" },
-      { id: "p4", nombre: "Diego Navarro", bajaEn: "final", rating: 0, nota: "" }
+    const passengers = [
+      { id: "pax-1", name: "Lucía Gómez", dropStage: "stop", thumb: null, note: "" },
+      { id: "pax-2", name: "Martín Paz", dropStage: "stop", thumb: null, note: "" },
+      { id: "pax-3", name: "Sofía Herrera", dropStage: "final", thumb: null, note: "" },
+      { id: "pax-4", name: "Diego Navarro", dropStage: "final", thumb: null, note: "" }
     ];
 
-    function fmtHora(mins) {
-      const m = ((mins % 1440) + 1440) % 1440;
-      const h = String(Math.floor(m / 60)).padStart(2, "0");
-      const mm = String(m % 60).padStart(2, "0");
-      return `${h}:${mm} hs`;
+    let driverThumb = null;
+
+    const messages = [
+      { sender: "driver", text: "Hola, ya estoy en el punto de salida esperando.", time: "07:45" },
+      { sender: "passenger", text: "Buenísimo, ahí vamos saliendo hacia el punto marcado.", time: "07:47" }
+    ];
+
+    // --- MAPA INTERACTIVO ESTILO URBANO (LEAFLET) ---
+    const map = L.map("map", { zoomControl: true }).setView([points.origin.lat, points.origin.lon], 8);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "© OpenStreetMap"
+    }).addTo(map);
+
+    const originMarker = L.circleMarker([points.origin.lat, points.origin.lon], {
+      radius: 9, color: "#fff", weight: 2, fillColor: "#22d3ee", fillOpacity: 1
+    }).addTo(map).bindPopup("Salida (Chofer esperando)");
+
+    const stopMarker = L.circleMarker([points.stop.lat, points.stop.lon], {
+      radius: 8, color: "#fff", weight: 2, fillColor: "#f59e0b", fillOpacity: 1
+    }).addTo(map).bindPopup("Parada intermedia");
+
+    const destMarker = L.circleMarker([points.dest.lat, points.dest.lon], {
+      radius: 9, color: "#fff", weight: 2, fillColor: "#ea583c", fillOpacity: 1
+    }).addTo(map).bindPopup("Destino final");
+
+    const vehicleMarker = L.marker([points.origin.lat, points.origin.lon]).addTo(map)
+      .bindPopup("Vehículo en punto de salida");
+
+    let routePolyline = null;
+
+    function setMapClickMode(mode) {
+      mapClickMode = mode;
+      const names = { origin: "Salida", stop: "Parada", dest: "Destino" };
+      document.getElementById("modeSelectorTarget").textContent = `Clic mapa: ${names[mode]}`;
     }
 
-    function fmtDuracion(seg) {
-      const totalMin = Math.max(1, Math.round(seg / 60));
-      const h = Math.floor(totalMin / 60);
-      const m = totalMin % 60;
-      return h > 0 ? `${h}h ${m}m` : `${m} min`;
-    }
+    document.getElementById("btnSetMapOrigin").onclick = () => setMapClickMode("origin");
+    document.getElementById("btnSetMapStop").onclick = () => setMapClickMode("stop");
+    document.getElementById("btnSetMapDest").onclick = () => setMapClickMode("dest");
+
+    map.on("click", (e) => {
+      const { lat, lng } = e.latlng;
+      const coordStr = `Lat ${lat.toFixed(4)}, Lon ${lng.toFixed(4)}`;
+      if (mapClickMode === "origin") {
+        points.origin = { lat, lon: lng, label: coordStr };
+        originMarker.setLatLng([lat, lng]);
+        if (!animTimer) vehicleMarker.setLatLng([lat, lng]);
+        document.getElementById("origStreet").value = coordStr;
+      } else if (mapClickMode === "stop") {
+        document.getElementById("stopEnabled").checked = true;
+        document.getElementById("stopFields").classList.remove("hidden");
+        points.stop = { lat, lon: lng, label: coordStr };
+        stopMarker.setLatLng([lat, lng]);
+        document.getElementById("stopStreet").value = coordStr;
+      } else {
+        points.dest = { lat, lon: lng, label: coordStr };
+        destMarker.setLatLng([lat, lng]);
+        document.getElementById("destStreet").value = coordStr;
+      }
+      calculateRouteFromMap();
+    });
 
     function haversineKm(a, b) {
       const R = 6371;
       const dLat = ((b.lat - a.lat) * Math.PI) / 180;
       const dLon = ((b.lon - a.lon) * Math.PI) / 180;
-      const s1 = Math.sin(dLat / 2) ** 2 +
-        Math.cos((a.lat * Math.PI) / 180) * Math.cos((b.lat * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
-      return 2 * R * Math.atan2(Math.sqrt(s1), Math.sqrt(1 - s1));
+      const s =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos((a.lat * Math.PI) / 180) *
+          Math.cos((b.lat * Math.PI) / 180) *
+          Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
     }
 
-    async function geocodeLugar(texto) {
-      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(texto)}`;
+    async function geocodeAddress(fullText) {
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(fullText)}`;
       const res = await fetch(url, { headers: { "Accept-Language": "es" } });
       const data = await res.json();
-      if (!data || !data.length) throw new Error(`No se encontró: ${texto}`);
-      return {
-        nombre: data[0].display_name.split(",")[0],
-        lat: parseFloat(data[0].lat),
-        lon: parseFloat(data[0].lon)
-      };
+      if (!data || !data.length) return null;
+      return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon), label: fullText };
     }
 
-    async function calcularTramoOSRM(desde, hasta) {
+    async function getLegOSRM(a, b) {
       try {
-        const url = `https://router.project-osrm.org/route/v1/driving/${desde.lon},${desde.lat};${hasta.lon},${hasta.lat}?overview=full&geometries=geojson`;
+        const url = `https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson`;
         const res = await fetch(url);
         const json = await res.json();
         if (json.code === "Ok" && json.routes && json.routes[0]) {
           const r = json.routes[0];
-          const coords = r.geometry.coordinates.map(([lon, lat]) => [lat, lon]);
           return {
             km: +(r.distance / 1000).toFixed(1),
-            seg: r.duration,
-            coords
+            seconds: r.duration,
+            coords: r.geometry.coordinates.map(([lon, lat]) => [lat, lon])
           };
         }
       } catch (_) {}
-      const kmDirecto = haversineKm(desde, hasta) * 1.22;
-      const segEstimado = (kmDirecto / 85) * 3600;
+      const km = +(haversineKm(a, b) * 1.22).toFixed(1);
       return {
-        km: +kmDirecto.toFixed(1),
-        seg: segEstimado,
-        coords: [[desde.lat, desde.lon], [hasta.lat, hasta.lon]]
+        km,
+        seconds: (km / 85) * 3600,
+        coords: [[a.lat, a.lon], [b.lat, b.lon]]
       };
     }
 
-    async function calcularRutaCompleta() {
-      const badge = document.getElementById("statusBadge");
-      badge.textContent = "Calculando...";
-      try {
-        const oTxt = document.getElementById("origenInput").value.trim();
-        const pTxt = document.getElementById("paradaInput").value.trim();
-        const dTxt = document.getElementById("destinoInput").value.trim();
-        if (!oTxt || !dTxt) return;
+    async function calculateRouteFromMap() {
+      document.getElementById("routeStatus").textContent = "Calculando...";
+      const origFull = [
+        document.getElementById("origStreet").value.trim(),
+        document.getElementById("origCity").value.trim(),
+        document.getElementById("origRegion").value.trim()
+      ].filter(Boolean).join(", ");
 
-        const origen = await geocodeLugar(oTxt);
-        const parada = pTxt ? await geocodeLugar(pTxt) : null;
-        const destino = await geocodeLugar(dTxt);
+      const hasStop = document.getElementById("stopEnabled").checked;
+      const stopFull = [
+        document.getElementById("stopStreet").value.trim(),
+        document.getElementById("stopCity").value.trim(),
+        document.getElementById("stopRegion").value.trim()
+      ].filter(Boolean).join(", ");
 
-        const puntos = parada ? [origen, parada, destino] : [origen, destino];
-        markersGroup.clearLayers();
-        if (routeLayer) map.removeLayer(routeLayer);
+      const destFull = [
+        document.getElementById("destStreet").value.trim(),
+        document.getElementById("destCity").value.trim(),
+        document.getElementById("destRegion").value.trim()
+      ].filter(Boolean).join(", ");
 
-        const allCoords = [];
-        tramosData = [];
-        let acumSeg = 0;
+      const geoOrig = origFull ? await geocodeAddress(origFull) : null;
+      const geoStop = hasStop && stopFull ? await geocodeAddress(stopFull) : null;
+      const geoDest = destFull ? await geocodeAddress(destFull) : null;
 
-        for (let i = 0; i < puntos.length - 1; i++) {
-          const a = puntos[i];
-          const b = puntos[i + 1];
-          const info = await calcularTramoOSRM(a, b);
-          acumSeg += info.seg;
-          allCoords.push(...info.coords);
-          tramosData.push({
-            desde: a.nombre,
-            hasta: b.nombre,
-            km: info.km,
-            seg: info.seg,
-            llegadaMin: salidaMinutos + Math.round(acumSeg / 60),
-            precio: i === 0 ? 15000 : 20000
-          });
-          L.marker([a.lat, a.lon]).addTo(markersGroup).bindPopup(`${a.nombre}`);
-        }
-        const last = puntos[puntos.length - 1];
-        L.marker([last.lat, last.lon]).addTo(markersGroup).bindPopup(`${last.nombre}`);
+      if (geoOrig) points.origin = geoOrig;
+      if (geoStop) points.stop = geoStop;
+      if (geoDest) points.dest = geoDest;
 
-        routeLayer = L.polyline(allCoords, { color: "#22d3ee", weight: 5 }).addTo(map);
-        map.fitBounds(routeLayer.getBounds(), { padding: [24, 24] });
+      originMarker.setLatLng([points.origin.lat, points.origin.lon]).bindPopup(`Salida: ${origFull || points.origin.label}`);
+      destMarker.setLatLng([points.dest.lat, points.dest.lon]).bindPopup(`Destino: ${destFull || points.dest.label}`);
 
-        renderResumenYTramos();
-        badge.textContent = "Ruta lista";
-      } catch (err) {
-        badge.textContent = "Error de ruta";
-        document.getElementById("resumenRuta").textContent = err.message;
+      const waypoints = [points.origin];
+      if (hasStop) {
+        stopMarker.addTo(map).setLatLng([points.stop.lat, points.stop.lon]).bindPopup(`Parada: ${stopFull || points.stop.label}`);
+        waypoints.push(points.stop);
+      } else {
+        map.removeLayer(stopMarker);
       }
+      waypoints.push(points.dest);
+
+      segments = [];
+      routeCoords = [];
+      for (let i = 0; i < waypoints.length - 1; i++) {
+        const leg = await getLegOSRM(waypoints[i], waypoints[i + 1]);
+        const fromName = i === 0
+          ? (document.getElementById("origCity").value.trim() || "Salida")
+          : (document.getElementById("stopCity").value.trim() || "Parada");
+        const toName = (i === waypoints.length - 2)
+          ? (document.getElementById("destCity").value.trim() || "Destino")
+          : (document.getElementById("stopCity").value.trim() || "Parada");
+
+        segments.push({
+          from: fromName,
+          to: toName,
+          km: leg.km,
+          seconds: leg.seconds,
+          basePriceArs: i === 0 ? 12000 : 15000
+        });
+        routeCoords.push(...leg.coords);
+      }
+
+      if (routePolyline) map.removeLayer(routePolyline);
+      routePolyline = L.polyline(routeCoords, { color: "#22d3ee", weight: 5 }).addTo(map);
+      map.fitBounds(routePolyline.getBounds(), { padding: [24, 24] });
+
+      if (!animTimer) {
+        vehicleMarker.setLatLng([points.origin.lat, points.origin.lon]);
+      }
+
+      renderSegmentsAndTimes();
+      document.getElementById("routeStatus").textContent = "Ruta calculada";
+      syncAdminPayload();
     }
 
-    function renderResumenYTramos() {
-      document.getElementById("salidaLabel").textContent = `Salida: ${fmtHora(salidaMinutos)}`;
-      const cont = document.getElementById("tramosContainer");
-      cont.innerHTML = "";
-      if (!tramosData.length) return;
+    // --- SEGUIMIENTO EN MAPA (ESPERA -> EN MARCHA -> DESTINO) ---
+    function startTripTracking() {
+      if (!routeCoords.length) return;
+      clearInterval(animTimer);
+      animIndex = 0;
+      document.getElementById("tripTelemetry").textContent = "Estado: Viaje iniciado · Seguimiento en vivo hasta destino.";
+
+      animTimer = setInterval(() => {
+        if (animIndex >= routeCoords.length) {
+          clearInterval(animTimer);
+          animTimer = null;
+          document.getElementById("tripTelemetry").textContent = "Estado: Vehículo en destino final.";
+          return;
+        }
+        const [lat, lon] = routeCoords[animIndex];
+        vehicleMarker.setLatLng([lat, lon]);
+        map.panTo([lat, lon], { animate: false });
+        const pct = Math.round(((animIndex + 1) / routeCoords.length) * 100);
+        document.getElementById("tripTelemetry").textContent = `Estado: En ruta hacia destino (${pct}% completado).`;
+        animIndex += Math.max(1, Math.floor(routeCoords.length / 45));
+      }, 250);
+    }
+
+    function resetTripPosition() {
+      clearInterval(animTimer);
+      animTimer = null;
+      animIndex = 0;
+      vehicleMarker.setLatLng([points.origin.lat, points.origin.lon]);
+      document.getElementById("tripTelemetry").textContent = "Estado: Chofer esperando pasajeros en el punto de salida.";
+    }
+
+    document.getElementById("btnStartTrip").onclick = startTripTracking;
+    document.getElementById("btnResetTrip").onclick = resetTripPosition;
+    document.getElementById("btnCalcRoute").onclick = calculateRouteFromMap;
+    document.getElementById("stopEnabled").onchange = (e) => {
+      document.getElementById("stopFields").classList.toggle("hidden", !e.target.checked);
+      calculateRouteFromMap();
+    };
+
+    // --- RELOJ 24 HORAS Y CONVERSIÓN DE MONEDA ---
+    function format24h(mins) {
+      const m = ((mins % 1440) + 1440) % 1440;
+      const h = String(Math.floor(m / 60)).padStart(2, "0");
+      const mm = String(m % 60).padStart(2, "0");
+      return `${h}:${mm}`;
+    }
+
+    function formatDuration(sec) {
+      const totalMin = Math.max(1, Math.round(sec / 60));
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return h > 0 ? `${h}h ${m}m` : `${m} min`;
+    }
+
+    function getCurrencyInfo() {
+      const sel = document.getElementById("currencySelect");
+      const opt = sel.options[sel.selectedIndex];
+      return {
+        code: sel.value,
+        rate: parseFloat(opt.dataset.rate || "1"),
+        symbol: opt.dataset.symbol || "$"
+      };
+    }
+
+    function convertFromArs(arsAmount) {
+      const cur = getCurrencyInfo();
+      const val = arsAmount * cur.rate;
+      const formatted = cur.rate >= 0.5 ? Math.round(val).toLocaleString("es-AR") : val.toFixed(2);
+      return `${cur.symbol} ${formatted}`;
+    }
+
+    function syncClockInputsFromMinutes() {
+      const m = ((departureMinutes % 1440) + 1440) % 1440;
+      document.getElementById("hour24Input").value = String(Math.floor(m / 60)).padStart(2, "0");
+      document.getElementById("min24Input").value = String(m % 60).padStart(2, "0");
+    }
+
+    function syncMinutesFromClockInputs() {
+      const h = Math.min(23, Math.max(0, parseInt(document.getElementById("hour24Input").value || "0", 10)));
+      const mm = Math.min(59, Math.max(0, parseInt(document.getElementById("min24Input").value || "0", 10)));
+      departureMinutes = h * 60 + mm;
+      syncClockInputsFromMinutes();
+      renderSegmentsAndTimes();
+    }
+
+    document.getElementById("hour24Input").onchange = syncMinutesFromClockInputs;
+    document.getElementById("min24Input").onchange = syncMinutesFromClockInputs;
+    document.getElementById("stepMinus15").onclick = () => { departureMinutes = (departureMinutes + 1440 - 15) % 1440; syncClockInputsFromMinutes(); renderSegmentsAndTimes(); };
+    document.getElementById("stepPlus15").onclick = () => { departureMinutes = (departureMinutes + 15) % 1440; syncClockInputsFromMinutes(); renderSegmentsAndTimes(); };
+    document.getElementById("stepPlus60").onclick = () => { departureMinutes = (departureMinutes + 60) % 1440; syncClockInputsFromMinutes(); renderSegmentsAndTimes(); };
+
+    function renderSegmentsAndTimes() {
+      document.getElementById("departureSummary").textContent = `Salida: ${format24h(departureMinutes)} hs (24h)`;
+      const listEl = document.getElementById("tramosList");
+      listEl.innerHTML = "";
 
       let totalKm = 0;
-      let totalSeg = 0;
-      let acumMin = salidaMinutos;
+      let totalSec = 0;
+      let runningMin = departureMinutes;
 
-      tramosData.forEach((t, idx) => {
-        acumMin += Math.round(t.seg / 60);
-        t.llegadaMin = acumMin;
-        totalKm += t.km;
-        totalSeg += t.seg;
+      segments.forEach((seg, idx) => {
+        runningMin += Math.round(seg.seconds / 60);
+        totalKm += seg.km;
+        totalSec += seg.seconds;
 
-        const div = document.createElement("div");
-        div.className = "tramo-box";
-        div.innerHTML = `
+        const row = document.createElement("div");
+        row.className = "tramo-item";
+        row.innerHTML = `
           <div>
-            <strong>${t.desde} → ${t.hasta}</strong>
-            <div class="muted">${t.km} km · ~${fmtDuracion(t.seg)} · Llega ${fmtHora(t.llegadaMin)}</div>
+            <strong>${seg.from} → ${seg.to}</strong>
+            <div class="muted">${seg.km} km · ~${formatDuration(seg.seconds)} · Llega ${format24h(runningMin)} hs</div>
           </div>
-          <input type="number" min="0" step="500" value="${t.precio}" data-idx="${idx}" />
+          <div class="row-gap">
+            <span class="muted">ARS:</span>
+            <input type="number" min="0" step="500" value="${seg.basePriceArs}" />
+            <span class="pill">${convertFromArs(seg.basePriceArs)}</span>
+          </div>
         `;
-        div.querySelector("input").addEventListener("input", (e) => {
-          tramosData[idx].precio = Number(e.target.value || 0);
-        });
-        cont.appendChild(div);
+        row.querySelector("input").oninput = (e) => {
+          segments[idx].basePriceArs = Number(e.target.value || 0);
+          renderSegmentsAndTimes();
+          syncAdminPayload();
+        };
+        listEl.appendChild(row);
       });
 
-      const llegadaFinal = salidaMinutos + Math.round(totalSeg / 60);
-      document.getElementById("resumenRuta").textContent =
-        `Total: ${totalKm.toFixed(1)} km · ~${fmtDuracion(totalSeg)} · Llegada final estimada: ${fmtHora(llegadaFinal)}`;
+      const finalArr = departureMinutes + Math.round(totalSec / 60);
+      document.getElementById("arrivalSummary").textContent =
+        `Total: ${totalKm.toFixed(1)} km · ~${formatDuration(totalSec)} · Llegada final estimada: ${format24h(finalArr)} hs`;
     }
 
-    // Reloj 24h interactivo
-    const clock = document.getElementById("clock");
-    const ctx = clock.getContext("2d");
-    function drawClock() {
-      const w = clock.width, h = clock.height, r = w / 2 - 8;
-      ctx.clearRect(0, 0, w, h);
-      ctx.save();
-      ctx.translate(w / 2, h / 2);
+    document.getElementById("currencySelect").onchange = () => {
+      renderSegmentsAndTimes();
+      syncAdminPayload();
+    };
 
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.strokeStyle = "#2b426b";
-      ctx.lineWidth = 2;
-      ctx.stroke();
+    // --- ASIENTOS Y PUBLICACIÓN ---
+    document.getElementById("seatMinus").onclick = () => {
+      seatCount = Math.max(1, seatCount - 1);
+      document.getElementById("seatCount").textContent = seatCount;
+      syncAdminPayload();
+    };
+    document.getElementById("seatPlus").onclick = () => {
+      seatCount = Math.min(45, seatCount + 1);
+      document.getElementById("seatCount").textContent = seatCount;
+      syncAdminPayload();
+    };
 
-      for (let i = 0; i < 24; i++) {
-        const ang = (i / 24) * Math.PI * 2 - Math.PI / 2;
-        const inner = i % 3 === 0 ? r - 12 : r - 6;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(ang) * inner, Math.sin(ang) * inner);
-        ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
-        ctx.strokeStyle = "#8fa2c2";
-        ctx.stroke();
+    document.getElementById("btnPublishTrip").onclick = () => {
+      const hasRet = document.getElementById("returnTripCheck").checked;
+      const retTime = `${String(document.getElementById("retHour24").value).padStart(2, "0")}:${String(document.getElementById("retMin24").value).padStart(2, "0")}`;
+      document.getElementById("publishConfirmMsg").textContent =
+        `Viaje publicado · Salida ${format24h(departureMinutes)} hs · ${seatCount} asientos · 0% comisión (Membresía activa)${hasRet ? ` · Regreso ${retTime} hs` : ""}.`;
+      syncAdminPayload();
+    };
+
+    // --- ALERTA SONORA DE RESERVA (CON BOTÓN PARA DETENER) ---
+    let audioCtx = null;
+    let alarmInterval = null;
+
+    function startBookingSound() {
+      stopBookingSound();
+      document.getElementById("soundAlertBanner").classList.add("active");
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+        const beep = () => {
+          if (!audioCtx) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.36);
+        };
+        beep();
+        alarmInterval = setInterval(beep, 900);
+      } catch (_) {}
+    }
+
+    function stopBookingSound() {
+      if (alarmInterval) {
+        clearInterval(alarmInterval);
+        alarmInterval = null;
       }
-
-      const angHora = ((salidaMinutos / 1440) * Math.PI * 2) - Math.PI / 2;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(angHora) * (r - 22), Math.sin(angHora) * (r - 22));
-      ctx.strokeStyle = "#22d3ee";
-      ctx.lineWidth = 4;
-      ctx.stroke();
-
-      ctx.restore();
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+      document.getElementById("soundAlertBanner").classList.remove("active");
     }
 
-    function setHoraFromPointer(e) {
-      const rect = clock.getBoundingClientRect();
-      const x = e.clientX - rect.left - clock.width / 2;
-      const y = e.clientY - rect.top - clock.height / 2;
-      let ang = Math.atan2(y, x) + Math.PI / 2;
-      if (ang < 0) ang += Math.PI * 2;
-      const totalMin = Math.round(((ang / (Math.PI * 2)) * 1440) / 15) * 15;
-      salidaMinutos = totalMin % 1440;
-      drawClock();
-      renderResumenYTramos();
-    }
+    document.getElementById("btnStopSound").onclick = stopBookingSound;
 
-    let draggingClock = false;
-    clock.addEventListener("pointerdown", (e) => { draggingClock = true; setHoraFromPointer(e); });
-    window.addEventListener("pointermove", (e) => { if (draggingClock) setHoraFromPointer(e); });
-    window.addEventListener("pointerup", () => { draggingClock = false; });
+    document.getElementById("btnSimulateBooking").onclick = () => {
+      startBookingSound();
+      const nowStr = format24h(new Date().getHours() * 60 + new Date().getMinutes());
+      messages.push({
+        sender: "passenger",
+        text: "Nueva reserva confirmada para este viaje. ¿Confirmás punto de subida?",
+        time: nowStr
+      });
+      renderMessages();
+      document.getElementById("alertDetail").textContent =
+        "Reserva entrante registrada en el mensajero. Tocá 'Detener sonido' cuando lo hayas visto.";
+    };
 
-    document.getElementById("minus15").onclick = () => { salidaMinutos = (salidaMinutos + 1440 - 15) % 1440; drawClock(); renderResumenYTramos(); };
-    document.getElementById("plus15").onclick = () => { salidaMinutos = (salidaMinutos + 15) % 1440; drawClock(); renderResumenYTramos(); };
-    document.getElementById("plus1h").onclick = () => { salidaMinutos = (salidaMinutos + 60) % 1440; drawClock(); renderResumenYTramos(); };
-    document.getElementById("btnCalcular").onclick = calcularRutaCompleta;
+    // --- CALIFICACIONES (DEDO ARRIBA / DEDO ABAJO) ---
+    function renderPassengerRatings(mode) {
+      const box = document.getElementById("passengerRatingsBox");
+      const list = mode === "stop"
+        ? passengers.filter((p) => p.dropStage === "stop")
+        : passengers;
 
-    // Calificaciones por parada intermedia vs fin de viaje
-    function renderCalificaciones(modo) {
-      const cont = document.getElementById("calificacionesContainer");
-      const lista = modo === "parada"
-        ? pasajeros.filter(p => p.bajaEn === "parada")
-        : pasajeros;
-
-      const titulo = modo === "parada"
-        ? "Pasajeros que bajan en parada intermedia (habilitados para calificar ahora):"
+      const heading = mode === "stop"
+        ? "Pasajeros que bajan en parada intermedia (habilitados ahora):"
         : "Todos los pasajeros del viaje (habilitados al finalizar todo el viaje):";
 
-      cont.innerHTML = `<p style="font-weight:600; margin-bottom:6px;">${titulo}</p>`;
-      lista.forEach((p) => {
-        const card = document.createElement("div");
-        card.className = "pax-card";
-        card.innerHTML = `
-          <div class="row" style="justify-content:space-between;">
+      box.innerHTML = `<div style="font-weight:700; margin-top:6px;">${heading}</div>`;
+
+      list.forEach((pax) => {
+        const div = document.createElement("div");
+        div.className = "pax-row";
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <div>
-              <strong>${p.nombre}</strong>
-              <span class="muted"> · Baja: ${p.bajaEn === "parada" ? "Parada intermedia" : "Destino final"}</span>
+              <strong>${pax.name}</strong>
+              <span class="muted"> · Baja: ${pax.dropStage === "stop" ? "Parada intermedia" : "Destino final"}</span>
             </div>
-            <div class="stars">
-              ${[1,2,3,4,5].map(n => `<button data-star="${n}" class="${p.rating === n ? "active" : ""}">★ ${n}</button>`).join("")}
+            <div class="thumb-group">
+              <button type="button" class="thumb-btn ${pax.thumb === "up" ? "active-up" : ""}" data-act="up">👍 Dedo arriba</button>
+              <button type="button" class="thumb-btn ${pax.thumb === "down" ? "active-down" : ""}" data-act="down">👎 Dedo abajo</button>
             </div>
           </div>
-          <input style="width:100%; margin-top:8px;" placeholder="Comentario opcional..." value="${p.nota}" />
+          <input style="width:100%; margin-top:8px;" placeholder="Observación sobre el pasajero..." value="${pax.note}" />
         `;
-        card.querySelectorAll("[data-star]").forEach(btn => {
-          btn.onclick = () => {
-            p.rating = Number(btn.dataset.star);
-            renderCalificaciones(modo);
-          };
-        });
-        card.querySelector("input").oninput = (e) => { p.nota = e.target.value; };
-        cont.appendChild(card);
+        div.querySelector('[data-act="up"]').onclick = () => {
+          pax.thumb = "up";
+          renderPassengerRatings(mode);
+          syncAdminPayload();
+        };
+        div.querySelector('[data-act="down"]').onclick = () => {
+          pax.thumb = "down";
+          renderPassengerRatings(mode);
+          syncAdminPayload();
+        };
+        div.querySelector("input").oninput = (e) => {
+          pax.note = e.target.value;
+          syncAdminPayload();
+        };
+        box.appendChild(div);
       });
     }
 
-    document.getElementById("btnLlegarParada").onclick = () => renderCalificaciones("parada");
-    document.getElementById("btnFinalizarViaje").onclick = () => renderCalificaciones("final");
+    function setDriverThumbsEnabled(enabled) {
+      tripFinishedFull = enabled;
+      document.getElementById("drvThumbUp").disabled = !enabled;
+      document.getElementById("drvThumbDown").disabled = !enabled;
+      document.getElementById("driverRatingStatus").textContent = enabled
+        ? "Viaje finalizado: podés calificar al chofer con 👍 o 👎."
+        : "Se habilita al finalizar el viaje (o tocá 'Finalizar todo el viaje').";
+    }
 
-    drawClock();
-    renderCalificaciones("parada");
-    calcularRutaCompleta();
+    document.getElementById("drvThumbUp").onclick = () => {
+      driverThumb = "up";
+      document.getElementById("drvThumbUp").classList.add("active-up");
+      document.getElementById("drvThumbDown").classList.remove("active-down");
+      syncAdminPayload();
+    };
+
+    document.getElementById("drvThumbDown").onclick = () => {
+      driverThumb = "down";
+      document.getElementById("drvThumbDown").classList.add("active-down");
+      document.getElementById("drvThumbUp").classList.remove("active-up");
+      syncAdminPayload();
+    };
+
+    document.getElementById("btnArriveStop").onclick = () => {
+      renderPassengerRatings("stop");
+      setDriverThumbsEnabled(false);
+    };
+
+    document.getElementById("btnFinishFullTrip").onclick = () => {
+      renderPassengerRatings("final");
+      setDriverThumbsEnabled(true);
+    };
+
+    // --- MENSAJERO INTERNO ---
+    function renderMessages() {
+      const box = document.getElementById("chatBox");
+      box.innerHTML = "";
+      messages.forEach((m) => {
+        const el = document.createElement("div");
+        el.className = `msg ${m.sender}`;
+        const who = m.sender === "driver" ? "Chofer" : "Pasajero";
+        el.innerHTML = `<strong>${who}</strong> <span class="muted">(${m.time})</span><div>${m.text}</div>`;
+        box.appendChild(el);
+      });
+      box.scrollTop = box.scrollHeight;
+      document.getElementById("msgCountPill").textContent = `${messages.length} mensajes`;
+    }
+
+    document.getElementById("btnSendMsg").onclick = () => {
+      const input = document.getElementById("chatInput");
+      const txt = input.value.trim();
+      if (!txt) return;
+      const nowStr = format24h(new Date().getHours() * 60 + new Date().getMinutes());
+      messages.push({
+        sender: document.getElementById("chatSender").value,
+        text: txt,
+        time: nowStr
+      });
+      input.value = "";
+      renderMessages();
+    };
+
+    // --- ROL CHOFER / PASAJERO, MI CUENTA Y PAYLOAD PARA PANEL / ZOPABASE ---
+    function applyRoleUI() {
+      const isDriver = currentRole === "driver";
+      document.getElementById("roleLabel").textContent = isDriver ? "Rol: Chofer" : "Rol: Pasajero";
+      document.getElementById("driverAccountPanel").classList.toggle("hidden", !isDriver);
+      document.getElementById("passengerAccountNotice").classList.toggle("hidden", isDriver);
+    }
+
+    document.getElementById("navRoleToggle").onclick = () => {
+      currentRole = currentRole === "driver" ? "passenger" : "driver";
+      applyRoleUI();
+    };
+
+    document.getElementById("btnTopAccount").onclick = () => {
+      currentRole = "driver";
+      applyRoleUI();
+      document.getElementById("secAccount").scrollIntoView({ behavior: "smooth" });
+    };
+
+    document.getElementById("btnTopMembership").onclick = () => {
+      currentRole = "driver";
+      applyRoleUI();
+      document.getElementById("secAccount").scrollIntoView({ behavior: "smooth" });
+    };
+
+    document.querySelectorAll(".nav-btn[data-target]").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav-btn[data-target]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = document.getElementById(btn.dataset.target);
+        if (target) target.scrollIntoView({ behavior: "smooth" });
+      };
+    });
+
+    document.getElementById("btnActivateMembership").onclick = () => {
+      const planText = document.getElementById("membershipPlanSelect").selectedOptions[0].textContent;
+      document.getElementById("membershipSummary").textContent = `Activa: ${planText} · 0% comisión`;
+      syncAdminPayload();
+    };
+
+    document.querySelectorAll(".pay-method").forEach((chk) => {
+      chk.onchange = syncAdminPayload;
+    });
+
+    function syncAdminPayload() {
+      const paymentMethods = Array.from(document.querySelectorAll(".pay-method:checked")).map((c) => c.value);
+      const payload = {
+        app: "Vixi Interurbano",
+        billingModel: "membership_only_zero_commission",
+        language: document.getElementById("langSelect").value,
+        currency: document.getElementById("currencySelect").value,
+        departure24h: format24h(departureMinutes),
+        seats: seatCount,
+        membershipPlan: document.getElementById("membershipPlanSelect").value,
+        driverPaymentMethods: paymentMethods,
+        segments,
+        ratings: {
+          passengers,
+          driverThumb,
+          tripFinishedFull
+        }
+      };
+      document.getElementById("adminSyncPayload").textContent = JSON.stringify(payload, null, 2);
+    }
+
+    document.getElementById("btnCopySyncJson").onclick = () => {
+      const txt = document.getElementById("adminSyncPayload").textContent;
+      navigator.clipboard?.writeText(txt).catch(() => {});
+    };
+
+    // --- IDIOMA ---
+    const I18N = {
+      es: {
+        publishTitle: "Publicar viaje interurbano",
+        publishSub: "Indicá provincia/estado, localidad y calle exacta o tocá el mapa para fijar cada punto."
+      },
+      pt: {
+        publishTitle: "Publicar viagem interurbana",
+        publishSub: "Informe estado/província, cidade e rua exata ou toque no mapa para marcar cada ponto."
+      },
+      en: {
+        publishTitle: "Publish intercity trip",
+        publishSub: "Enter state/province, city and exact street or tap the map to set each point."
+      }
+    };
+
+    document.getElementById("langSelect").onchange = (e) => {
+      const dict = I18N[e.target.value] || I18N.es;
+      document.getElementById("lblPublishTitle").textContent = dict.publishTitle;
+      document.getElementById("lblPublishSub").textContent = dict.publishSub;
+      syncAdminPayload();
+    };
+
+    // --- ARRANQUE INICIAL ---
+    syncClockInputsFromMinutes();
+    renderPassengerRatings("stop");
+    setDriverThumbsEnabled(false);
+    renderMessages();
+    applyRoleUI();
+    calculateRouteFromMap();
   </script>
 </body>
 </html>
