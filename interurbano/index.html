@@ -430,7 +430,6 @@
         <button type="button" id="btnRolChofer" class="btn-rol-seg" onclick="cambiarRol('chofer')">🚘 Chofer</button>
       </div>
       <div style="display:flex; gap:6px; align-items:center;">
-        <button type="button" class="btn-silenciar-alarma btn-silenciar-alarma-sync" onclick="silenciarAlarmaReserva()">🔇 Silenciar</button>
         <button type="button" id="btnMembresiaTop" class="chip-accion oculto" onclick="abrirPanel('membresia')">💳 Membresía</button>
         <button type="button" id="btnCuentaTop" class="chip-accion" onclick="abrirPanel('cuenta')">☰ Cuenta</button>
       </div>
@@ -488,10 +487,7 @@
       <section class="card-panel">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
           <div class="card-titulo" id="txtTituloPublicar" style="margin-bottom:0;">Publicar viaje interurbano</div>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="btn-silenciar-alarma btn-silenciar-alarma-sync" onclick="silenciarAlarmaReserva()">🔇 Silenciar</button>
-            <button type="button" class="btn-quitar-parada" onclick="limpiarFormularioPublicar()">Limpiar todo</button>
-          </div>
+          <button type="button" class="btn-quitar-parada" onclick="limpiarFormularioPublicar()">Limpiar todo</button>
         </div>
 
         <div class="campo-ruta-box">
@@ -665,10 +661,7 @@
           <strong id="gpsEstadoTitulo">GPS • Ubicación en vivo</strong>
           <span id="gpsEstadoSub">Mostrando tu posición actual en el mapa</span>
         </div>
-        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="btn-silenciar-alarma btn-silenciar-alarma-sync" onclick="silenciarAlarmaReserva()">🔇 Silenciar</button>
-          <button type="button" class="badge-tramo-libre" id="badgeModoClicMapa" onclick="ciclarModoClicMapa()">Clic mapa: Salida</button>
-        </div>
+        <button type="button" class="badge-tramo-libre" id="badgeModoClicMapa" onclick="ciclarModoClicMapa()">Clic mapa: Salida</button>
       </div>
       <div id="mapaInterurbano"></div>
       <div class="mapa-gps-footer">
@@ -1958,7 +1951,7 @@
     const mapaGps = L.map("mapaInterurbano", { zoomControl: true }).setView([-26.8241, -65.2226], 14);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
-      attribution: "&copy; OpenStreetMap"
+      attribution: "© OpenStreetMap"
     }).addTo(mapaGps);
 
     let lineaRecorridoGps = L.polyline([], { color: "#38BDF8", weight: 5, opacity: 0.92 }).addTo(mapaGps);
@@ -2018,34 +2011,10 @@
       }
     }
 
-    function crearPinParada(tipo, titulo, coord) {
-      const colorFondo = tipo === "salida" ? "#22C55E" : (tipo === "llegada" ? "#EF4444" : "#F59E0B");
-      const etiqueta = tipo === "salida" ? "A" : (tipo === "llegada" ? "B" : "•");
-      const icono = L.divIcon({
-        className: "pin-parada-mapa-wrap",
-        html: `<div style="width:24px;height:24px;border-radius:50%;background:${colorFondo};color:#070C17;border:2px solid #FFFFFF;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.45);">${etiqueta}</div>`,
-        iconSize: [24, 24],
-        iconAnchor: [12, 12]
-      });
-      const marker = L.marker(coord, { icon: icono, zIndexOffset: tipo === "intermedia" ? 750 : 800 });
-      marker.bindPopup(`<strong>${titulo || "Punto de ruta"}</strong>`);
-      marker.addTo(capaMarcadoresParadas);
-      marcadoresParadasGps.push(marker);
-      return marker;
-    }
-
     function dibujarPuntosParadasEnMapa(paradasArr, lineaCoords = null) {
       limpiarMarcadoresRutaEnMapa(true);
       const lista = Array.isArray(paradasArr) ? paradasArr : [];
-      const pts = [];
-
-      lista.forEach((p, idx) => {
-        if (!p || !esCoordenadaValidaMapa(p.coords)) return;
-        const tipo = idx === 0 ? "salida" : (idx === lista.length - 1 ? "llegada" : "intermedia");
-        const desc = `${tipo === "salida" ? "Salida" : (tipo === "llegada" ? "Llegada" : `Parada ${idx}`)}: ${p.nombre || ""}${p.hora ? ` (${p.hora})` : ""}`;
-        crearPinParada(tipo, desc, p.coords);
-        pts.push(p.coords);
-      });
+      const pts = lista.map((p) => p && p.coords).filter(esCoordenadaValidaMapa);
 
       const traza = Array.isArray(lineaCoords) && lineaCoords.length >= 2
         ? lineaCoords.filter(esCoordenadaValidaMapa)
