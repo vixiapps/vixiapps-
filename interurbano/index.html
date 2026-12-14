@@ -5,11 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Vixi Interurbano</title>
   <meta name="theme-color" content="#0B1324" />
-  <link rel="icon" href="./icon-192.png" />
-  <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #070C17; color: #F8FAFC; min-height: 100vh; overflow-x: hidden; color-scheme: dark; }
@@ -21,11 +17,13 @@
       border-bottom: 1px solid rgba(148, 163, 184, 0.18);
     }
     .brand { display: flex; align-items: center; gap: 8px; }
-    .brand img {
-      width: 36px; height: 36px; border-radius: 10px; object-fit: cover;
-      border: 1px solid rgba(56, 189, 248, 0.45); background: #101B31;
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: #0EA5E9; color: #FFFFFF; font-weight: 900; font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(125, 211, 252, 0.5);
     }
-    .brand-txt strong { font-size: 15px; font-weight: 900; display: block; line-height: 1.05; letter-spacing: 0.2px; }
+    .brand-txt strong { font-size: 15px; font-weight: 900; display: block; line-height: 1.05; }
     .brand-txt span { font-size: 10px; font-weight: 800; color: #38BDF8; letter-spacing: 0.8px; }
 
     .top-bar-right { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
@@ -34,7 +32,6 @@
       border: 1px solid rgba(148, 163, 184, 0.32); border-radius: 999px;
       padding: 6px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
-    .pill-sel option { background: #0B1324; color: #fff; }
     .pill-instalar {
       background: rgba(56, 189, 248, 0.16); color: #7DD3FC;
       border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 999px;
@@ -43,7 +40,7 @@
 
     .app-shell {
       max-width: 560px; margin: 0 auto; min-height: calc(100vh - 56px);
-      display: flex; flex-direction: column; background: #0B1324; padding-bottom: 76px;
+      display: flex; flex-direction: column; background: #0B1324; padding-bottom: 84px;
     }
 
     .rol-switch-wrap {
@@ -56,13 +53,15 @@
     }
     .btn-rol-seg {
       background: transparent; color: #CBD5E1; border: none; border-radius: 999px;
-      padding: 7px 14px; font-size: 12px; font-weight: 800; cursor: pointer;
+      padding: 8px 16px; font-size: 13px; font-weight: 800; cursor: pointer;
+      touch-action: manipulation;
     }
     .btn-rol-seg.activo { background: #0EA5E9; color: #FFFFFF; }
 
     .chip-accion {
       background: #132038; color: #E2E8F0; border: 1px solid rgba(148, 163, 184, 0.24);
-      border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
+      border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+      touch-action: manipulation;
     }
 
     .card-panel {
@@ -72,30 +71,6 @@
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
     }
     .card-titulo { font-size: 17px; font-weight: 900; color: #F8FAFC; margin-bottom: 10px; }
-
-    #vistaMisViajes .card-titulo { font-size: 20px; margin-bottom: 14px; }
-    #vistaMisViajes #contenedorMisViajes { font-size: 14px; line-height: 1.5; }
-    .mis-viajes-subtitulo { font-size: 15px; font-weight: 900; margin: 10px 0 8px; }
-    .mis-viajes-card {
-      padding: 13px 14px !important;
-      border-radius: 15px !important;
-      margin-bottom: 11px !important;
-      font-size: 14px;
-    }
-    .mis-viajes-titulo-item { font-size: 15px; font-weight: 900; color: #F8FAFC; }
-    .mis-viajes-meta { font-size: 13px; color: #CBD5E1; margin-top: 4px; }
-    .btn-cancelar-mis-viajes {
-      width: 100%;
-      background: rgba(220, 38, 38, 0.22);
-      color: #FECACA;
-      border: 1px solid rgba(248, 113, 113, 0.6);
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 14px;
-      font-weight: 900;
-      cursor: pointer;
-      margin-top: 10px;
-    }
 
     .campo-ruta-box {
       background: #09101F; border: 1px solid rgba(148, 163, 184, 0.22);
@@ -115,39 +90,29 @@
 
     .btn-invertir {
       background: #162542; color: #7DD3FC; border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 9px; padding: 5px 9px; font-size: 12px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+      border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 900; cursor: pointer; flex-shrink: 0;
     }
     .btn-agregar-parada {
       background: rgba(56, 189, 248, 0.12); color: #7DD3FC;
       border: 1px dashed rgba(56, 189, 248, 0.45); border-radius: 10px;
-      padding: 8px 10px; font-size: 12px; font-weight: 800; cursor: pointer; width: 100%; margin-top: 4px;
+      padding: 9px 10px; font-size: 12px; font-weight: 800; cursor: pointer; width: 100%; margin-top: 4px;
     }
     .btn-quitar-parada {
       background: rgba(239, 68, 68, 0.18); color: #FCA5A5;
       border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 7px;
-      padding: 4px 8px; font-size: 11px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+      padding: 5px 9px; font-size: 11px; font-weight: 900; cursor: pointer; flex-shrink: 0;
     }
 
     .fila-meta-busqueda {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; margin-top: 8px;
     }
-    .campo-fecha-wrap {
-      display: flex; flex-direction: column; gap: 3px;
-    }
-    .campo-fecha-wrap label {
-      font-size: 10px; font-weight: 800; color: #7DD3FC; padding-left: 4px;
-    }
+    .campo-fecha-wrap { display: flex; flex-direction: column; gap: 3px; }
+    .campo-fecha-wrap label { font-size: 10px; font-weight: 800; color: #7DD3FC; padding-left: 4px; }
     .inp-fecha {
       background: #09101F; border: 1px solid rgba(56, 189, 248, 0.38);
       color: #F8FAFC; border-radius: 11px; padding: 9px 10px;
       font-size: 13px; font-weight: 800; width: 100%; min-height: 40px;
       cursor: pointer; color-scheme: dark;
-    }
-    .inp-fecha::-webkit-calendar-picker-indicator {
-      filter: invert(1) brightness(1.4);
-      cursor: pointer;
-      width: 18px;
-      height: 18px;
     }
     .selector-pasajeros {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
@@ -159,17 +124,12 @@
     .btn-principal-celeste {
       width: 100%; background: #0EA5E9; color: #FFFFFF; border: none;
       border-radius: 13px; padding: 13px 16px; font-size: 14px; font-weight: 900;
-      cursor: pointer; margin-top: 10px;
+      cursor: pointer; margin-top: 10px; touch-action: manipulation;
     }
     .btn-secundario-oscuro {
       width: 100%; background: #162542; color: #E2E8F0; border: 1px solid rgba(148, 163, 184, 0.28);
       border-radius: 13px; padding: 11px 14px; font-size: 13px; font-weight: 800;
-      cursor: pointer; margin-top: 8px;
-    }
-    .btn-eliminar-viaje {
-      width: 100%; background: rgba(239, 68, 68, 0.16); color: #FCA5A5;
-      border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 11px;
-      padding: 9px 12px; font-size: 12px; font-weight: 900; cursor: pointer; margin-top: 8px;
+      cursor: pointer; margin-top: 8px; touch-action: manipulation;
     }
 
     .lista-viajes-wrap { margin: 12px 14px 0; display: flex; flex-direction: column; gap: 10px; }
@@ -195,11 +155,6 @@
     .paso-ruta { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; padding: 4px 0; }
     .paso-hora { font-weight: 900; color: #7DD3FC; min-width: 44px; }
     .paso-lugar { color: #F8FAFC; font-weight: 700; flex: 1; }
-    .badge-tramo-libre {
-      background: rgba(56, 189, 248, 0.14); color: #7DD3FC;
-      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 999px;
-      padding: 2px 8px; font-size: 10px; font-weight: 800; white-space: nowrap;
-    }
 
     .viaje-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .badge-info {
@@ -226,21 +181,19 @@
     }
     .mapa-gps-header strong { font-size: 13px; font-weight: 900; color: #38BDF8; display: block; }
     .mapa-gps-header span { font-size: 11px; color: #CBD5E1; }
-    #mapaInterurbano { height: 220px; width: 100%; background: #09101F; z-index: 1; }
+
+    .mapa-stage {
+      height: 230px; width: 100%; background: #09101F; position: relative; overflow: hidden;
+    }
+    #mapaLeaflet { position: absolute; inset: 0; z-index: 2; }
+    #mapaVectorial {
+      position: absolute; inset: 0; z-index: 1;
+      background: radial-gradient(circle at 20% 25%, rgba(14, 165, 233, 0.16), #08101E 72%);
+      display: flex; flex-direction: column; justify-content: space-between; padding: 10px 12px;
+    }
     .mapa-gps-footer {
       padding: 9px 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
       font-size: 11px; color: #94A3B8; background: #09101F;
-    }
-
-    .cursor-vehiculo-inter-wrap { background: transparent; border: none; }
-    .cursor-vehiculo-inter-dot {
-      width: 28px; height: 28px; border-radius: 50%;
-      background: #0EA5E9; border: 2.5px solid #FFFFFF;
-      box-shadow: 0 0 12px rgba(14, 165, 233, 0.95);
-      display: flex; align-items: center; justify-content: center;
-      color: #FFFFFF; font-size: 13px; font-weight: 900;
-      transform-origin: center center;
-      transition: transform 0.2s linear;
     }
 
     .stepper-pm { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 10px 0; }
@@ -250,29 +203,24 @@
     }
     .valor-pm { font-size: 24px; font-weight: 900; color: #F8FAFC; min-width: 140px; text-align: center; }
 
-    .opcion-radio {
-      display: flex; align-items: flex-start; gap: 9px; background: #09101F;
-      border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 12px;
-      padding: 10px; margin-top: 8px; font-size: 12px; cursor: pointer;
-    }
-
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 1050;
-      background: #0B1324; border-top: 1px solid rgba(148, 163, 184, 0.2);
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 1500;
+      background: #0B1324; border-top: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 -6px 20px rgba(0,0,0,0.45);
     }
     .bottom-nav-inner {
       max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr);
     }
     .nav-item {
-      background: transparent; border: none; color: #94A3B8; padding: 8px 4px;
-      font-size: 10px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column;
-      align-items: center; gap: 2px;
+      background: transparent; border: none; color: #94A3B8; padding: 10px 4px;
+      font-size: 11px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; touch-action: manipulation;
     }
-    .nav-item span:first-child { font-size: 16px; }
+    .nav-item span:first-child { font-size: 17px; }
     .nav-item.activo { color: #38BDF8; }
 
     .panel-drawer {
-      display: none; position: fixed; inset: 0; z-index: 1200;
+      display: none; position: fixed; inset: 0; z-index: 2000;
       background: rgba(2, 6, 23, 0.94); padding: 14px; overflow-y: auto;
     }
     .panel-card {
@@ -292,179 +240,113 @@
       padding: 5px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
     .dato-pago-fila:last-of-type { border-bottom: none; }
-    .dato-val-wrap { word-break: break-all; }
     .btn-mini {
       background: #162542; color: #7DD3FC; border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+      border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+      touch-action: manipulation;
     }
     .btn-x-cerrar {
       width: 34px; height: 34px; border-radius: 50%;
       background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5);
       color: #FCA5A5; font-size: 15px; font-weight: 900; cursor: pointer;
     }
-    .legal-scroll {
-      background: #09101F; border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 11px; padding: 11px; font-size: 11px; color: #CBD5E1;
-      max-height: 155px; overflow-y: auto; margin-top: 10px; line-height: 1.5;
-    }
-    .legal-scroll h4 { color: #F8FAFC; font-size: 12px; margin-bottom: 6px; }
-    .legal-scroll p { margin-bottom: 7px; }
-    .legal-scroll strong { color: #E2E8F0; }
     .msg-linea { padding: 5px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 12px; }
-    .oculto { display: none; }
+    .oculto { display: none !important; }
 
     .btn-finalizar-viaje {
-      width: 100%;
-      background: rgba(34, 197, 94, 0.20);
-      color: #86EFAC;
-      border: 1px solid rgba(74, 222, 128, 0.55);
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 13px;
-      font-weight: 900;
-      cursor: pointer;
-      margin-top: 8px;
+      width: 100%; background: rgba(34, 197, 94, 0.20); color: #86EFAC;
+      border: 1px solid rgba(74, 222, 128, 0.55); border-radius: 12px;
+      padding: 11px 14px; font-size: 13px; font-weight: 900; cursor: pointer; margin-top: 8px;
     }
     .btn-calificar-viaje {
-      width: 100%;
-      background: rgba(14, 165, 233, 0.20);
-      color: #7DD3FC;
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 900;
-      cursor: pointer;
-      margin-top: 8px;
+      width: 100%; background: rgba(14, 165, 233, 0.20); color: #7DD3FC;
+      border: 1px solid rgba(56, 189, 248, 0.55); border-radius: 12px;
+      padding: 10px 14px; font-size: 13px; font-weight: 900; cursor: pointer; margin-top: 8px;
     }
+    .btn-cancelar-mis-viajes {
+      width: 100%; background: rgba(220, 38, 38, 0.22); color: #FECACA;
+      border: 1px solid rgba(248, 113, 113, 0.6); border-radius: 12px;
+      padding: 11px 14px; font-size: 14px; font-weight: 900; cursor: pointer; margin-top: 8px;
+    }
+    .mis-viajes-subtitulo { font-size: 15px; font-weight: 900; margin: 10px 0 8px; }
+    .mis-viajes-card { padding: 13px 14px !important; border-radius: 15px !important; margin-bottom: 11px !important; }
+    .mis-viajes-titulo-item { font-size: 15px; font-weight: 900; color: #F8FAFC; }
+    .mis-viajes-meta { font-size: 13px; color: #CBD5E1; margin-top: 4px; }
+
     .calificar-box-card {
-      background: #101B31;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 18px;
-      padding: 16px;
-      max-width: 460px;
-      margin: 24px auto;
+      background: #101B31; border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px; padding: 16px; max-width: 460px; margin: 24px auto;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
     }
-    .estrellas-fila {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      margin: 14px 0 8px;
-    }
+    .estrellas-fila { display: flex; justify-content: center; gap: 8px; margin: 14px 0 8px; }
     .btn-estrella-cal {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      background: #09101F;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      color: #64748B;
-      font-size: 24px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 46px; height: 46px; border-radius: 12px; background: #09101F;
+      border: 1px solid rgba(148, 163, 184, 0.28); color: #64748B; font-size: 24px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
     .btn-estrella-cal.activa {
-      background: rgba(250, 204, 21, 0.16);
-      border-color: rgba(250, 204, 21, 0.75);
-      color: #FACC15;
+      background: rgba(250, 204, 21, 0.16); border-color: rgba(250, 204, 21, 0.75); color: #FACC15;
     }
-    .tags-calificacion {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
+    .tags-calificacion { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .tag-motivo-cal {
-      background: #09101F;
-      color: #CBD5E1;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
+      background: #09101F; color: #CBD5E1; border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 999px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .tag-motivo-cal.seleccionado {
-      background: rgba(14, 165, 233, 0.22);
-      color: #7DD3FC;
-      border-color: rgba(56, 189, 248, 0.7);
+      background: rgba(14, 165, 233, 0.22); color: #7DD3FC; border-color: rgba(56, 189, 248, 0.7);
     }
     .badge-calificacion-ok {
-      display: inline-block;
-      margin-top: 8px;
-      background: rgba(34, 197, 94, 0.16);
-      color: #86EFAC;
-      border: 1px solid rgba(74, 222, 128, 0.4);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 800;
+      display: inline-block; margin-top: 8px; background: rgba(34, 197, 94, 0.16);
+      color: #86EFAC; border: 1px solid rgba(74, 222, 128, 0.4); border-radius: 999px;
+      padding: 4px 10px; font-size: 11px; font-weight: 800;
     }
   </style>
 </head>
-<body ontouchstart="desbloquearAudio()" onpointerdown="desbloquearAudio()" onclick="desbloquearAudio()">
-
+<body>
   <header class="topbar">
     <div class="brand">
-      <img id="imgLogoPrincipal" src="./icon-192.png" onerror="this.onerror=null;this.src='../logovixi.jpeg';" alt="Vixi Interurbano" />
+      <div class="brand-logo">VX</div>
       <div class="brand-txt">
         <strong>Vixi Interurbano</strong>
-        <span id="txtSubMarca">RUTAS • PARADAS • GPS EN VIVO</span>
+        <span>RUTAS • PARADAS • GPS EN VIVO</span>
       </div>
     </div>
     <div class="top-bar-right">
-      <select id="selMoneda" class="pill-sel" title="Moneda" onchange="renderizarTodo()">
-        <option value="ARS">🇦🇷 ARS</option>
-        <option value="USD">🇺🇸 USD</option>
-        <option value="BRL">🇧🇷 BRL</option>
-        <option value="EUR">🇪🇺 EUR</option>
-        <option value="CLP">🇨🇱 CLP</option>
-        <option value="UYU">🇺🇾 UYU</option>
-        <option value="PYG">🇵🇾 PYG</option>
-        <option value="BOB">🇧🇴 BOB</option>
-        <option value="PEN">🇵🇪 PEN</option>
-        <option value="COP">🇨🇴 COP</option>
-        <option value="MXN">🇲🇽 MXN</option>
-        <option value="GBP">🇬🇧 GBP</option>
+      <select id="selMoneda" class="pill-sel" title="Moneda" onchange="vixiRender()">
+        <option value="ARS">ARS</option>
+        <option value="USD">USD</option>
+        <option value="BRL">BRL</option>
+        <option value="EUR">EUR</option>
       </select>
-      <select id="selIdioma" class="pill-sel" title="Idioma" onchange="aplicarIdioma()">
-        <option value="es">🇪🇸 ES</option>
-        <option value="en">🇺🇸 EN</option>
-        <option value="pt">🇧🇷 PT</option>
-        <option value="fr">🇫🇷 FR</option>
-        <option value="it">🇮🇹 IT</option>
-        <option value="de">🇩🇪 DE</option>
-        <option value="zh">🇨🇳 ZH</option>
-        <option value="ja">🇯🇵 JA</option>
-        <option value="ar">🇸🇦 AR</option>
-        <option value="ru">🇷🇺 RU</option>
+      <select id="selIdioma" class="pill-sel" title="Idioma">
+        <option value="es">ES</option>
+        <option value="en">EN</option>
+        <option value="pt">PT</option>
       </select>
-      <button type="button" class="pill-instalar" id="btnBajarApp" onclick="instalarApp()">⬇️ APK</button>
+      <button type="button" class="pill-instalar" onclick="vixiAbrirApk()">APK</button>
     </div>
   </header>
 
   <div class="app-shell">
     <div class="rol-switch-wrap">
       <div class="rol-segmented">
-        <button type="button" id="btnRolPasajero" class="btn-rol-seg activo" onclick="cambiarRol('pasajero')">🧍 Pasajero</button>
-        <button type="button" id="btnRolChofer" class="btn-rol-seg" onclick="cambiarRol('chofer')">🚘 Chofer</button>
+        <button type="button" id="btnRolPasajero" class="btn-rol-seg activo" onclick="vixiSetRol('pasajero', true)">Pasajero</button>
+        <button type="button" id="btnRolChofer" class="btn-rol-seg" onclick="vixiSetRol('chofer', true)">Chofer</button>
       </div>
       <div style="display:flex; gap:6px;">
-        <button type="button" id="btnMembresiaTop" class="chip-accion oculto" onclick="abrirPanel('membresia')">💳 Membresía</button>
-        <button type="button" id="btnCuentaTop" class="chip-accion" onclick="abrirPanel('cuenta')">☰ Cuenta</button>
+        <button type="button" id="btnMembresiaTop" class="chip-accion oculto" onclick="vixiAbrirPanel('panelMembresia')">Membresia</button>
+        <button type="button" id="btnCuentaTop" class="chip-accion" onclick="vixiAbrirPanel('panelCuenta')">Cuenta</button>
       </div>
     </div>
 
     <div id="vistaBuscar">
       <section class="card-panel">
-        <div class="card-titulo" id="txtTituloBuscar">¿A dónde viajás?</div>
+        <div class="card-titulo">A donde viajas?</div>
         <div class="campo-ruta-box">
           <div class="fila-punto">
             <span class="circulo-origen"></span>
-            <input type="text" id="busqOrigen" class="inp-limpio" placeholder="Ciudad o punto de salida (ej: San Miguel de Tucumán)" />
-            <button type="button" class="btn-invertir" title="Invertir origen y destino" onclick="invertirBusqueda()">⇅</button>
+            <input type="text" id="busqOrigen" class="inp-limpio" placeholder="Ciudad o punto de salida (ej: San Miguel de Tucuman)" />
+            <button type="button" class="btn-invertir" onclick="vixiInvertir()" title="Invertir">⇅</button>
           </div>
           <div class="fila-punto">
             <span class="pin-destino"></span>
@@ -473,25 +355,25 @@
         </div>
         <div class="fila-meta-busqueda">
           <div class="campo-fecha-wrap">
-            <label for="busqFecha" id="lblBusqFecha">Fecha del viaje (tocá para cambiar)</label>
-            <input type="date" id="busqFecha" class="inp-fecha" onclick="abrirSelectorNativo(this)" onchange="renderizarViajesFiltrados()" />
+            <label for="busqFecha">Fecha del viaje</label>
+            <input type="date" id="busqFecha" class="inp-fecha" />
           </div>
           <div class="campo-fecha-wrap">
-            <label id="lblBusqAsientos">Asientos necesarios</label>
+            <label>Asientos necesarios</label>
             <div class="selector-pasajeros">
-              <button type="button" class="btn-mini" onclick="ajustarAsientosBusqueda(-1)">-</button>
+              <button type="button" class="btn-mini" onclick="vixiDeltaBusq(-1)">-</button>
               <strong id="busqAsientosNum">1</strong>
-              <button type="button" class="btn-mini" onclick="ajustarAsientosBusqueda(1)">+</button>
+              <button type="button" class="btn-mini" onclick="vixiDeltaBusq(1)">+</button>
             </div>
           </div>
         </div>
-        <button type="button" class="btn-principal-celeste" id="btnBuscarViajes" onclick="renderizarViajesFiltrados()">Buscar viajes</button>
+        <button type="button" class="btn-principal-celeste" onclick="vixiRender()">Buscar viajes</button>
       </section>
 
       <section class="lista-viajes-wrap">
         <div class="cabecera-resultados">
-          <span id="txtTituloResultados">Viajes previstos del día</span>
-          <span id="txtCantidadResultados">0 viajes</span>
+          <span>Viajes previstos del dia</span>
+          <span id="txtCantidadResultados">1 viaje</span>
         </div>
         <div id="contenedorViajes"></div>
       </section>
@@ -500,123 +382,58 @@
     <div id="vistaPublicar" class="oculto">
       <section class="card-panel">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-          <div class="card-titulo" id="txtTituloPublicar" style="margin-bottom:0;">Publicar viaje interurbano</div>
-          <button type="button" class="btn-mini" onclick="silenciarAlarmaReserva()">🔇 Silenciar</button>
-          <button type="button" class="btn-quitar-parada" onclick="limpiarFormularioPublicar()">Limpiar todo</button>
+          <div class="card-titulo" style="margin-bottom:0;">Publicar viaje interurbano</div>
+          <button type="button" class="btn-quitar-parada" onclick="vixiLimpiarPub()">Limpiar</button>
         </div>
         <div class="campo-ruta-box">
           <div class="fila-punto">
             <span class="circulo-origen"></span>
-            <input type="text" id="pubOrigen" class="inp-limpio" placeholder="Origen (ciudad y punto de subida)" />
+            <input type="text" id="pubOrigen" class="inp-limpio" placeholder="Origen (ej: San Miguel de Tucuman)" />
           </div>
           <div class="fila-punto">
             <span class="pin-destino"></span>
-            <input type="text" id="pubDestino" class="inp-limpio" placeholder="Destino final (ciudad y punto de bajada)" />
+            <input type="text" id="pubDestino" class="inp-limpio" placeholder="Destino final (ej: Santiago del Estero)" />
           </div>
         </div>
         <div id="listaParadasPublicar"></div>
-        <button type="button" class="btn-agregar-parada" id="btnAgregarParada" onclick="agregarParadaPublicar()">+ Agregar parada intermedia</button>
+        <button type="button" class="btn-agregar-parada" onclick="vixiAgregarParada()">+ Agregar parada intermedia</button>
         <div class="fila-meta-busqueda" style="margin-top:10px;">
           <div class="campo-fecha-wrap">
-            <label for="pubFecha" id="lblPubFecha">Fecha de salida (tocá para cambiar)</label>
-            <input type="date" id="pubFecha" class="inp-fecha" onclick="abrirSelectorNativo(this)" />
+            <label for="pubFecha">Fecha de salida</label>
+            <input type="date" id="pubFecha" class="inp-fecha" />
           </div>
           <div class="campo-fecha-wrap">
-            <label for="pubHora" id="lblPubHora">Hora de salida (tocá para cambiar)</label>
-            <input type="time" id="pubHora" class="inp-fecha" value="08:00" onclick="abrirSelectorNativo(this)" />
+            <label for="pubHora">Hora de salida</label>
+            <input type="time" id="pubHora" class="inp-fecha" value="08:00" />
           </div>
         </div>
-        <div class="fila-meta-busqueda" style="margin-top:8px;">
-          <div class="campo-fecha-wrap">
-            <label for="pubHoraLlegada">Hora estimada de llegada (se limpia al pasar)</label>
-            <input type="time" id="pubHoraLlegada" class="inp-fecha" onclick="abrirSelectorNativo(this)" />
-          </div>
-          <div class="campo-fecha-wrap">
-            <label>Vencimiento automático</label>
-            <div class="selector-pasajeros" style="color:#7DD3FC;">Se borra solo al vencer</div>
-          </div>
-        </div>
+
         <div style="margin-top:12px;">
-          <div style="font-size:12px; font-weight:800; color:#CBD5E1; text-align:center;" id="lblAsientosDisp">
-            Asientos disponibles (autos, 7 plazas, combis/vans o colectivos)
-          </div>
+          <div style="font-size:12px; font-weight:800; color:#CBD5E1; text-align:center;">Asientos disponibles</div>
           <div class="stepper-pm">
-            <button type="button" class="btn-pm" onclick="ajustarAsientosPublicar(-1)">-</button>
+            <button type="button" class="btn-pm" onclick="vixiDeltaPubAsientos(-1)">-</button>
             <div class="valor-pm" id="pubAsientosVal">4 asientos</div>
-            <button type="button" class="btn-pm" onclick="ajustarAsientosPublicar(1)">+</button>
-          </div>
-          <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
-            <button type="button" class="btn-mini" onclick="setAsientosRapido(4)">Auto (4)</button>
-            <button type="button" class="btn-mini" onclick="setAsientosRapido(7)">SUV/7 (7)</button>
-            <button type="button" class="btn-mini" onclick="setAsientosRapido(19)">Combi (19)</button>
-            <button type="button" class="btn-mini" onclick="setAsientosRapido(32)">Colectivo (32)</button>
+            <button type="button" class="btn-pm" onclick="vixiDeltaPubAsientos(1)">+</button>
           </div>
         </div>
-        <div style="margin-top:14px;">
-          <div style="font-size:12px; font-weight:800; color:#CBD5E1; text-align:center;" id="lblPrecioLibre">
-            Precio por asiento (libre según oferta y demanda, sin topes)
-          </div>
-          <div class="stepper-pm">
-            <button type="button" class="btn-pm" onclick="ajustarPrecioPublicar(-1000)">-</button>
-            <div class="valor-pm" id="pubPrecioVal">$25.000</div>
-            <button type="button" class="btn-pm" onclick="ajustarPrecioPublicar(1000)">+</button>
-          </div>
-        </div>
+
         <div style="margin-top:10px;">
-          <div style="font-size:12px; font-weight:800; color:#CBD5E1;">Modalidad de reserva</div>
-          <label class="opcion-radio">
-            <input type="radio" name="modoReserva" id="modoAuto" value="automatica" checked />
-            <div>
-              <strong>Reserva automática</strong><br />
-              <span style="color:#94A3B8;">Confirma los asientos disponibles en el tramo al instante.</span>
-            </div>
-          </label>
-          <label class="opcion-radio">
-            <input type="radio" name="modoReserva" id="modoManual" value="manual" />
-            <div>
-              <strong>Revisar cada solicitud</strong><br />
-              <span style="color:#94A3B8;">Aprobás cada solicitud antes de asignar los asientos.</span>
-            </div>
-          </label>
-        </div>
-        <div style="margin-top:12px;">
-          <label class="opcion-radio">
-            <input type="checkbox" id="pubRetornoActivo" onchange="toggleRetornoCampos()" />
-            <div>
-              <strong>Publicar viaje de retorno (vuelta)</strong><br />
-              <span style="color:#94A3B8;">Publica también la vuelta en sentido inverso con su fecha, horario y asientos.</span>
-            </div>
-          </label>
-          <div id="bloqueRetornoCampos" class="oculto" style="margin-top:8px; padding:10px; background:#09101F; border-radius:12px; border:1px solid rgba(148,163,184,0.18);">
-            <div class="fila-meta-busqueda">
-              <div class="campo-fecha-wrap">
-                <label for="pubRetornoFecha">Fecha de regreso</label>
-                <input type="date" id="pubRetornoFecha" class="inp-fecha" onclick="abrirSelectorNativo(this)" />
-              </div>
-              <div class="campo-fecha-wrap">
-                <label for="pubRetornoHora">Hora de regreso</label>
-                <input type="time" id="pubRetornoHora" class="inp-fecha" value="18:00" onclick="abrirSelectorNativo(this)" />
-              </div>
-            </div>
-            <div class="campo-fecha-wrap" style="margin-top:8px;">
-              <label for="pubRetornoHoraLlegada">Hora estimada llegada regreso (opcional)</label>
-              <input type="time" id="pubRetornoHoraLlegada" class="inp-fecha" onclick="abrirSelectorNativo(this)" />
-            </div>
-            <div class="stepper-pm" style="margin:8px 0 2px;">
-              <button type="button" class="btn-pm" onclick="ajustarAsientosRetorno(-1)">-</button>
-              <div class="valor-pm" id="pubRetornoAsientosVal" style="font-size:18px;">4 asientos regreso</div>
-              <button type="button" class="btn-pm" onclick="ajustarAsientosRetorno(1)">+</button>
-            </div>
+          <div style="font-size:12px; font-weight:800; color:#CBD5E1; text-align:center;">Precio por asiento</div>
+          <div class="stepper-pm">
+            <button type="button" class="btn-pm" onclick="vixiDeltaPubPrecio(-1000)">-</button>
+            <div class="valor-pm" id="pubPrecioVal">$25.000</div>
+            <button type="button" class="btn-pm" onclick="vixiDeltaPubPrecio(1000)">+</button>
           </div>
         </div>
-        <input type="text" id="pubComentario" class="campo-form" placeholder="Comentario (ej: equipaje permitido, punto exacto de salida)" />
-        <input type="text" id="pubPatente" class="campo-form" placeholder="Vehículo y patente (ej: Toyota Hilux • AB123CD)" />
-        <button type="button" class="btn-principal-celeste" id="btnPublicarViaje" onclick="publicarViajeInterurbano()">Publicar viaje</button>
+
+        <input type="text" id="pubComentario" class="campo-form" placeholder="Comentario (ej: equipaje permitido)" />
+        <input type="text" id="pubPatente" class="campo-form" placeholder="Vehiculo y patente (ej: Fiat Cronos • AB412CD)" />
+        <button type="button" class="btn-principal-celeste" onclick="vixiPublicar()">Publicar viaje</button>
       </section>
 
       <section class="lista-viajes-wrap">
         <div class="cabecera-resultados">
-          <span>Tus viajes publicados (se borran solos al vencer)</span>
+          <span>Tus viajes publicados</span>
           <span id="txtCantidadPublicadosChofer">0 viajes</span>
         </div>
         <div id="contenedorViajesChoferEnVista"></div>
@@ -625,11 +442,8 @@
 
     <div id="vistaMisViajes" class="oculto">
       <section class="card-panel">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-          <div class="card-titulo" id="txtTituloMisViajes" style="margin-bottom:0;">Mis viajes activos y reservas</div>
-          <button type="button" class="btn-mini" onclick="silenciarAlarmaReserva()">🔇 Silenciar</button>
-        </div>
-        <div id="contenedorMisViajes">No tenés viajes activos ni reservas cargadas todavía.</div>
+        <div class="card-titulo">Mis viajes activos y reservas</div>
+        <div id="contenedorMisViajes">No tenes viajes activos ni reservas cargadas todavia.</div>
       </section>
     </div>
 
@@ -637,14 +451,43 @@
       <div class="mapa-gps-header">
         <div>
           <strong id="gpsEstadoTitulo">GPS en vivo • Seguimiento de ruta</strong>
-          <span id="gpsEstadoSub">Iniciá o seguí un viaje para ver ubicación en tiempo real</span>
+          <span id="gpsEstadoSub">Corredor Tucuman • Termas • Santiago</span>
         </div>
-        <button type="button" class="btn-mini" onclick="centrarMapaInterurbano()">◎ Centrar</button>
+        <button type="button" class="btn-mini" onclick="vixiCentrarMapa()">Centrar</button>
       </div>
-      <div id="mapaInterurbano"></div>
+      <div class="mapa-stage">
+        <div id="mapaVectorial">
+          <div style="display:flex; justify-content:space-between; font-size:11px; color:#7DD3FC; font-weight:800;">
+            <span>CORREDOR RN9 / RN38</span>
+            <span id="gpsParadaBadge">08:30 • Tucuman</span>
+          </div>
+          <svg viewBox="0 0 400 130" style="width:100%; height:130px;">
+            <defs>
+              <pattern id="gridVixi" width="25" height="25" patternUnits="userSpaceOnUse">
+                <path d="M 25 0 L 0 0 0 25" fill="none" stroke="rgba(148,163,184,0.12)" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect width="400" height="130" fill="url(#gridVixi)" />
+            <path d="M 45 32 Q 150 55 205 68 T 355 102" fill="none" stroke="rgba(56,189,248,0.28)" stroke-width="10" stroke-linecap="round" />
+            <path d="M 45 32 Q 150 55 205 68 T 355 102" fill="none" stroke="#38BDF8" stroke-width="3.5" stroke-dasharray="6 4" stroke-linecap="round" />
+            <circle cx="45" cy="32" r="6" fill="#0EA5E9" stroke="#FFFFFF" stroke-width="2" />
+            <text x="45" y="19" fill="#F8FAFC" font-size="10" font-weight="bold" text-anchor="middle">Tucuman</text>
+            <circle cx="205" cy="68" r="5" fill="#101B31" stroke="#38BDF8" stroke-width="2" />
+            <text x="205" y="55" fill="#CBD5E1" font-size="10" font-weight="bold" text-anchor="middle">Termas</text>
+            <circle cx="355" cy="102" r="6" fill="#22C55E" stroke="#FFFFFF" stroke-width="2" />
+            <text x="355" y="89" fill="#F8FAFC" font-size="10" font-weight="bold" text-anchor="middle">Santiago</text>
+            <g id="svgMovilGrupo" transform="translate(45, 32)">
+              <circle r="13" fill="rgba(14,165,233,0.28)" />
+              <circle r="6" fill="#FACC15" stroke="#0B1324" stroke-width="2" />
+            </g>
+          </svg>
+          <div style="font-size:11px; color:#CBD5E1; font-weight:700;" id="gpsParadaActualTxt">Unidad en San Miguel de Tucuman (08:30)</div>
+        </div>
+        <div id="mapaLeaflet"></div>
+      </div>
       <div class="mapa-gps-footer">
-        <span id="gpsCoordTxt">Posición: sin viaje activo</span>
-        <button type="button" id="btnSimularMovimiento" class="btn-mini" onclick="alternarSimulacionGps()">▶ Simular GPS</button>
+        <span id="gpsCoordTxt">Posicion: -26.8241, -65.2226</span>
+        <button type="button" id="btnSimularMovimiento" class="btn-mini" onclick="vixiToggleGps()">Simular GPS</button>
       </div>
     </section>
 
@@ -652,34 +495,34 @@
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
         <div>
           <div style="font-size:14px; font-weight:900;" id="lblPerfilNombre">Usuario Vixi Interurbano</div>
-          <div style="font-size:11px; color:#94A3B8;" id="lblPerfilEstado">Cuenta sin habilitar • Sin manejo de dinero en app</div>
+          <div style="font-size:11px; color:#94A3B8;" id="lblPerfilEstado">Pasajero • Toca Cuenta para vincular DNI</div>
         </div>
-        <button type="button" class="chip-accion" onclick="abrirPanel('mensajes')">✉ Mensajes</button>
+        <button type="button" class="chip-accion" onclick="vixiAbrirPanel('panelMensajes')">Mensajes</button>
       </div>
     </section>
   </div>
 
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
-      <button type="button" id="navBuscar" class="nav-item activo" onclick="irSeccion('buscar')">
+      <button type="button" id="navBuscar" class="nav-item activo" onclick="vixiIrSeccion('buscar')">
         <span>🔍</span>
-        <span id="navTxtBuscar">Buscar</span>
+        <span>Buscar</span>
       </button>
-      <button type="button" id="navPublicar" class="nav-item" onclick="irSeccion('publicar')">
+      <button type="button" id="navPublicar" class="nav-item" onclick="vixiIrSeccion('publicar')">
         <span>➕</span>
-        <span id="navTxtPublicar">Publicar</span>
+        <span>Publicar</span>
       </button>
-      <button type="button" id="navMisViajes" class="nav-item" onclick="irSeccion('mis_viajes')">
+      <button type="button" id="navMisViajes" class="nav-item" onclick="vixiIrSeccion('mis_viajes')">
         <span>🎫</span>
-        <span id="navTxtMisViajes">Mis Viajes</span>
+        <span>Mis Viajes</span>
       </button>
-      <button type="button" id="navMensajes" class="nav-item" onclick="abrirPanel('mensajes')">
+      <button type="button" id="navMensajes" class="nav-item" onclick="vixiAbrirPanel('panelMensajes')">
         <span>💬</span>
-        <span id="navTxtMensajes">Mensajes</span>
+        <span>Mensajes</span>
       </button>
-      <button type="button" id="navPerfil" class="nav-item" onclick="abrirPanel('cuenta')">
+      <button type="button" id="navPerfil" class="nav-item" onclick="vixiAbrirPanel('panelCuenta')">
         <span>👤</span>
-        <span id="navTxtPerfil">Perfil</span>
+        <span>Perfil</span>
       </button>
     </div>
   </nav>
@@ -687,140 +530,498 @@
   <div id="panelCuenta" class="panel-drawer">
     <div class="panel-card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <strong style="font-size:16px;" id="tituloPanelCuenta">Habilitación de cuenta • Pasajero</strong>
-        <button type="button" id="btnCerrarPanelCuenta" class="btn-x-cerrar" onclick="intentarCerrarPanelCuenta()">✕</button>
+        <strong style="font-size:16px;" id="tituloPanelCuenta">Cuenta y habilitacion</strong>
+        <button type="button" class="btn-x-cerrar" onclick="vixiCerrarPaneles()">X</button>
       </div>
       <div style="display:flex; gap:6px; margin-top:10px;">
-        <button type="button" id="btnModalRolPasajero" class="btn-rol-seg activo" onclick="cambiarRol('pasajero')">🧍 Ingresar como Pasajero</button>
-        <button type="button" id="btnModalRolChofer" class="btn-rol-seg" onclick="cambiarRol('chofer')">🚘 Ingresar como Chofer</button>
+        <button type="button" id="btnModalRolPasajero" class="btn-rol-seg activo" onclick="vixiSetRol('pasajero', false)">Pasajero</button>
+        <button type="button" id="btnModalRolChofer" class="btn-rol-seg" onclick="vixiSetRol('chofer', false)">Chofer</button>
       </div>
-      <div class="box-membresia" style="border-color:rgba(74,222,128,0.4);">
-        <strong style="color:#4ADE80;">🔑 Acceso rápido por DNI (sin contraseña):</strong>
-        <div style="font-size:11px; color:#CBD5E1; margin-top:3px;">
-          Si ya tenés cuenta o reinstalaste la app, ingresá tu <strong>DNI</strong> y tocá <strong>Recuperar por DNI</strong>.
-        </div>
-        <div style="display:flex; gap:6px; margin-top:8px;">
-          <input type="text" id="recupDniRapido" class="campo-form" style="margin-top:0; flex:1;" placeholder="Ingresá tu DNI para recuperar" />
-          <button type="button" class="btn-mini" style="padding:0 12px;" onclick="recuperarCuentaPorDni()">Recuperar por DNI</button>
-        </div>
-        <div id="estadoDocsRecuperados" style="font-size:11px; color:#7DD3FC; margin-top:6px;"></div>
-      </div>
-      <input type="text" id="docNombre" class="campo-form" placeholder="Nombre y apellido (se usa como usuario)" />
-      <input type="text" id="docDni" class="campo-form" placeholder="DNI / Documento (clave de acceso y recuperación)" />
-      <input type="tel" id="docTelefono" class="campo-form" placeholder="Teléfono (solo para registro interno)" />
-      <input type="email" id="docCorreo" class="campo-form" placeholder="Correo electrónico (opcional)" />
-      <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Foto de perfil:</label>
-      <input type="file" id="docFoto" class="campo-form" accept="image/*" />
-      <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI frente:</label>
-      <input type="file" id="docDniFrente" class="campo-form" accept="image/*,.pdf" />
-      <div id="bloqueDniDorso">
-        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">DNI dorso:</label>
-        <input type="file" id="docDniDorso" class="campo-form" accept="image/*,.pdf" />
-      </div>
+      <input type="text" id="docNombre" class="campo-form" placeholder="Nombre y apellido" />
+      <input type="text" id="docDni" class="campo-form" placeholder="DNI / Documento" />
+      <input type="tel" id="docTelefono" class="campo-form" placeholder="Telefono (opcional)" />
       <div id="docsChoferExtra" class="oculto">
-        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Cédula del automotor:</label>
-        <input type="file" id="docCedula" class="campo-form" accept="image/*,.pdf" />
-        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Licencia de conducir:</label>
-        <input type="file" id="docLicencia" class="campo-form" accept="image/*,.pdf" />
-        <label style="display:block; font-size:12px; color:#94A3B8; margin-top:8px;">Seguro de responsabilidad civil:</label>
-        <input type="file" id="docSeguro" class="campo-form" accept="image/*,.pdf" />
         <div class="box-membresia">
-          <strong>Membresía chofer ($50.000 ARS/mes):</strong> 3 meses gratis desde el alta; luego corre el <strong>día 10 de cada mes</strong>.
+          <strong>Chofer interurbano:</strong> podes publicar viajes, gestionar paradas y finalizar viajes calificando al pasajero.
         </div>
-      </div>
-      <div class="legal-scroll">
-        <h4>TÉRMINOS Y CONDICIONES GENERALES DE USO – PLATAFORMA VIXI</h4>
-        <p>Vixi Interurbano conecta conductores y pasajeros en traslados de media y larga distancia con paradas intermedias.</p>
       </div>
       <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:12px; font-weight:700;">
-        <input type="checkbox" id="chkLegal" />
-        <span>Acepto el Reglamento, Términos y Condiciones de Uso de VIXI Interurbano</span>
+        <input type="checkbox" id="chkLegal" checked />
+        <span>Acepto los Terminos y Condiciones de Uso de Vixi Interurbano</span>
       </label>
-      <button type="button" class="btn-principal-celeste" onclick="guardarCuenta()">Guardar y habilitar</button>
+      <button type="button" class="btn-principal-celeste" onclick="vixiGuardarCuenta()">Guardar perfil</button>
     </div>
   </div>
 
   <div id="panelMembresia" class="panel-drawer">
     <div class="panel-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:16px;">Membresía Chofer • Lemon & GrabrFi (USD)</strong>
-        <button type="button" id="btnCerrarPanelMembresia" class="btn-x-cerrar" onclick="cerrarPanelMembresia()">✕</button>
+        <strong style="font-size:16px;">Membresia Chofer</strong>
+        <button type="button" class="btn-x-cerrar" onclick="vixiCerrarPaneles()">X</button>
       </div>
-      <div class="box-membresia" id="estadoMembresiaBox">Cargando estado de membresía...</div>
       <div class="box-membresia">
-        <strong style="color:#38BDF8;">🇦🇷 Datos de cobro Argentina (Lemon):</strong>
-        <div class="dato-pago-fila"><span><strong>$lemontag:</strong> norber2212</span><button type="button" class="btn-mini" onclick="copiarDato('norber2212')">Copiar</button></div>
-        <div class="dato-pago-fila"><span><strong>Alias:</strong> njv2026</span><button type="button" class="btn-mini" onclick="copiarDato('njv2026')">Copiar</button></div>
-        <div class="dato-pago-fila"><span><strong>CVU:</strong> 0000168300000015976372</span><button type="button" class="btn-mini" onclick="copiarDato('0000168300000015976372')">Copiar</button></div>
+        <div class="dato-pago-fila"><span><strong>Alias Lemon:</strong> njv2026</span><button type="button" class="btn-mini" onclick="vixiCopiar('njv2026')">Copiar</button></div>
+        <div class="dato-pago-fila"><span><strong>CVU Lemon:</strong> 0000168300000015976372</span><button type="button" class="btn-mini" onclick="vixiCopiar('0000168300000015976372')">Copiar</button></div>
       </div>
-      <input type="text" id="inpComprobanteMembresia" class="campo-form" placeholder="N° de operación, hash o comprobante" />
-      <button type="button" class="btn-principal-celeste" onclick="registrarPagoMembresia()">Informar pago de $50.000 ARS</button>
-      <button type="button" class="btn-secundario-oscuro" onclick="confirmarPagoYDesbloquearAdmin()">Confirmar cobro recibido y desbloquear</button>
     </div>
   </div>
 
   <div id="panelMensajes" class="panel-drawer">
     <div class="panel-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:16px;">Mensajero interno • Vixi Interurbano</strong>
-        <button type="button" class="btn-x-cerrar" onclick="cerrarPaneles()">✕</button>
+        <strong style="font-size:16px;">Mensajero interno</strong>
+        <button type="button" class="btn-x-cerrar" onclick="vixiCerrarPaneles()">X</button>
       </div>
       <div id="listaMensajesViaje" style="height:150px; overflow-y:auto; background:#09101F; border:1px solid rgba(148, 163, 184, 0.2); border-radius:12px; padding:10px; margin-top:10px;">
-        <div class="msg-linea"><strong>[Vixi]</strong> Mensajero interno habilitado para coordinar puntos de subida y bajada.</div>
+        <div class="msg-linea"><strong>[Vixi]</strong> Mensajero interno listo.</div>
       </div>
       <div style="display:flex; gap:8px; margin-top:8px;">
-        <input type="text" id="inpMensajeViaje" class="campo-form" style="margin-top:0;" placeholder="Escribí un mensaje interno..." />
-        <button type="button" class="btn-mini" style="padding:0 14px;" onclick="mandarMensajeViaje()">Enviar</button>
+        <input type="text" id="inpMensajeViaje" class="campo-form" style="margin-top:0;" placeholder="Escribi un mensaje..." />
+        <button type="button" class="btn-mini" style="padding:0 14px;" onclick="vixiEnviarMensaje()">Enviar</button>
       </div>
     </div>
   </div>
 
-  <!-- CUADRITO CALIFICAR CHOFER / PASAJERO AL FINALIZAR VIAJE -->
   <div id="panelCalificarViaje" class="panel-drawer">
     <div class="calificar-box-card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div>
           <strong style="font-size:17px; display:block;" id="tituloCalificarViaje">Calificar viaje finalizado</strong>
-          <span style="font-size:12px; color:#94A3B8;" id="subtituloCalificarViaje">Contanos cómo fue el viaje</span>
+          <span style="font-size:12px; color:#94A3B8;" id="subtituloCalificarViaje">Contanos como fue el viaje</span>
         </div>
-        <button type="button" class="btn-x-cerrar" onclick="cerrarPanelCalificar()">✕</button>
+        <button type="button" class="btn-x-cerrar" onclick="vixiCerrarPaneles()">X</button>
       </div>
-
-      <div class="box-membresia" style="margin-top:12px;" id="resumenCalificarViaje">
-        Viaje interurbano completado.
-      </div>
-
-      <div style="text-align:center; font-size:12px; font-weight:800; color:#CBD5E1; margin-top:12px;" id="lblPreguntaEstrellas">
-        Seleccioná tu calificación (1 a 5 estrellas)
-      </div>
+      <div class="box-membresia" style="margin-top:12px;" id="resumenCalificarViaje">Viaje completado.</div>
       <div class="estrellas-fila" id="filaEstrellasCal">
-        <button type="button" class="btn-estrella-cal" data-val="1" onclick="seleccionarEstrellasCal(1)">★</button>
-        <button type="button" class="btn-estrella-cal" data-val="2" onclick="seleccionarEstrellasCal(2)">★</button>
-        <button type="button" class="btn-estrella-cal" data-val="3" onclick="seleccionarEstrellasCal(3)">★</button>
-        <button type="button" class="btn-estrella-cal" data-val="4" onclick="seleccionarEstrellasCal(4)">★</button>
-        <button type="button" class="btn-estrella-cal" data-val="5" onclick="seleccionarEstrellasCal(5)">★</button>
+        <button type="button" class="btn-estrella-cal activa" onclick="vixiSetEstrellas(1)">★</button>
+        <button type="button" class="btn-estrella-cal activa" onclick="vixiSetEstrellas(2)">★</button>
+        <button type="button" class="btn-estrella-cal activa" onclick="vixiSetEstrellas(3)">★</button>
+        <button type="button" class="btn-estrella-cal activa" onclick="vixiSetEstrellas(4)">★</button>
+        <button type="button" class="btn-estrella-cal activa" onclick="vixiSetEstrellas(5)">★</button>
       </div>
-
       <div class="tags-calificacion" id="tagsCalificacionCont"></div>
-
-      <textarea id="inpComentarioCalificacion" class="campo-form" rows="2" placeholder="Comentario opcional sobre el viaje, puntualidad o trato..."></textarea>
-
+      <textarea id="inpComentarioCalificacion" class="campo-form" rows="2" placeholder="Comentario opcional..."></textarea>
       <div style="display:grid; grid-template-columns:1fr 1.3fr; gap:8px; margin-top:10px;">
-        <button type="button" class="btn-secundario-oscuro" style="margin-top:0;" onclick="cerrarPanelCalificar()">Después</button>
-        <button type="button" class="btn-principal-celeste" style="margin-top:0;" onclick="enviarCalificacionViaje()">Enviar calificación</button>
+        <button type="button" class="btn-secundario-oscuro" style="margin-top:0;" onclick="vixiCerrarPaneles()">Despues</button>
+        <button type="button" class="btn-principal-celeste" style="margin-top:0;" onclick="vixiGuardarCalificacion()">Enviar calificacion</button>
       </div>
     </div>
   </div>
 
   <script>
-    const SUPABASE_URL = "https://tfgpbrqmvhfasjqufkwc.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
-    const sb = (window.supabase && window.supabase.createClient)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-      : null;
-
     const APK_RELEASE_URL = "https://github.com/vixiapps/vixiapps-/releases/download/interurbano-v1.0/Vixi.Interurbano.apk";
-    const TASAS = { ARS: 1, USD: 0.00095, BRL: 0.0054, EUR: 0.00088, CLP: 0.92, UYU: 0.041, PYG: 7.45, BOB: 0.0066, PEN: 0.0036, COP: 4.15, MXN: 0.019, GBP: 0.00075 };
-    const STORAGE_VIAJES_KEY = "vixi_inter_viajes_guardados_v2";
-    const STORAGE_RESERVAS_KEY = "vixi_inter_reservas_guardadas_v2";
-    const STORAGE_CALIFICACIONES_KEY = "v
+    const TASAS = { ARS: 1, USD: 0.00095, BRL: 0.0054, EUR: 0.00088 };
+    const K_VIAJES = "vixi_inter_viajes_v5";
+    const K_RESERVAS = "vixi_inter_reservas_v5";
+    const K_CAL = "vixi_inter_calificaciones_v5";
+    const K_PERFIL = "vixi_inter_perfil_v5";
+
+    function hoyLocal() {
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    function norm(s) { return (s || "").toLowerCase().trim(); }
+    function leerJson(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
+    function guardarJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+    const hoy = hoyLocal();
+    document.getElementById("busqFecha").value = hoy;
+    document.getElementById("pubFecha").value = hoy;
+
+    const viajeDemo = {
+      id: "viaje_demo_1",
+      tipoSentido: "Ida",
+      choferNombre: "Norberto",
+      vehiculo: "Fiat Cronos • AB412CD",
+      fecha: hoy,
+      horaSalida: "08:30",
+      paradas: [
+        { nombre: "San Miguel de Tucuman (Terminal)", hora: "08:30", coords: [-26.8241, -65.2226], svg: [45, 32] },
+        { nombre: "Termas de Rio Hondo", hora: "09:45", coords: [-27.4936, -64.8669], svg: [205, 68] },
+        { nombre: "Santiago del Estero (Peru 636)", hora: "10:55", coords: [-27.7834, -64.2642], svg: [355, 102] }
+      ],
+      capacidadTotal: 4,
+      precioArs: 25000
+    };
+
+    let viajes = leerJson(K_VIAJES, null);
+    if (!Array.isArray(viajes) || viajes.length === 0) viajes = [viajeDemo];
+    let reservas = leerJson(K_RESERVAS, []);
+    let calificaciones = leerJson(K_CAL, []);
+    let perfil = leerJson(K_PERFIL, { nombre: "Usuario Vixi Interurbano", dni: "", rol: "pasajero" });
+
+    let rol = perfil.rol === "chofer" ? "chofer" : "pasajero";
+    let busqAsientos = 1;
+    let pubAsientos = 4;
+    let pubPrecio = 25000;
+    let ctxCal = null;
+    let estrellas = 5;
+    let motivos = [];
+    let indiceGps = 0;
+    let timerGps = null;
+    let mapa = null;
+    let marcadorMovil = null;
+
+    function fmtPrecio(ars) {
+      const m = document.getElementById("selMoneda").value || "ARS";
+      const val = ars * (TASAS[m] || 1);
+      return m === "ARS" ? "$ " + Math.round(val).toLocaleString("es-AR") : m + " " + val.toFixed(2);
+    }
+
+    function promCal(nombre, rolObj) {
+      const t = norm(nombre);
+      if (!t) return null;
+      const list = calificaciones.filter(c => norm(c.objetivoNombre) === t && (!rolObj || c.objetivoRol === rolObj));
+      if (!list.length) return null;
+      const avg = list.reduce((a, b) => a + (Number(b.estrellas) || 0), 0) / list.length;
+      return { avg: avg.toFixed(1), count: list.length };
+    }
+
+    function yaCalifico(viajeId, evalRol) {
+      return calificaciones.some(c => c.viajeId === viajeId && c.evaluadorRol === evalRol);
+    }
+
+    function vixiCerrarPaneles() {
+      ["panelCuenta", "panelMembresia", "panelMensajes", "panelCalificarViaje"].forEach(id => {
+        document.getElementById(id).style.display = "none";
+      });
+    }
+
+    function vixiAbrirPanel(id) {
+      vixiCerrarPaneles();
+      document.getElementById(id).style.display = "block";
+    }
+
+    function vixiSetRol(nuevoRol, navegar) {
+      rol = nuevoRol === "chofer" ? "chofer" : "pasajero";
+      const esChofer = rol === "chofer";
+      document.getElementById("btnRolPasajero").classList.toggle("activo", !esChofer);
+      document.getElementById("btnRolChofer").classList.toggle("activo", esChofer);
+      document.getElementById("btnModalRolPasajero").classList.toggle("activo", !esChofer);
+      document.getElementById("btnModalRolChofer").classList.toggle("activo", esChofer);
+      document.getElementById("docsChoferExtra").classList.toggle("oculto", !esChofer);
+      document.getElementById("btnMembresiaTop").classList.toggle("oculto", !esChofer);
+      document.getElementById("tituloPanelCuenta").textContent = esChofer ? "Cuenta • Chofer" : "Cuenta • Pasajero";
+      perfil.rol = rol;
+      guardarJson(K_PERFIL, perfil);
+      vixiRender();
+      if (navegar) vixiIrSeccion(esChofer ? "publicar" : "buscar");
+    }
+
+    function vixiIrSeccion(sec) {
+      document.getElementById("vistaBuscar").classList.toggle("oculto", sec !== "buscar");
+      document.getElementById("vistaPublicar").classList.toggle("oculto", sec !== "publicar");
+      document.getElementById("vistaMisViajes").classList.toggle("oculto", sec !== "mis_viajes");
+      document.getElementById("navBuscar").classList.toggle("activo", sec === "buscar");
+      document.getElementById("navPublicar").classList.toggle("activo", sec === "publicar");
+      document.getElementById("navMisViajes").classList.toggle("activo", sec === "mis_viajes");
+      if (mapa) setTimeout(() => { try { mapa.invalidateSize(); } catch (e) {} }, 80);
+      vixiRender();
+    }
+
+    function vixiDeltaBusq(d) { busqAsientos = Math.max(1, Math.min(40, busqAsientos + d)); vixiRender(); }
+    function vixiDeltaPubAsientos(d) { pubAsientos = Math.max(1, Math.min(45, pubAsientos + d)); vixiRender(); }
+    function vixiDeltaPubPrecio(d) { pubPrecio = Math.max(1000, pubPrecio + d); vixiRender(); }
+
+    function vixiInvertir() {
+      const o = document.getElementById("busqOrigen");
+      const d = document.getElementById("busqDestino");
+      const tmp = o.value; o.value = d.value; d.value = tmp;
+      vixiRender();
+    }
+
+    function vixiAgregarParada() {
+      const div = document.createElement("div");
+      div.className = "campo-ruta-box";
+      div.innerHTML = '<div class="fila-punto" style="border-top:none;"><span class="pin-parada"></span><input type="text" class="inp-limpio inp-parada-pub" placeholder="Parada intermedia" /><button type="button" class="btn-quitar-parada" onclick="this.closest(\'.campo-ruta-box\').remove()">X</button></div>';
+      document.getElementById("listaParadasPublicar").appendChild(div);
+    }
+
+    function vixiLimpiarPub() {
+      document.getElementById("pubOrigen").value = "";
+      document.getElementById("pubDestino").value = "";
+      document.getElementById("listaParadasPublicar").innerHTML = "";
+      document.getElementById("pubComentario").value = "";
+      document.getElementById("pubPatente").value = "";
+    }
+
+    function vixiPublicar() {
+      const origen = document.getElementById("pubOrigen").value.trim();
+      const destino = document.getElementById("pubDestino").value.trim();
+      if (!origen || !destino) { alert("Completa origen y destino."); return; }
+      const paradas = [{ nombre: origen, hora: document.getElementById("pubHora").value || "08:00", coords: [-26.8241, -65.2226] }];
+      document.querySelectorAll(".inp-parada-pub").forEach(inp => {
+        if (inp.value.trim()) paradas.push({ nombre: inp.value.trim(), hora: "Parada", coords: [-27.4936, -64.8669] });
+      });
+      paradas.push({ nombre: destino, hora: "Llegada", coords: [-27.7834, -64.2642] });
+
+      viajes.unshift({
+        id: "viaje_" + Date.now(),
+        tipoSentido: "Ida",
+        choferNombre: perfil.nombre || "Chofer Vixi",
+        vehiculo: document.getElementById("pubPatente").value.trim() || "Vehiculo habilitado",
+        fecha: document.getElementById("pubFecha").value || hoy,
+        horaSalida: document.getElementById("pubHora").value || "08:00",
+        paradas,
+        capacidadTotal: pubAsientos,
+        precioArs: pubPrecio
+      });
+      guardarJson(K_VIAJES, viajes);
+      vixiRender();
+      alert("Viaje publicado correctamente.");
+    }
+
+    function vixiReservar(vId) {
+      const v = viajes.find(x => x.id === vId);
+      if (!v) return;
+      const tramo = v.paradas[0].nombre + " -> " + v.paradas[v.paradas.length - 1].nombre;
+      reservas.unshift({
+        id: "res_" + Date.now(),
+        viajeId: v.id,
+        chofer: v.choferNombre,
+        tramo,
+        fecha: v.fecha,
+        hora: v.horaSalida,
+        asientos: busqAsientos,
+        estado: "Confirmada"
+      });
+      guardarJson(K_RESERVAS, reservas);
+      vixiRender();
+      alert("Reserva confirmada en " + tramo + ". Revisala en Mis Viajes.");
+    }
+
+    function vixiFinalizarViaje(vId) {
+      const v = viajes.find(x => x.id === vId);
+      if (!v) return;
+      const tramo = v.paradas[0].nombre + " -> " + v.paradas[v.paradas.length - 1].nombre;
+      viajes = viajes.filter(x => x.id !== vId);
+      guardarJson(K_VIAJES, viajes);
+      vixiRender();
+      vixiAbrirCalificar({
+        viajeId: v.id,
+        tramo,
+        fecha: v.fecha,
+        hora: v.horaSalida,
+        evaluadorRol: "chofer",
+        objetivoRol: "pasajero",
+        objetivoNombre: "Pasajero del viaje"
+      });
+    }
+
+    function vixiCalificarReserva(rId) {
+      const r = reservas.find(x => x.id === rId);
+      if (!r) return;
+      vixiAbrirCalificar({
+        viajeId: r.viajeId || r.id,
+        tramo: r.tramo,
+        fecha: r.fecha,
+        hora: r.hora,
+        evaluadorRol: "pasajero",
+        objetivoRol: "chofer",
+        objetivoNombre: r.chofer
+      });
+    }
+
+    function vixiCancelarReserva(rId) {
+      reservas = reservas.filter(x => x.id !== rId);
+      guardarJson(K_RESERVAS, reservas);
+      vixiRender();
+    }
+
+    function vixiAbrirCalificar(ctx) {
+      ctxCal = ctx;
+      estrellas = 5;
+      motivos = [];
+      document.getElementById("inpComentarioCalificacion").value = "";
+      document.getElementById("tituloCalificarViaje").textContent =
+        ctx.objetivoRol === "chofer" ? "Calificar al chofer" : "Calificar al pasajero";
+      document.getElementById("subtituloCalificarViaje").textContent =
+        "Viaje finalizado • " + (ctx.objetivoNombre || "Usuario");
+      document.getElementById("resumenCalificarViaje").innerHTML =
+        "<strong>Tramo:</strong> " + ctx.tramo + "<br /><strong>Evaluado:</strong> " + ctx.objetivoNombre + "<br /><strong>Fecha:</strong> " + ctx.fecha + " " + (ctx.hora || "");
+      vixiRenderCalUI();
+      vixiAbrirPanel("panelCalificarViaje");
+    }
+
+    function vixiSetEstrellas(n) { estrellas = n; vixiRenderCalUI(); }
+    function vixiToggleMotivo(m) {
+      motivos = motivos.includes(m) ? motivos.filter(x => x !== m) : [...motivos, m];
+      vixiRenderCalUI();
+    }
+
+    function vixiRenderCalUI() {
+      document.querySelectorAll("#filaEstrellasCal .btn-estrella-cal").forEach((b, idx) => {
+        b.classList.toggle("activa", idx + 1 <= estrellas);
+      });
+      const esChoferEval = ctxCal && ctxCal.objetivoRol === "chofer";
+      const tags = esChoferEval
+        ? ["Puntualidad", "Conduccion segura", "Vehiculo limpio", "Buen trato"]
+        : ["Puntual en la subida", "Respetuoso", "Cuido el vehiculo", "Buena comunicacion"];
+      document.getElementById("tagsCalificacionCont").innerHTML = tags.map(t => {
+        const sel = motivos.includes(t) ? "seleccionado" : "";
+        return '<button type="button" class="tag-motivo-cal ' + sel + '" onclick="vixiToggleMotivo(\'' + t + '\')">' + t + '</button>';
+      }).join("");
+    }
+
+    function vixiGuardarCalificacion() {
+      if (!ctxCal) return;
+      calificaciones.unshift({
+        id: "cal_" + Date.now(),
+        viajeId: ctxCal.viajeId,
+        tramo: ctxCal.tramo,
+        fecha: ctxCal.fecha,
+        evaluadorRol: ctxCal.evaluadorRol,
+        objetivoRol: ctxCal.objetivoRol,
+        objetivoNombre: ctxCal.objetivoNombre,
+        estrellas,
+        motivos: [...motivos],
+        comentario: document.getElementById("inpComentarioCalificacion").value.trim()
+      });
+      guardarJson(K_CAL, calificaciones);
+      vixiCerrarPaneles();
+      vixiRender();
+      alert("Calificacion (" + estrellas + "★) guardada.");
+    }
+
+    function vixiGuardarCuenta() {
+      const nom = document.getElementById("docNombre").value.trim();
+      const dni = document.getElementById("docDni").value.trim();
+      if (!nom) { alert("Completa tu nombre y apellido."); return; }
+      if (!document.getElementById("chkLegal").checked) { alert("Acepta los Terminos y Condiciones."); return; }
+      perfil.nombre = nom;
+      perfil.dni = dni;
+      perfil.rol = rol;
+      guardarJson(K_PERFIL, perfil);
+      vixiCerrarPaneles();
+      vixiIrSeccion(rol === "chofer" ? "publicar" : "buscar");
+    }
+
+    function vixiEnviarMensaje() {
+      const inp = document.getElementById("inpMensajeViaje");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const div = document.createElement("div");
+      div.className = "msg-linea";
+      div.innerHTML = "<strong>[" + rol + "]</strong> " + txt;
+      document.getElementById("listaMensajesViaje").appendChild(div);
+      inp.value = "";
+    }
+
+    function vixiCopiar(txt) {
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      alert("Copiado: " + txt);
+    }
+
+    function vixiAbrirApk() { window.open(APK_RELEASE_URL, "_blank", "noopener"); }
+
+    function vixiCentrarMapa() {
+      const c = viajeDemo.paradas[indiceGps].coords;
+      if (mapa && marcadorMovil) mapa.setView(c, 10);
+    }
+
+    function vixiToggleGps() {
+      const btn = document.getElementById("btnSimularMovimiento");
+      if (timerGps) {
+        clearInterval(timerGps);
+        timerGps = null;
+        btn.textContent = "Simular GPS";
+        return;
+      }
+      btn.textContent = "Pausar GPS";
+      const pts = viajeDemo.paradas;
+      timerGps = setInterval(() => {
+        indiceGps = (indiceGps + 1) % pts.length;
+        const p = pts[indiceGps];
+        document.getElementById("gpsCoordTxt").textContent = "Posicion: " + p.coords[0].toFixed(4) + ", " + p.coords[1].toFixed(4);
+        document.getElementById("gpsParadaActualTxt").textContent = "Unidad en " + p.nombre + " (" + p.hora + ")";
+        document.getElementById("gpsParadaBadge").textContent = p.hora + " • " + p.nombre.split(" ")[0];
+        const g = document.getElementById("svgMovilGrupo");
+        if (g && p.svg) g.setAttribute("transform", "translate(" + p.svg[0] + ", " + p.svg[1] + ")");
+        if (mapa && marcadorMovil) {
+          marcadorMovil.setLatLng(p.coords);
+          mapa.panTo(p.coords);
+        }
+      }, 1200);
+    }
+
+    function vixiRender() {
+      document.getElementById("pubAsientosVal").textContent = pubAsientos + (pubAsientos === 1 ? " asiento" : " asientos");
+      document.getElementById("pubPrecioVal").textContent = fmtPrecio(pubPrecio);
+      document.getElementById("busqAsientosNum").textContent = busqAsientos;
+
+      document.getElementById("lblPerfilNombre").textContent = perfil.nombre || "Usuario Vixi Interurbano";
+      const p = promCal(perfil.nombre, rol);
+      const rTxt = p ? " • ★ " + p.avg + " (" + p.count + ")" : "";
+      const dTxt = perfil.dni ? " • DNI " + perfil.dni : "";
+      document.getElementById("lblPerfilEstado").textContent = (rol === "chofer" ? "Chofer" : "Pasajero") + rTxt + dTxt;
+
+      const ori = norm(document.getElementById("busqOrigen").value);
+      const des = norm(document.getElementById("busqDestino").value);
+      const filtrados = viajes.filter(v => {
+        const okOri = !ori || v.paradas.some(x => norm(x.nombre).includes(ori));
+        const okDes = !des || v.paradas.some(x => norm(x.nombre).includes(des));
+        return okOri && okDes;
+      });
+      const lista = filtrados.length ? filtrados : viajes;
+      document.getElementById("txtCantidadResultados").textContent = lista.length + (lista.length === 1 ? " viaje" : " viajes");
+      document.getElementById("contenedorViajes").innerHTML = lista.map(v => {
+        const pr = promCal(v.choferNombre, "chofer");
+        const badgeRating = pr ? '<span class="badge-info">★ ' + pr.avg + ' (' + pr.count + ')</span>' : '<span class="badge-info">★ Nuevo chofer</span>';
+        const tramo = v.paradas[0].nombre + " -> " + v.paradas[v.paradas.length - 1].nombre;
+        return '<article class="viaje-card">' +
+          '<div class="viaje-top">' +
+            '<div class="chofer-meta"><strong>' + v.choferNombre + ' • ' + (v.tipoSentido || "Ida") + '</strong><span>' + v.vehiculo + ' • ' + v.fecha + ' ' + v.horaSalida + '</span></div>' +
+            '<div class="precio-libre-box"><strong>' + fmtPrecio(v.precioArs) + '</strong><span>por asiento</span></div>' +
+          '</div>' +
+          '<div class="linea-tiempo-viaje">' + v.paradas.map(par => '<div class="paso-ruta"><span class="paso-hora">' + par.hora + '</span><span class="paso-lugar">' + par.nombre + '</span></div>').join("") + '</div>' +
+          '<div class="viaje-badges">' + badgeRating + '<span class="badge-info">💺 ' + v.capacidadTotal + ' asientos</span><span class="badge-info">📍 GPS en vivo</span></div>' +
+          '<div class="fila-btns-viaje">' +
+            '<button type="button" class="btn-reservar-celeste" onclick="vixiReservar(\'' + v.id + '\')">Reservar asiento</button>' +
+            '<button type="button" class="btn-compartir-viaje" onclick="alert(\'Compartir: ' + tramo.replace(/'/g, "") + '\')">Compartir</button>' +
+          '</div>' +
+        '</article>';
+      }).join("");
+
+      const propios = viajes.filter(v => v.id !== "viaje_demo_1");
+      document.getElementById("txtCantidadPublicadosChofer").textContent = propios.length + (propios.length === 1 ? " viaje" : " viajes");
+      const htmlPropios = propios.length
+        ? propios.map(v => '<div class="linea-tiempo-viaje mis-viajes-card"><div class="mis-viajes-titulo-item">' + v.paradas[0].nombre + ' -> ' + v.paradas[v.paradas.length - 1].nombre + '</div><div class="mis-viajes-meta">' + v.fecha + ' • ' + v.horaSalida + ' • ' + fmtPrecio(v.precioArs) + '</div>' + (yaCalifico(v.id, "chofer") ? '<div class="badge-calificacion-ok">★ Pasajero calificado</div>' : '') + '<button type="button" class="btn-finalizar-viaje" onclick="vixiFinalizarViaje(\'' + v.id + '\')">Finalizar viaje y calificar pasajero</button></div>').join("")
+        : '<div style="font-size:13px; color:#94A3B8;">Todavia no cargaste viajes propios.</div>';
+      document.getElementById("contenedorViajesChoferEnVista").innerHTML = htmlPropios;
+
+      let htmlMis = "";
+      if (propios.length) htmlMis += '<div class="mis-viajes-subtitulo" style="color:#38BDF8;">Viajes publicados (' + propios.length + ')</div>' + htmlPropios;
+      if (reservas.length) {
+        htmlMis += '<div class="mis-viajes-subtitulo" style="color:#4ADE80;">Tus reservas (' + reservas.length + ')</div>' + reservas.map(r =>
+          '<div class="linea-tiempo-viaje mis-viajes-card">' +
+            '<div class="mis-viajes-titulo-item">' + r.tramo + ' (' + r.asientos + ' asiento/s)</div>' +
+            '<div class="mis-viajes-meta">Chofer: ' + r.chofer + ' • ' + r.estado + '</div>' +
+            (yaCalifico(r.viajeId || r.id, "pasajero") ? '<div class="badge-calificacion-ok">★ Chofer calificado</div>' : '') +
+            '<button type="button" class="btn-calificar-viaje" onclick="vixiCalificarReserva(\'' + r.id + '\')">Calificar chofer</button>' +
+            '<button type="button" class="btn-cancelar-mis-viajes" onclick="vixiCancelarReserva(\'' + r.id + '\')">Cancelar viaje</button>' +
+          '</div>'
+        ).join("");
+      }
+      document.getElementById("contenedorMisViajes").innerHTML = htmlMis || "No tenes viajes publicados ni reservas todavia.";
+    }
+
+    if (perfil.nombre) document.getElementById("docNombre").value = perfil.nombre;
+    if (perfil.dni) document.getElementById("docDni").value = perfil.dni;
+    vixiSetRol(rol, false);
+    vixiRender();
+
+    function iniciarLeafletSiDisponible() {
+      try {
+        if (!window.L || mapa) return;
+        mapa = L.map("mapaLeaflet", { zoomControl: false }).setView([-27.15, -64.75], 8);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18 }).addTo(mapa);
+        const pts = viajeDemo.paradas.map(p => p.coords);
+        const poly = L.polyline(pts, { color: "#38BDF8", weight: 4 }).addTo(mapa);
+        marcadorMovil = L.circleMarker(pts[0], { radius: 8, color: "#FFFFFF", fillColor: "#0EA5E9", fillOpacity: 1 }).addTo(mapa);
+        mapa.fitBounds(poly.getBounds(), { padding: [20, 20] });
+      } catch (e) { mapa = null; }
+    }
+  </script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onload="iniciarLeafletSiDisponible()"></script>
+</body>
+</html>
