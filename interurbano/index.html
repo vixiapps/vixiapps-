@@ -228,6 +228,20 @@
     .precio-libre-box strong { font-size: 18px; font-weight: 900; color: #38BDF8; display: block; }
     .precio-libre-box span { font-size: 11px; color: #94A3B8; }
 
+    .selector-tramo-box {
+      background: #09101F; border: 1px solid rgba(56, 189, 248, 0.34);
+      border-radius: 12px; padding: 9px 11px; margin-bottom: 10px;
+    }
+    .selector-tramo-box label {
+      display: block; font-size: 11px; font-weight: 800; color: #7DD3FC; margin-bottom: 5px;
+    }
+    .sel-tramo-reserva {
+      width: 100%; background: #101B31; color: #F8FAFC;
+      border: 1px solid rgba(148, 163, 184, 0.32); border-radius: 10px;
+      padding: 8px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .sel-tramo-reserva option { background: #0B1324; color: #F8FAFC; }
+
     .linea-tiempo-viaje {
       margin: 11px 0; padding: 9px 11px; background: #09101F;
       border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 13px;
@@ -1430,6 +1444,7 @@
     let pubRetornoAsientos = 4;
     let modoClicMapa = "origin";
     let contadorParadasPub = 0;
+    let seleccionTramoPorViaje = {};
 
     let coordsFijadas = {
       origin: null,
@@ -1954,7 +1969,7 @@
     const mapaGps = L.map("mapaInterurbano", { zoomControl: true }).setView([-26.8241, -65.2226], 14);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
-      attribution: "&copy; OpenStreetMap"
+      attribution: "© OpenStreetMap"
     }).addTo(mapaGps);
 
     let lineaRecorridoGps = L.polyline([], { color: "#38BDF8", weight: 5, opacity: 0.92 }).addTo(mapaGps);
@@ -2433,7 +2448,12 @@
     }
 
     function calcularPrecioTramoArs(viaje, idxSubida, idxBajada) {
-      const paradaBajada = viaje.paradas && viaje.paradas[idxBajada];
+      const n = Array.isArray(viaje.paradas) ? viaje.paradas.length : 0;
+      if (n < 2) return viaje.precioArs;
+      if (idxSubida === 0 && idxBajada === n - 1) {
+        return viaje.precioArs;
+      }
+      const paradaBajada = viaje.paradas[idxBajada];
       if (paradaBajada && typeof paradaBajada.precioHastaArs === "number" && paradaBajada.precioHastaArs > 0) {
         if (idxSubida === 0) {
           return paradaBajada.precioHastaArs;
@@ -2459,35 +2479,85 @@
       return Math.max(0, viaje.capacidadTotal - maxOcupados);
     }
 
-    function resolverIndicesRuta(viaje, origenBusq, destinoBusq) {
-      const n = viaje.paradas.length;
-      if (!origenBusq && !destinoBusq) {
-        return { idxSubida: 0, idxBajada: n - 1, coincide: true };
-      }
+    function obtenerOpcionesTramoViaje(viaje, origenBusq = "", destinoBusq = "") {
+      const n = Array.isArray(viaje.paradas) ? viaje.paradas.length : 0;
+      const opciones = [];
+      if (n < 2) return opciones;
+
       const oNorm = normalizarTexto(origenBusq);
       const dNorm = normalizarTexto(destinoBusq);
 
-      let idxO = -1;
-      let idxD = -1;
-      viaje.paradas.forEach((p, idx) => {
-        const pNorm = normalizarTexto(p.nombre);
-        if (oNorm && (pNorm.includes(oNorm) || oNorm.includes(pNorm.split(" (")[0]))) {
-          if (idxO === -1) idxO = idx;
-        }
-        if (dNorm && (pNorm.includes(dNorm) || (oNorm && dNorm.includes(pNorm.split(" (")[0])))) {
-          idxD = idx;
-        }
-      });
+      for (let i = 0; i < n - 1; i++) {
+        for (let j = i + 1; j < n; j++) {
+          const pSub = viaje.paradas[i];
+          const pBaj = viaje.paradas[j];
+          const subNorm = normalizarTexto(pSub.nombre);
+          const bajNorm = normalizarTexto(pBaj.nombre);
+          const coincideO = !oNorm || subNorm.includes(oNorm) || oNorm.includes(subNorm.split(" (")[0]);
+          const coincideD = !dNorm || bajNorm.includes(dNorm) || dNorm.includes(bajNorm.split(" (")[0]);
+          if (!coincideO || !coincideD) continue;
 
-      if (oNorm && idxO === -1) return { coincide: false };
-      if (dNorm && idxD === -1) return { coincide: false };
-      if (idxO !== -1 && idxD !== -1 && idxO >= idxD) return { coincide: false };
+          const libres = asientosLibresEnTramo(viaje, i, j);
+          const precioArs = calcularPrecioTramoArs(viaje, i, j);
+          const esCompleto = (i === 0 && j === n - 1);
+          opciones.push({
+            idxSubida: i,
+            idxBajada: j,
+            key: `${i}_${j}`,
+            label: `${esCompleto ? "Viaje completo: " : ""}${pSub.nombre} → ${pBaj.nombre} (${fmtPrecio(precioArs)} • ${libres} libres)`,
+            libres,
+            precioArs,
+            esCompleto
+          });
+        }
+      }
+
+      if (opciones.length === 0) {
+        const libres = asientosLibresEnTramo(viaje, 0, n - 1);
+        const precioArs = calcularPrecioTramoArs(viaje, 0, n - 1);
+        opciones.push({
+          idxSubida: 0,
+          idxBajada: n - 1,
+          key: `0_${n - 1}`,
+          label: `Viaje completo: ${viaje.paradas[0].nombre} → ${viaje.paradas[n - 1].nombre} (${fmtPrecio(precioArs)} • ${libres} libres)`,
+          libres,
+          precioArs,
+          esCompleto: true
+        });
+      }
+
+      return opciones;
+    }
+
+    function resolverTramoSeleccionado(viaje, origenBusq = "", destinoBusq = "") {
+      const opciones = obtenerOpcionesTramoViaje(viaje, origenBusq, destinoBusq);
+      if (opciones.length === 0) {
+        return { idxSubida: 0, idxBajada: Math.max(1, viaje.paradas.length - 1), coincide: false, opciones: [] };
+      }
+
+      const guardadaKey = seleccionTramoPorViaje[viaje.id];
+      let elegida = guardadaKey ? opciones.find(op => op.key === guardadaKey) : null;
+
+      if (!elegida) {
+        if (origenBusq || destinoBusq) {
+          elegida = opciones[0];
+        } else {
+          elegida = opciones.find(op => op.esCompleto) || opciones[0];
+        }
+      }
 
       return {
-        idxSubida: idxO !== -1 ? idxO : 0,
-        idxBajada: idxD !== -1 ? idxD : n - 1,
-        coincide: true
+        idxSubida: elegida.idxSubida,
+        idxBajada: elegida.idxBajada,
+        coincide: true,
+        opciones,
+        seleccionadaKey: elegida.key
       };
+    }
+
+    function cambiarTramoReservaViaje(viajeId, nuevaKey) {
+      seleccionTramoPorViaje[viajeId] = nuevaKey;
+      renderizarViajesFiltrados();
     }
 
     function obtenerPreciosParadasIntermedias(viaje) {
@@ -2508,14 +2578,14 @@
       const filtrados = viajesInterurbanos
         .filter(v => (!fecha || v.fecha === fecha))
         .map(v => {
-          const res = resolverIndicesRuta(v, ori, des);
+          const res = resolverTramoSeleccionado(v, ori, des);
           if (!res.coincide) return null;
           const libresTramo = asientosLibresEnTramo(v, res.idxSubida, res.idxBajada);
           const precioTramoArs = calcularPrecioTramoArs(v, res.idxSubida, res.idxBajada);
           return { viaje: v, ...res, libresTramo, precioTramoArs };
         })
         .filter(Boolean)
-        .filter(item => item.libresTramo >= busqAsientos);
+        .filter(item => item.opciones.some(op => op.libres >= busqAsientos));
 
       document.getElementById("txtCantidadResultados").textContent =
         filtrados.length + (filtrados.length === 1 ? " viaje" : " viajes");
@@ -2525,7 +2595,7 @@
         return;
       }
 
-      cont.innerHTML = filtrados.map(({ viaje, idxSubida, idxBajada, libresTramo, precioTramoArs }) => {
+      cont.innerHTML = filtrados.map(({ viaje, idxSubida, idxBajada, libresTramo, precioTramoArs, opciones, seleccionadaKey }) => {
         const pasosHtml = viaje.paradas.map((p, idx) => {
           const esIntermedia = idx > 0 && idx < viaje.paradas.length - 1;
           const tienePrecioParada = (typeof p.precioHastaArs === "number" && p.precioHastaArs > 0 && idx > 0);
@@ -2544,6 +2614,10 @@
             </div>
           `;
         }).join("");
+
+        const opcionesSelectHtml = opciones.map(op =>
+          `<option value="${op.key}" ${op.key === seleccionadaKey ? "selected" : ""}>${op.label}</option>`
+        ).join("");
 
         const intermediasPrecios = obtenerPreciosParadasIntermedias(viaje);
         const bloquePreciosPaxHtml = intermediasPrecios.length > 0
@@ -2573,6 +2647,13 @@
 
             <div class="linea-tiempo-viaje">${pasosHtml}</div>
             ${bloquePreciosPaxHtml}
+
+            <div class="selector-tramo-box">
+              <label for="selTramo_${viaje.id}">Elegí qué tramo querés reservar (Subida → Bajada):</label>
+              <select id="selTramo_${viaje.id}" class="sel-tramo-reserva" onchange="cambiarTramoReservaViaje('${viaje.id}', this.value)">
+                ${opcionesSelectHtml}
+              </select>
+            </div>
 
             <div class="viaje-badges">
               <span class="badge-info">💺 ${libresTramo} libres en tu tramo</span>
@@ -2617,21 +2698,34 @@
       purgarViajesYReservasVencidos();
       const v = viajesInterurbanos.find(x => x.id === viajeId);
       if (!v) return;
-      const libres = asientosLibresEnTramo(v, idxSubida, idxBajada);
+
+      const selectEl = document.getElementById(`selTramo_${viajeId}`);
+      let subFinal = idxSubida;
+      let bajFinal = idxBajada;
+      if (selectEl && selectEl.value && /^\d+_\d+$/.test(selectEl.value)) {
+        const [sPart, bPart] = selectEl.value.split("_").map(Number);
+        if (Number.isFinite(sPart) && Number.isFinite(bPart) && sPart >= 0 && bPart < v.paradas.length && sPart < bPart) {
+          subFinal = sPart;
+          bajFinal = bPart;
+        }
+      }
+
+      const libres = asientosLibresEnTramo(v, subFinal, bajFinal);
       if (libres < busqAsientos) {
         alert("No hay suficientes asientos libres en ese tramo.");
         return;
       }
 
-      const inicio = Math.max(0, idxSubida);
-      const fin = Math.min(v.reservasPorTramo.length - 1, Math.max(inicio, idxBajada - 1));
+      const inicio = Math.max(0, subFinal);
+      const fin = Math.min(v.reservasPorTramo.length - 1, Math.max(inicio, bajFinal - 1));
       for (let i = inicio; i <= fin; i++) {
         v.reservasPorTramo[i] = (v.reservasPorTramo[i] || 0) + busqAsientos;
       }
 
-      const precioUnitarioTramo = calcularPrecioTramoArs(v, idxSubida, idxBajada);
+      const precioUnitarioTramo = calcularPrecioTramoArs(v, subFinal, bajFinal);
+      const precioTotalReservaArs = precioUnitarioTramo * busqAsientos;
       const estadoReserva = v.modoReserva === "automatica" ? "Confirmada automáticamente" : "Pendiente de revisión del chofer";
-      const tramoNombre = `${v.paradas[idxSubida].nombre} → ${v.paradas[idxBajada].nombre}`;
+      const tramoNombre = `${v.paradas[subFinal].nombre} → ${v.paradas[bajFinal].nombre}`;
       const pasajeroNombre = usuarioActual.nombre || "Pasajero Vixi";
 
       misReservas.unshift({
@@ -2642,13 +2736,13 @@
         idxSubida: inicio,
         idxBajada: fin + 1,
         fecha: v.fecha,
-        hora: v.paradas[idxSubida].hora,
+        hora: v.paradas[subFinal].hora,
         asientos: busqAsientos,
-        precioTotalArs: precioUnitarioTramo * busqAsientos,
+        precioTotalArs: precioTotalReservaArs,
         estado: estadoReserva
       });
 
-      const avisoReserva = `Hay reserva de ${pasajeroNombre}: ${busqAsientos} asiento(s) en ${tramoNombre} (${v.fecha} ${v.paradas[idxSubida].hora}).`;
+      const avisoReserva = `Hay reserva de ${pasajeroNombre}: ${busqAsientos} asiento(s) en ${tramoNombre} (${fmtPrecio(precioTotalReservaArs)} • ${v.fecha} ${v.paradas[subFinal].hora}).`;
       const boxChat = document.getElementById("listaMensajesViaje");
       if (boxChat) {
         const div = document.createElement("div");
@@ -2673,7 +2767,7 @@
       renderizarMisViajes();
       renderizarViajesFiltrados();
       iniciarAlarmaContinuaReserva();
-      alert(`${estadoReserva}: ${busqAsientos} asiento(s) en ${tramoNombre}. Tocá "Silenciar" cuando quieras apagar el sonido.`);
+      alert(`${estadoReserva}: ${busqAsientos} asiento(s) en ${tramoNombre} (${fmtPrecio(precioTotalReservaArs)}). Tocá "Silenciar" cuando quieras apagar el sonido.`);
     }
 
     function compartirViaje(viajeId, tramoTxt) {
@@ -3095,9 +3189,10 @@
           const btnCalifPax = (viajeVinc && viajeVinc.finalizado)
             ? `<button type="button" class="btn-finalizar-viaje" onclick="abrirCartelCalificacion('${r.viajeId}', '${r.tramo.replace(/'/g, "\\'")}', 'pasajero')">⭐ Viaje finalizado • Calificar (👍 / 👎)</button>`
             : "";
+          const montoTxt = typeof r.precioTotalArs === "number" && r.precioTotalArs > 0 ? ` • ${fmtPrecio(r.precioTotalArs)}` : "";
           return `
           <div class="linea-tiempo-viaje mis-viajes-card">
-            <div class="mis-viajes-titulo-item">${r.tramo} (${r.asientos} asiento/s)</div>
+            <div class="mis-viajes-titulo-item">${r.tramo} (${r.asientos} asiento/s${montoTxt})</div>
             <div class="mis-viajes-meta">Chofer: ${r.chofer} • ${r.fecha || ""} ${r.hora} • ${r.estado}</div>
             ${btnCalifPax}
             <button type="button" class="btn-cancelar-mis-viajes" onclick="cancelarReservaPasajero('${r.id}')">✕ Cancelar viaje</button>
