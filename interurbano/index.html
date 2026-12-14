@@ -474,7 +474,7 @@
         <div class="cabecera-resultados">
           <span id="txtTituloResultados">Viajes previstos del día</span>
           <div style="display:flex; align-items:center; gap:8px;">
-            <button type="button" class="btn-silenciar-alarma btn-silenciar-alarma-sync" onclick="silenciarAlarmaReserva()">🔇 Silenciar alarma</button>
+            <button type="button" class="btn-silenciar-alarma btn-silenciar-alarma-sync" onclick="silenciarAlarmaReserva()">🔇 Silenciar</button>
             <span id="txtCantidadResultados">0 viajes</span>
           </div>
         </div>
@@ -487,7 +487,10 @@
       <section class="card-panel">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
           <div class="card-titulo" id="txtTituloPublicar" style="margin-bottom:0;">Publicar viaje interurbano</div>
-          <button type="button" class="btn-quitar-parada" onclick="limpiarFormularioPublicar()">Limpiar todo</button>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="btn-silenciar-alarma btn-silenciar-alarma-sync" onclick="silenciarAlarmaReserva()">🔇 Silenciar</button>
+            <button type="button" class="btn-quitar-parada" onclick="limpiarFormularioPublicar()">Limpiar todo</button>
+          </div>
         </div>
 
         <div class="campo-ruta-box">
@@ -1120,7 +1123,7 @@
     function actualizarBotonesSilenciar() {
       document.querySelectorAll(".btn-silenciar-alarma-sync").forEach((btn) => {
         btn.classList.toggle("activa-pulso", alarmaSonandoActiva);
-        btn.textContent = alarmaSonandoActiva ? "🔔 Silenciar alarma" : "🔇 Silenciar";
+        btn.textContent = alarmaSonandoActiva ? "🔔 Silenciar" : "🔇 Silenciar";
       });
     }
 
@@ -1646,7 +1649,7 @@
 
     let viajesInterurbanos = cargarViajesPersistidos();
     let misReservas = cargarReservasPersistidas();
-    let viajeEnSeguimiento = viajesInterurbanos[0] || null;
+    let viajeEnSeguimiento = null;
     let indiceGps = 0;
     let timerSimGps = null;
 
@@ -1951,7 +1954,7 @@
     const mapaGps = L.map("mapaInterurbano", { zoomControl: true }).setView([-26.8241, -65.2226], 14);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
-      attribution: "© OpenStreetMap"
+      attribution: "&copy; OpenStreetMap"
     }).addTo(mapaGps);
 
     let lineaRecorridoGps = L.polyline([], { color: "#38BDF8", weight: 5, opacity: 0.92 }).addTo(mapaGps);
@@ -2111,6 +2114,10 @@
         if (!consultas.includes(calleYResto)) consultas.push(calleYResto);
       }
 
+      if (partesUnicas.length > 0 && !normalizarTexto(completa).includes("argentina")) {
+        consultas.push(`${completa}, Argentina`);
+      }
+
       return consultas;
     }
 
@@ -2129,13 +2136,33 @@
         try {
           const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`;
           const res = await fetch(url, { headers: { "Accept-Language": "es" } });
-          if (!res.ok) continue;
-          const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            const lat = parseFloat(data[0].lat);
-            const lon = parseFloat(data[0].lon);
-            if (esCoordenadaValidaMapa([lat, lon])) {
-              return [lat, lon];
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 0) {
+              const lat = parseFloat(data[0].lat);
+              const lon = parseFloat(data[0].lon);
+              if (esCoordenadaValidaMapa([lat, lon])) {
+                return [lat, lon];
+              }
+            }
+          }
+        } catch (e) {}
+
+        try {
+          const photonUrl = `https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(q)}`;
+          const pRes = await fetch(photonUrl);
+          if (pRes.ok) {
+            const pJson = await pRes.json();
+            const feat = pJson && Array.isArray(pJson.features) ? pJson.features[0] : null;
+            const coords = feat && feat.geometry && Array.isArray(feat.geometry.coordinates)
+              ? feat.geometry.coordinates
+              : null;
+            if (coords && coords.length >= 2) {
+              const lat = parseFloat(coords[1]);
+              const lon = parseFloat(coords[0]);
+              if (esCoordenadaValidaMapa([lat, lon])) {
+                return [lat, lon];
+              }
             }
           }
         } catch (e) {}
@@ -2258,6 +2285,10 @@
       if (elLlegMm) elLlegMm.value = mFinal;
 
       dibujarPuntosParadasEnMapa(puntosConEtiqueta, trazaCompleta);
+      if (pO) {
+        marcadorVehiculoGps.setLatLng(pO);
+        document.getElementById("gpsCoordTxt").textContent = `Salida: ${pO[0].toFixed(4)}, ${pO[1].toFixed(4)}${pD ? ` • Llegada: ${pD[0].toFixed(4)}, ${pD[1].toFixed(4)}` : ""}`;
+      }
 
       const resEl = document.getElementById("resumenTiemposMapa");
       if (resEl) {
@@ -2720,17 +2751,16 @@
       pubPrecioArs = 25000;
       document.getElementById("pubPrecioVal").textContent = fmtPrecio(pubPrecioArs);
 
-      if (!viajeEnSeguimiento) {
-        limpiarMarcadoresRutaEnMapa(false);
-        seguirAutoInterurbano = true;
-        if (ultimaCoordInterurbano) {
-          registrarPosicionEnVivoInterurbano(
-            ultimaCoordInterurbano.lat,
-            ultimaCoordInterurbano.lng,
-            ultimaCoordInterurbano.heading
-          );
-          mapaGps.setView([ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng], 15);
-        }
+      viajeEnSeguimiento = null;
+      limpiarMarcadoresRutaEnMapa(false);
+      seguirAutoInterurbano = true;
+      if (ultimaCoordInterurbano) {
+        registrarPosicionEnVivoInterurbano(
+          ultimaCoordInterurbano.lat,
+          ultimaCoordInterurbano.lng,
+          ultimaCoordInterurbano.heading
+        );
+        mapaGps.setView([ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng], 15);
       }
     }
 
@@ -2921,12 +2951,11 @@
       guardarViajesPersistidos();
       viajeEnSeguimiento = nuevoViaje;
       await actualizarMapaGpsViaje(nuevoViaje);
-      iniciarSeguimientoVivoInterurbano(true, nuevoViaje.paradas[0].coords);
       document.getElementById("busqFecha").value = fecha;
       renderizarMisViajes();
       renderizarViajesFiltrados();
       iniciarAlarmaContinuaReserva();
-      alert(`Viaje grabado (${fecha} • ${horaSalida} hs). Sonido activo para chofer y pasajero hasta tocar Silenciar.`);
+      alert(`Viaje grabado (${fecha} • ${horaSalida} hs). Tocá Silenciar cuando quieras apagar el sonido.`);
     }
 
     async function eliminarViajePublicado(viajeId) {
@@ -2942,15 +2971,11 @@
       await eliminarViajeEnSupabase(v);
 
       if (viajeEnSeguimiento && viajeEnSeguimiento.id === viajeId) {
-        viajeEnSeguimiento = viajesInterurbanos[0] || null;
-        if (viajeEnSeguimiento) {
-          await actualizarMapaGpsViaje(viajeEnSeguimiento);
-        } else {
-          limpiarMarcadoresRutaEnMapa(false);
-          if (ultimaCoordInterurbano) {
-            registrarPosicionEnVivoInterurbano(ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng, ultimaCoordInterurbano.heading);
-            mapaGps.setView([ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng], 15);
-          }
+        viajeEnSeguimiento = null;
+        limpiarMarcadoresRutaEnMapa(false);
+        if (ultimaCoordInterurbano) {
+          registrarPosicionEnVivoInterurbano(ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng, ultimaCoordInterurbano.heading);
+          mapaGps.setView([ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng], 15);
         }
       }
 
@@ -3095,9 +3120,7 @@
 
       const paradasResueltas = [];
       for (const p of v.paradas) {
-        const coords = esCoordenadaValidaMapa(p.coords)
-          ? p.coords
-          : await geocodificarSiEsPosible(p.nombre, null);
+        const coords = await geocodificarSiEsPosible(p.nombre, p.coords || null);
         p.coords = coords;
         paradasResueltas.push({ ...p, coords });
       }
@@ -3123,10 +3146,8 @@
       indiceGps = 0;
       puntosRecorridoReal = [pts[0]];
       asegurarEstelaInterurbano().setLatLngs(puntosRecorridoReal);
-      if (!ultimaCoordInterurbano) {
-        marcadorVehiculoGps.setLatLng(pts[0]);
-        document.getElementById("gpsCoordTxt").textContent = `Posición actual: ${pts[0][0].toFixed(4)}, ${pts[0][1].toFixed(4)}`;
-      }
+      marcadorVehiculoGps.setLatLng(pts[0]);
+      document.getElementById("gpsCoordTxt").textContent = `Salida: ${pts[0][0].toFixed(4)}, ${pts[0][1].toFixed(4)} • Llegada: ${pts[pts.length - 1][0].toFixed(4)}, ${pts[pts.length - 1][1].toFixed(4)}`;
       document.getElementById("gpsEstadoTitulo").textContent = `GPS • ${paradasResueltas[0].nombre} → ${paradasResueltas[paradasResueltas.length - 1].nombre}`;
       document.getElementById("gpsEstadoSub").textContent = `Vehículo de ${v.choferNombre} (${v.vehiculo})`;
     }
@@ -3205,12 +3226,9 @@
           }
         }
       } else if (seccionActual === "publicar") {
-        const propio = viajesInterurbanos.find(v => v.id !== "viaje_demo_1") || null;
-        if (propio) {
-          viajeEnSeguimiento = propio;
-          await actualizarMapaGpsViaje(propio);
+        if (viajeEnSeguimiento) {
+          await actualizarMapaGpsViaje(viajeEnSeguimiento);
         } else {
-          viajeEnSeguimiento = null;
           limpiarMarcadoresRutaEnMapa(false);
           if (ultimaCoordInterurbano) {
             registrarPosicionEnVivoInterurbano(ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng, ultimaCoordInterurbano.heading);
