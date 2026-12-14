@@ -193,6 +193,14 @@
       border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 11px;
       padding: 9px 12px; font-size: 12px; font-weight: 900; cursor: pointer; margin-top: 8px;
     }
+    .btn-finalizar-viaje {
+      width: 100%; background: rgba(34, 197, 94, 0.18); color: #86EFAC;
+      border: 1px solid rgba(74, 222, 128, 0.5); border-radius: 11px;
+      padding: 10px 12px; font-size: 13px; font-weight: 900; cursor: pointer; margin-top: 8px;
+    }
+    .btn-finalizar-viaje:disabled {
+      opacity: 0.55; cursor: default;
+    }
 
     .lista-viajes-wrap { margin: 12px 14px 0; display: flex; flex-direction: column; gap: 10px; }
     .cabecera-resultados {
@@ -266,14 +274,9 @@
       transition: transform 0.2s linear;
     }
 
-    .calif-item {
-      background: #09101F; border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 12px; padding: 10px 12px; margin-top: 8px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-    }
     .btn-pulgar {
       background: #162542; color: #E2E8F0; border: 1px solid rgba(148, 163, 184, 0.3);
-      border-radius: 9px; padding: 6px 10px; font-size: 13px; font-weight: 800; cursor: pointer;
+      border-radius: 11px; padding: 10px 14px; font-size: 14px; font-weight: 900; cursor: pointer; flex: 1;
     }
     .btn-pulgar.activo-up { background: #16A34A; color: #FFFFFF; border-color: #22C55E; }
     .btn-pulgar.activo-down { background: #DC2626; color: #FFFFFF; border-color: #F87171; }
@@ -625,7 +628,7 @@
       </section>
     </div>
 
-    <!-- VISTA MIS VIAJES + CALIFICACIONES (DEDO ARRIBA / DEDO ABAJO) -->
+    <!-- VISTA MIS VIAJES -->
     <div id="vistaMisViajes" class="oculto">
       <section class="card-panel">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
@@ -633,31 +636,6 @@
           <button type="button" class="btn-mini" onclick="silenciarAlarmaReserva()">🔇 Silenciar</button>
         </div>
         <div id="contenedorMisViajes">No tenés viajes activos ni reservas cargadas todavía.</div>
-      </section>
-
-      <section class="card-panel" id="bloqueCalificaciones">
-        <div class="card-titulo" style="margin-bottom:4px;">Calificaciones al finalizar parada o viaje</div>
-        <div style="font-size:12px; color:#94A3B8; margin-bottom:10px;">
-          Al llegar a una parada intermedia calificás a los pasajeros que bajan ahí; al finalizar todo el viaje calificás a todos los pasajeros y se habilita el 👍 / 👎 hacia el chofer.
-        </div>
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <button type="button" class="btn-mini" style="padding:10px;" onclick="marcarLlegadaParadaIntermedia()">🛑 Llegó a parada intermedia</button>
-          <button type="button" class="btn-principal-celeste" style="margin-top:0; padding:10px;" onclick="marcarViajeFinalizadoCompleto()">🏁 Finalizar todo el viaje</button>
-        </div>
-
-        <div id="listaCalifPasajeros" style="margin-top:10px;"></div>
-
-        <div class="calif-item" style="margin-top:12px;">
-          <div>
-            <strong style="font-size:13px;" id="lblCalifChoferTitulo">Pasajero → Chofer</strong>
-            <div style="font-size:11px; color:#94A3B8;" id="lblCalifChoferEstado">Se habilita al finalizar todo el viaje</div>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button type="button" id="btnChoferUp" class="btn-pulgar" disabled onclick="calificarChoferPulgar('up')">👍 Dedo arriba</button>
-            <button type="button" id="btnChoferDown" class="btn-pulgar" disabled onclick="calificarChoferPulgar('down')">👎 Dedo abajo</button>
-          </div>
-        </div>
       </section>
     </div>
 
@@ -689,6 +667,28 @@
         <button type="button" class="chip-accion" onclick="abrirPanel('mensajes')">✉ Mensajes</button>
       </div>
     </section>
+  </div>
+
+  <!-- CARTELITO DE CALIFICACIÓN AL FINALIZAR EL VIAJE (DEDO ARRIBA / DEDO ABAJO + RESEÑA) -->
+  <div id="panelCalificacionViaje" class="panel-drawer">
+    <div class="panel-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <strong style="font-size:16px;" id="tituloCartelCalificacion">Calificar viaje finalizado</strong>
+        <button type="button" class="btn-x-cerrar" onclick="cerrarCartelCalificacion()">✕</button>
+      </div>
+      <div style="font-size:12px; color:#94A3B8; margin-top:4px;" id="subCartelCalificacion">
+        Viaje finalizado. Elegí dedito arriba o dedito abajo y dejá una breve reseña.
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:12px;">
+        <button type="button" id="btnPulgarArribaCartel" class="btn-pulgar" onclick="elegirPulgarCartel('up')">👍 Dedito arriba</button>
+        <button type="button" id="btnPulgarAbajoCartel" class="btn-pulgar" onclick="elegirPulgarCartel('down')">👎 Dedito abajo</button>
+      </div>
+
+      <textarea id="inpResenaCartel" class="campo-form" rows="3" maxlength="240" placeholder="Escribí una breve reseña del viaje..."></textarea>
+
+      <button type="button" class="btn-principal-celeste" onclick="enviarCalificacionCartel()">Enviar calificación</button>
+    </div>
   </div>
 
   <!-- BARRA INFERIOR -->
@@ -1305,6 +1305,7 @@
     }
 
     function estaViajeVencido(v, ahoraMs = Date.now()) {
+      if (v && v.finalizado) return false;
       const venceMs = calcularVencimientoViajeMs(v);
       if (!venceMs) return false;
       return ahoraMs >= venceMs;
@@ -1538,6 +1539,7 @@
             precioArs: Number(fila.precio_ars) || 25000,
             modoReserva: fila.modo_reserva || "automatica",
             comentario: fila.comentario || "",
+            finalizado: false,
             activoGps: true
           };
 
@@ -1584,16 +1586,91 @@
     let estelaRecorridoInterurbano = null;
     let puntosRecorridoReal = [];
 
-    // Calificaciones (dedito arriba / dedito abajo)
-    let pasajerosCalificables = [
-      { id: "pax_1", nombre: "Lucía Gómez", tramoBaja: "parada", asientos: 1, pulgar: null },
-      { id: "pax_2", nombre: "Martín Paz", tramoBaja: "parada", asientos: 1, pulgar: null },
-      { id: "pax_3", nombre: "Sofía Herrera", tramoBaja: "final", asientos: 1, pulgar: null },
-      { id: "pax_4", nombre: "Diego Navarro", tramoBaja: "final", asientos: 1, pulgar: null }
-    ];
-    let etapaCalificacionActiva = "parada"; // "parada" | "final"
-    let viajeCompletadoParaChofer = false;
-    let califChoferPulgar = null;
+    // --- CARTELITO DE CALIFICACIÓN AL FINALIZAR EL VIAJE ---
+    let contextoCalificacionActual = null; // { viajeId, tramo, rolCalificador }
+    let pulgarCartelSeleccionado = null; // "up" | "down"
+
+    function abrirCartelCalificacion(viajeId, tramoTxt, rolCalificador) {
+      contextoCalificacionActual = {
+        viajeId: viajeId || "",
+        tramo: tramoTxt || "Viaje interurbano",
+        rolCalificador: rolCalificador || rol
+      };
+      pulgarCartelSeleccionado = null;
+      document.getElementById("btnPulgarArribaCartel").classList.remove("activo-up");
+      document.getElementById("btnPulgarAbajoCartel").classList.remove("activo-down");
+      document.getElementById("inpResenaCartel").value = "";
+      document.getElementById("tituloCartelCalificacion").textContent = rolCalificador === "chofer"
+        ? "Calificar pasajeros del viaje finalizado"
+        : "Calificar viaje finalizado";
+      document.getElementById("subCartelCalificacion").textContent =
+        `${tramoTxt} • Elegí dedito arriba o dedito abajo y escribí una breve reseña.`;
+      document.getElementById("panelCalificacionViaje").style.display = "block";
+    }
+
+    function cerrarCartelCalificacion() {
+      document.getElementById("panelCalificacionViaje").style.display = "none";
+    }
+
+    function elegirPulgarCartel(valor) {
+      pulgarCartelSeleccionado = valor;
+      document.getElementById("btnPulgarArribaCartel").classList.toggle("activo-up", valor === "up");
+      document.getElementById("btnPulgarAbajoCartel").classList.toggle("activo-down", valor === "down");
+    }
+
+    async function enviarCalificacionCartel() {
+      if (!pulgarCartelSeleccionado) {
+        alert("Elegí dedito arriba o dedito abajo.");
+        return;
+      }
+      const resena = (document.getElementById("inpResenaCartel").value || "").trim();
+      const ctx = contextoCalificacionActual || { viajeId: "", tramo: "Viaje interurbano", rolCalificador: rol };
+      const votoTxt = pulgarCartelSeleccionado === "up" ? "DEDO_ARRIBA (👍)" : "DEDO_ABAJO (👎)";
+      const autor = usuarioActual.nombre || (ctx.rolCalificador === "chofer" ? "Chofer" : "Pasajero");
+      const dniAutor = limpiarDni(usuarioActual.dni);
+
+      const registro = {
+        id: "cal_" + Date.now(),
+        viajeId: ctx.viajeId,
+        tramo: ctx.tramo,
+        rol: ctx.rolCalificador,
+        autor,
+        dni: dniAutor,
+        voto: pulgarCartelSeleccionado,
+        votoTexto: votoTxt,
+        resena,
+        fechaHora: new Date().toISOString()
+      };
+
+      try {
+        const prev = JSON.parse(leerAlmacenSeguro("vixi_inter_calificaciones_panel") || "[]");
+        prev.unshift(registro);
+        escribirAlmacenSeguro("vixi_inter_calificaciones_panel", JSON.stringify(prev));
+      } catch (e) {}
+
+      if (sb) {
+        try {
+          await sb.from("mensajes_viaje").insert({
+            mensaje: `[interurbano:calificacion] ${ctx.rolCalificador.toUpperCase()} (${autor}) -> ${votoTxt} | Viaje: ${ctx.tramo} | Reseña: ${resena || "(sin reseña)"}`
+          });
+        } catch (e) {}
+      }
+
+      cerrarCartelCalificacion();
+      alert("Calificación y reseña enviadas correctamente.");
+    }
+
+    async function finalizarViajeIdaChofer(viajeId) {
+      desbloquearAudio();
+      const v = viajesInterurbanos.find(x => x.id === viajeId);
+      if (!v) return;
+      v.finalizado = true;
+      guardarViajesPersistidos();
+      renderizarMisViajes();
+      renderizarViajesFiltrados();
+      const tramoTxt = `${v.paradas[0].nombre} → ${v.paradas[v.paradas.length - 1].nombre}`;
+      abrirCartelCalificacion(v.id, tramoTxt, "chofer");
+    }
 
     function persistirEstadoLocal() {
       const snapshot = {
@@ -2244,6 +2321,9 @@
 
         const tramoTxt = `${viaje.paradas[idxSubida].nombre} → ${viaje.paradas[idxBajada].nombre}`;
         const modoTxt = viaje.modoReserva === "automatica" ? "⚡ Reserva automática" : "🕒 Revisión manual";
+        const avisoFinalizadoPasajero = viaje.finalizado
+          ? `<button type="button" class="btn-finalizar-viaje" onclick="abrirCartelCalificacion('${viaje.id}', '${tramoTxt.replace(/'/g, "\\'")}', 'pasajero')">⭐ Viaje finalizado • Calificar (👍 / 👎)</button>`
+          : "";
 
         return `
           <article class="viaje-card">
@@ -2276,6 +2356,7 @@
                 📤 Compartir viaje
               </button>
             </div>
+            ${avisoFinalizadoPasajero}
           </article>
         `;
       }).join("");
@@ -2556,6 +2637,7 @@
         precioArs: pubPrecioArs,
         modoReserva,
         comentario,
+        finalizado: false,
         activoGps: true
       };
       nuevoViaje.venceAtMs = calcularVencimientoViajeMs(nuevoViaje);
@@ -2603,6 +2685,7 @@
           precioArs: pubPrecioArs,
           modoReserva,
           comentario: comentario ? comentario + " (Retorno)" : "Viaje de retorno",
+          finalizado: false,
           activoGps: true
         };
         viajeVuelta.venceAtMs = calcularVencimientoViajeMs(viajeVuelta);
@@ -2735,7 +2818,12 @@
       if (publicadosChofer.length === 0) {
         return `<div style="font-size:13px; color:#94A3B8;">Todavía no cargaste viajes propios. Completá origen, destino, fecha y hora arriba y tocá <strong>Publicar viaje</strong>.</div>`;
       }
-      return publicadosChofer.map(v => `
+      return publicadosChofer.map(v => {
+        const esIda = (v.tipoSentido || "Ida") !== "Vuelta / Retorno";
+        const btnFinalizarHtml = esIda
+          ? `<button type="button" class="btn-finalizar-viaje" ${v.finalizado ? "disabled" : ""} onclick="finalizarViajeIdaChofer('${v.id}')">${v.finalizado ? "✓ Viaje finalizado" : "🏁 Finalizar viaje"}</button>`
+          : "";
+        return `
         <div class="linea-tiempo-viaje mis-viajes-card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
             <strong class="mis-viajes-titulo-item">${v.paradas[0].nombre} → ${v.paradas[v.paradas.length - 1].nombre}</strong>
@@ -2743,9 +2831,11 @@
           </div>
           <div class="mis-viajes-meta">Fecha: <strong>${v.fecha}</strong> • Salida: <strong>${v.horaSalida}</strong>${v.horaLlegada && v.horaLlegada !== "Llegada" ? ` • Llegada: <strong>${v.horaLlegada}</strong>` : ""} • ${fmtPrecio(v.precioArs)} por asiento</div>
           <div class="mis-viajes-meta" style="color:#7DD3FC;">${resumenAsientosViajeHtml(v)}</div>
+          ${btnFinalizarHtml}
           <button type="button" class="btn-eliminar-viaje" onclick="eliminarViajePublicado('${v.id}')">🗑️ Eliminar este viaje (${v.fecha} • ${v.horaSalida})</button>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     function renderizarMisViajes() {
@@ -2770,100 +2860,26 @@
 
       if (misReservas.length > 0) {
         html += `<div class="mis-viajes-subtitulo" style="color:#4ADE80;">Tus reservas (${misReservas.length})</div>`;
-        html += misReservas.map(r => `
+        html += misReservas.map(r => {
+          const viajeVinc = viajesInterurbanos.find(x => x.id === r.viajeId);
+          const btnCalifPax = (viajeVinc && viajeVinc.finalizado)
+            ? `<button type="button" class="btn-finalizar-viaje" onclick="abrirCartelCalificacion('${r.viajeId}', '${r.tramo.replace(/'/g, "\\'")}', 'pasajero')">⭐ Viaje finalizado • Calificar (👍 / 👎)</button>`
+            : "";
+          return `
           <div class="linea-tiempo-viaje mis-viajes-card">
             <div class="mis-viajes-titulo-item">${r.tramo} (${r.asientos} asiento/s)</div>
             <div class="mis-viajes-meta">Chofer: ${r.chofer} • ${r.fecha || ""} ${r.hora} • ${r.estado}</div>
+            ${btnCalifPax}
             <button type="button" class="btn-cancelar-mis-viajes" onclick="cancelarReservaPasajero('${r.id}')">✕ Cancelar viaje</button>
           </div>
-        `).join("");
+        `;
+        }).join("");
       }
 
       if (!html) {
         html = `No tenés viajes publicados ni reservas todavía. Buscá un viaje en <strong>Buscar</strong> o cargá uno nuevo en <strong>Publicar</strong>.`;
       }
       box.innerHTML = html;
-      renderizarCalificaciones();
-    }
-
-    // --- CALIFICACIONES POR TRAMO / FIN DE VIAJE + LIBERACIÓN DE ASIENTOS AL BAJAR EN PARADA ---
-    function marcarLlegadaParadaIntermedia() {
-      etapaCalificacionActiva = "parada";
-      const bajados = pasajerosCalificables.filter(p => p.tramoBaja === "parada");
-      const asientosQueBajan = bajados.reduce((acc, p) => acc + (Number(p.asientos) || 1), 0);
-
-      if (asientosQueBajan > 0) {
-        viajesInterurbanos.forEach(v => {
-          if (v.id !== "viaje_demo_1" && Array.isArray(v.reservasPorTramo) && v.reservasPorTramo.length > 1) {
-            for (let i = 1; i < v.reservasPorTramo.length; i++) {
-              v.reservasPorTramo[i] = Math.max(0, (v.reservasPorTramo[i] || 0) - asientosQueBajan);
-            }
-          }
-        });
-        guardarViajesPersistidos();
-        renderizarMisViajes();
-        renderizarViajesFiltrados();
-      }
-      renderizarCalificaciones();
-    }
-
-    function marcarViajeFinalizadoCompleto() {
-      etapaCalificacionActiva = "final";
-      viajeCompletadoParaChofer = true;
-      renderizarCalificaciones();
-    }
-
-    function calificarPasajeroPulgar(paxId, valor) {
-      const p = pasajerosCalificables.find(x => x.id === paxId);
-      if (!p) return;
-      p.pulgar = p.pulgar === valor ? null : valor;
-      renderizarCalificaciones();
-    }
-
-    function calificarChoferPulgar(valor) {
-      if (!viajeCompletadoParaChofer) return;
-      califChoferPulgar = califChoferPulgar === valor ? null : valor;
-      renderizarCalificaciones();
-    }
-
-    function renderizarCalificaciones() {
-      const cont = document.getElementById("listaCalifPasajeros");
-      if (!cont) return;
-
-      const visibles = etapaCalificacionActiva === "parada"
-        ? pasajerosCalificables.filter(p => p.tramoBaja === "parada")
-        : pasajerosCalificables;
-
-      const subTitulo = etapaCalificacionActiva === "parada"
-        ? "Pasajeros que bajan en parada intermedia (asientos liberados para el próximo tramo):"
-        : "Todos los pasajeros del viaje (habilitados al finalizar todo el viaje):";
-
-      cont.innerHTML = `<div style="font-size:12px; font-weight:800; color:#7DD3FC; margin-bottom:6px;">${subTitulo}</div>` +
-        visibles.map(p => `
-          <div class="calif-item">
-            <div>
-              <strong style="font-size:13px;">${p.nombre}</strong>
-              <div style="font-size:11px; color:#94A3B8;">Baja: ${p.tramoBaja === "parada" ? "Parada intermedia" : "Destino final"}</div>
-            </div>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="btn-pulgar ${p.pulgar === "up" ? "activo-up" : ""}" onclick="calificarPasajeroPulgar('${p.id}', 'up')">👍 Dedo arriba</button>
-              <button type="button" class="btn-pulgar ${p.pulgar === "down" ? "activo-down" : ""}" onclick="calificarPasajeroPulgar('${p.id}', 'down')">👎 Dedo abajo</button>
-            </div>
-          </div>
-        `).join("");
-
-      const btnUp = document.getElementById("btnChoferUp");
-      const btnDown = document.getElementById("btnChoferDown");
-      const lblEst = document.getElementById("lblCalifChoferEstado");
-      if (btnUp && btnDown && lblEst) {
-        btnUp.disabled = !viajeCompletadoParaChofer;
-        btnDown.disabled = !viajeCompletadoParaChofer;
-        btnUp.classList.toggle("activo-up", viajeCompletadoParaChofer && califChoferPulgar === "up");
-        btnDown.classList.toggle("activo-down", viajeCompletadoParaChofer && califChoferPulgar === "down");
-        lblEst.textContent = viajeCompletadoParaChofer
-          ? (califChoferPulgar ? `Calificado con ${califChoferPulgar === "up" ? "👍 Dedo arriba" : "👎 Dedo abajo"}` : "Viaje finalizado: tocá 👍 o 👎")
-          : "Se habilita al finalizar todo el viaje";
-      }
     }
 
     function actualizarMapaGpsViaje(v) {
