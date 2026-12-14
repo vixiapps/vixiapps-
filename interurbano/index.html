@@ -2,1026 +2,857 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Vixi Interurbano</title>
-  <meta name="theme-color" content="#0B1324" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vixi Urbano • Panel de Control</title>
+  <meta name="theme-color" content="#101242" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #070C17; color: #F8FAFC; min-height: 100vh; overflow-x: hidden; color-scheme: dark; }
-
+    body { background: #0B0F19; color: #F8FAFC; min-height: 100vh; padding: 14px; }
+    .shell { max-width: 760px; margin: 0 auto; }
     .topbar {
-      position: sticky; top: 0; z-index: 1000;
-      background: #0B1324; padding: 10px 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      background: #101242; border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 8px; }
-    .brand-logo {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: #0EA5E9; color: #FFFFFF; font-weight: 900; font-size: 15px;
-      display: flex; align-items: center; justify-content: center;
-      border: 1px solid rgba(125, 211, 252, 0.5);
+    .topbar h1 { font-size: 18px; font-weight: 900; }
+    .topbar span { font-size: 12px; color: #94A3B8; display: block; margin-top: 2px; }
+    .card {
+      background: #141A26; border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px; padding: 15px; margin-top: 12px;
     }
-    .brand-txt strong { font-size: 15px; font-weight: 900; display: block; line-height: 1.05; }
-    .brand-txt span { font-size: 10px; font-weight: 800; color: #38BDF8; letter-spacing: 0.8px; }
-
-    .top-bar-right { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-    .pill-sel {
-      background: rgba(30, 41, 59, 0.92); color: #F8FAFC;
-      border: 1px solid rgba(148, 163, 184, 0.32); border-radius: 999px;
-      padding: 6px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
+    .campo {
+      width: 100%; background: #0B0F19; border: 1px solid rgba(255,255,255,0.16);
+      color: #F8FAFC; border-radius: 11px; padding: 11px 12px; font-size: 14px; margin-top: 8px;
     }
-    .pill-instalar {
-      background: rgba(56, 189, 248, 0.16); color: #7DD3FC;
-      border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 999px;
-      padding: 6px 10px; font-size: 11px; font-weight: 900; cursor: pointer;
+    .btn-azul {
+      background: #2563EB; color: #fff; border: none; border-radius: 11px;
+      padding: 11px 14px; font-size: 13px; font-weight: 800; cursor: pointer;
     }
-
-    .app-shell {
-      max-width: 560px; margin: 0 auto; min-height: calc(100vh - 56px);
-      display: flex; flex-direction: column; background: #0B1324; padding-bottom: 84px;
+    .btn-refresh {
+      background: #1E293B; color: #7DD3FC; border: 1px solid rgba(56,189,248,0.4);
+      border-radius: 11px; padding: 9px 13px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
-
-    .rol-switch-wrap {
-      padding: 12px 14px 4px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    .btn-refresh:disabled { opacity: 0.6; cursor: wait; }
+    .estado-sync { font-size: 11px; color: #94A3B8; margin-top: 8px; min-height: 16px; }
+    .kpis {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px;
     }
-    .rol-segmented {
-      display: flex; background: #070C17; border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 999px; padding: 3px; gap: 4px;
+    @media (min-width: 600px) {
+      .kpis { grid-template-columns: repeat(5, 1fr); }
     }
-    .btn-rol-seg {
-      background: transparent; color: #CBD5E1; border: none; border-radius: 999px;
-      padding: 8px 16px; font-size: 13px; font-weight: 800; cursor: pointer;
-      touch-action: manipulation;
+    .kpi {
+      background: #0B0F19; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px; padding: 12px;
     }
-    .btn-rol-seg.activo { background: #0EA5E9; color: #FFFFFF; }
-
-    .chip-accion {
-      background: #132038; color: #E2E8F0; border: 1px solid rgba(148, 163, 184, 0.24);
-      border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
-      touch-action: manipulation;
+    .kpi small { font-size: 11px; color: #94A3B8; display: block; }
+    .kpi strong { font-size: 20px; font-weight: 900; color: #38BDF8; margin-top: 4px; display: block; }
+    .fila-item {
+      background: #0B0F19; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; padding: 12px; margin-top: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
-
-    .card-panel {
-      margin: 10px 14px 0;
-      background: #101B31; border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 18px; padding: 14px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    .fila-sub { font-size: 11px; color: #94A3B8; margin-top: 4px; line-height: 1.45; }
+    .badges-linea { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .badge-dias {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: rgba(56,189,248,0.15); color: #7DD3FC; border: 1px solid rgba(56,189,248,0.35);
     }
-    .card-titulo { font-size: 17px; font-weight: 900; color: #F8FAFC; margin-bottom: 10px; }
-
-    .campo-ruta-box {
-      background: #09101F; border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 13px; padding: 6px 10px; margin-bottom: 8px;
+    .badge-exento {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: rgba(168,85,247,0.2); color: #E9D5FF; border: 1px solid rgba(168,85,247,0.45);
     }
-    .fila-punto { display: flex; align-items: center; gap: 8px; padding: 6px 2px; }
-    .fila-punto + .fila-punto { border-top: 1px solid rgba(148, 163, 184, 0.12); }
-    .circulo-origen { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #38BDF8; flex-shrink: 0; }
-    .pin-destino { width: 10px; height: 10px; border-radius: 50%; background: #38BDF8; flex-shrink: 0; }
-    .pin-parada { width: 9px; height: 9px; border-radius: 2px; border: 2px solid #7DD3FC; flex-shrink: 0; }
-
-    .inp-limpio {
-      flex: 1; background: transparent; border: none; color: #F8FAFC;
-      font-size: 13px; font-weight: 600; outline: none; min-width: 0;
+    .badge-alerta {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: rgba(239,68,68,0.2); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.45);
     }
-    .inp-limpio::placeholder { color: #94A3B8; }
-
-    .btn-invertir {
-      background: #162542; color: #7DD3FC; border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+    .badge-mod {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: rgba(37,99,235,0.2); color: #93C5FD; border: 1px solid rgba(59,130,246,0.4);
     }
-    .btn-agregar-parada {
-      background: rgba(56, 189, 248, 0.12); color: #7DD3FC;
-      border: 1px dashed rgba(56, 189, 248, 0.45); border-radius: 10px;
-      padding: 9px 10px; font-size: 12px; font-weight: 800; cursor: pointer; width: 100%; margin-top: 4px;
+    .badge-up {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: rgba(34,197,94,0.18); color: #86EFAC; border: 1px solid rgba(74,222,128,0.45);
     }
-    .btn-quitar-parada {
-      background: rgba(239, 68, 68, 0.18); color: #FCA5A5;
-      border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 7px;
-      padding: 5px 9px; font-size: 11px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+    .badge-down {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: rgba(239,68,68,0.18); color: #FCA5A5; border: 1px solid rgba(248,113,113,0.45);
     }
-
-    .fila-meta-busqueda {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; margin-top: 8px;
+    .acciones-fila { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .btn-bloquear {
+      background: rgba(239,68,68,0.2); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.45);
+      border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
-    .campo-fecha-wrap { display: flex; flex-direction: column; gap: 3px; }
-    .campo-fecha-wrap label { font-size: 10px; font-weight: 800; color: #7DD3FC; padding-left: 4px; }
-    .inp-fecha {
-      background: #09101F; border: 1px solid rgba(56, 189, 248, 0.38);
-      color: #F8FAFC; border-radius: 11px; padding: 9px 10px;
-      font-size: 13px; font-weight: 800; width: 100%; min-height: 40px;
-      cursor: pointer; color-scheme: dark;
+    .btn-desbloquear {
+      background: rgba(34,197,94,0.2); color: #86EFAC; border: 1px solid rgba(34,197,94,0.45);
+      border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
-    .selector-pasajeros {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      background: #09101F; border: 1px solid rgba(148, 163, 184, 0.26);
-      border-radius: 11px; padding: 8px 10px; min-height: 40px;
-      font-size: 12px; font-weight: 800;
+    .btn-eliminar {
+      background: rgba(148,163,184,0.14); color: #E2E8F0; border: 1px solid rgba(148,163,184,0.35);
+      border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
-
-    .btn-principal-celeste {
-      width: 100%; background: #0EA5E9; color: #FFFFFF; border: none;
-      border-radius: 13px; padding: 13px 16px; font-size: 14px; font-weight: 900;
-      cursor: pointer; margin-top: 10px; touch-action: manipulation;
+    .btn-exento {
+      background: rgba(168,85,247,0.18); color: #F3E8FF; border: 1px solid rgba(168,85,247,0.45);
+      border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
-    .btn-secundario-oscuro {
-      width: 100%; background: #162542; color: #E2E8F0; border: 1px solid rgba(148, 163, 184, 0.28);
-      border-radius: 13px; padding: 11px 14px; font-size: 13px; font-weight: 800;
-      cursor: pointer; margin-top: 8px; touch-action: manipulation;
+    .btn-rol-mini {
+      background: rgba(37,99,235,0.18); color: #93C5FD; border: 1px solid rgba(59,130,246,0.4);
+      border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
-
-    .lista-viajes-wrap { margin: 12px 14px 0; display: flex; flex-direction: column; gap: 10px; }
-    .cabecera-resultados {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 12px; color: #94A3B8; font-weight: 800; padding: 0 2px;
+    .filtros-cal {
+      display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 8px; margin-top: 10px;
     }
-    .viaje-card {
-      background: #101B31; border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 18px; padding: 14px;
+    @media (max-width: 560px) {
+      .filtros-cal { grid-template-columns: 1fr; }
     }
-    .viaje-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .chofer-meta strong { font-size: 15px; font-weight: 900; display: block; }
-    .chofer-meta span { font-size: 12px; color: #94A3B8; }
-    .precio-libre-box { text-align: right; }
-    .precio-libre-box strong { font-size: 18px; font-weight: 900; color: #38BDF8; display: block; }
-    .precio-libre-box span { font-size: 11px; color: #94A3B8; }
-
-    .linea-tiempo-viaje {
-      margin: 11px 0; padding: 9px 11px; background: #09101F;
-      border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 13px;
-    }
-    .paso-ruta { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; padding: 4px 0; }
-    .paso-hora { font-weight: 900; color: #7DD3FC; min-width: 44px; }
-    .paso-lugar { color: #F8FAFC; font-weight: 700; flex: 1; }
-
-    .viaje-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .badge-info {
-      background: #162542; color: #E2E8F0; border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800;
-    }
-    .fila-btns-viaje { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; }
-    .btn-reservar-celeste {
-      background: #0EA5E9; color: #FFFFFF; border: none; border-radius: 12px;
-      padding: 11px 12px; font-size: 13px; font-weight: 900; cursor: pointer;
-    }
-    .btn-compartir-viaje {
-      background: #162542; color: #7DD3FC; border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 12px; padding: 11px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-
-    .mapa-gps-card {
-      margin: 12px 14px 0; background: #101B31;
-      border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 18px; overflow: hidden;
-    }
-    .mapa-gps-header {
-      padding: 10px 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-    }
-    .mapa-gps-header strong { font-size: 13px; font-weight: 900; color: #38BDF8; display: block; }
-    .mapa-gps-header span { font-size: 11px; color: #CBD5E1; }
-
-    .mapa-stage {
-      height: 230px; width: 100%; background: #09101F; position: relative; overflow: hidden;
-    }
-    #mapaLeaflet { position: absolute; inset: 0; z-index: 2; }
-    #mapaVectorial {
-      position: absolute; inset: 0; z-index: 1;
-      background: radial-gradient(circle at 20% 25%, rgba(14, 165, 233, 0.16), #08101E 72%);
-      display: flex; flex-direction: column; justify-content: space-between; padding: 10px 12px;
-    }
-    .mapa-gps-footer {
-      padding: 9px 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      font-size: 11px; color: #94A3B8; background: #09101F;
-    }
-
-    .stepper-pm { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 10px 0; }
-    .btn-pm {
-      width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(56, 189, 248, 0.45);
-      background: #162542; color: #38BDF8; font-size: 22px; font-weight: 900; cursor: pointer;
-    }
-    .valor-pm { font-size: 24px; font-weight: 900; color: #F8FAFC; min-width: 140px; text-align: center; }
-
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 1500;
-      background: #0B1324; border-top: 1px solid rgba(148, 163, 184, 0.25);
-      box-shadow: 0 -6px 20px rgba(0,0,0,0.45);
-    }
-    .bottom-nav-inner {
-      max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr);
-    }
-    .nav-item {
-      background: transparent; border: none; color: #94A3B8; padding: 10px 4px;
-      font-size: 11px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column;
-      align-items: center; gap: 3px; touch-action: manipulation;
-    }
-    .nav-item span:first-child { font-size: 17px; }
-    .nav-item.activo { color: #38BDF8; }
-
-    .panel-drawer {
-      display: none; position: fixed; inset: 0; z-index: 2000;
-      background: rgba(2, 6, 23, 0.94); padding: 14px; overflow-y: auto;
-    }
-    .panel-card {
-      max-width: 520px; margin: 18px auto; background: #101B31;
-      border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 20px; padding: 16px;
-    }
-    .campo-form {
-      width: 100%; background: #09101F; border: 1px solid rgba(148, 163, 184, 0.22);
-      color: #F8FAFC; border-radius: 11px; padding: 10px 12px; font-size: 13px; margin-top: 8px;
-    }
-    .box-membresia {
-      background: #09101F; border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 12px; padding: 11px; margin-top: 10px; font-size: 12px; line-height: 1.5;
-    }
-    .dato-pago-fila {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 5px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    }
-    .dato-pago-fila:last-of-type { border-bottom: none; }
-    .btn-mini {
-      background: #162542; color: #7DD3FC; border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0;
-      touch-action: manipulation;
-    }
-    .btn-x-cerrar {
-      width: 34px; height: 34px; border-radius: 50%;
-      background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5);
-      color: #FCA5A5; font-size: 15px; font-weight: 900; cursor: pointer;
-    }
-    .msg-linea { padding: 5px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 12px; }
-    .oculto { display: none !important; }
-
-    .btn-finalizar-viaje {
-      width: 100%; background: rgba(34, 197, 94, 0.20); color: #86EFAC;
-      border: 1px solid rgba(74, 222, 128, 0.55); border-radius: 12px;
-      padding: 11px 14px; font-size: 13px; font-weight: 900; cursor: pointer; margin-top: 8px;
-    }
-    .btn-calificar-viaje {
-      width: 100%; background: rgba(14, 165, 233, 0.20); color: #7DD3FC;
-      border: 1px solid rgba(56, 189, 248, 0.55); border-radius: 12px;
-      padding: 10px 14px; font-size: 13px; font-weight: 900; cursor: pointer; margin-top: 8px;
-    }
-    .btn-cancelar-mis-viajes {
-      width: 100%; background: rgba(220, 38, 38, 0.22); color: #FECACA;
-      border: 1px solid rgba(248, 113, 113, 0.6); border-radius: 12px;
-      padding: 11px 14px; font-size: 14px; font-weight: 900; cursor: pointer; margin-top: 8px;
-    }
-    .mis-viajes-subtitulo { font-size: 15px; font-weight: 900; margin: 10px 0 8px; }
-    .mis-viajes-card { padding: 13px 14px !important; border-radius: 15px !important; margin-bottom: 11px !important; }
-    .mis-viajes-titulo-item { font-size: 15px; font-weight: 900; color: #F8FAFC; }
-    .mis-viajes-meta { font-size: 13px; color: #CBD5E1; margin-top: 4px; }
-
-    .calificar-box-card {
-      background: #101B31; border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 18px; padding: 16px; max-width: 460px; margin: 24px auto;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
-    }
-    .estrellas-fila { display: flex; justify-content: center; gap: 8px; margin: 14px 0 8px; }
-    .btn-estrella-cal {
-      width: 46px; height: 46px; border-radius: 12px; background: #09101F;
-      border: 1px solid rgba(148, 163, 184, 0.28); color: #64748B; font-size: 24px;
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-    }
-    .btn-estrella-cal.activa {
-      background: rgba(250, 204, 21, 0.16); border-color: rgba(250, 204, 21, 0.75); color: #FACC15;
-    }
-    .tags-calificacion { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .tag-motivo-cal {
-      background: #09101F; color: #CBD5E1; border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 999px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .tag-motivo-cal.seleccionado {
-      background: rgba(14, 165, 233, 0.22); color: #7DD3FC; border-color: rgba(56, 189, 248, 0.7);
-    }
-    .badge-calificacion-ok {
-      display: inline-block; margin-top: 8px; background: rgba(34, 197, 94, 0.16);
-      color: #86EFAC; border: 1px solid rgba(74, 222, 128, 0.4); border-radius: 999px;
-      padding: 4px 10px; font-size: 11px; font-weight: 800;
-    }
+    .oculto { display: none; }
+    h2 { font-size: 15px; font-weight: 800; color: #E2E8F0; }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-logo">VX</div>
-      <div class="brand-txt">
-        <strong>Vixi Interurbano</strong>
-        <span>RUTAS • PARADAS • GPS EN VIVO</span>
+  <div class="shell">
+    <div class="topbar">
+      <div>
+        <h1>Vixi Urbano • Panel de Control</h1>
+        <span>Uso exclusivo de administración • Contador 100 días + Excepción franquicia</span>
       </div>
+      <button type="button" id="btnActualizar" class="btn-refresh" onclick="cargarTodo(true)">↻ Actualizar</button>
     </div>
-    <div class="top-bar-right">
-      <select id="selMoneda" class="pill-sel" title="Moneda" onchange="vixiRender()">
-        <option value="ARS">ARS</option>
-        <option value="USD">USD</option>
-        <option value="BRL">BRL</option>
-        <option value="EUR">EUR</option>
-      </select>
-      <select id="selIdioma" class="pill-sel" title="Idioma">
-        <option value="es">ES</option>
-        <option value="en">EN</option>
-        <option value="pt">PT</option>
-      </select>
-      <button type="button" class="pill-instalar" onclick="vixiAbrirApk()">APK</button>
-    </div>
-  </header>
 
-  <div class="app-shell">
-    <div class="rol-switch-wrap">
-      <div class="rol-segmented">
-        <button type="button" id="btnRolPasajero" class="btn-rol-seg activo" onclick="vixiSetRol('pasajero', true)">Pasajero</button>
-        <button type="button" id="btnRolChofer" class="btn-rol-seg" onclick="vixiSetRol('chofer', true)">Chofer</button>
-      </div>
-      <div style="display:flex; gap:6px;">
-        <button type="button" id="btnMembresiaTop" class="chip-accion oculto" onclick="vixiAbrirPanel('panelMembresia')">Membresia</button>
-        <button type="button" id="btnCuentaTop" class="chip-accion" onclick="vixiAbrirPanel('panelCuenta')">Cuenta</button>
+    <!-- ACCESO -->
+    <div class="card" id="boxAcceso">
+      <h2>Acceso al panel</h2>
+      <div class="fila-sub">Ingresá tu clave para ver usuarios, choferes, pasajeros, pagos y gestionar cuentas.</div>
+      <input type="password" id="inpClave" class="campo" placeholder="Ingresá tu clave de acceso" autocomplete="off" value="" />
+      <div style="margin-top:10px;">
+        <button type="button" class="btn-azul" onclick="entrarPanel()">Ingresar</button>
       </div>
     </div>
 
-    <div id="vistaBuscar">
-      <section class="card-panel">
-        <div class="card-titulo">A donde viajas?</div>
-        <div class="campo-ruta-box">
-          <div class="fila-punto">
-            <span class="circulo-origen"></span>
-            <input type="text" id="busqOrigen" class="inp-limpio" placeholder="Ciudad o punto de salida (ej: San Miguel de Tucuman)" />
-            <button type="button" class="btn-invertir" onclick="vixiInvertir()" title="Invertir">⇅</button>
-          </div>
-          <div class="fila-punto">
-            <span class="pin-destino"></span>
-            <input type="text" id="busqDestino" class="inp-limpio" placeholder="Destino final (ej: Santiago del Estero)" />
-          </div>
-        </div>
-        <div class="fila-meta-busqueda">
-          <div class="campo-fecha-wrap">
-            <label for="busqFecha">Fecha del viaje</label>
-            <input type="date" id="busqFecha" class="inp-fecha" />
-          </div>
-          <div class="campo-fecha-wrap">
-            <label>Asientos necesarios</label>
-            <div class="selector-pasajeros">
-              <button type="button" class="btn-mini" onclick="vixiDeltaBusq(-1)">-</button>
-              <strong id="busqAsientosNum">1</strong>
-              <button type="button" class="btn-mini" onclick="vixiDeltaBusq(1)">+</button>
-            </div>
-          </div>
-        </div>
-        <button type="button" class="btn-principal-celeste" onclick="vixiRender()">Buscar viajes</button>
-      </section>
+    <!-- CONTENIDO DEL PANEL -->
+    <div id="boxPanel" class="oculto">
+      <div id="estadoSync" class="estado-sync"></div>
 
-      <section class="lista-viajes-wrap">
-        <div class="cabecera-resultados">
-          <span>Viajes previstos del dia</span>
-          <span id="txtCantidadResultados">1 viaje</span>
+      <div class="kpis">
+        <div class="kpi">
+          <small>Total usuarios</small>
+          <strong id="numTotal">0</strong>
         </div>
-        <div id="contenedorViajes"></div>
-      </section>
-    </div>
-
-    <div id="vistaPublicar" class="oculto">
-      <section class="card-panel">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-          <div class="card-titulo" style="margin-bottom:0;">Publicar viaje interurbano</div>
-          <button type="button" class="btn-quitar-parada" onclick="vixiLimpiarPub()">Limpiar</button>
+        <div class="kpi">
+          <small>Choferes</small>
+          <strong id="numChoferes">0</strong>
         </div>
-        <div class="campo-ruta-box">
-          <div class="fila-punto">
-            <span class="circulo-origen"></span>
-            <input type="text" id="pubOrigen" class="inp-limpio" placeholder="Origen (ej: San Miguel de Tucuman)" />
-          </div>
-          <div class="fila-punto">
-            <span class="pin-destino"></span>
-            <input type="text" id="pubDestino" class="inp-limpio" placeholder="Destino final (ej: Santiago del Estero)" />
-          </div>
+        <div class="kpi">
+          <small>Pasajeros</small>
+          <strong id="numPasajeros">0</strong>
         </div>
-        <div id="listaParadasPublicar"></div>
-        <button type="button" class="btn-agregar-parada" onclick="vixiAgregarParada()">+ Agregar parada intermedia</button>
-        <div class="fila-meta-busqueda" style="margin-top:10px;">
-          <div class="campo-fecha-wrap">
-            <label for="pubFecha">Fecha de salida</label>
-            <input type="date" id="pubFecha" class="inp-fecha" />
-          </div>
-          <div class="campo-fecha-wrap">
-            <label for="pubHora">Hora de salida</label>
-            <input type="time" id="pubHora" class="inp-fecha" value="08:00" />
-          </div>
+        <div class="kpi">
+          <small>Bloqueados</small>
+          <strong id="numBloqueados" style="color:#F87171;">0</strong>
         </div>
-
-        <div style="margin-top:12px;">
-          <div style="font-size:12px; font-weight:800; color:#CBD5E1; text-align:center;">Asientos disponibles</div>
-          <div class="stepper-pm">
-            <button type="button" class="btn-pm" onclick="vixiDeltaPubAsientos(-1)">-</button>
-            <div class="valor-pm" id="pubAsientosVal">4 asientos</div>
-            <button type="button" class="btn-pm" onclick="vixiDeltaPubAsientos(1)">+</button>
-          </div>
-        </div>
-
-        <div style="margin-top:10px;">
-          <div style="font-size:12px; font-weight:800; color:#CBD5E1; text-align:center;">Precio por asiento</div>
-          <div class="stepper-pm">
-            <button type="button" class="btn-pm" onclick="vixiDeltaPubPrecio(-1000)">-</button>
-            <div class="valor-pm" id="pubPrecioVal">$25.000</div>
-            <button type="button" class="btn-pm" onclick="vixiDeltaPubPrecio(1000)">+</button>
-          </div>
-        </div>
-
-        <input type="text" id="pubComentario" class="campo-form" placeholder="Comentario (ej: equipaje permitido)" />
-        <input type="text" id="pubPatente" class="campo-form" placeholder="Vehiculo y patente (ej: Fiat Cronos • AB412CD)" />
-        <button type="button" class="btn-principal-celeste" onclick="vixiPublicar()">Publicar viaje</button>
-      </section>
-
-      <section class="lista-viajes-wrap">
-        <div class="cabecera-resultados">
-          <span>Tus viajes publicados</span>
-          <span id="txtCantidadPublicadosChofer">0 viajes</span>
-        </div>
-        <div id="contenedorViajesChoferEnVista"></div>
-      </section>
-    </div>
-
-    <div id="vistaMisViajes" class="oculto">
-      <section class="card-panel">
-        <div class="card-titulo">Mis viajes activos y reservas</div>
-        <div id="contenedorMisViajes">No tenes viajes activos ni reservas cargadas todavia.</div>
-      </section>
-    </div>
-
-    <section class="mapa-gps-card">
-      <div class="mapa-gps-header">
-        <div>
-          <strong id="gpsEstadoTitulo">GPS en vivo • Seguimiento de ruta</strong>
-          <span id="gpsEstadoSub">Corredor Tucuman • Termas • Santiago</span>
-        </div>
-        <button type="button" class="btn-mini" onclick="vixiCentrarMapa()">Centrar</button>
-      </div>
-      <div class="mapa-stage">
-        <div id="mapaVectorial">
-          <div style="display:flex; justify-content:space-between; font-size:11px; color:#7DD3FC; font-weight:800;">
-            <span>CORREDOR RN9 / RN38</span>
-            <span id="gpsParadaBadge">08:30 • Tucuman</span>
-          </div>
-          <svg viewBox="0 0 400 130" style="width:100%; height:130px;">
-            <defs>
-              <pattern id="gridVixi" width="25" height="25" patternUnits="userSpaceOnUse">
-                <path d="M 25 0 L 0 0 0 25" fill="none" stroke="rgba(148,163,184,0.12)" stroke-width="1"/>
-              </pattern>
-            </defs>
-            <rect width="400" height="130" fill="url(#gridVixi)" />
-            <path d="M 45 32 Q 150 55 205 68 T 355 102" fill="none" stroke="rgba(56,189,248,0.28)" stroke-width="10" stroke-linecap="round" />
-            <path d="M 45 32 Q 150 55 205 68 T 355 102" fill="none" stroke="#38BDF8" stroke-width="3.5" stroke-dasharray="6 4" stroke-linecap="round" />
-            <circle cx="45" cy="32" r="6" fill="#0EA5E9" stroke="#FFFFFF" stroke-width="2" />
-            <text x="45" y="19" fill="#F8FAFC" font-size="10" font-weight="bold" text-anchor="middle">Tucuman</text>
-            <circle cx="205" cy="68" r="5" fill="#101B31" stroke="#38BDF8" stroke-width="2" />
-            <text x="205" y="55" fill="#CBD5E1" font-size="10" font-weight="bold" text-anchor="middle">Termas</text>
-            <circle cx="355" cy="102" r="6" fill="#22C55E" stroke="#FFFFFF" stroke-width="2" />
-            <text x="355" y="89" fill="#F8FAFC" font-size="10" font-weight="bold" text-anchor="middle">Santiago</text>
-            <g id="svgMovilGrupo" transform="translate(45, 32)">
-              <circle r="13" fill="rgba(14,165,233,0.28)" />
-              <circle r="6" fill="#FACC15" stroke="#0B1324" stroke-width="2" />
-            </g>
-          </svg>
-          <div style="font-size:11px; color:#CBD5E1; font-weight:700;" id="gpsParadaActualTxt">Unidad en San Miguel de Tucuman (08:30)</div>
-        </div>
-        <div id="mapaLeaflet"></div>
-      </div>
-      <div class="mapa-gps-footer">
-        <span id="gpsCoordTxt">Posicion: -26.8241, -65.2226</span>
-        <button type="button" id="btnSimularMovimiento" class="btn-mini" onclick="vixiToggleGps()">Simular GPS</button>
-      </div>
-    </section>
-
-    <section class="card-panel" style="margin-top:10px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-        <div>
-          <div style="font-size:14px; font-weight:900;" id="lblPerfilNombre">Usuario Vixi Interurbano</div>
-          <div style="font-size:11px; color:#94A3B8;" id="lblPerfilEstado">Pasajero • Toca Cuenta para vincular DNI</div>
-        </div>
-        <button type="button" class="chip-accion" onclick="vixiAbrirPanel('panelMensajes')">Mensajes</button>
-      </div>
-    </section>
-  </div>
-
-  <nav class="bottom-nav">
-    <div class="bottom-nav-inner">
-      <button type="button" id="navBuscar" class="nav-item activo" onclick="vixiIrSeccion('buscar')">
-        <span>🔍</span>
-        <span>Buscar</span>
-      </button>
-      <button type="button" id="navPublicar" class="nav-item" onclick="vixiIrSeccion('publicar')">
-        <span>➕</span>
-        <span>Publicar</span>
-      </button>
-      <button type="button" id="navMisViajes" class="nav-item" onclick="vixiIrSeccion('mis_viajes')">
-        <span>🎫</span>
-        <span>Mis Viajes</span>
-      </button>
-      <button type="button" id="navMensajes" class="nav-item" onclick="vixiAbrirPanel('panelMensajes')">
-        <span>💬</span>
-        <span>Mensajes</span>
-      </button>
-      <button type="button" id="navPerfil" class="nav-item" onclick="vixiAbrirPanel('panelCuenta')">
-        <span>👤</span>
-        <span>Perfil</span>
-      </button>
-    </div>
-  </nav>
-
-  <div id="panelCuenta" class="panel-drawer">
-    <div class="panel-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <strong style="font-size:16px;" id="tituloPanelCuenta">Cuenta y habilitacion</strong>
-        <button type="button" class="btn-x-cerrar" onclick="vixiCerrarPaneles()">X</button>
-      </div>
-      <div style="display:flex; gap:6px; margin-top:10px;">
-        <button type="button" id="btnModalRolPasajero" class="btn-rol-seg activo" onclick="vixiSetRol('pasajero', false)">Pasajero</button>
-        <button type="button" id="btnModalRolChofer" class="btn-rol-seg" onclick="vixiSetRol('chofer', false)">Chofer</button>
-      </div>
-      <input type="text" id="docNombre" class="campo-form" placeholder="Nombre y apellido" />
-      <input type="text" id="docDni" class="campo-form" placeholder="DNI / Documento" />
-      <input type="tel" id="docTelefono" class="campo-form" placeholder="Telefono (opcional)" />
-      <div id="docsChoferExtra" class="oculto">
-        <div class="box-membresia">
-          <strong>Chofer interurbano:</strong> podes publicar viajes, gestionar paradas y finalizar viajes calificando al pasajero.
+        <div class="kpi">
+          <small>Cobros confirmados</small>
+          <strong id="numRecaudado" style="color:#4ADE80;">$0</strong>
         </div>
       </div>
-      <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:12px; font-weight:700;">
-        <input type="checkbox" id="chkLegal" checked />
-        <span>Acepto los Terminos y Condiciones de Uso de Vixi Interurbano</span>
-      </label>
-      <button type="button" class="btn-principal-celeste" onclick="vixiGuardarCuenta()">Guardar perfil</button>
-    </div>
-  </div>
 
-  <div id="panelMembresia" class="panel-drawer">
-    <div class="panel-card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:16px;">Membresia Chofer</strong>
-        <button type="button" class="btn-x-cerrar" onclick="vixiCerrarPaneles()">X</button>
-      </div>
-      <div class="box-membresia">
-        <div class="dato-pago-fila"><span><strong>Alias Lemon:</strong> njv2026</span><button type="button" class="btn-mini" onclick="vixiCopiar('njv2026')">Copiar</button></div>
-        <div class="dato-pago-fila"><span><strong>CVU Lemon:</strong> 0000168300000015976372</span><button type="button" class="btn-mini" onclick="vixiCopiar('0000168300000015976372')">Copiar</button></div>
-      </div>
-    </div>
-  </div>
-
-  <div id="panelMensajes" class="panel-drawer">
-    <div class="panel-card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:16px;">Mensajero interno</strong>
-        <button type="button" class="btn-x-cerrar" onclick="vixiCerrarPaneles()">X</button>
-      </div>
-      <div id="listaMensajesViaje" style="height:150px; overflow-y:auto; background:#09101F; border:1px solid rgba(148, 163, 184, 0.2); border-radius:12px; padding:10px; margin-top:10px;">
-        <div class="msg-linea"><strong>[Vixi]</strong> Mensajero interno listo.</div>
-      </div>
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <input type="text" id="inpMensajeViaje" class="campo-form" style="margin-top:0;" placeholder="Escribi un mensaje..." />
-        <button type="button" class="btn-mini" style="padding:0 14px;" onclick="vixiEnviarMensaje()">Enviar</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="panelCalificarViaje" class="panel-drawer">
-    <div class="calificar-box-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <div>
-          <strong style="font-size:17px; display:block;" id="tituloCalificarViaje">Calificar viaje finalizado</strong>
-          <span style="font-size:12px; color:#94A3B8;" id="subtituloCalificarViaje">Contanos como fue el viaje</span>
+      <!-- CALIFICACIONES UNIFICADAS: URBANO, INTERURBANO Y FLETE -->
+      <div class="card">
+        <h2>Calificaciones (Urbano, Interurbano y Flete)</h2>
+        <div class="fila-sub" id="subResumenCalificaciones">
+          Consolidado por chofer, pasajero, fletero y cliente (👍 positiva / 👎 negativa + reseña).
         </div>
-        <button type="button" class="btn-x-cerrar" onclick="vixiCerrarPaneles()">X</button>
+        <div class="filtros-cal">
+          <select id="filtroModuloCal" class="campo" style="margin-top:0;" onchange="renderCalificacionesPanel()">
+            <option value="todos">Módulo: Todos</option>
+            <option value="urbano">Urbano</option>
+            <option value="interurbano">Interurbano</option>
+            <option value="flete">Flete</option>
+          </select>
+          <select id="filtroRolCal" class="campo" style="margin-top:0;" onchange="renderCalificacionesPanel()">
+            <option value="todos">Rol evaluado: Todos</option>
+            <option value="chofer">Chofer</option>
+            <option value="pasajero">Pasajero</option>
+            <option value="fletero">Fletero</option>
+            <option value="cliente">Cliente</option>
+          </select>
+          <input type="text" id="filtroNombreCal" class="campo" style="margin-top:0;" placeholder="Buscar persona o tramo..." oninput="renderCalificacionesPanel()" />
+        </div>
+        <div id="resumenPersonasCal"></div>
+        <div id="listaCalificaciones">
+          <div class="fila-item">Cargando calificaciones...</div>
+        </div>
       </div>
-      <div class="box-membresia" style="margin-top:12px;" id="resumenCalificarViaje">Viaje completado.</div>
-      <div class="estrellas-fila" id="filaEstrellasCal">
-        <button type="button" class="btn-estrella-cal activa" onclick="vixiSetEstrellas(1)">★</button>
-        <button type="button" class="btn-estrella-cal activa" onclick="vixiSetEstrellas(2)">★</button>
-        <button type="button" class="btn-estrella-cal activa" onclick="vixiSetEstrellas(3)">★</button>
-        <button type="button" class="btn-estrella-cal activa" onclick="vixiSetEstrellas(4)">★</button>
-        <button type="button" class="btn-estrella-cal activa" onclick="vixiSetEstrellas(5)">★</button>
+
+      <div class="card">
+        <h2>Usuarios registrados (Choferes y Pasajeros)</h2>
+        <div class="fila-sub">Ciclo de 100 días (90 días + 10 de gracia) desde el alta. Cada cuenta tiene sus 3 botones fijos: Bloquear, Eliminar y Excepción franquicia (libera de pagar membresía).</div>
+        <div id="listaUsuarios">
+          <div class="fila-item">Cargando...</div>
+        </div>
       </div>
-      <div class="tags-calificacion" id="tagsCalificacionCont"></div>
-      <textarea id="inpComentarioCalificacion" class="campo-form" rows="2" placeholder="Comentario opcional..."></textarea>
-      <div style="display:grid; grid-template-columns:1fr 1.3fr; gap:8px; margin-top:10px;">
-        <button type="button" class="btn-secundario-oscuro" style="margin-top:0;" onclick="vixiCerrarPaneles()">Despues</button>
-        <button type="button" class="btn-principal-celeste" style="margin-top:0;" onclick="vixiGuardarCalificacion()">Enviar calificacion</button>
+
+      <div class="card">
+        <h2>Pagos / Membresías ($50.000 ARS • Lemon: norber2212)</h2>
+        <div class="fila-sub" id="subResumenPagos">Solo se contabilizan en el total los pagos con estado confirmado/aprobado.</div>
+        <div id="listaPagos">
+          <div class="fila-item">Cargando...</div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    const APK_RELEASE_URL = "https://github.com/vixiapps/vixiapps-/releases/download/interurbano-v1.0/Vixi.Interurbano.apk";
-    const TASAS = { ARS: 1, USD: 0.00095, BRL: 0.0054, EUR: 0.00088 };
-    const K_VIAJES = "vixi_inter_viajes_v5";
-    const K_RESERVAS = "vixi_inter_reservas_v5";
-    const K_CAL = "vixi_inter_calificaciones_v5";
-    const K_PERFIL = "vixi_inter_perfil_v5";
+    const SUPABASE_URL = "https://tfgpbrqmvhfasjqufkwc.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
+    const CLAVE_PANEL = "vixi2026";
+    const DIAS_CICLO_CHOFER = 100; // 90 días + 10 días de gracia
+    const CORREO_AVISO = "vixivixiapps@gmail.com";
 
-    function hoyLocal() {
-      const d = new Date();
-      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-    }
-    function norm(s) { return (s || "").toLowerCase().trim(); }
-    function leerJson(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
-    function guardarJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    const EXENTOS_STORAGE_KEY = "vixi_choferes_exentos";
+    const ELIMINADOS_STORAGE_KEY = "vixi_perfiles_eliminados_ids";
+    const OVERRIDES_STORAGE_KEY = "vixi_perfiles_overrides_v1";
+    const CACHE_PERFILES_KEY = "vixi_panel_perfiles_cache_v1";
+    const CACHE_PAGOS_KEY = "vixi_panel_pagos_cache_v1";
+    const AVISOS_CERO_KEY = "vixi_avisos_100dias_cero";
 
-    const hoy = hoyLocal();
-    document.getElementById("busqFecha").value = hoy;
-    document.getElementById("pubFecha").value = hoy;
+    const sb = (window.supabase && window.supabase.createClient)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
 
-    const viajeDemo = {
-      id: "viaje_demo_1",
-      tipoSentido: "Ida",
-      choferNombre: "Norberto",
-      vehiculo: "Fiat Cronos • AB412CD",
-      fecha: hoy,
-      horaSalida: "08:30",
-      paradas: [
-        { nombre: "San Miguel de Tucuman (Terminal)", hora: "08:30", coords: [-26.8241, -65.2226], svg: [45, 32] },
-        { nombre: "Termas de Rio Hondo", hora: "09:45", coords: [-27.4936, -64.8669], svg: [205, 68] },
-        { nombre: "Santiago del Estero (Peru 636)", hora: "10:55", coords: [-27.7834, -64.2642], svg: [355, 102] }
-      ],
-      capacidadTotal: 4,
-      precioArs: 25000
-    };
+    let ultimoErrorSync = "";
+    let calificacionesUnificadas = [];
 
-    let viajes = leerJson(K_VIAJES, null);
-    if (!Array.isArray(viajes) || viajes.length === 0) viajes = [viajeDemo];
-    let reservas = leerJson(K_RESERVAS, []);
-    let calificaciones = leerJson(K_CAL, []);
-    let perfil = leerJson(K_PERFIL, { nombre: "Usuario Vixi Interurbano", dni: "", rol: "pasajero" });
-
-    let rol = perfil.rol === "chofer" ? "chofer" : "pasajero";
-    let busqAsientos = 1;
-    let pubAsientos = 4;
-    let pubPrecio = 25000;
-    let ctxCal = null;
-    let estrellas = 5;
-    let motivos = [];
-    let indiceGps = 0;
-    let timerGps = null;
-    let mapa = null;
-    let marcadorMovil = null;
-
-    function fmtPrecio(ars) {
-      const m = document.getElementById("selMoneda").value || "ARS";
-      const val = ars * (TASAS[m] || 1);
-      return m === "ARS" ? "$ " + Math.round(val).toLocaleString("es-AR") : m + " " + val.toFixed(2);
+    function leerJsonStorage(clave, defecto) {
+      try {
+        const raw = localStorage.getItem(clave);
+        return raw ? JSON.parse(raw) : defecto;
+      } catch (e) {
+        return defecto;
+      }
     }
 
-    function promCal(nombre, rolObj) {
-      const t = norm(nombre);
-      if (!t) return null;
-      const list = calificaciones.filter(c => norm(c.objetivoNombre) === t && (!rolObj || c.objetivoRol === rolObj));
-      if (!list.length) return null;
-      const avg = list.reduce((a, b) => a + (Number(b.estrellas) || 0), 0) / list.length;
-      return { avg: avg.toFixed(1), count: list.length };
+    function escribirJsonStorage(clave, valor) {
+      try {
+        localStorage.setItem(clave, JSON.stringify(valor));
+      } catch (e) {}
     }
 
-    function yaCalifico(viajeId, evalRol) {
-      return calificaciones.some(c => c.viajeId === viajeId && c.evaluadorRol === evalRol);
+    function normalizarVoto(voto, estrellas) {
+      const v = String(voto || "").toLowerCase().trim();
+      if (v === "down" || v === "negativa" || v === "abajo" || v === "-") return "down";
+      if (v === "up" || v === "positiva" || v === "arriba" || v === "+") return "up";
+      if (typeof estrellas === "number") return estrellas >= 3 ? "up" : "down";
+      return "up";
     }
 
-    function vixiCerrarPaneles() {
-      ["panelCuenta", "panelMembresia", "panelMensajes", "panelCalificarViaje"].forEach(id => {
-        document.getElementById(id).style.display = "none";
+    function recolectarCalificaciones(mensajesRows = []) {
+      const fuentesStorage = [
+        { key: "vixi_inter_calificaciones_v6", modulo: "interurbano" },
+        { key: "vixi_inter_calificaciones_v5", modulo: "interurbano" },
+        { key: "vixi_urbano_calificaciones_v1", modulo: "urbano" },
+        { key: "vixi_flete_calificaciones_v1", modulo: "flete" },
+        { key: "vixi_calificaciones_v1", modulo: "urbano" }
+      ];
+
+      const items = [];
+      const vistos = new Set();
+
+      fuentesStorage.forEach(({ key, modulo }) => {
+        const arr = leerJsonStorage(key, []);
+        if (!Array.isArray(arr)) return;
+        arr.forEach((c, i) => {
+          const mod = String(c.modulo || modulo || "interurbano").toLowerCase();
+          const voto = normalizarVoto(c.voto, c.estrellas);
+          const objNombre = c.objetivoNombre || c.objetivo_nombre || c.nombre || "Usuario";
+          const objRol = String(c.objetivoRol || c.objetivo_rol || "chofer").toLowerCase();
+          const evalRol = String(c.evaluadorRol || c.evaluador_rol || "").toLowerCase();
+          const resena = c.resena || c.comentario || "";
+          const tramo = c.tramo || c.viajeId || "";
+          const id = c.id || `${mod}_${key}_${i}_${objNombre}`;
+          if (vistos.has(id)) return;
+          vistos.add(id);
+          items.push({
+            id,
+            modulo: mod,
+            objetivoNombre: objNombre,
+            objetivoRol: objRol,
+            evaluadorRol: evalRol,
+            voto,
+            resena,
+            tramo,
+            fecha: c.fecha || ""
+          });
+        });
       });
+
+      if (Array.isArray(mensajesRows)) {
+        mensajesRows.forEach((m, idx) => {
+          const txt = String(m.mensaje || "");
+          const match = txt.match(/^\[(interurbano|urbano|flete):calificacion\]\s*(.+)$/i);
+          if (!match) return;
+          const modulo = match[1].toLowerCase();
+          const cuerpo = match[2];
+          const id = `msg_${m.id || idx}_${modulo}`;
+          if (vistos.has(id)) return;
+          vistos.add(id);
+
+          const esNeg = /👎|negativa|abajo|1★|2★/i.test(cuerpo);
+          const rolMatch = cuerpo.match(/\b(chofer|pasajero|fletero|cliente)\b/i);
+          const nomMatch = cuerpo.match(/\(([^)]+)\)/);
+          items.push({
+            id,
+            modulo,
+            objetivoNombre: nomMatch ? nomMatch[1].trim() : "Usuario",
+            objetivoRol: rolMatch ? rolMatch[1].toLowerCase() : "chofer",
+            evaluadorRol: "",
+            voto: esNeg ? "down" : "up",
+            resena: cuerpo,
+            tramo: "",
+            fecha: m.creado_en ? new Date(m.creado_en).toLocaleDateString("es-AR") : ""
+          });
+        });
+      }
+
+      return items;
     }
 
-    function vixiAbrirPanel(id) {
-      vixiCerrarPaneles();
-      document.getElementById(id).style.display = "block";
-    }
+    function renderCalificacionesPanel() {
+      const modFiltro = document.getElementById("filtroModuloCal")?.value || "todos";
+      const rolFiltro = document.getElementById("filtroRolCal")?.value || "todos";
+      const txtFiltro = String(document.getElementById("filtroNombreCal")?.value || "").toLowerCase().trim();
 
-    function vixiSetRol(nuevoRol, navegar) {
-      rol = nuevoRol === "chofer" ? "chofer" : "pasajero";
-      const esChofer = rol === "chofer";
-      document.getElementById("btnRolPasajero").classList.toggle("activo", !esChofer);
-      document.getElementById("btnRolChofer").classList.toggle("activo", esChofer);
-      document.getElementById("btnModalRolPasajero").classList.toggle("activo", !esChofer);
-      document.getElementById("btnModalRolChofer").classList.toggle("activo", esChofer);
-      document.getElementById("docsChoferExtra").classList.toggle("oculto", !esChofer);
-      document.getElementById("btnMembresiaTop").classList.toggle("oculto", !esChofer);
-      document.getElementById("tituloPanelCuenta").textContent = esChofer ? "Cuenta • Chofer" : "Cuenta • Pasajero";
-      perfil.rol = rol;
-      guardarJson(K_PERFIL, perfil);
-      vixiRender();
-      if (navegar) vixiIrSeccion(esChofer ? "publicar" : "buscar");
-    }
-
-    function vixiIrSeccion(sec) {
-      document.getElementById("vistaBuscar").classList.toggle("oculto", sec !== "buscar");
-      document.getElementById("vistaPublicar").classList.toggle("oculto", sec !== "publicar");
-      document.getElementById("vistaMisViajes").classList.toggle("oculto", sec !== "mis_viajes");
-      document.getElementById("navBuscar").classList.toggle("activo", sec === "buscar");
-      document.getElementById("navPublicar").classList.toggle("activo", sec === "publicar");
-      document.getElementById("navMisViajes").classList.toggle("activo", sec === "mis_viajes");
-      if (mapa) setTimeout(() => { try { mapa.invalidateSize(); } catch (e) {} }, 80);
-      vixiRender();
-    }
-
-    function vixiDeltaBusq(d) { busqAsientos = Math.max(1, Math.min(40, busqAsientos + d)); vixiRender(); }
-    function vixiDeltaPubAsientos(d) { pubAsientos = Math.max(1, Math.min(45, pubAsientos + d)); vixiRender(); }
-    function vixiDeltaPubPrecio(d) { pubPrecio = Math.max(1000, pubPrecio + d); vixiRender(); }
-
-    function vixiInvertir() {
-      const o = document.getElementById("busqOrigen");
-      const d = document.getElementById("busqDestino");
-      const tmp = o.value; o.value = d.value; d.value = tmp;
-      vixiRender();
-    }
-
-    function vixiAgregarParada() {
-      const div = document.createElement("div");
-      div.className = "campo-ruta-box";
-      div.innerHTML = '<div class="fila-punto" style="border-top:none;"><span class="pin-parada"></span><input type="text" class="inp-limpio inp-parada-pub" placeholder="Parada intermedia" /><button type="button" class="btn-quitar-parada" onclick="this.closest(\'.campo-ruta-box\').remove()">X</button></div>';
-      document.getElementById("listaParadasPublicar").appendChild(div);
-    }
-
-    function vixiLimpiarPub() {
-      document.getElementById("pubOrigen").value = "";
-      document.getElementById("pubDestino").value = "";
-      document.getElementById("listaParadasPublicar").innerHTML = "";
-      document.getElementById("pubComentario").value = "";
-      document.getElementById("pubPatente").value = "";
-    }
-
-    function vixiPublicar() {
-      const origen = document.getElementById("pubOrigen").value.trim();
-      const destino = document.getElementById("pubDestino").value.trim();
-      if (!origen || !destino) { alert("Completa origen y destino."); return; }
-      const paradas = [{ nombre: origen, hora: document.getElementById("pubHora").value || "08:00", coords: [-26.8241, -65.2226] }];
-      document.querySelectorAll(".inp-parada-pub").forEach(inp => {
-        if (inp.value.trim()) paradas.push({ nombre: inp.value.trim(), hora: "Parada", coords: [-27.4936, -64.8669] });
+      const filtradas = calificacionesUnificadas.filter(c => {
+        const okMod = modFiltro === "todos" || c.modulo === modFiltro;
+        const okRol = rolFiltro === "todos" || c.objetivoRol === rolFiltro;
+        const okTxt = !txtFiltro ||
+          String(c.objetivoNombre || "").toLowerCase().includes(txtFiltro) ||
+          String(c.tramo || "").toLowerCase().includes(txtFiltro) ||
+          String(c.resena || "").toLowerCase().includes(txtFiltro);
+        return okMod && okRol && okTxt;
       });
-      paradas.push({ nombre: destino, hora: "Llegada", coords: [-27.7834, -64.2642] });
 
-      viajes.unshift({
-        id: "viaje_" + Date.now(),
-        tipoSentido: "Ida",
-        choferNombre: perfil.nombre || "Chofer Vixi",
-        vehiculo: document.getElementById("pubPatente").value.trim() || "Vehiculo habilitado",
-        fecha: document.getElementById("pubFecha").value || hoy,
-        horaSalida: document.getElementById("pubHora").value || "08:00",
-        paradas,
-        capacidadTotal: pubAsientos,
-        precioArs: pubPrecio
+      const subEl = document.getElementById("subResumenCalificaciones");
+      if (subEl) {
+        const upTot = filtradas.filter(x => x.voto === "up").length;
+        const downTot = filtradas.filter(x => x.voto === "down").length;
+        subEl.textContent =
+          `Mostrando ${filtradas.length} calificación(es) • 👍 ${upTot} positivas / 👎 ${downTot} negativas.`;
+      }
+
+      // Resumen agrupado por persona y rol
+      const mapaPersonas = {};
+      filtradas.forEach(c => {
+        const k = `${c.modulo}::${c.objetivoRol}::${String(c.objetivoNombre || "").toLowerCase().trim()}`;
+        if (!mapaPersonas[k]) {
+          mapaPersonas[k] = {
+            nombre: c.objetivoNombre || "Usuario",
+            rol: c.objetivoRol || "chofer",
+            modulo: c.modulo,
+            up: 0,
+            down: 0
+          };
+        }
+        if (c.voto === "up") mapaPersonas[k].up += 1;
+        else mapaPersonas[k].down += 1;
       });
-      guardarJson(K_VIAJES, viajes);
-      vixiRender();
-      alert("Viaje publicado correctamente.");
-    }
 
-    function vixiReservar(vId) {
-      const v = viajes.find(x => x.id === vId);
-      if (!v) return;
-      const tramo = v.paradas[0].nombre + " -> " + v.paradas[v.paradas.length - 1].nombre;
-      reservas.unshift({
-        id: "res_" + Date.now(),
-        viajeId: v.id,
-        chofer: v.choferNombre,
-        tramo,
-        fecha: v.fecha,
-        hora: v.horaSalida,
-        asientos: busqAsientos,
-        estado: "Confirmada"
-      });
-      guardarJson(K_RESERVAS, reservas);
-      vixiRender();
-      alert("Reserva confirmada en " + tramo + ". Revisala en Mis Viajes.");
-    }
+      const resCont = document.getElementById("resumenPersonasCal");
+      const personasArr = Object.values(mapaPersonas);
+      if (resCont) {
+        if (!personasArr.length) {
+          resCont.innerHTML = "";
+        } else {
+          resCont.innerHTML = `<div class="badges-linea" style="margin-top:10px;">` +
+            personasArr.map(p =>
+              `<span class="badge-dias">${p.nombre} (${p.modulo} • ${p.rol}): 👍 ${p.up} / 👎 ${p.down}</span>`
+            ).join("") +
+            `</div>`;
+        }
+      }
 
-    function vixiFinalizarViaje(vId) {
-      const v = viajes.find(x => x.id === vId);
-      if (!v) return;
-      const tramo = v.paradas[0].nombre + " -> " + v.paradas[v.paradas.length - 1].nombre;
-      viajes = viajes.filter(x => x.id !== vId);
-      guardarJson(K_VIAJES, viajes);
-      vixiRender();
-      vixiAbrirCalificar({
-        viajeId: v.id,
-        tramo,
-        fecha: v.fecha,
-        hora: v.horaSalida,
-        evaluadorRol: "chofer",
-        objetivoRol: "pasajero",
-        objetivoNombre: "Pasajero del viaje"
-      });
-    }
+      const listaCont = document.getElementById("listaCalificaciones");
+      if (!listaCont) return;
 
-    function vixiCalificarReserva(rId) {
-      const r = reservas.find(x => x.id === rId);
-      if (!r) return;
-      vixiAbrirCalificar({
-        viajeId: r.viajeId || r.id,
-        tramo: r.tramo,
-        fecha: r.fecha,
-        hora: r.hora,
-        evaluadorRol: "pasajero",
-        objetivoRol: "chofer",
-        objetivoNombre: r.chofer
-      });
-    }
-
-    function vixiCancelarReserva(rId) {
-      reservas = reservas.filter(x => x.id !== rId);
-      guardarJson(K_RESERVAS, reservas);
-      vixiRender();
-    }
-
-    function vixiAbrirCalificar(ctx) {
-      ctxCal = ctx;
-      estrellas = 5;
-      motivos = [];
-      document.getElementById("inpComentarioCalificacion").value = "";
-      document.getElementById("tituloCalificarViaje").textContent =
-        ctx.objetivoRol === "chofer" ? "Calificar al chofer" : "Calificar al pasajero";
-      document.getElementById("subtituloCalificarViaje").textContent =
-        "Viaje finalizado • " + (ctx.objetivoNombre || "Usuario");
-      document.getElementById("resumenCalificarViaje").innerHTML =
-        "<strong>Tramo:</strong> " + ctx.tramo + "<br /><strong>Evaluado:</strong> " + ctx.objetivoNombre + "<br /><strong>Fecha:</strong> " + ctx.fecha + " " + (ctx.hora || "");
-      vixiRenderCalUI();
-      vixiAbrirPanel("panelCalificarViaje");
-    }
-
-    function vixiSetEstrellas(n) { estrellas = n; vixiRenderCalUI(); }
-    function vixiToggleMotivo(m) {
-      motivos = motivos.includes(m) ? motivos.filter(x => x !== m) : [...motivos, m];
-      vixiRenderCalUI();
-    }
-
-    function vixiRenderCalUI() {
-      document.querySelectorAll("#filaEstrellasCal .btn-estrella-cal").forEach((b, idx) => {
-        b.classList.toggle("activa", idx + 1 <= estrellas);
-      });
-      const esChoferEval = ctxCal && ctxCal.objetivoRol === "chofer";
-      const tags = esChoferEval
-        ? ["Puntualidad", "Conduccion segura", "Vehiculo limpio", "Buen trato"]
-        : ["Puntual en la subida", "Respetuoso", "Cuido el vehiculo", "Buena comunicacion"];
-      document.getElementById("tagsCalificacionCont").innerHTML = tags.map(t => {
-        const sel = motivos.includes(t) ? "seleccionado" : "";
-        return '<button type="button" class="tag-motivo-cal ' + sel + '" onclick="vixiToggleMotivo(\'' + t + '\')">' + t + '</button>';
-      }).join("");
-    }
-
-    function vixiGuardarCalificacion() {
-      if (!ctxCal) return;
-      calificaciones.unshift({
-        id: "cal_" + Date.now(),
-        viajeId: ctxCal.viajeId,
-        tramo: ctxCal.tramo,
-        fecha: ctxCal.fecha,
-        evaluadorRol: ctxCal.evaluadorRol,
-        objetivoRol: ctxCal.objetivoRol,
-        objetivoNombre: ctxCal.objetivoNombre,
-        estrellas,
-        motivos: [...motivos],
-        comentario: document.getElementById("inpComentarioCalificacion").value.trim()
-      });
-      guardarJson(K_CAL, calificaciones);
-      vixiCerrarPaneles();
-      vixiRender();
-      alert("Calificacion (" + estrellas + "★) guardada.");
-    }
-
-    function vixiGuardarCuenta() {
-      const nom = document.getElementById("docNombre").value.trim();
-      const dni = document.getElementById("docDni").value.trim();
-      if (!nom) { alert("Completa tu nombre y apellido."); return; }
-      if (!document.getElementById("chkLegal").checked) { alert("Acepta los Terminos y Condiciones."); return; }
-      perfil.nombre = nom;
-      perfil.dni = dni;
-      perfil.rol = rol;
-      guardarJson(K_PERFIL, perfil);
-      vixiCerrarPaneles();
-      vixiIrSeccion(rol === "chofer" ? "publicar" : "buscar");
-    }
-
-    function vixiEnviarMensaje() {
-      const inp = document.getElementById("inpMensajeViaje");
-      const txt = inp.value.trim();
-      if (!txt) return;
-      const div = document.createElement("div");
-      div.className = "msg-linea";
-      div.innerHTML = "<strong>[" + rol + "]</strong> " + txt;
-      document.getElementById("listaMensajesViaje").appendChild(div);
-      inp.value = "";
-    }
-
-    function vixiCopiar(txt) {
-      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
-      alert("Copiado: " + txt);
-    }
-
-    function vixiAbrirApk() { window.open(APK_RELEASE_URL, "_blank", "noopener"); }
-
-    function vixiCentrarMapa() {
-      const c = viajeDemo.paradas[indiceGps].coords;
-      if (mapa && marcadorMovil) mapa.setView(c, 10);
-    }
-
-    function vixiToggleGps() {
-      const btn = document.getElementById("btnSimularMovimiento");
-      if (timerGps) {
-        clearInterval(timerGps);
-        timerGps = null;
-        btn.textContent = "Simular GPS";
+      if (!filtradas.length) {
+        listaCont.innerHTML = `<div class="fila-item">No hay calificaciones registradas para este filtro.</div>`;
         return;
       }
-      btn.textContent = "Pausar GPS";
-      const pts = viajeDemo.paradas;
-      timerGps = setInterval(() => {
-        indiceGps = (indiceGps + 1) % pts.length;
-        const p = pts[indiceGps];
-        document.getElementById("gpsCoordTxt").textContent = "Posicion: " + p.coords[0].toFixed(4) + ", " + p.coords[1].toFixed(4);
-        document.getElementById("gpsParadaActualTxt").textContent = "Unidad en " + p.nombre + " (" + p.hora + ")";
-        document.getElementById("gpsParadaBadge").textContent = p.hora + " • " + p.nombre.split(" ")[0];
-        const g = document.getElementById("svgMovilGrupo");
-        if (g && p.svg) g.setAttribute("transform", "translate(" + p.svg[0] + ", " + p.svg[1] + ")");
-        if (mapa && marcadorMovil) {
-          marcadorMovil.setLatLng(p.coords);
-          mapa.panTo(p.coords);
-        }
-      }, 1200);
-    }
 
-    function vixiRender() {
-      document.getElementById("pubAsientosVal").textContent = pubAsientos + (pubAsientos === 1 ? " asiento" : " asientos");
-      document.getElementById("pubPrecioVal").textContent = fmtPrecio(pubPrecio);
-      document.getElementById("busqAsientosNum").textContent = busqAsientos;
+      listaCont.innerHTML = filtradas.map(c => {
+        const esUp = c.voto === "up";
+        const badgeVoto = esUp
+          ? `<span class="badge-up">👍 Positiva</span>`
+          : `<span class="badge-down">👎 Negativa</span>`;
+        const tramoTxt = c.tramo ? ` • Tramo: ${c.tramo}` : "";
+        const fechaTxt = c.fecha ? ` • ${c.fecha}` : "";
+        const resenaTxt = c.resena ? `“${c.resena}”` : "Sin reseña escrita.";
 
-      document.getElementById("lblPerfilNombre").textContent = perfil.nombre || "Usuario Vixi Interurbano";
-      const p = promCal(perfil.nombre, rol);
-      const rTxt = p ? " • ★ " + p.avg + " (" + p.count + ")" : "";
-      const dTxt = perfil.dni ? " • DNI " + perfil.dni : "";
-      document.getElementById("lblPerfilEstado").textContent = (rol === "chofer" ? "Chofer" : "Pasajero") + rTxt + dTxt;
-
-      const ori = norm(document.getElementById("busqOrigen").value);
-      const des = norm(document.getElementById("busqDestino").value);
-      const filtrados = viajes.filter(v => {
-        const okOri = !ori || v.paradas.some(x => norm(x.nombre).includes(ori));
-        const okDes = !des || v.paradas.some(x => norm(x.nombre).includes(des));
-        return okOri && okDes;
-      });
-      const lista = filtrados.length ? filtrados : viajes;
-      document.getElementById("txtCantidadResultados").textContent = lista.length + (lista.length === 1 ? " viaje" : " viajes");
-      document.getElementById("contenedorViajes").innerHTML = lista.map(v => {
-        const pr = promCal(v.choferNombre, "chofer");
-        const badgeRating = pr ? '<span class="badge-info">★ ' + pr.avg + ' (' + pr.count + ')</span>' : '<span class="badge-info">★ Nuevo chofer</span>';
-        const tramo = v.paradas[0].nombre + " -> " + v.paradas[v.paradas.length - 1].nombre;
-        return '<article class="viaje-card">' +
-          '<div class="viaje-top">' +
-            '<div class="chofer-meta"><strong>' + v.choferNombre + ' • ' + (v.tipoSentido || "Ida") + '</strong><span>' + v.vehiculo + ' • ' + v.fecha + ' ' + v.horaSalida + '</span></div>' +
-            '<div class="precio-libre-box"><strong>' + fmtPrecio(v.precioArs) + '</strong><span>por asiento</span></div>' +
-          '</div>' +
-          '<div class="linea-tiempo-viaje">' + v.paradas.map(par => '<div class="paso-ruta"><span class="paso-hora">' + par.hora + '</span><span class="paso-lugar">' + par.nombre + '</span></div>').join("") + '</div>' +
-          '<div class="viaje-badges">' + badgeRating + '<span class="badge-info">💺 ' + v.capacidadTotal + ' asientos</span><span class="badge-info">📍 GPS en vivo</span></div>' +
-          '<div class="fila-btns-viaje">' +
-            '<button type="button" class="btn-reservar-celeste" onclick="vixiReservar(\'' + v.id + '\')">Reservar asiento</button>' +
-            '<button type="button" class="btn-compartir-viaje" onclick="alert(\'Compartir: ' + tramo.replace(/'/g, "") + '\')">Compartir</button>' +
-          '</div>' +
-        '</article>';
+        return `
+          <div class="fila-item">
+            <div>
+              <strong>${c.objetivoNombre}</strong> • <span style="color:#7DD3FC;">${c.objetivoRol}</span>
+              <div class="badges-linea">
+                <span class="badge-mod">${String(c.modulo || "urbano").toUpperCase()}</span>
+                ${badgeVoto}
+              </div>
+              <div class="fila-sub">
+                ${resenaTxt}${tramoTxt}${fechaTxt}
+              </div>
+            </div>
+          </div>
+        `;
       }).join("");
-
-      const propios = viajes.filter(v => v.id !== "viaje_demo_1");
-      document.getElementById("txtCantidadPublicadosChofer").textContent = propios.length + (propios.length === 1 ? " viaje" : " viajes");
-      const htmlPropios = propios.length
-        ? propios.map(v => '<div class="linea-tiempo-viaje mis-viajes-card"><div class="mis-viajes-titulo-item">' + v.paradas[0].nombre + ' -> ' + v.paradas[v.paradas.length - 1].nombre + '</div><div class="mis-viajes-meta">' + v.fecha + ' • ' + v.horaSalida + ' • ' + fmtPrecio(v.precioArs) + '</div>' + (yaCalifico(v.id, "chofer") ? '<div class="badge-calificacion-ok">★ Pasajero calificado</div>' : '') + '<button type="button" class="btn-finalizar-viaje" onclick="vixiFinalizarViaje(\'' + v.id + '\')">Finalizar viaje y calificar pasajero</button></div>').join("")
-        : '<div style="font-size:13px; color:#94A3B8;">Todavia no cargaste viajes propios.</div>';
-      document.getElementById("contenedorViajesChoferEnVista").innerHTML = htmlPropios;
-
-      let htmlMis = "";
-      if (propios.length) htmlMis += '<div class="mis-viajes-subtitulo" style="color:#38BDF8;">Viajes publicados (' + propios.length + ')</div>' + htmlPropios;
-      if (reservas.length) {
-        htmlMis += '<div class="mis-viajes-subtitulo" style="color:#4ADE80;">Tus reservas (' + reservas.length + ')</div>' + reservas.map(r =>
-          '<div class="linea-tiempo-viaje mis-viajes-card">' +
-            '<div class="mis-viajes-titulo-item">' + r.tramo + ' (' + r.asientos + ' asiento/s)</div>' +
-            '<div class="mis-viajes-meta">Chofer: ' + r.chofer + ' • ' + r.estado + '</div>' +
-            (yaCalifico(r.viajeId || r.id, "pasajero") ? '<div class="badge-calificacion-ok">★ Chofer calificado</div>' : '') +
-            '<button type="button" class="btn-calificar-viaje" onclick="vixiCalificarReserva(\'' + r.id + '\')">Calificar chofer</button>' +
-            '<button type="button" class="btn-cancelar-mis-viajes" onclick="vixiCancelarReserva(\'' + r.id + '\')">Cancelar viaje</button>' +
-          '</div>'
-        ).join("");
-      }
-      document.getElementById("contenedorMisViajes").innerHTML = htmlMis || "No tenes viajes publicados ni reservas todavia.";
     }
 
-    if (perfil.nombre) document.getElementById("docNombre").value = perfil.nombre;
-    if (perfil.dni) document.getElementById("docDni").value = perfil.dni;
-    vixiSetRol(rol, false);
-    vixiRender();
+    function claveMesActual(fecha = new Date()) {
+      const y = fecha.getFullYear();
+      const m = String(fecha.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
 
-    function iniciarLeafletSiDisponible() {
+    function obtenerExentosLocales() {
+      const arr = leerJsonStorage(EXENTOS_STORAGE_KEY, []);
+      return Array.isArray(arr) ? arr.map(String) : [];
+    }
+
+    function guardarExentosLocales(lista) {
+      escribirJsonStorage(EXENTOS_STORAGE_KEY, Array.from(new Set(lista.map(String))));
+    }
+
+    function obtenerEliminadosLocales() {
+      const arr = leerJsonStorage(ELIMINADOS_STORAGE_KEY, []);
+      return Array.isArray(arr) ? arr.map(String) : [];
+    }
+
+    function guardarEliminadosLocales(lista) {
+      escribirJsonStorage(ELIMINADOS_STORAGE_KEY, Array.from(new Set(lista.map(String))));
+    }
+
+    function obtenerOverridesLocales() {
+      const obj = leerJsonStorage(OVERRIDES_STORAGE_KEY, {});
+      return obj && typeof obj === "object" ? obj : {};
+    }
+
+    function guardarOverridePerfil(id, cambios) {
+      const key = String(id);
+      const actuales = obtenerOverridesLocales();
+      actuales[key] = {
+        ...(actuales[key] || {}),
+        ...cambios,
+        actualizadoEn: Date.now()
+      };
+      escribirJsonStorage(OVERRIDES_STORAGE_KEY, actuales);
+    }
+
+    function esChoferExento(perfil) {
+      const idStr = String(perfil.id);
+      const nombreNorm = String(perfil.nombre || "").toLowerCase().trim();
+      const esNorberto = nombreNorm.includes("norberto") && nombreNorm.includes("villarreal");
+      const marcadoLocal = obtenerExentosLocales().includes(idStr);
+      return esNorberto || marcadoLocal || Boolean(perfil.exento_membresia);
+    }
+
+    async function alternarExencionChofer(id, nombre) {
+      const idStr = String(id);
+      const exentos = obtenerExentosLocales();
+      const yaExento = exentos.includes(idStr);
+      const nuevoEstadoExento = !yaExento;
+
+      const nuevaLista = nuevoEstadoExento
+        ? [...exentos, idStr]
+        : exentos.filter(x => x !== idStr);
+      guardarExentosLocales(nuevaLista);
+      guardarOverridePerfil(idStr, {
+        exento_membresia: nuevoEstadoExento,
+        bloqueado: nuevoEstadoExento ? false : undefined,
+        motivo_bloqueo: nuevoEstadoExento ? null : undefined
+      });
+
+      if (sb) {
+        try {
+          const payload = nuevoEstadoExento
+            ? { exento_membresia: true, bloqueado: false, motivo_bloqueo: null }
+            : { exento_membresia: false };
+          await sb.from("perfiles").update(payload).eq("id", id);
+        } catch (e) {}
+      }
+
+      alert(
+        nuevoEstadoExento
+          ? `Excepción de franquicia ACTIVADA para ${nombre || idStr}: queda liberado del pago de membresía.`
+          : `Excepción de franquicia QUITADA para ${nombre || idStr}.`
+      );
+      await cargarTodo(true);
+    }
+
+    async function alternarRolUsuario(id, rolActual, nombre) {
+      const idStr = String(id);
+      const nuevoRol = rolActual === "chofer" ? "pasajero" : "chofer";
+      guardarOverridePerfil(idStr, { rol: nuevoRol });
+
+      if (sb) {
+        try {
+          await sb.from("perfiles").update({ rol: nuevoRol }).eq("id", id);
+        } catch (e) {}
+      }
+
+      alert(`Rol de ${nombre || idStr} actualizado a ${nuevoRol === "chofer" ? "Chofer" : "Pasajero"}.`);
+      await cargarTodo(true);
+    }
+
+    function obtenerFechaAlta(perfil) {
+      const candidata = perfil.fecha_aceptacion || perfil.creado_en || perfil.created_at || null;
+      const d = candidata ? new Date(candidata) : new Date();
+      return Number.isNaN(d.getTime()) ? new Date() : d;
+    }
+
+    function calcularDiasRestantes100(perfil, ahora = new Date()) {
+      const fechaAlta = obtenerFechaAlta(perfil);
+      const msPorDia = 1000 * 60 * 60 * 24;
+      const transcurridos = Math.max(0, Math.floor((ahora.getTime() - fechaAlta.getTime()) / msPorDia));
+      const restantes = Math.max(0, DIAS_CICLO_CHOFER - transcurridos);
+      return {
+        fechaAlta,
+        transcurridos,
+        restantes
+      };
+    }
+
+    function pagoEstaConfirmado(pago) {
+      const est = String(pago.estado || "").toLowerCase().trim();
+      return est === "aprobado" || est === "confirmado" || est === "pagado";
+    }
+
+    function notificarCeroDiasChofer(perfil, mesClave) {
       try {
-        if (!window.L || mapa) return;
-        mapa = L.map("mapaLeaflet", { zoomControl: false }).setView([-27.15, -64.75], 8);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18 }).addTo(mapa);
-        const pts = viajeDemo.paradas.map(p => p.coords);
-        const poly = L.polyline(pts, { color: "#38BDF8", weight: 4 }).addTo(mapa);
-        marcadorMovil = L.circleMarker(pts[0], { radius: 8, color: "#FFFFFF", fillColor: "#0EA5E9", fillOpacity: 1 }).addTo(mapa);
-        mapa.fitBounds(poly.getBounds(), { padding: [20, 20] });
-      } catch (e) { mapa = null; }
+        const enviados = leerJsonStorage(AVISOS_CERO_KEY, []);
+        const claveAviso = `${perfil.id}_${mesClave}`;
+        if (enviados.includes(claveAviso)) return;
+        enviados.push(claveAviso);
+        escribirJsonStorage(AVISOS_CERO_KEY, enviados);
+
+        const asunto = `BLOQUEO 100 DIAS CHOFER VIXI - ${perfil.nombre || "Chofer"} (${mesClave})`;
+        const cuerpo =
+          `El contador de 100 días (90 días + 10 de gracia) llegó a 0 para el chofer:\n` +
+          `- Nombre: ${perfil.nombre || "Sin nombre"}\n` +
+          `- DNI: ${perfil.dni || "-"}\n` +
+          `- ID: ${perfil.id}\n` +
+          `- Estado: Bloqueado automáticamente.`;
+        const mailto = `mailto:${CORREO_AVISO}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+        window.open(mailto, "_blank", "noopener");
+      } catch (e) {}
+    }
+
+    function entrarPanel() {
+      const val = (document.getElementById("inpClave").value || "").trim();
+      if (val !== CLAVE_PANEL) {
+        alert("Clave incorrecta.");
+        return;
+      }
+      document.getElementById("inpClave").value = "";
+      document.getElementById("boxAcceso").classList.add("oculto");
+      document.getElementById("boxPanel").classList.remove("oculto");
+      cargarTodo(true);
+    }
+
+    async function cargarTodo(mostrarFeedback = false) {
+      const btn = document.getElementById("btnActualizar");
+      const estadoEl = document.getElementById("estadoSync");
+      ultimoErrorSync = "";
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "↻ Actualizando...";
+      }
+      if (estadoEl) {
+        estadoEl.textContent = "Consultando y sincronizando datos...";
+      }
+
+      let perfiles = leerJsonStorage(CACHE_PERFILES_KEY, []);
+      let pagos = leerJsonStorage(CACHE_PAGOS_KEY, []);
+      let mensajesRows = [];
+
+      if (!sb) {
+        ultimoErrorSync = "No se inicializó el cliente de Supabase (mostrando caché local).";
+      } else {
+        try {
+          const { data: pRows, error: pErr } = await sb.from("perfiles").select("*");
+          if (pErr) {
+            ultimoErrorSync = "Error en perfiles: " + pErr.message;
+          } else if (Array.isArray(pRows)) {
+            perfiles = pRows;
+            escribirJsonStorage(CACHE_PERFILES_KEY, perfiles);
+          }
+        } catch (e) {
+          ultimoErrorSync = "Error de red en perfiles: " + (e.message || e);
+        }
+
+        try {
+          const { data: gRows, error: gErr } = await sb.from("pagos_membresia").select("*");
+          if (gErr) {
+            ultimoErrorSync = ultimoErrorSync || ("Error en pagos_membresia: " + gErr.message);
+          } else if (Array.isArray(gRows)) {
+            pagos = [...gRows].sort((a, b) => {
+              const fa = new Date(a.creado_en || a.confirmado_en || 0).getTime();
+              const fb = new Date(b.creado_en || b.confirmado_en || 0).getTime();
+              return fb - fa;
+            });
+            escribirJsonStorage(CACHE_PAGOS_KEY, pagos);
+          }
+        } catch (e) {
+          ultimoErrorSync = ultimoErrorSync || ("Error de red en pagos_membresia: " + (e.message || e));
+        }
+
+        try {
+          const { data: mRows } = await sb.from("mensajes_viaje").select("*").limit(200);
+          if (Array.isArray(mRows)) mensajesRows = mRows;
+        } catch (e) {}
+      }
+
+      calificacionesUnificadas = recolectarCalificaciones(mensajesRows);
+      renderCalificacionesPanel();
+
+      const eliminadosIds = obtenerEliminadosLocales();
+      const overrides = obtenerOverridesLocales();
+      const exentosIds = obtenerExentosLocales();
+
+      const perfilesFiltrados = perfiles
+        .filter(p => !eliminadosIds.includes(String(p.id)))
+        .map(p => {
+          const idStr = String(p.id);
+          const ov = overrides[idStr] || {};
+          const merged = { ...p, ...ov };
+          if (exentosIds.includes(idStr)) {
+            merged.exento_membresia = true;
+          }
+          return merged;
+        });
+
+      const ahora = new Date();
+      const mesClave = claveMesActual(ahora);
+      const perfilesConEstado = [];
+
+      for (const p of perfilesFiltrados) {
+        const copia = { ...p };
+        const esChofer = copia.rol === "chofer";
+        const exento = esChoferExento(copia);
+        const infoDias = calcularDiasRestantes100(copia, ahora);
+
+        if (exento && copia.bloqueado) {
+          copia.bloqueado = false;
+          copia.motivo_bloqueo = null;
+        } else if (esChofer && !exento && infoDias && infoDias.restantes <= 0 && !copia.bloqueado) {
+          copia.bloqueado = true;
+          copia.motivo_bloqueo = "Contador de 100 días llegó a 0";
+          guardarOverridePerfil(copia.id, { bloqueado: true, motivo_bloqueo: copia.motivo_bloqueo });
+          if (sb) {
+            try {
+              await sb.from("perfiles").update({
+                bloqueado: true,
+                motivo_bloqueo: "Contador de 100 días llegó a 0"
+              }).eq("id", copia.id);
+            } catch (e) {}
+          }
+          notificarCeroDiasChofer(copia, mesClave);
+        }
+
+        perfilesConEstado.push({
+          perfil: copia,
+          esChofer,
+          exento,
+          infoDias
+        });
+      }
+
+      const total = perfilesConEstado.length;
+      const choferes = perfilesConEstado.filter(x => x.esChofer).length;
+      const pasajeros = perfilesConEstado.filter(x => !x.esChofer).length;
+      const bloqueados = perfilesConEstado.filter(x => Boolean(x.perfil.bloqueado)).length;
+
+      const pagosConfirmados = pagos.filter(pagoEstaConfirmado);
+      const totalRecaudadoArs = pagosConfirmados.reduce((acc, g) => acc + Number(g.monto_ars || 0), 0);
+
+      document.getElementById("numTotal").textContent = String(total);
+      document.getElementById("numChoferes").textContent = String(choferes);
+      document.getElementById("numPasajeros").textContent = String(pasajeros);
+      document.getElementById("numBloqueados").textContent = String(bloqueados);
+      document.getElementById("numRecaudado").textContent = "$" + totalRecaudadoArs.toLocaleString("es-AR");
+
+      const subPagos = document.getElementById("subResumenPagos");
+      if (subPagos) {
+        subPagos.textContent =
+          `Confirmados: ${pagosConfirmados.length} de ${pagos.length} registros • Total acreditado: $${totalRecaudadoArs.toLocaleString("es-AR")} ARS.`;
+      }
+
+      renderUsuarios(perfilesConEstado);
+      renderPagos(pagos, perfilesConEstado.map(x => x.perfil));
+
+      const horaTxt = ahora.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      if (estadoEl) {
+        if (ultimoErrorSync) {
+          estadoEl.innerHTML = `<span style="color:#FACC15;">⚠ ${ultimoErrorSync} (Último intento: ${horaTxt})</span>`;
+        } else {
+          estadoEl.innerHTML = `<span style="color:#4ADE80;">✓ Panel sincronizado a las ${horaTxt}</span>`;
+        }
+      }
+
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "↻ Actualizar";
+      }
+
+      if (mostrarFeedback && ultimoErrorSync) {
+        alert("Atención al actualizar: " + ultimoErrorSync);
+      }
+    }
+
+    function renderUsuarios(lista) {
+      const cont = document.getElementById("listaUsuarios");
+      if (!lista || lista.length === 0) {
+        cont.innerHTML = `<div class="fila-item">No hay usuarios registrados en este momento.</div>`;
+        return;
+      }
+
+      cont.innerHTML = lista.map(({ perfil: p, esChofer, exento, infoDias }) => {
+        const estaBloq = Boolean(p.bloqueado);
+        const nombre = p.nombre || "Sin nombre";
+        const nombreSeguro = String(nombre).replace(/'/g, "");
+        const dni = p.dni || "-";
+        const fechaAltaTxt = infoDias ? infoDias.fechaAlta.toLocaleDateString("es-AR") : "";
+
+        let badgeDiasHtml = "";
+        if (exento) {
+          badgeDiasHtml = `<span class="badge-exento">Exento de franquicia (0 cobro)</span>`;
+        } else if (infoDias && infoDias.restantes <= 0 && esChofer) {
+          badgeDiasHtml = `<span class="badge-alerta">0 de ${DIAS_CICLO_CHOFER} días (Vencido)</span>`;
+        } else if (infoDias) {
+          badgeDiasHtml = `<span class="badge-dias">${infoDias.restantes} de ${DIAS_CICLO_CHOFER} días</span>`;
+        }
+
+        const detalleDias = infoDias
+          ? ` • Alta: ${fechaAltaTxt} (${infoDias.transcurridos}d)`
+          : "";
+
+        return `
+          <div class="fila-item">
+            <div>
+              <strong>${nombre}</strong> • <span style="color:#7DD3FC;">${esChofer ? "Chofer" : "Pasajero"}</span>
+              <div class="badges-linea">
+                ${badgeDiasHtml}
+              </div>
+              <div class="fila-sub">
+                DNI: ${dni}${detalleDias} • Estado: ${estaBloq ? "<strong style='color:#F87171;'>BLOQUEADO</strong>" : "<strong style='color:#4ADE80;'>ACTIVO</strong>"}
+              </div>
+            </div>
+            <div class="acciones-fila">
+              <button type="button" class="btn-rol-mini" onclick="alternarRolUsuario('${p.id}', '${esChofer ? "chofer" : "pasajero"}', '${nombreSeguro}')">
+                ${esChofer ? "Pasar a Pasajero" : "Pasar a Chofer"}
+              </button>
+              ${estaBloq
+                ? `<button type="button" class="btn-desbloquear" onclick="desbloquearCuenta('${p.id}', '${nombreSeguro}')">Desbloquear</button>`
+                : `<button type="button" class="btn-bloquear" onclick="cambiarBloqueo('${p.id}', true, false, '${nombreSeguro}')">Bloquear</button>`
+              }
+              <button type="button" class="btn-exento" onclick="alternarExencionChofer('${p.id}', '${nombreSeguro}')">
+                ${exento ? "Quitar excepción" : "Excepción franquicia"}
+              </button>
+              <button type="button" class="btn-eliminar" onclick="eliminarCuenta('${p.id}', '${nombreSeguro}')">Eliminar</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPagos(pagos, perfiles) {
+      const cont = document.getElementById("listaPagos");
+      if (!pagos || pagos.length === 0) {
+        cont.innerHTML = `<div class="fila-item">No hay pagos registrados todavía.</div>`;
+        return;
+      }
+
+      const mapaNombres = {};
+      perfiles.forEach(p => {
+        mapaNombres[String(p.id)] = p.nombre || "";
+      });
+
+      cont.innerHTML = pagos.map(g => {
+        const montoNum = Number(g.monto_ars || 0);
+        const monto = montoNum.toLocaleString("es-AR");
+        const nombreMostrar = g.nombre_usuario || mapaNombres[String(g.perfil_id)] || "Usuario";
+        const confirmado = pagoEstaConfirmado(g);
+        return `
+          <div class="fila-item">
+            <div>
+              <strong>${nombreMostrar}</strong> • $${monto} ARS
+              <div class="fila-sub">
+                Medio: ${g.medio_pago || "-"} • Estado: ${confirmado ? "<strong style='color:#4ADE80;'>CONFIRMADO</strong>" : `<strong>${g.estado || "pendiente"}</strong>`} • Ref: ${g.referencia_o_comprobante || "-"}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function desbloquearCuenta(id, nombre) {
+      const marcarPago = confirm(
+        `¿Ya verificaste el cobro real de $50.000 ARS en tu cuenta/billetera para ${nombre || "este chofer"}?\n\n` +
+        "• Aceptar: desbloquea y registra el pago como CONFIRMADO.\n" +
+        "• Cancelar: desbloquea sin registrar cobro nuevo."
+      );
+      await cambiarBloqueo(id, false, marcarPago, nombre);
+    }
+
+    async function cambiarBloqueo(id, bloquear, registrarPagoConfirmado, nombre = "") {
+      const idStr = String(id);
+      guardarOverridePerfil(idStr, {
+        bloqueado: bloquear,
+        motivo_bloqueo: bloquear ? "Bloqueado desde Panel de Control" : null
+      });
+
+      if (sb) {
+        try {
+          await sb.from("perfiles").update({
+            bloqueado: bloquear,
+            motivo_bloqueo: bloquear ? "Bloqueado desde Panel de Control" : null
+          }).eq("id", id);
+
+          if (registrarPagoConfirmado) {
+            await sb.from("pagos_membresia").insert({
+              perfil_id: id,
+              nombre_usuario: nombre || "Chofer Vixi Urbano",
+              monto_ars: 50000,
+              medio_pago: "confirmado_panel_admin",
+              estado: "aprobado",
+              referencia_o_comprobante: "Desbloqueo/cobro " + claveMesActual(),
+              confirmado_en: new Date().toISOString()
+            });
+          }
+        } catch (e) {}
+      }
+
+      await cargarTodo(false);
+    }
+
+    async function eliminarCuenta(id, nombre) {
+      const idStr = String(id);
+      const ok = confirm(
+        `¿Seguro que querés ELIMINAR la cuenta de "${nombre || idStr}"?\n` +
+        "Se quitará del panel y de la tabla perfiles."
+      );
+      if (!ok) return;
+
+      const eliminados = obtenerEliminadosLocales();
+      eliminados.push(idStr);
+      guardarEliminadosLocales(eliminados);
+
+      if (sb) {
+        try {
+          await sb.from("perfiles").delete().eq("id", id);
+        } catch (e) {}
+      }
+
+      await cargarTodo(false);
     }
   </script>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onload="iniciarLeafletSiDisponible()"></script>
 </body>
 </html>
