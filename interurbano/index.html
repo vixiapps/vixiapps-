@@ -67,6 +67,16 @@
       border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
 
+    .btn-silenciar-alarma {
+      background: rgba(245, 158, 11, 0.2); color: #FDE68A;
+      border: 1px solid rgba(251, 191, 36, 0.65); border-radius: 10px;
+      padding: 6px 11px; font-size: 12px; font-weight: 900; cursor: pointer;
+    }
+    .btn-silenciar-alarma.activa-pulso {
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.55);
+      background: rgba(234, 179, 8, 0.32);
+    }
+
     .card-panel {
       margin: 10px 14px 0;
       background: #101B31; border: 1px solid rgba(148, 163, 184, 0.22);
@@ -204,7 +214,7 @@
 
     .lista-viajes-wrap { margin: 12px 14px 0; display: flex; flex-direction: column; gap: 10px; }
     .cabecera-resultados {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
       font-size: 12px; color: #94A3B8; font-weight: 800; padding: 0 2px;
     }
     .viaje-card {
@@ -419,7 +429,8 @@
         <button type="button" id="btnRolPasajero" class="btn-rol-seg activo" onclick="cambiarRol('pasajero')">🧍 Pasajero</button>
         <button type="button" id="btnRolChofer" class="btn-rol-seg" onclick="cambiarRol('chofer')">🚘 Chofer</button>
       </div>
-      <div style="display:flex; gap:6px;">
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button type="button" class="btn-silenciar-alarma btn-silenciar-alarma-sync" onclick="silenciarAlarmaReserva()">🔇 Silenciar</button>
         <button type="button" id="btnMembresiaTop" class="chip-accion oculto" onclick="abrirPanel('membresia')">💳 Membresía</button>
         <button type="button" id="btnCuentaTop" class="chip-accion" onclick="abrirPanel('cuenta')">☰ Cuenta</button>
       </div>
@@ -463,7 +474,10 @@
       <section class="lista-viajes-wrap">
         <div class="cabecera-resultados">
           <span id="txtTituloResultados">Viajes previstos del día</span>
-          <span id="txtCantidadResultados">0 viajes</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button type="button" class="btn-silenciar-alarma btn-silenciar-alarma-sync" onclick="silenciarAlarmaReserva()">🔇 Silenciar alarma</button>
+            <span id="txtCantidadResultados">0 viajes</span>
+          </div>
         </div>
         <div id="contenedorViajes"></div>
       </section>
@@ -475,7 +489,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
           <div class="card-titulo" id="txtTituloPublicar" style="margin-bottom:0;">Publicar viaje interurbano</div>
           <div style="display:flex; gap:6px;">
-            <button type="button" class="btn-mini" onclick="silenciarAlarmaReserva()">🔇 Silenciar</button>
+            <button type="button" class="btn-silenciar-alarma btn-silenciar-alarma-sync" onclick="silenciarAlarmaReserva()">🔇 Silenciar</button>
             <button type="button" class="btn-quitar-parada" onclick="limpiarFormularioPublicar()">Limpiar todo</button>
           </div>
         </div>
@@ -638,7 +652,7 @@
       <section class="card-panel">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
           <div class="card-titulo" id="txtTituloMisViajes" style="margin-bottom:0;">Mis viajes activos y reservas</div>
-          <button type="button" id="btnSilenciarMisViajes" class="btn-mini" onclick="silenciarAlarmaReserva()">🔇 Silenciar</button>
+          <button type="button" id="btnSilenciarMisViajes" class="btn-silenciar-alarma btn-silenciar-alarma-sync" onclick="silenciarAlarmaReserva()">🔇 Silenciar</button>
         </div>
         <div id="contenedorMisViajes">No tenés viajes activos ni reservas cargadas todavía.</div>
       </section>
@@ -651,7 +665,10 @@
           <strong id="gpsEstadoTitulo">GPS • Ubicación en vivo</strong>
           <span id="gpsEstadoSub">Mostrando tu posición actual en el mapa</span>
         </div>
-        <button type="button" class="badge-tramo-libre" id="badgeModoClicMapa" onclick="ciclarModoClicMapa()">Clic mapa: Salida</button>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-silenciar-alarma btn-silenciar-alarma-sync" onclick="silenciarAlarmaReserva()">🔇 Silenciar</button>
+          <button type="button" class="badge-tramo-libre" id="badgeModoClicMapa" onclick="ciclarModoClicMapa()">Clic mapa: Salida</button>
+        </div>
       </div>
       <div id="mapaInterurbano"></div>
       <div class="mapa-gps-footer">
@@ -1103,9 +1120,16 @@
     const DURACION_POR_DEFECTO_MIN = 240;
 
     let audioCtxChofer = null;
-    let wavAlertaChoferUrl = null;
+    let wavAlertaSuaveUrl = null;
     let timerAlarmaContinua = null;
     let alarmaSonandoActiva = false;
+
+    function actualizarBotonesSilenciar() {
+      document.querySelectorAll(".btn-silenciar-alarma-sync").forEach((btn) => {
+        btn.classList.toggle("activa-pulso", alarmaSonandoActiva);
+        btn.textContent = alarmaSonandoActiva ? "🔔 Silenciar alarma" : "🔇 Silenciar";
+      });
+    }
 
     function desbloquearAudio() {
       try {
@@ -1120,10 +1144,10 @@
       } catch (e) {}
     }
 
-    function obtenerWavAlertaChofer() {
-      if (wavAlertaChoferUrl) return wavAlertaChoferUrl;
+    function obtenerWavAlertaSuave() {
+      if (wavAlertaSuaveUrl) return wavAlertaSuaveUrl;
       const sampleRate = 22050;
-      const duracion = 0.65;
+      const duracion = 0.45;
       const muestras = Math.floor(sampleRate * duracion);
       const buf = new ArrayBuffer(44 + muestras * 2);
       const view = new DataView(buf);
@@ -1146,30 +1170,30 @@
 
       for (let i = 0; i < muestras; i++) {
         const t = i / sampleRate;
-        const freq = t < 0.22 ? 987.77 : (t < 0.44 ? 1318.51 : 1567.98);
-        const env = Math.min(1, t * 40) * Math.max(0, 1 - t / duracion);
-        const val = Math.sin(2 * Math.PI * freq * t) * 0.92 * env;
+        const freq = t < 0.22 ? 659.25 : 880.0;
+        const env = Math.sin(Math.min(1, t / duracion) * Math.PI) * 0.22;
+        const val = Math.sin(2 * Math.PI * freq * t) * env;
         view.setInt16(44 + i * 2, Math.max(-32768, Math.min(32767, val * 32767)), true);
       }
 
       const bytes = new Uint8Array(buf);
       let bin = "";
       for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      wavAlertaChoferUrl = "data:audio/wav;base64," + btoa(bin);
-      return wavAlertaChoferUrl;
+      wavAlertaSuaveUrl = "data:audio/wav;base64," + btoa(bin);
+      return wavAlertaSuaveUrl;
     }
 
     function reproducirPulsoAlarma() {
-      if (rol !== "chofer") return;
+      if (!alarmaSonandoActiva) return;
       try {
         if (navigator.vibrate) {
-          navigator.vibrate([300, 120, 300]);
+          navigator.vibrate([140, 120, 140]);
         }
       } catch (e) {}
 
       try {
-        const elAudio = new Audio(obtenerWavAlertaChofer());
-        elAudio.volume = 1.0;
+        const elAudio = new Audio(obtenerWavAlertaSuave());
+        elAudio.volume = 0.28;
         const prom = elAudio.play();
         if (prom && prom.catch) prom.catch(() => {});
       } catch (e) {}
@@ -1183,21 +1207,20 @@
         const ctx = audioCtxChofer;
         const sonar = () => {
           try {
-            if (rol !== "chofer") return;
+            if (!alarmaSonandoActiva) return;
             const ahora = ctx.currentTime;
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
-            osc.type = "square";
-            osc.frequency.setValueAtTime(987.77, ahora);
-            osc.frequency.setValueAtTime(1318.51, ahora + 0.18);
-            osc.frequency.setValueAtTime(1567.98, ahora + 0.36);
-            gain.gain.setValueAtTime(0.01, ahora);
-            gain.gain.linearRampToValueAtTime(0.65, ahora + 0.03);
-            gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.62);
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(659.25, ahora);
+            osc.frequency.setValueAtTime(880.0, ahora + 0.18);
+            gain.gain.setValueAtTime(0.003, ahora);
+            gain.gain.linearRampToValueAtTime(0.08, ahora + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.42);
             osc.connect(gain);
             gain.connect(ctx.destination);
             osc.start(ahora);
-            osc.stop(ahora + 0.64);
+            osc.stop(ahora + 0.44);
           } catch (err) {}
         };
         if (ctx.state === "suspended") {
@@ -1209,26 +1232,24 @@
     }
 
     function iniciarAlarmaContinuaReserva() {
-      if (rol !== "chofer") {
-        silenciarAlarmaReserva();
-        return;
-      }
       alarmaSonandoActiva = true;
+      actualizarBotonesSilenciar();
       reproducirPulsoAlarma();
       if (timerAlarmaContinua) {
         clearInterval(timerAlarmaContinua);
       }
       timerAlarmaContinua = setInterval(() => {
-        if (!alarmaSonandoActiva || rol !== "chofer") {
+        if (!alarmaSonandoActiva) {
           silenciarAlarmaReserva();
           return;
         }
         reproducirPulsoAlarma();
-      }, 1500);
+      }, 2200);
     }
 
     function silenciarAlarmaReserva() {
       alarmaSonandoActiva = false;
+      actualizarBotonesSilenciar();
       if (timerAlarmaContinua) {
         clearInterval(timerAlarmaContinua);
         timerAlarmaContinua = null;
@@ -1715,12 +1736,82 @@
       alert("Calificación y reseña enviadas correctamente.");
     }
 
+    function crearViajeRetornoDesdeIda(v) {
+      if (!v || !Array.isArray(v.paradas) || v.paradas.length < 2) return null;
+      const retHora = leerHora24h("pubRetorno24Hh", "pubRetorno24Mm", "18:00");
+      const retFecha = document.getElementById("pubRetornoFecha")?.value || v.fecha || hoyIso;
+      const paradasVuelta = [...v.paradas].reverse().map((p, idx) => ({
+        nombre: p.nombre,
+        hora: idx === 0 ? retHora : (idx === v.paradas.length - 1 ? "Llegada" : "Tramo"),
+        precioHastaArs: idx === v.paradas.length - 1
+          ? v.precioArs
+          : (typeof p.precioHastaArs === "number" && p.precioHastaArs > 0 ? p.precioHastaArs : null),
+        coords: Array.isArray(p.coords) ? [...p.coords] : null
+      }));
+      const stamp = Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      const viajeVuelta = {
+        id: "viaje_ret_" + stamp,
+        tipoSentido: "Vuelta / Retorno",
+        choferNombre: v.choferNombre || usuarioActual.nombre || "Chofer Vixi",
+        vehiculo: v.vehiculo || "Vehículo habilitado",
+        fecha: retFecha,
+        horaSalida: retHora,
+        horaLlegada: "Llegada",
+        paradas: paradasVuelta,
+        capacidadTotal: pubRetornoAsientos || v.capacidadTotal || 4,
+        reservasPorTramo: new Array(Math.max(1, paradasVuelta.length - 1)).fill(0),
+        precioArs: v.precioArs,
+        modoReserva: v.modoReserva || "automatica",
+        comentario: v.comentario ? `${v.comentario} (Retorno)` : "Viaje de retorno",
+        finalizado: false,
+        activoGps: true
+      };
+      viajeVuelta.venceAtMs = calcularVencimientoViajeMs(viajeVuelta);
+      return viajeVuelta;
+    }
+
     async function finalizarViajeIdaChofer(viajeId) {
       desbloquearAudio();
       const v = viajesInterurbanos.find(x => x.id === viajeId);
       if (!v) return;
       v.finalizado = true;
+
+      let viajeSiguiente = v;
+      if ((v.tipoSentido || "Ida") !== "Vuelta / Retorno") {
+        const yaExisteVuelta = viajesInterurbanos.some(
+          x => x.tipoSentido === "Vuelta / Retorno" &&
+               x.paradas && x.paradas.length >= 2 &&
+               x.paradas[0].nombre === v.paradas[v.paradas.length - 1].nombre &&
+               x.paradas[x.paradas.length - 1].nombre === v.paradas[0].nombre
+        );
+        if (!yaExisteVuelta) {
+          const vuelta = crearViajeRetornoDesdeIda(v);
+          if (vuelta) {
+            viajesInterurbanos.unshift(vuelta);
+            viajeSiguiente = vuelta;
+          }
+        }
+      } else {
+        const idaCorrespondiente = viajesInterurbanos.find(
+          x => (x.tipoSentido || "Ida") !== "Vuelta / Retorno" &&
+               x.paradas && x.paradas.length >= 2 &&
+               x.paradas[0].nombre === v.paradas[v.paradas.length - 1].nombre &&
+               x.paradas[x.paradas.length - 1].nombre === v.paradas[0].nombre
+        );
+        if (idaCorrespondiente) {
+          const nuevaIda = crearViajeRetornoDesdeIda(v);
+          if (nuevaIda) {
+            nuevaIda.tipoSentido = "Ida";
+            nuevaIda.horaSalida = v.horaSalida || "08:00";
+            viajesInterurbanos.unshift(nuevaIda);
+            viajeSiguiente = nuevaIda;
+          }
+        }
+      }
+
       guardarViajesPersistidos();
+      viajeEnSeguimiento = viajeSiguiente;
+      await actualizarMapaGpsViaje(viajeSiguiente);
       renderizarMisViajes();
       renderizarViajesFiltrados();
       const tramoTxt = `${v.paradas[0].nombre} → ${v.paradas[v.paradas.length - 1].nombre}`;
@@ -1863,11 +1954,11 @@
       alert(`No se encontró un alta previa con DNI ${dniInput} en este dispositivo. Completá nombre, documentos y términos para registrarlo.`);
     }
 
-    // --- MAPA INTERACTIVO GENÉRICO PARA CUALQUIER PUBLICACIÓN Y PARADA INTERMEDIA ---
+    // --- MAPA INTERACTIVO GENÉRICO PARA SALIDA, PARADA INTERMEDIA Y LLEGADA ---
     const mapaGps = L.map("mapaInterurbano", { zoomControl: true }).setView([-26.8241, -65.2226], 14);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
-      attribution: "© OpenStreetMap"
+      attribution: "&copy; OpenStreetMap"
     }).addTo(mapaGps);
 
     let lineaRecorridoGps = L.polyline([], { color: "#38BDF8", weight: 5, opacity: 0.92 }).addTo(mapaGps);
@@ -2020,30 +2111,35 @@
     }
 
     function generarConsultasCandidatas(texto) {
-      const limpio = String(texto || "")
-        .replace(/\(|\)/g, " ")
+      const sinParentesis = String(texto || "")
+        .replace(/[()]/g, " ")
         .replace(/\s+/g, " ")
         .trim();
-      if (!limpio) return [];
+      if (!sinParentesis) return [];
 
-      const partes = limpio
+      const partesRaw = sinParentesis
         .split(/[•|/]/)
         .map((p) => p.trim())
         .filter(Boolean);
 
-      const consultas = [];
-      const completaComas = partes.join(", ");
-      if (completaComas) consultas.push(completaComas);
+      const partesUnicas = [];
+      for (const p of partesRaw) {
+        const yaIncluida = partesUnicas.some(
+          (prev) => normalizarTexto(prev).includes(normalizarTexto(p)) || normalizarTexto(p).includes(normalizarTexto(prev))
+        );
+        if (!yaIncluida) partesUnicas.push(p);
+      }
 
-      if (partes.length >= 2) {
-        const sinPrimero = partes.slice(1).join(", ");
-        if (sinPrimero && !consultas.includes(sinPrimero)) {
-          consultas.push(sinPrimero);
-        }
-        if (partes.length >= 3) {
-          const calleYCiudad = `${partes[0]}, ${partes[1]}, ${partes[2]}`;
-          if (!consultas.includes(calleYCiudad)) consultas.push(calleYCiudad);
-        }
+      const consultas = [];
+      const completa = partesUnicas.join(", ");
+      if (completa) consultas.push(completa);
+
+      if (partesUnicas.length >= 2) {
+        const invertida = [...partesUnicas].reverse().join(", ");
+        if (!consultas.includes(invertida)) consultas.push(invertida);
+
+        const calleYResto = `${partesUnicas[partesUnicas.length - 1]}, ${partesUnicas[0]}`;
+        if (!consultas.includes(calleYResto)) consultas.push(calleYResto);
       }
 
       return consultas;
@@ -2576,14 +2672,8 @@
       await actualizarMapaGpsViaje(v);
       renderizarMisViajes();
       renderizarViajesFiltrados();
-
-      if (rol === "chofer") {
-        iniciarAlarmaContinuaReserva();
-        alert(`${estadoReserva}: ${busqAsientos} asiento(s) en ${tramoNombre}. La alarma sonará hasta que revises el viaje o toques Silenciar.`);
-      } else {
-        silenciarAlarmaReserva();
-        alert(`${estadoReserva}: ${busqAsientos} asiento(s) en ${tramoNombre}.`);
-      }
+      iniciarAlarmaContinuaReserva();
+      alert(`${estadoReserva}: ${busqAsientos} asiento(s) en ${tramoNombre}. Tocá "Silenciar" cuando quieras apagar el sonido.`);
     }
 
     function compartirViaje(viajeId, tramoTxt) {
@@ -2742,8 +2832,11 @@
       const comentario = document.getElementById("pubComentario").value.trim();
       const vehiculo = document.getElementById("pubPatente").value.trim() || "Vehículo habilitado";
 
-      const coordOrigenFinal = await geocodificarSiEsPosible(origen, coordsFijadas.origin);
-      const coordDestinoFinal = await geocodificarSiEsPosible(destino, coordsFijadas.dest);
+      const consultaOrigen = [oCal, oLoc, oReg].filter(Boolean).join(", ") || origen;
+      const consultaDestino = [dCal, dLoc, dReg].filter(Boolean).join(", ") || destino;
+
+      const coordOrigenFinal = await geocodificarSiEsPosible(consultaOrigen, coordsFijadas.origin);
+      const coordDestinoFinal = await geocodificarSiEsPosible(consultaDestino, coordsFijadas.dest);
       coordsFijadas.origin = coordOrigenFinal;
       coordsFijadas.dest = coordDestinoFinal;
 
@@ -2828,54 +2921,31 @@
       }
 
       if (document.getElementById("pubRetornoActivo").checked) {
-        const retFecha = document.getElementById("pubRetornoFecha").value || fecha;
-        const retHora = leerHora24h("pubRetorno24Hh", "pubRetorno24Mm", "18:00");
-        const paradasVuelta = [...paradas].reverse().map((p, idx) => ({
-          nombre: p.nombre,
-          hora: idx === 0 ? retHora : (idx === paradas.length - 1 ? "Llegada" : "Tramo"),
-          precioHastaArs: idx === paradas.length - 1
-            ? pubPrecioArs
-            : (typeof p.precioHastaArs === "number" && p.precioHastaArs > 0 ? p.precioHastaArs : null),
-          coords: p.coords
-        }));
-        const viajeVuelta = {
-          id: "viaje_ret_" + stamp,
-          tipoSentido: "Vuelta / Retorno",
-          choferNombre: usuarioActual.nombre || "Chofer Vixi",
-          vehiculo,
-          fecha: retFecha,
-          horaSalida: retHora,
-          horaLlegada: "Llegada",
-          paradas: paradasVuelta,
-          capacidadTotal: pubRetornoAsientos,
-          reservasPorTramo: new Array(Math.max(1, paradasVuelta.length - 1)).fill(0),
-          precioArs: pubPrecioArs,
-          modoReserva,
-          comentario: comentario ? comentario + " (Retorno)" : "Viaje de retorno",
-          finalizado: false,
-          activoGps: true
-        };
-        viajeVuelta.venceAtMs = calcularVencimientoViajeMs(viajeVuelta);
-        viajesEliminadosClaves = viajesEliminadosClaves.filter(h => h !== claveHuellaViaje(destino, origen, retFecha, retHora));
-        escribirAlmacenSeguro(STORAGE_ELIMINADOS_KEY, JSON.stringify(viajesEliminadosClaves));
-        viajesInterurbanos.unshift(viajeVuelta);
+        const viajeVuelta = crearViajeRetornoDesdeIda(nuevoViaje);
+        if (viajeVuelta) {
+          const retOri = viajeVuelta.paradas[0].nombre;
+          const retDes = viajeVuelta.paradas[viajeVuelta.paradas.length - 1].nombre;
+          viajesEliminadosClaves = viajesEliminadosClaves.filter(h => h !== claveHuellaViaje(retOri, retDes, viajeVuelta.fecha, viajeVuelta.horaSalida));
+          escribirAlmacenSeguro(STORAGE_ELIMINADOS_KEY, JSON.stringify(viajesEliminadosClaves));
+          viajesInterurbanos.unshift(viajeVuelta);
 
-        if (sb) {
-          try {
-            await sb.from("viajes_interurbano").insert({
-              chofer_id: usuarioActual.id,
-              chofer_nombre: usuarioActual.nombre || "Chofer Vixi",
-              origen: destino,
-              destino: origen,
-              paradas: paradasVuelta.map(p => p.nombre),
-              fecha: retFecha,
-              hora_salida: retHora,
-              asientos_totales: pubRetornoAsientos,
-              precio_ars: pubPrecioArs,
-              modo_reserva: modoReserva,
-              comentario: viajeVuelta.comentario
-            });
-          } catch (e) {}
+          if (sb) {
+            try {
+              await sb.from("viajes_interurbano").insert({
+                chofer_id: usuarioActual.id,
+                chofer_nombre: usuarioActual.nombre || "Chofer Vixi",
+                origen: retOri,
+                destino: retDes,
+                paradas: viajeVuelta.paradas.map(p => p.nombre),
+                fecha: viajeVuelta.fecha,
+                hora_salida: viajeVuelta.horaSalida,
+                asientos_totales: viajeVuelta.capacidadTotal,
+                precio_ars: viajeVuelta.precioArs,
+                modo_reserva: modoReserva,
+                comentario: viajeVuelta.comentario
+              });
+            } catch (e) {}
+          }
         }
       }
 
@@ -2886,10 +2956,8 @@
       document.getElementById("busqFecha").value = fecha;
       renderizarMisViajes();
       renderizarViajesFiltrados();
-      if (rol === "chofer") {
-        iniciarAlarmaContinuaReserva();
-      }
-      alert(`Viaje grabado (${fecha} • ${horaSalida} hs). Se eliminará solo cuando pase su horario.`);
+      iniciarAlarmaContinuaReserva();
+      alert(`Viaje grabado (${fecha} • ${horaSalida} hs). Sonido activo para chofer y pasajero hasta tocar Silenciar.`);
     }
 
     async function eliminarViajePublicado(viajeId) {
@@ -2983,7 +3051,7 @@
       return publicadosChofer.map(v => {
         const esIda = (v.tipoSentido || "Ida") !== "Vuelta / Retorno";
         const btnFinalizarHtml = esIda
-          ? `<button type="button" class="btn-finalizar-viaje" ${v.finalizado ? "disabled" : ""} onclick="finalizarViajeIdaChofer('${v.id}')">${v.finalizado ? "✓ Viaje finalizado" : "🏁 Finalizar viaje"}</button>`
+          ? `<button type="button" class="btn-finalizar-viaje" ${v.finalizado ? "disabled" : ""} onclick="finalizarViajeIdaChofer('${v.id}')">${v.finalizado ? "✓ Viaje finalizado • Retorno listo" : "🏁 Finalizar viaje / Pasar a vuelta"}</button>`
           : "";
         const intermediasPrecios = obtenerPreciosParadasIntermedias(v);
         const preciosChoferHtml = intermediasPrecios.length > 0
@@ -3096,6 +3164,10 @@
 
     function centrarMapaInterurbano() {
       seguirAutoInterurbano = true;
+      if (viajeEnSeguimiento && Array.isArray(viajeEnSeguimiento.paradas) && viajeEnSeguimiento.paradas.length >= 2) {
+        actualizarMapaGpsViaje(viajeEnSeguimiento);
+        return;
+      }
       const c = marcadorVehiculoGps.getLatLng();
       mapaGps.setView([c.lat, c.lng], Math.max(mapaGps.getZoom(), 14), { animate: true });
       iniciarSeguimientoVivoInterurbano(false);
@@ -3192,9 +3264,6 @@
         abrirPanel("cuenta");
         return;
       }
-      if (sec === "mis_viajes") {
-        silenciarAlarmaReserva();
-      }
       purgarViajesYReservasVencidos();
       seccionActual = sec;
       document.getElementById("vistaBuscar").classList.toggle("oculto", sec !== "buscar");
@@ -3229,9 +3298,6 @@
       desbloquearAudio();
       rol = nuevoRol;
       const esChofer = rol === "chofer";
-      if (!esChofer) {
-        silenciarAlarmaReserva();
-      }
       sincronizarCamposCuentaPorRol();
 
       if (!cuentaHabilitada) {
@@ -3437,7 +3503,6 @@
         document.getElementById("panelMembresia").style.display = "block";
       }
       if (cual === "mensajes") {
-        silenciarAlarmaReserva();
         document.getElementById("panelMensajes").style.display = "block";
       }
     }
@@ -3525,7 +3590,6 @@
         iniciarSeguimientoVivoInterurbano(false);
         await verificarMembresiaYBloqueo();
       } else {
-        silenciarAlarmaReserva();
         irSeccion("buscar");
       }
     }
@@ -3562,11 +3626,13 @@
       document.getElementById("pubPrecioVal").textContent = fmtPrecio(pubPrecioArs);
       renderizarViajesFiltrados();
       renderizarMisViajes();
+      actualizarBotonesSilenciar();
     }
 
     const sesionRestaurada = cargarSesionGuardadaLocal();
     purgarViajesYReservasVencidos();
     actualizarEtiquetaModoMapa();
+    actualizarBotonesSilenciar();
     limpiarMarcadoresRutaEnMapa(false);
     iniciarSeguimientoVivoInterurbano(true);
     renderizarTodo();
