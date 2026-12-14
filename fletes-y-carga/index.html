@@ -33,7 +33,7 @@
       --danger: #ef4444;
     }
 
-- {
+    * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
@@ -1144,8 +1144,7 @@
     let pendingRatingContext = null;
     let selectedThumbValue = "up";
 
-    // Pegá aquí la URL exacta del archivo .apk desde GitHub Releases (cuando exista el release)
-    const FREIGHT_APK_URL = "";
+    const FREIGHT_APK_URL = "https://github.com/vixiapps/vixiapps-/releases/download/fletes/Vixi.Fletes.apk";
 
     function installFreightApp() {
       if (!FREIGHT_APK_URL) {
