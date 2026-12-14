@@ -951,7 +951,7 @@
       diaVencimientoMensual: 10
     };
 
-    const APK_RELEASE_URL = "https://github.com/vixiapps/vixiapps-/releases/download/interurbano-v1.0/Vixi.Interurbano.apk";
+    const APK_RELEASE_URL = "https://github.com/vixiapps/vixiapps-/releases/download/v1.0-interurbano/Vixi.Interurbano.apk";
 
     const TASAS = {
       ARS: 1,
@@ -3731,6 +3731,13 @@
     } else if (rol === "chofer") {
       irSeccion("publicar");
       verificarMembresiaYBloqueo();
+    }
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
     }
   </script>
 </body>
