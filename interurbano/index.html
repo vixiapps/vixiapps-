@@ -221,6 +221,7 @@
       background: rgba(56, 189, 248, 0.14); color: #7DD3FC;
       border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 999px;
       padding: 2px 8px; font-size: 10px; font-weight: 800; white-space: nowrap;
+      cursor: pointer;
     }
 
     .viaje-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -480,7 +481,7 @@
               <input type="text" id="pubOrigenLocalidad" class="inp-detalle" placeholder="Localidad / Ciudad" />
               <input type="text" id="pubOrigenCalle" class="inp-detalle" placeholder="Calle y altura exacta" />
             </div>
-            <button type="button" class="btn-mini" onclick="seleccionarModoClicMapa('origin', this)">📍 Mapa</button>
+            <button type="button" class="btn-mini" id="btnMapaSalida" onclick="seleccionarModoClicMapa('origin', this)">📍 Mapa</button>
           </div>
           <div class="fila-punto">
             <span class="pin-destino"></span>
@@ -490,7 +491,7 @@
               <input type="text" id="pubDestinoLocalidad" class="inp-detalle" placeholder="Localidad / Ciudad" />
               <input type="text" id="pubDestinoCalle" class="inp-detalle" placeholder="Calle y altura exacta" />
             </div>
-            <button type="button" class="btn-mini" onclick="seleccionarModoClicMapa('dest', this)">📍 Mapa</button>
+            <button type="button" class="btn-mini" id="btnMapaDestino" onclick="seleccionarModoClicMapa('dest', this)">📍 Mapa</button>
           </div>
         </div>
 
@@ -664,14 +665,14 @@
     <section class="mapa-gps-card">
       <div class="mapa-gps-header">
         <div>
-          <strong id="gpsEstadoTitulo">GPS en vivo • Seguimiento de ruta</strong>
-          <span id="gpsEstadoSub">Tocá el mapa para fijar puntos o seguí la unidad en tiempo real</span>
+          <strong id="gpsEstadoTitulo">GPS • Ubicación en vivo</strong>
+          <span id="gpsEstadoSub">Mostrando tu posición actual en el mapa</span>
         </div>
-        <span class="badge-tramo-libre" id="badgeModoClicMapa">Clic mapa: Salida</span>
+        <button type="button" class="badge-tramo-libre" id="badgeModoClicMapa" onclick="ciclarModoClicMapa()">Clic mapa: Salida</button>
       </div>
       <div id="mapaInterurbano"></div>
       <div class="mapa-gps-footer">
-        <span id="gpsCoordTxt">Posición: sin viaje activo</span>
+        <span id="gpsCoordTxt">Posición: esperando señal GPS</span>
         <div style="display:flex; gap:6px;">
           <button type="button" class="btn-mini" onclick="centrarMapaInterurbano()">◎ Centrar</button>
           <button type="button" id="btnSimularMovimiento" class="btn-mini" onclick="alternarSimulacionGps()">▶ Simular GPS</button>
@@ -1375,9 +1376,9 @@
     let contadorParadasPub = 0;
 
     let coordsFijadas = {
-      origin: [-26.8241, -65.2226],
-      stop: [-27.4936, -64.8669],
-      dest: [-27.7834, -64.2642]
+      origin: null,
+      stop: null,
+      dest: null
     };
 
     let usuarioActual = {
@@ -1399,38 +1400,17 @@
     document.getElementById("pubFecha").value = hoyIso;
     document.getElementById("pubRetornoFecha").value = hoyIso;
 
-    const VIAJE_DEMO_BASE = {
-      id: "viaje_demo_1",
-      tipoSentido: "Ida",
-      choferNombre: "Norberto",
-      vehiculo: "Fiat Cronos • AB412CD",
-      fecha: hoyIso,
-      horaSalida: "08:30",
-      horaLlegada: "10:55",
-      paradas: [
-        { nombre: "San Miguel de Tucumán (Terminal)", hora: "08:30", precioHastaArs: null, coords: [-26.8241, -65.2226] },
-        { nombre: "Termas de Río Hondo", hora: "09:45", precioHastaArs: 15000, coords: [-27.4936, -64.8669] },
-        { nombre: "Santiago del Estero (Perú 636)", hora: "10:55", precioHastaArs: 25000, coords: [-27.7834, -64.2642] }
-      ],
-      capacidadTotal: 4,
-      reservasPorTramo: [4, 2],
-      precioArs: 25000,
-      modoReserva: "automatica",
-      comentario: "Equipaje de mano y valija mediana. Confirmamos punto exacto por chat interno.",
-      activoGps: true
-    };
-
     function cargarViajesPersistidos() {
       let lista = [];
       try {
         const raw = leerAlmacenSeguro(STORAGE_VIAJES_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) lista = parsed;
+          if (Array.isArray(parsed)) lista = parsed.filter(v => v && v.id !== "viaje_demo_1");
         }
       } catch (e) {}
 
-      const desdeCookie = leerCookieViajes();
+      const desdeCookie = leerCookieViajes().filter(v => v && v.id !== "viaje_demo_1");
       if (desdeCookie.length > 0) {
         const ids = new Set(lista.map(v => v.id));
         for (const cv of desdeCookie) {
@@ -1441,24 +1421,14 @@
         }
       }
 
-      const vigentes = lista.filter(v => !estaViajeVencido(v));
-      if (vigentes.length === 0) {
-        if (!estaViajeVencido(VIAJE_DEMO_BASE)) {
-          return [{
-            ...VIAJE_DEMO_BASE,
-            paradas: VIAJE_DEMO_BASE.paradas.map(p => ({ ...p })),
-            reservasPorTramo: [...VIAJE_DEMO_BASE.reservasPorTramo]
-          }];
-        }
-        return [];
-      }
-      return vigentes;
+      return lista.filter(v => !estaViajeVencido(v));
     }
 
     function guardarViajesPersistidos() {
-      const serializado = JSON.stringify(viajesInterurbanos);
+      const filtrados = viajesInterurbanos.filter(v => v && v.id !== "viaje_demo_1");
+      const serializado = JSON.stringify(filtrados);
       escribirAlmacenSeguro(STORAGE_VIAJES_KEY, serializado);
-      guardarCookieViajes(viajesInterurbanos.filter(v => v.id !== "viaje_demo_1"));
+      guardarCookieViajes(filtrados);
     }
 
     async function eliminarViajeVencidoEnSupabase(v) {
@@ -1604,7 +1574,7 @@
 
     let viajesInterurbanos = cargarViajesPersistidos();
     let misReservas = cargarReservasPersistidas();
-    let viajeEnSeguimiento = viajesInterurbanos[0] || VIAJE_DEMO_BASE;
+    let viajeEnSeguimiento = viajesInterurbanos[0] || null;
     let indiceGps = 0;
     let timerSimGps = null;
 
@@ -1762,7 +1732,7 @@
     }
 
     // --- MAPA INTERACTIVO CON CAPAS VISIBLES ---
-    const mapaGps = L.map("mapaInterurbano", { zoomControl: true }).setView([-27.15, -64.75], 8);
+    const mapaGps = L.map("mapaInterurbano", { zoomControl: true }).setView([-26.8241, -65.2226], 14);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "© OpenStreetMap"
@@ -1779,13 +1749,80 @@
     });
     let marcadorVehiculoGps = L.marker([-26.8241, -65.2226], { icon: iconoVehiculoInterurbano, zIndexOffset: 900 }).addTo(mapaGps);
 
+    function actualizarEtiquetaModoMapa() {
+      const etiquetas = { origin: "Salida", stop: "Parada intermedia", dest: "Destino" };
+      const el = document.getElementById("badgeModoClicMapa");
+      if (el) {
+        el.textContent = "Clic mapa: " + (etiquetas[modoClicMapa] || "Salida");
+      }
+    }
+
     function seleccionarModoClicMapa(modo, btnEl) {
       modoClicMapa = modo;
-      const etiquetas = { origin: "Salida", stop: "Parada intermedia", dest: "Destino" };
-      document.getElementById("badgeModoClicMapa").textContent = "Clic mapa: " + (etiquetas[modo] || "Salida");
+      actualizarEtiquetaModoMapa();
       if (btnEl) {
-        btnEl.textContent = "✓ Activo";
-        setTimeout(() => { btnEl.textContent = "📍 Mapa"; }, 1200);
+        const origTxt = btnEl.textContent;
+        btnEl.textContent = "✓ Mapa";
+        setTimeout(() => { btnEl.textContent = origTxt; }, 1200);
+      }
+      if (seccionActual !== "publicar" && cuentaHabilitada && rol === "chofer") {
+        irSeccion("publicar");
+      }
+    }
+
+    function ciclarModoClicMapa() {
+      if (modoClicMapa === "origin") modoClicMapa = "stop";
+      else if (modoClicMapa === "stop") modoClicMapa = "dest";
+      else modoClicMapa = "origin";
+      actualizarEtiquetaModoMapa();
+    }
+
+    function limpiarMarcadoresRutaEnMapa(soloViaje = false) {
+      lineaRecorridoGps.setLatLngs([]);
+      marcadoresParadasGps.forEach(m => {
+        try { mapaGps.removeLayer(m); } catch (e) {}
+      });
+      marcadoresParadasGps = [];
+      if (!soloViaje) {
+        puntosRecorridoReal = [];
+        ultimaCoordInterurbano = null;
+        if (estelaRecorridoInterurbano) {
+          estelaRecorridoInterurbano.setLatLngs([]);
+        }
+        document.getElementById("gpsEstadoTitulo").textContent = "GPS • Ubicación en vivo";
+        document.getElementById("gpsEstadoSub").textContent = rol === "chofer"
+          ? "Mostrando tu posición actual (Chofer)"
+          : "Mostrando tu posición actual (Pasajero)";
+      }
+    }
+
+    function dibujarPuntosParadasEnMapa(paradasArr, lineaCoords = null) {
+      limpiarMarcadoresRutaEnMapa(true);
+      if (!Array.isArray(paradasArr) || paradasArr.length === 0) return;
+
+      const pts = [];
+      paradasArr.forEach((p, idx) => {
+        if (!p || !Array.isArray(p.coords) || p.coords.length !== 2) return;
+        pts.push(p.coords);
+        const esOrigen = idx === 0;
+        const esDestino = idx === paradasArr.length - 1 && paradasArr.length > 1;
+        const colorPin = esOrigen ? "#38BDF8" : (esDestino ? "#22C55E" : "#38BDF8");
+        const m = L.circleMarker(p.coords, {
+          radius: esOrigen || esDestino ? 7 : 6,
+          color: colorPin,
+          fillColor: "#09101F",
+          fillOpacity: 1,
+          weight: 2.5
+        }).bindTooltip(`${p.hora ? p.hora + " • " : ""}${p.nombre}`).addTo(mapaGps);
+        marcadoresParadasGps.push(m);
+      });
+
+      const traza = Array.isArray(lineaCoords) && lineaCoords.length >= 2 ? lineaCoords : pts;
+      if (traza.length >= 2) {
+        lineaRecorridoGps.setLatLngs(traza);
+        mapaGps.fitBounds(lineaRecorridoGps.getBounds(), { padding: [24, 24] });
+      } else if (pts.length === 1) {
+        mapaGps.setView(pts[0], 15);
       }
     }
 
@@ -1794,23 +1831,26 @@
       const coordStr = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
       if (modoClicMapa === "origin") {
         coordsFijadas.origin = [lat, lng];
-        document.getElementById("pubOrigenCalle").value = "Punto mapa (" + coordStr + ")";
-        if (!timerSimGps && !watchInterurbanoId) {
-          marcadorVehiculoGps.setLatLng([lat, lng]);
-        }
+        const elCalle = document.getElementById("pubOrigenCalle");
+        if (elCalle) elCalle.value = "Punto mapa (" + coordStr + ")";
       } else if (modoClicMapa === "stop") {
         coordsFijadas.stop = [lat, lng];
         const paradasInputs = document.querySelectorAll("#listaParadasPublicar .inp-parada-pub");
+        let inputObjetivo = null;
         if (paradasInputs.length > 0) {
-          paradasInputs[paradasInputs.length - 1].value = "Parada mapa (" + coordStr + ")";
+          inputObjetivo = paradasInputs[paradasInputs.length - 1];
         } else {
           agregarParadaPublicar();
-          const nueva = document.querySelector("#listaParadasPublicar .inp-parada-pub");
-          if (nueva) nueva.value = "Parada mapa (" + coordStr + ")";
+          const nuevas = document.querySelectorAll("#listaParadasPublicar .inp-parada-pub");
+          inputObjetivo = nuevas[nuevas.length - 1] || null;
+        }
+        if (inputObjetivo) {
+          inputObjetivo.value = "Parada mapa (" + coordStr + ")";
         }
       } else {
         coordsFijadas.dest = [lat, lng];
-        document.getElementById("pubDestinoCalle").value = "Punto mapa (" + coordStr + ")";
+        const elDest = document.getElementById("pubDestinoCalle");
+        if (elDest) elDest.value = "Punto mapa (" + coordStr + ")";
       }
       calcularTiemposYDistanciasMapa();
     });
@@ -1828,7 +1868,11 @@
     }
 
     async function geocodificarSiEsPosible(texto, fallbackCoords) {
-      if (!texto || texto.trim().length < 3 || texto.includes("Punto mapa") || texto.includes("Parada mapa")) {
+      const matchMapa = (texto || "").match(/\((-?\d+\.\d+),\s*(-?\d+\.\d+)\)/);
+      if (matchMapa) {
+        return [parseFloat(matchMapa[1]), parseFloat(matchMapa[2])];
+      }
+      if (!texto || texto.trim().length < 3) {
         return fallbackCoords;
       }
       try {
@@ -1877,19 +1921,44 @@
         document.getElementById("pubDestinoRegion")?.value
       ].filter(Boolean).join(", ");
 
-      const pO = await geocodificarSiEsPosible(oTxt, buscarCoordsAproximadas(oTxt || "tucumán"));
-      const pD = await geocodificarSiEsPosible(dTxt, buscarCoordsAproximadas(dTxt || "santiago del estero"));
-      coordsFijadas.origin = pO;
-      coordsFijadas.dest = pD;
+      const tieneOrigen = Boolean(oTxt.trim());
+      const tieneDestino = Boolean(dTxt.trim());
+      const paradasCajas = Array.from(document.querySelectorAll("#listaParadasPublicar .campo-ruta-box"));
 
-      const puntos = [pO];
-      const paradasEls = Array.from(document.querySelectorAll("#listaParadasPublicar .inp-parada-pub"));
-      for (const el of paradasEls) {
-        const txt = el.value.trim();
-        const c = await geocodificarSiEsPosible(txt, buscarCoordsAproximadas(txt || "termas de río hondo"));
-        puntos.push(c);
+      if (!tieneOrigen && !tieneDestino && paradasCajas.length === 0) {
+        limpiarMarcadoresRutaEnMapa(true);
+        return;
       }
-      puntos.push(pD);
+
+      const pO = tieneOrigen
+        ? await geocodificarSiEsPosible(oTxt, coordsFijadas.origin || buscarCoordsAproximadas(oTxt))
+        : (coordsFijadas.origin || null);
+      const pD = tieneDestino
+        ? await geocodificarSiEsPosible(dTxt, coordsFijadas.dest || buscarCoordsAproximadas(dTxt))
+        : null;
+
+      if (pO) coordsFijadas.origin = pO;
+      if (pD) coordsFijadas.dest = pD;
+
+      const puntosConEtiqueta = [];
+      if (pO) puntosConEtiqueta.push({ nombre: oTxt || "Salida", hora: leerHora24h("pubHora24Hh", "pubHora24Mm", "08:00"), coords: pO });
+
+      for (const box of paradasCajas) {
+        const txt = box.querySelector(".inp-parada-pub")?.value.trim() || "";
+        const hh = Math.min(23, Math.max(0, parseInt(box.querySelector(".inp-parada-hh")?.value || "9", 10) || 0));
+        const mm = Math.min(59, Math.max(0, parseInt(box.querySelector(".inp-parada-mm")?.value || "0", 10) || 0));
+        const hr = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+        const c = await geocodificarSiEsPosible(txt, coordsFijadas.stop || buscarCoordsAproximadas(txt || "tucumán"));
+        coordsFijadas.stop = c;
+        puntosConEtiqueta.push({ nombre: txt || "Parada intermedia", hora: hr, coords: c });
+      }
+
+      if (pD) puntosConEtiqueta.push({ nombre: dTxt || "Destino", hora: "Llegada", coords: pD });
+
+      if (puntosConEtiqueta.length < 2) {
+        dibujarPuntosParadasEnMapa(puntosConEtiqueta, null);
+        return;
+      }
 
       const salidaStr = leerHora24h("pubHora24Hh", "pubHora24Mm", "08:00");
       const [sHh, sMm] = salidaStr.split(":").map(Number);
@@ -1899,8 +1968,8 @@
       let trazaCompleta = [];
       let detalleTramos = [];
 
-      for (let i = 0; i < puntos.length - 1; i++) {
-        const tramo = await obtenerTramoOsrm(puntos[i], puntos[i + 1]);
+      for (let i = 0; i < puntosConEtiqueta.length - 1; i++) {
+        const tramo = await obtenerTramoOsrm(puntosConEtiqueta[i].coords, puntosConEtiqueta[i + 1].coords);
         totalKm += tramo.km;
         totalMin += tramo.minutos;
         acumMin += tramo.minutos;
@@ -1918,13 +1987,7 @@
       if (elLlegHh) elLlegHh.value = hFinal;
       if (elLlegMm) elLlegMm.value = mFinal;
 
-      if (trazaCompleta.length >= 2) {
-        lineaRecorridoGps.setLatLngs(trazaCompleta);
-        mapaGps.fitBounds(lineaRecorridoGps.getBounds(), { padding: [24, 24] });
-      }
-      if (!timerSimGps && !watchInterurbanoId) {
-        marcadorVehiculoGps.setLatLng(pO);
-      }
+      dibujarPuntosParadasEnMapa(puntosConEtiqueta, trazaCompleta);
 
       const resEl = document.getElementById("resumenTiemposMapa");
       if (resEl) {
@@ -1978,13 +2041,15 @@
       marcadorVehiculoGps.setLatLng(coord);
       rotarVehiculoInterurbano(rumbo);
 
-      const ultimoPt = puntosRecorridoReal[puntosRecorridoReal.length - 1];
-      if (!ultimoPt || mapaGps.distance(ultimoPt, coord) >= 4) {
-        puntosRecorridoReal.push(coord);
-        asegurarEstelaInterurbano().setLatLngs(puntosRecorridoReal);
+      if (viajeEnSeguimiento) {
+        const ultimoPt = puntosRecorridoReal[puntosRecorridoReal.length - 1];
+        if (!ultimoPt || mapaGps.distance(ultimoPt, coord) >= 4) {
+          puntosRecorridoReal.push(coord);
+          asegurarEstelaInterurbano().setLatLngs(puntosRecorridoReal);
+        }
       }
 
-      document.getElementById("gpsCoordTxt").textContent = `Posición en ruta: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+      document.getElementById("gpsCoordTxt").textContent = `Posición actual: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
 
       if (seguirAutoInterurbano) {
         mapaGps.panTo(coord, { animate: true, duration: 0.45 });
@@ -2166,7 +2231,7 @@
             ? ` • ${fmtPrecio(p.precioHastaArs)}`
             : "";
           const badgeLibre = esIntermedia
-            ? `<span class="badge-tramo-libre">${asientosLibresEnTramo(viaje, idx, viaje.paradas.length - 1)} libres desde acá${precioParadaTxt}</span>`
+            ? `<span class="badge-tramo-libre" onclick="enfocarParadaEnMapa('${viaje.id}', ${idx})">${asientosLibresEnTramo(viaje, idx, viaje.paradas.length - 1)} libres desde acá${precioParadaTxt}</span>`
             : "";
           return `
             <div class="paso-ruta">
@@ -2214,6 +2279,18 @@
           </article>
         `;
       }).join("");
+    }
+
+    function enfocarParadaEnMapa(viajeId, idxParada) {
+      const v = viajesInterurbanos.find(x => x.id === viajeId);
+      if (!v || !v.paradas || !v.paradas[idxParada]) return;
+      viajeEnSeguimiento = v;
+      actualizarMapaGpsViaje(v);
+      const p = v.paradas[idxParada];
+      if (Array.isArray(p.coords) && p.coords.length === 2) {
+        seguirAutoInterurbano = false;
+        mapaGps.setView(p.coords, 14, { animate: true });
+      }
     }
 
     async function reservarEnTramo(viajeId, idxSubida, idxBajada) {
@@ -2309,17 +2386,17 @@
       div.innerHTML = `
         <div class="fila-punto" style="border-top:none;">
           <span class="pin-parada"></span>
-          <input type="text" class="inp-limpio inp-parada-pub" placeholder="Parada: localidad, provincia/estado y calle" />
+          <input type="text" class="inp-limpio inp-parada-pub" placeholder="Parada: localidad, provincia/estado y calle" onchange="calcularTiemposYDistanciasMapa()" />
           <button type="button" class="btn-mini" onclick="seleccionarModoClicMapa('stop', this)">📍</button>
-          <button type="button" class="btn-quitar-parada" onclick="this.parentElement.parentElement.remove()">✕</button>
+          <button type="button" class="btn-quitar-parada" onclick="this.parentElement.parentElement.remove(); calcularTiemposYDistanciasMapa();">✕</button>
         </div>
         <div class="fila-punto" style="gap:8px; justify-content:space-between;">
           <div style="display:flex; align-items:center; gap:5px;">
             <span style="font-size:10px; font-weight:800; color:#7DD3FC;">HORA 24H:</span>
             <div class="reloj-24-box" style="min-height:32px; padding:3px 6px;">
-              <input type="number" id="${pid}_hh" class="inp-parada-hh" min="0" max="23" value="09" onchange="normalizarReloj24h('${pid}_hh', '${pid}_mm')" />
+              <input type="number" id="${pid}_hh" class="inp-parada-hh" min="0" max="23" value="09" onchange="normalizarReloj24h('${pid}_hh', '${pid}_mm'); calcularTiemposYDistanciasMapa();" />
               <strong>:</strong>
-              <input type="number" id="${pid}_mm" class="inp-parada-mm" min="0" max="59" step="5" value="30" onchange="normalizarReloj24h('${pid}_hh', '${pid}_mm')" />
+              <input type="number" id="${pid}_mm" class="inp-parada-mm" min="0" max="59" step="5" value="30" onchange="normalizarReloj24h('${pid}_hh', '${pid}_mm'); calcularTiemposYDistanciasMapa();" />
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:5px; flex:1; max-width:210px;">
@@ -2329,6 +2406,8 @@
         </div>
       `;
       cont.appendChild(div);
+      modoClicMapa = "stop";
+      actualizarEtiquetaModoMapa();
     }
 
     function toggleRetornoCampos() {
@@ -2353,9 +2432,25 @@
       document.getElementById("bloqueRetornoCampos").classList.add("oculto");
       document.getElementById("pubComentario").value = "";
       document.getElementById("pubPatente").value = "";
+      coordsFijadas = { origin: null, stop: null, dest: null };
+      modoClicMapa = "origin";
+      actualizarEtiquetaModoMapa();
       setAsientosRapido(4);
       pubPrecioArs = 25000;
       document.getElementById("pubPrecioVal").textContent = fmtPrecio(pubPrecioArs);
+
+      if (!viajeEnSeguimiento) {
+        limpiarMarcadoresRutaEnMapa(false);
+        seguirAutoInterurbano = true;
+        if (ultimaCoordInterurbano) {
+          registrarPosicionEnVivoInterurbano(
+            ultimaCoordInterurbano.lat,
+            ultimaCoordInterurbano.lng,
+            ultimaCoordInterurbano.heading
+          );
+          mapaGps.setView([ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng], 15);
+        }
+      }
     }
 
     function ajustarAsientosBusqueda(d) {
@@ -2428,17 +2523,23 @@
       const comentario = document.getElementById("pubComentario").value.trim();
       const vehiculo = document.getElementById("pubPatente").value.trim() || "Vehículo habilitado";
 
-      const paradas = [{ nombre: origen, hora: horaSalida, precioHastaArs: null, coords: coordsFijadas.origin }];
-      document.querySelectorAll("#listaParadasPublicar .campo-ruta-box").forEach(box => {
+      const coordOrigenFinal = coordsFijadas.origin || buscarCoordsAproximadas(origen);
+      const coordDestinoFinal = coordsFijadas.dest || buscarCoordsAproximadas(destino);
+
+      const paradas = [{ nombre: origen, hora: horaSalida, precioHastaArs: null, coords: coordOrigenFinal }];
+      for (const box of Array.from(document.querySelectorAll("#listaParadasPublicar .campo-ruta-box"))) {
         const txt = box.querySelector(".inp-parada-pub")?.value.trim();
         const hh = Math.min(23, Math.max(0, parseInt(box.querySelector(".inp-parada-hh")?.value || "9", 10) || 0));
         const mm = Math.min(59, Math.max(0, parseInt(box.querySelector(".inp-parada-mm")?.value || "0", 10) || 0));
         const hr = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
         const precioRaw = parseFloat(box.querySelector(".inp-parada-precio")?.value || "");
         const precioHastaArs = (!Number.isNaN(precioRaw) && precioRaw > 0) ? precioRaw : null;
-        if (txt) paradas.push({ nombre: txt, hora: hr, precioHastaArs, coords: buscarCoordsAproximadas(txt) });
-      });
-      paradas.push({ nombre: destino, hora: horaLlegada, precioHastaArs: pubPrecioArs, coords: coordsFijadas.dest });
+        if (txt) {
+          const coordsParada = await geocodificarSiEsPosible(txt, coordsFijadas.stop || buscarCoordsAproximadas(txt));
+          paradas.push({ nombre: txt, hora: hr, precioHastaArs, coords: coordsParada });
+        }
+      }
+      paradas.push({ nombre: destino, hora: horaLlegada, precioHastaArs: pubPrecioArs, coords: coordDestinoFinal });
 
       const stamp = Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       const nuevoViaje = {
@@ -2558,6 +2659,19 @@
         } catch (e) {}
       }
 
+      if (viajeEnSeguimiento && viajeEnSeguimiento.id === viajeId) {
+        viajeEnSeguimiento = viajesInterurbanos[0] || null;
+        if (viajeEnSeguimiento) {
+          actualizarMapaGpsViaje(viajeEnSeguimiento);
+        } else {
+          limpiarMarcadoresRutaEnMapa(false);
+          if (ultimaCoordInterurbano) {
+            registrarPosicionEnVivoInterurbano(ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng, ultimaCoordInterurbano.heading);
+            mapaGps.setView([ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng], 15);
+          }
+        }
+      }
+
       renderizarMisViajes();
       renderizarViajesFiltrados();
     }
@@ -2591,6 +2705,15 @@
             mensaje: `[interurbano:cancelacion_reserva] Pasajero canceló ${r.asientos} asiento(s) en ${r.tramo} (${r.fecha || ""} ${r.hora || ""})`
           });
         } catch (e) {}
+      }
+
+      if (misReservas.length === 0 && rol === "pasajero") {
+        viajeEnSeguimiento = null;
+        limpiarMarcadoresRutaEnMapa(false);
+        if (ultimaCoordInterurbano) {
+          registrarPosicionEnVivoInterurbano(ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng, ultimaCoordInterurbano.heading);
+          mapaGps.setView([ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng], 15);
+        }
       }
 
       renderizarMisViajes();
@@ -2669,7 +2792,6 @@
       const bajados = pasajerosCalificables.filter(p => p.tramoBaja === "parada");
       const asientosQueBajan = bajados.reduce((acc, p) => acc + (Number(p.asientos) || 1), 0);
 
-      // Liberar asientos en tramos posteriores a la primera parada en los viajes activos publicados
       if (asientosQueBajan > 0) {
         viajesInterurbanos.forEach(v => {
           if (v.id !== "viaje_demo_1" && Array.isArray(v.reservasPorTramo) && v.reservasPorTramo.length > 1) {
@@ -2745,38 +2867,33 @@
     }
 
     function actualizarMapaGpsViaje(v) {
-      if (!v || !v.paradas || v.paradas.length < 2) return;
-      marcadoresParadasGps.forEach(m => mapaGps.removeLayer(m));
-      marcadoresParadasGps = [];
+      if (!v || !Array.isArray(v.paradas) || v.paradas.length < 2) {
+        limpiarMarcadoresRutaEnMapa(false);
+        return;
+      }
 
-      const pts = v.paradas.map(p => p.coords);
-      lineaRecorridoGps.setLatLngs(pts);
+      const pts = v.paradas.map(p => p.coords).filter(c => Array.isArray(c) && c.length === 2);
+      if (pts.length < 2) {
+        limpiarMarcadoresRutaEnMapa(false);
+        return;
+      }
 
-      v.paradas.forEach((p, idx) => {
-        const m = L.circleMarker(p.coords, {
-          radius: 6,
-          color: idx === 0 ? "#38BDF8" : (idx === v.paradas.length - 1 ? "#22C55E" : "#FACC15"),
-          fillColor: "#09101F",
-          fillOpacity: 1
-        }).bindTooltip(`${p.hora} • ${p.nombre}`).addTo(mapaGps);
-        marcadoresParadasGps.push(m);
-      });
+      dibujarPuntosParadasEnMapa(v.paradas, pts);
 
       indiceGps = 0;
       puntosRecorridoReal = [pts[0]];
       ultimaCoordInterurbano = { lat: pts[0][0], lng: pts[0][1], heading: null };
       asegurarEstelaInterurbano().setLatLngs(puntosRecorridoReal);
       marcadorVehiculoGps.setLatLng(pts[0]);
-      mapaGps.fitBounds(lineaRecorridoGps.getBounds(), { padding: [24, 24] });
-      document.getElementById("gpsEstadoTitulo").textContent = `GPS en vivo • ${v.paradas[0].nombre} → ${v.paradas[v.paradas.length - 1].nombre}`;
+      document.getElementById("gpsEstadoTitulo").textContent = `GPS • ${v.paradas[0].nombre} → ${v.paradas[v.paradas.length - 1].nombre}`;
       document.getElementById("gpsEstadoSub").textContent = `Vehículo de ${v.choferNombre} (${v.vehiculo})`;
-      document.getElementById("gpsCoordTxt").textContent = `Posición: ${pts[0][0].toFixed(4)}, ${pts[0][1].toFixed(4)}`;
+      document.getElementById("gpsCoordTxt").textContent = `Posición actual: ${pts[0][0].toFixed(4)}, ${pts[0][1].toFixed(4)}`;
     }
 
     function centrarMapaInterurbano() {
       seguirAutoInterurbano = true;
       const c = marcadorVehiculoGps.getLatLng();
-      mapaGps.setView([c.lat, c.lng], Math.max(mapaGps.getZoom(), 11), { animate: true });
+      mapaGps.setView([c.lat, c.lng], Math.max(mapaGps.getZoom(), 14), { animate: true });
       iniciarSeguimientoVivoInterurbano(false);
     }
 
@@ -2792,7 +2909,10 @@
       btn.textContent = "⏸ Pausar GPS";
       const pts = (viajeEnSeguimiento && viajeEnSeguimiento.paradas && viajeEnSeguimiento.paradas.length >= 2)
         ? viajeEnSeguimiento.paradas.map(p => p.coords)
-        : [[-26.8241, -65.2226], [-27.4936, -64.8669], [-27.7834, -64.2642]];
+        : [
+            ultimaCoordInterurbano ? [ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng] : [-26.8241, -65.2226],
+            ultimaCoordInterurbano ? [ultimaCoordInterurbano.lat + 0.004, ultimaCoordInterurbano.lng + 0.004] : [-26.8201, -65.2186]
+          ];
 
       if (puntosRecorridoReal.length === 0) {
         puntosRecorridoReal = [pts[0]];
@@ -2805,6 +2925,43 @@
         const actual = pts[indiceGps];
         registrarPosicionEnVivoInterurbano(actual[0], actual[1], null);
       }, 1500);
+    }
+
+    function aplicarVistaMapaPorRolYSeccion() {
+      if (seccionActual === "buscar") {
+        const reservaActiva = misReservas.length > 0 ? viajesInterurbanos.find(v => v.id === misReservas[0].viajeId) : null;
+        if (reservaActiva) {
+          viajeEnSeguimiento = reservaActiva;
+          actualizarMapaGpsViaje(reservaActiva);
+        } else {
+          viajeEnSeguimiento = null;
+          limpiarMarcadoresRutaEnMapa(false);
+          if (ultimaCoordInterurbano) {
+            registrarPosicionEnVivoInterurbano(ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng, ultimaCoordInterurbano.heading);
+            mapaGps.setView([ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng], 15);
+          }
+        }
+      } else if (seccionActual === "publicar") {
+        const propio = viajesInterurbanos.find(v => v.id !== "viaje_demo_1") || null;
+        if (propio) {
+          viajeEnSeguimiento = propio;
+          actualizarMapaGpsViaje(propio);
+        } else {
+          viajeEnSeguimiento = null;
+          limpiarMarcadoresRutaEnMapa(false);
+          if (ultimaCoordInterurbano) {
+            registrarPosicionEnVivoInterurbano(ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng, ultimaCoordInterurbano.heading);
+            mapaGps.setView([ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng], 15);
+          }
+        }
+      } else if (seccionActual === "mis_viajes") {
+        const activo = viajeEnSeguimiento || viajesInterurbanos[0] || null;
+        if (activo) {
+          actualizarMapaGpsViaje(activo);
+        } else {
+          limpiarMarcadoresRutaEnMapa(false);
+        }
+      }
     }
 
     function irSeccion(sec) {
@@ -2825,7 +2982,10 @@
       document.getElementById("navBuscar").classList.toggle("activo", sec === "buscar");
       document.getElementById("navPublicar").classList.toggle("activo", sec === "publicar");
       document.getElementById("navMisViajes").classList.toggle("activo", sec === "mis_viajes");
-      setTimeout(() => mapaGps.invalidateSize(), 120);
+      setTimeout(() => {
+        mapaGps.invalidateSize();
+        aplicarVistaMapaPorRolYSeccion();
+      }, 120);
       renderizarTodo();
     }
 
@@ -2863,6 +3023,7 @@
       } else {
         bloqueoActivo = false;
         irSeccion("buscar");
+        iniciarSeguimientoVivoInterurbano(false);
         await sincronizarPerfilSupabase();
       }
       actualizarTextoEstadoPerfil();
@@ -3179,8 +3340,9 @@
 
     const sesionRestaurada = cargarSesionGuardadaLocal();
     purgarViajesYReservasVencidos();
-    actualizarMapaGpsViaje(viajeEnSeguimiento);
-    iniciarSeguimientoVivoInterurbano(false);
+    actualizarEtiquetaModoMapa();
+    limpiarMarcadoresRutaEnMapa(false);
+    iniciarSeguimientoVivoInterurbano(true);
     renderizarTodo();
     sincronizarViajesDesdeSupabase();
 
