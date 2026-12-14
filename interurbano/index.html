@@ -1096,6 +1096,7 @@
       "termas de río hondo": [-27.4936, -64.8669],
       "santiago del estero": [-27.7834, -64.2642],
       "salta": [-24.7821, -65.4232],
+      "lerma": [-24.9667, -65.4833],
       "jujuy": [-24.1858, -65.2995],
       "catamarca": [-28.4696, -65.7852],
       "córdoba": [-31.4201, -64.1888]
@@ -1587,8 +1588,8 @@
     let puntosRecorridoReal = [];
 
     // --- CARTELITO DE CALIFICACIÓN AL FINALIZAR EL VIAJE ---
-    let contextoCalificacionActual = null; // { viajeId, tramo, rolCalificador }
-    let pulgarCartelSeleccionado = null; // "up" | "down"
+    let contextoCalificacionActual = null;
+    let pulgarCartelSeleccionado = null;
 
     function abrirCartelCalificacion(viajeId, tramoTxt, rolCalificador) {
       contextoCalificacionActual = {
@@ -1808,14 +1809,14 @@
       alert(`No se encontró un alta previa con DNI ${dniInput} en este dispositivo. Completá nombre, documentos y términos para registrarlo.`);
     }
 
-    // --- MAPA INTERACTIVO CON CAPAS VISIBLES ---
+    // --- MAPA INTERACTIVO CON TRAZADO REAL POR RUTA/CALLE Y SIN PUNTOS PARÁSITOS ---
     const mapaGps = L.map("mapaInterurbano", { zoomControl: true }).setView([-26.8241, -65.2226], 14);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "© OpenStreetMap"
     }).addTo(mapaGps);
 
-    let lineaRecorridoGps = L.polyline([], { color: "#38BDF8", weight: 4 }).addTo(mapaGps);
+    let lineaRecorridoGps = L.polyline([], { color: "#38BDF8", weight: 5, opacity: 0.92 }).addTo(mapaGps);
     let marcadoresParadasGps = [];
 
     const iconoVehiculoInterurbano = L.divIcon({
@@ -1875,24 +1876,9 @@
 
     function dibujarPuntosParadasEnMapa(paradasArr, lineaCoords = null) {
       limpiarMarcadoresRutaEnMapa(true);
-      if (!Array.isArray(paradasArr) || paradasArr.length === 0) return;
-
-      const pts = [];
-      paradasArr.forEach((p, idx) => {
-        if (!p || !Array.isArray(p.coords) || p.coords.length !== 2) return;
-        pts.push(p.coords);
-        const esOrigen = idx === 0;
-        const esDestino = idx === paradasArr.length - 1 && paradasArr.length > 1;
-        const colorPin = esOrigen ? "#38BDF8" : (esDestino ? "#22C55E" : "#38BDF8");
-        const m = L.circleMarker(p.coords, {
-          radius: esOrigen || esDestino ? 7 : 6,
-          color: colorPin,
-          fillColor: "#09101F",
-          fillOpacity: 1,
-          weight: 2.5
-        }).bindTooltip(`${p.hora ? p.hora + " • " : ""}${p.nombre}`).addTo(mapaGps);
-        marcadoresParadasGps.push(m);
-      });
+      const pts = (Array.isArray(paradasArr) ? paradasArr : [])
+        .map(p => p && p.coords)
+        .filter(c => Array.isArray(c) && c.length === 2);
 
       const traza = Array.isArray(lineaCoords) && lineaCoords.length >= 2 ? lineaCoords : pts;
       if (traza.length >= 2) {
@@ -1949,6 +1935,8 @@
       if (matchMapa) {
         return [parseFloat(matchMapa[1]), parseFloat(matchMapa[2])];
       }
+      const conocido = buscarCoordsSiExiste(texto);
+      if (conocido) return conocido;
       if (!texto || texto.trim().length < 3) {
         return fallbackCoords;
       }
@@ -1961,6 +1949,12 @@
         }
       } catch (e) {}
       return fallbackCoords;
+    }
+
+    function trazoEscaladoRespaldo(a, b) {
+      const latMid = (a[0] + b[0]) / 2;
+      const lonMid = b[1];
+      return [a, [latMid, lonMid], b];
     }
 
     async function obtenerTramoOsrm(a, b) {
@@ -1977,11 +1971,11 @@
           };
         }
       } catch (e) {}
-      const km = +(haversineKm(a, b) * 1.2).toFixed(1);
+      const km = +(haversineKm(a, b) * 1.25).toFixed(1);
       return {
         km,
         minutos: Math.max(1, Math.round((km / 85) * 60)),
-        coords: [a, b]
+        coords: trazoEscaladoRespaldo(a, b)
       };
     }
 
@@ -2208,12 +2202,16 @@
       return (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
     }
 
-    function buscarCoordsAproximadas(texto) {
+    function buscarCoordsSiExiste(texto) {
       const norm = normalizarTexto(texto);
       for (const clave of Object.keys(COORD_CIUDADES)) {
         if (norm.includes(clave)) return COORD_CIUDADES[clave];
       }
-      return [-26.8241, -65.2226];
+      return null;
+    }
+
+    function buscarCoordsAproximadas(texto) {
+      return buscarCoordsSiExiste(texto) || [-26.8241, -65.2226];
     }
 
     function calcularPrecioTramoArs(viaje, idxSubida, idxBajada) {
@@ -2457,7 +2455,6 @@
       }
     }
 
-    // --- PARADA INTERMEDIA CON RELOJ 24H Y PRECIO DEL CHOFER ---
     function agregarParadaPublicar() {
       contadorParadasPub += 1;
       const pid = "p24_" + contadorParadasPub;
@@ -2882,7 +2879,7 @@
       box.innerHTML = html;
     }
 
-    function actualizarMapaGpsViaje(v) {
+    async function actualizarMapaGpsViaje(v) {
       if (!v || !Array.isArray(v.paradas) || v.paradas.length < 2) {
         limpiarMarcadoresRutaEnMapa(false);
         return;
@@ -2894,7 +2891,17 @@
         return;
       }
 
-      dibujarPuntosParadasEnMapa(v.paradas, pts);
+      let trazaReal = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const tramo = await obtenerTramoOsrm(pts[i], pts[i + 1]);
+        if (tramo && Array.isArray(tramo.coords) && tramo.coords.length >= 2) {
+          trazaReal = trazaReal.concat(tramo.coords);
+        } else {
+          trazaReal = trazaReal.concat(trazoEscaladoRespaldo(pts[i], pts[i + 1]));
+        }
+      }
+
+      dibujarPuntosParadasEnMapa(v.paradas, trazaReal.length >= 2 ? trazaReal : pts);
 
       indiceGps = 0;
       puntosRecorridoReal = [pts[0]];
@@ -2913,7 +2920,7 @@
       iniciarSeguimientoVivoInterurbano(false);
     }
 
-    function alternarSimulacionGps() {
+    async function alternarSimulacionGps() {
       const btn = document.getElementById("btnSimularMovimiento");
       if (timerSimGps) {
         clearInterval(timerSimGps);
@@ -2923,12 +2930,29 @@
       }
       seguirAutoInterurbano = true;
       btn.textContent = "⏸ Pausar GPS";
-      const pts = (viajeEnSeguimiento && viajeEnSeguimiento.paradas && viajeEnSeguimiento.paradas.length >= 2)
-        ? viajeEnSeguimiento.paradas.map(p => p.coords)
-        : [
-            ultimaCoordInterurbano ? [ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng] : [-26.8241, -65.2226],
-            ultimaCoordInterurbano ? [ultimaCoordInterurbano.lat + 0.004, ultimaCoordInterurbano.lng + 0.004] : [-26.8201, -65.2186]
-          ];
+
+      let pts = [];
+      if (viajeEnSeguimiento && viajeEnSeguimiento.paradas && viajeEnSeguimiento.paradas.length >= 2) {
+        const paradasCoords = viajeEnSeguimiento.paradas.map(p => p.coords).filter(c => Array.isArray(c) && c.length === 2);
+        for (let i = 0; i < paradasCoords.length - 1; i++) {
+          const tramo = await obtenerTramoOsrm(paradasCoords[i], paradasCoords[i + 1]);
+          if (tramo && Array.isArray(tramo.coords) && tramo.coords.length >= 2) {
+            pts = pts.concat(tramo.coords);
+          } else {
+            pts = pts.concat(trazoEscaladoRespaldo(paradasCoords[i], paradasCoords[i + 1]));
+          }
+        }
+        if (pts.length >= 2) {
+          dibujarPuntosParadasEnMapa(viajeEnSeguimiento.paradas, pts);
+        }
+      }
+
+      if (pts.length < 2) {
+        pts = [
+          ultimaCoordInterurbano ? [ultimaCoordInterurbano.lat, ultimaCoordInterurbano.lng] : [-26.8241, -65.2226],
+          ultimaCoordInterurbano ? [ultimaCoordInterurbano.lat + 0.004, ultimaCoordInterurbano.lng + 0.004] : [-26.8201, -65.2186]
+        ];
+      }
 
       if (puntosRecorridoReal.length === 0) {
         puntosRecorridoReal = [pts[0]];
@@ -2936,11 +2960,12 @@
         asegurarEstelaInterurbano().setLatLngs(puntosRecorridoReal);
       }
 
+      indiceGps = 0;
       timerSimGps = setInterval(() => {
         indiceGps = (indiceGps + 1) % pts.length;
         const actual = pts[indiceGps];
         registrarPosicionEnVivoInterurbano(actual[0], actual[1], null);
-      }, 1500);
+      }, 900);
     }
 
     function aplicarVistaMapaPorRolYSeccion() {
