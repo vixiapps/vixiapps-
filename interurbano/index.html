@@ -222,9 +222,14 @@
       margin: 11px 0; padding: 9px 11px; background: #09101F;
       border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 13px;
     }
-    .paso-ruta { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; padding: 4px 0; }
+    .paso-ruta { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; padding: 5px 0; flex-wrap: wrap; }
     .paso-hora { font-weight: 900; color: #7DD3FC; min-width: 44px; }
-    .paso-lugar { color: #F8FAFC; font-weight: 700; flex: 1; }
+    .paso-lugar { color: #F8FAFC; font-weight: 700; flex: 1; min-width: 140px; }
+    .paso-precio-tag {
+      background: rgba(34, 197, 94, 0.16); color: #86EFAC;
+      border: 1px solid rgba(74, 222, 128, 0.42); border-radius: 999px;
+      padding: 2px 8px; font-size: 10px; font-weight: 900; white-space: nowrap;
+    }
     .badge-tramo-libre {
       background: rgba(56, 189, 248, 0.14); color: #7DD3FC;
       border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 999px;
@@ -555,7 +560,7 @@
 
         <div style="margin-top:14px;">
           <div style="font-size:12px; font-weight:800; color:#CBD5E1; text-align:center;" id="lblPrecioLibre">
-            Precio por asiento tramo completo (libre según oferta y demanda, sin comisiones en app)
+            Precio total del viaje por asiento (libre según oferta y demanda, sin comisiones en app)
           </div>
           <div class="stepper-pm">
             <button type="button" class="btn-pm" onclick="ajustarPrecioPublicar(-1000)">-</button>
@@ -1091,9 +1096,12 @@
 
     const COORD_CIUDADES = {
       "san miguel de tucumán": [-26.8241, -65.2226],
+      "tucuman": [-26.8241, -65.2226],
       "tucumán": [-26.8241, -65.2226],
       "yerba buena": [-26.8167, -65.3167],
       "termas de río hondo": [-27.4936, -64.8669],
+      "termas de rio hondo": [-27.4936, -64.8669],
+      "termas de rio hondao": [-27.4936, -64.8669],
       "santiago del estero": [-27.7834, -64.2642],
       "salta": [-24.7821, -65.4232],
       "lerma": [-24.9667, -65.4833],
@@ -1104,6 +1112,7 @@
 
     const STORAGE_VIAJES_KEY = "vixi_inter_viajes_guardados_v2";
     const STORAGE_RESERVAS_KEY = "vixi_inter_reservas_guardadas_v2";
+    const STORAGE_ELIMINADOS_KEY = "vixi_inter_viajes_eliminados_v1";
     const COOKIE_VIAJES_KEY = "vixi_inter_viajes_b64=";
 
     const MARGEN_POST_LLEGADA_MIN = 15;
@@ -1329,6 +1338,45 @@
       return null;
     }
 
+    function claveHuellaViaje(origen, destino, fecha, horaSalida) {
+      return `${normalizarTexto(origen)}|${normalizarTexto(destino)}|${fecha || ""}|${horaSalida || ""}`;
+    }
+
+    function cargarViajesEliminados() {
+      try {
+        const raw = leerAlmacenSeguro(STORAGE_ELIMINADOS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    let viajesEliminadosClaves = cargarViajesEliminados();
+
+    function registrarViajeEliminado(v) {
+      if (!v) return;
+      const ori = v.paradas && v.paradas[0] ? v.paradas[0].nombre : "";
+      const des = v.paradas && v.paradas.length > 0 ? v.paradas[v.paradas.length - 1].nombre : "";
+      const huella = claveHuellaViaje(ori, des, v.fecha, v.horaSalida);
+      if (huella && !viajesEliminadosClaves.includes(huella)) {
+        viajesEliminadosClaves.push(huella);
+        if (viajesEliminadosClaves.length > 200) {
+          viajesEliminadosClaves = viajesEliminadosClaves.slice(-200);
+        }
+        escribirAlmacenSeguro(STORAGE_ELIMINADOS_KEY, JSON.stringify(viajesEliminadosClaves));
+      }
+    }
+
+    function estaViajeMarcadoEliminado(v) {
+      if (!v) return false;
+      const ori = v.paradas && v.paradas[0] ? v.paradas[0].nombre : "";
+      const des = v.paradas && v.paradas.length > 0 ? v.paradas[v.paradas.length - 1].nombre : "";
+      const huella = claveHuellaViaje(ori, des, v.fecha, v.horaSalida);
+      return Boolean(huella && viajesEliminadosClaves.includes(huella));
+    }
+
     function guardarCookieViajes(lista) {
       try {
         const jsonStr = JSON.stringify(lista);
@@ -1408,11 +1456,11 @@
         const raw = leerAlmacenSeguro(STORAGE_VIAJES_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) lista = parsed.filter(v => v && v.id !== "viaje_demo_1");
+          if (Array.isArray(parsed)) lista = parsed.filter(v => v && v.id !== "viaje_demo_1" && !estaViajeMarcadoEliminado(v));
         }
       } catch (e) {}
 
-      const desdeCookie = leerCookieViajes().filter(v => v && v.id !== "viaje_demo_1");
+      const desdeCookie = leerCookieViajes().filter(v => v && v.id !== "viaje_demo_1" && !estaViajeMarcadoEliminado(v));
       if (desdeCookie.length > 0) {
         const ids = new Set(lista.map(v => v.id));
         for (const cv of desdeCookie) {
@@ -1427,13 +1475,13 @@
     }
 
     function guardarViajesPersistidos() {
-      const filtrados = viajesInterurbanos.filter(v => v && v.id !== "viaje_demo_1");
+      const filtrados = viajesInterurbanos.filter(v => v && v.id !== "viaje_demo_1" && !estaViajeMarcadoEliminado(v));
       const serializado = JSON.stringify(filtrados);
       escribirAlmacenSeguro(STORAGE_VIAJES_KEY, serializado);
       guardarCookieViajes(filtrados);
     }
 
-    async function eliminarViajeVencidoEnSupabase(v) {
+    async function eliminarViajeEnSupabase(v) {
       if (!sb || !v) return;
       try {
         const origen = v.paradas && v.paradas[0] ? v.paradas[0].nombre : null;
@@ -1451,8 +1499,8 @@
 
     function purgarViajesYReservasVencidos() {
       const ahoraMs = Date.now();
-      const vencidos = viajesInterurbanos.filter(v => estaViajeVencido(v, ahoraMs));
-      const vigentes = viajesInterurbanos.filter(v => !estaViajeVencido(v, ahoraMs));
+      const vencidos = viajesInterurbanos.filter(v => estaViajeVencido(v, ahoraMs) || estaViajeMarcadoEliminado(v));
+      const vigentes = viajesInterurbanos.filter(v => !estaViajeVencido(v, ahoraMs) && !estaViajeMarcadoEliminado(v));
 
       const idsVigentes = new Set(vigentes.map(v => v.id));
       const reservasVigentes = misReservas.filter(r => {
@@ -1475,7 +1523,7 @@
 
         for (const v of vencidos) {
           if (v.id !== "viaje_demo_1") {
-            eliminarViajeVencidoEnSupabase(v);
+            eliminarViajeEnSupabase(v);
           }
         }
         return true;
@@ -1499,6 +1547,11 @@
         let agregoAlgo = false;
 
         for (const fila of data) {
+          const huellaFila = claveHuellaViaje(fila.origen, fila.destino, fila.fecha, fila.hora_salida);
+          if (huellaFila && viajesEliminadosClaves.includes(huellaFila)) {
+            continue;
+          }
+
           const remId = "sb_" + fila.id;
           const yaEstaPorContenido = viajesInterurbanos.some(v =>
             v.id === remId ||
@@ -1587,7 +1640,6 @@
     let estelaRecorridoInterurbano = null;
     let puntosRecorridoReal = [];
 
-    // --- CARTELITO DE CALIFICACIÓN AL FINALIZAR EL VIAJE ---
     let contextoCalificacionActual = null;
     let pulgarCartelSeleccionado = null;
 
@@ -1930,25 +1982,42 @@
       return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
     }
 
-    async function geocodificarSiEsPosible(texto, fallbackCoords) {
+    function construirConsultaGeocodificacion(texto) {
+      const limpio = (texto || "").replace(/\(|\)/g, " ").replace(/\s+/g, " ").trim();
+      const partes = limpio.split("•").map(s => s.trim()).filter(Boolean);
+      const unida = partes.join(", ");
+      if (!/argentina/i.test(unida)) {
+        return `${unida}, Argentina`;
+      }
+      return unida;
+    }
+
+    async function geocodificarSiEsPosible(texto, fallbackCoords = null) {
       const matchMapa = (texto || "").match(/\((-?\d+\.\d+),\s*(-?\d+\.\d+)\)/);
       if (matchMapa) {
         return [parseFloat(matchMapa[1]), parseFloat(matchMapa[2])];
       }
-      const conocido = buscarCoordsSiExiste(texto);
-      if (conocido) return conocido;
-      if (!texto || texto.trim().length < 3) {
+      const esPuntoMapaExplicitamente = /(punto mapa|parada mapa)/i.test(texto || "");
+      if (esPuntoMapaExplicitamente && Array.isArray(fallbackCoords) && fallbackCoords.length === 2) {
         return fallbackCoords;
       }
-      try {
-        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(texto.trim())}`;
-        const res = await fetch(url, { headers: { "Accept-Language": "es" } });
-        const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
-        }
-      } catch (e) {}
-      return fallbackCoords;
+
+      if (texto && texto.trim().length >= 3) {
+        const consulta = construirConsultaGeocodificacion(texto);
+        try {
+          const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(consulta)}`;
+          const res = await fetch(url, { headers: { "Accept-Language": "es" } });
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+          }
+        } catch (e) {}
+      }
+
+      const conocido = buscarCoordsSiExiste(texto);
+      if (conocido) return conocido;
+      if (Array.isArray(fallbackCoords) && fallbackCoords.length === 2) return fallbackCoords;
+      return [-26.8241, -65.2226];
     }
 
     function trazoEscaladoRespaldo(a, b) {
@@ -2002,10 +2071,10 @@
       }
 
       const pO = tieneOrigen
-        ? await geocodificarSiEsPosible(oTxt, coordsFijadas.origin || buscarCoordsAproximadas(oTxt))
+        ? await geocodificarSiEsPosible(oTxt, coordsFijadas.origin)
         : (coordsFijadas.origin || null);
       const pD = tieneDestino
-        ? await geocodificarSiEsPosible(dTxt, coordsFijadas.dest || buscarCoordsAproximadas(dTxt))
+        ? await geocodificarSiEsPosible(dTxt, coordsFijadas.dest)
         : null;
 
       if (pO) coordsFijadas.origin = pO;
@@ -2019,7 +2088,7 @@
         const hh = Math.min(23, Math.max(0, parseInt(box.querySelector(".inp-parada-hh")?.value || "9", 10) || 0));
         const mm = Math.min(59, Math.max(0, parseInt(box.querySelector(".inp-parada-mm")?.value || "0", 10) || 0));
         const hr = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
-        const c = await geocodificarSiEsPosible(txt, coordsFijadas.stop || buscarCoordsAproximadas(txt || "tucumán"));
+        const c = await geocodificarSiEsPosible(txt, coordsFijadas.stop);
         coordsFijadas.stop = c;
         puntosConEtiqueta.push({ nombre: txt || "Parada intermedia", hora: hr, coords: c });
       }
@@ -2256,7 +2325,7 @@
         if (oNorm && (pNorm.includes(oNorm) || oNorm.includes(pNorm.split(" (")[0]))) {
           if (idxO === -1) idxO = idx;
         }
-        if (dNorm && (pNorm.includes(dNorm) || oNorm && dNorm.includes(pNorm.split(" (")[0]))) {
+        if (dNorm && (pNorm.includes(dNorm) || (oNorm && dNorm.includes(pNorm.split(" (")[0])))) {
           idxD = idx;
         }
       });
@@ -2270,6 +2339,14 @@
         idxBajada: idxD !== -1 ? idxD : n - 1,
         coincide: true
       };
+    }
+
+    function obtenerPreciosParadasIntermedias(viaje) {
+      if (!viaje || !Array.isArray(viaje.paradas)) return [];
+      return viaje.paradas
+        .map((p, idx) => ({ p, idx }))
+        .filter(({ p, idx }) => idx > 0 && idx < viaje.paradas.length - 1 && typeof p.precioHastaArs === "number" && p.precioHastaArs > 0)
+        .map(({ p }) => `${p.nombre}: <strong>${fmtPrecio(p.precioHastaArs)}</strong>`);
     }
 
     function renderizarViajesFiltrados() {
@@ -2302,20 +2379,29 @@
       cont.innerHTML = filtrados.map(({ viaje, idxSubida, idxBajada, libresTramo, precioTramoArs }) => {
         const pasosHtml = viaje.paradas.map((p, idx) => {
           const esIntermedia = idx > 0 && idx < viaje.paradas.length - 1;
-          const precioParadaTxt = (typeof p.precioHastaArs === "number" && p.precioHastaArs > 0 && idx > 0)
-            ? ` • ${fmtPrecio(p.precioHastaArs)}`
+          const tienePrecioParada = (typeof p.precioHastaArs === "number" && p.precioHastaArs > 0 && idx > 0);
+          const tagPrecioParada = tienePrecioParada
+            ? `<span class="paso-precio-tag">Boleto: ${fmtPrecio(p.precioHastaArs)}</span>`
             : "";
           const badgeLibre = esIntermedia
-            ? `<span class="badge-tramo-libre" onclick="enfocarParadaEnMapa('${viaje.id}', ${idx})">${asientosLibresEnTramo(viaje, idx, viaje.paradas.length - 1)} libres desde acá${precioParadaTxt}</span>`
+            ? `<span class="badge-tramo-libre" onclick="enfocarParadaEnMapa('${viaje.id}', ${idx})">${asientosLibresEnTramo(viaje, idx, viaje.paradas.length - 1)} libres desde acá</span>`
             : "";
           return `
             <div class="paso-ruta">
               <span class="paso-hora">${p.hora}</span>
               <span class="paso-lugar">${p.nombre}</span>
+              ${tagPrecioParada}
               ${badgeLibre}
             </div>
           `;
         }).join("");
+
+        const intermediasPrecios = obtenerPreciosParadasIntermedias(viaje);
+        const bloquePreciosPaxHtml = intermediasPrecios.length > 0
+          ? `<div style="font-size:11px; color:#86EFAC; background:#09101F; border:1px solid rgba(74,222,128,0.25); border-radius:10px; padding:7px 10px; margin-bottom:10px;">
+               <strong>Total viaje por asiento:</strong> ${fmtPrecio(viaje.precioArs)} • <strong>Paradas intermedias:</strong> ${intermediasPrecios.join(" | ")}
+             </div>`
+          : "";
 
         const tramoTxt = `${viaje.paradas[idxSubida].nombre} → ${viaje.paradas[idxBajada].nombre}`;
         const modoTxt = viaje.modoReserva === "automatica" ? "⚡ Reserva automática" : "🕒 Revisión manual";
@@ -2332,11 +2418,12 @@
               </div>
               <div class="precio-libre-box">
                 <strong>${fmtPrecio(precioTramoArs)}</strong>
-                <span>por asiento</span>
+                <span>total viaje: ${fmtPrecio(viaje.precioArs)}</span>
               </div>
             </div>
 
             <div class="linea-tiempo-viaje">${pasosHtml}</div>
+            ${bloquePreciosPaxHtml}
 
             <div class="viaje-badges">
               <span class="badge-info">💺 ${libresTramo} libres en tu tramo</span>
@@ -2478,7 +2565,7 @@
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:5px; flex:1; max-width:210px;">
-            <span style="font-size:10px; font-weight:800; color:#7DD3FC; white-space:nowrap;">PRECIO ARS:</span>
+            <span style="font-size:10px; font-weight:800; color:#7DD3FC; white-space:nowrap;">BOLETO ARS:</span>
             <input type="number" class="inp-detalle inp-parada-precio" min="0" step="500" placeholder="Ej: 15000" />
           </div>
         </div>
@@ -2592,17 +2679,16 @@
         return;
       }
 
-      await calcularTiemposYDistanciasMapa();
-
       const fecha = document.getElementById("pubFecha").value || hoyIso;
       const horaSalida = leerHora24h("pubHora24Hh", "pubHora24Mm", "08:00");
-      const horaLlegada = leerHora24h("pubLlegada24Hh", "pubLlegada24Mm", "Llegada");
       const modoReserva = document.getElementById("modoManual").checked ? "manual" : "automatica";
       const comentario = document.getElementById("pubComentario").value.trim();
       const vehiculo = document.getElementById("pubPatente").value.trim() || "Vehículo habilitado";
 
-      const coordOrigenFinal = coordsFijadas.origin || buscarCoordsAproximadas(origen);
-      const coordDestinoFinal = coordsFijadas.dest || buscarCoordsAproximadas(destino);
+      const coordOrigenFinal = await geocodificarSiEsPosible(origen, coordsFijadas.origin);
+      const coordDestinoFinal = await geocodificarSiEsPosible(destino, coordsFijadas.dest);
+      coordsFijadas.origin = coordOrigenFinal;
+      coordsFijadas.dest = coordDestinoFinal;
 
       const paradas = [{ nombre: origen, hora: horaSalida, precioHastaArs: null, coords: coordOrigenFinal }];
       for (const box of Array.from(document.querySelectorAll("#listaParadasPublicar .campo-ruta-box"))) {
@@ -2613,11 +2699,30 @@
         const precioRaw = parseFloat(box.querySelector(".inp-parada-precio")?.value || "");
         const precioHastaArs = (!Number.isNaN(precioRaw) && precioRaw > 0) ? precioRaw : null;
         if (txt) {
-          const coordsParada = await geocodificarSiEsPosible(txt, coordsFijadas.stop || buscarCoordsAproximadas(txt));
+          const coordsParada = await geocodificarSiEsPosible(txt, coordsFijadas.stop);
+          coordsFijadas.stop = coordsParada;
           paradas.push({ nombre: txt, hora: hr, precioHastaArs, coords: coordsParada });
         }
       }
-      paradas.push({ nombre: destino, hora: horaLlegada, precioHastaArs: pubPrecioArs, coords: coordDestinoFinal });
+      paradas.push({ nombre: destino, hora: "Llegada", precioHastaArs: pubPrecioArs, coords: coordDestinoFinal });
+
+      let totalMin = 0;
+      let trazaCompleta = [];
+      for (let i = 0; i < paradas.length - 1; i++) {
+        const tramo = await obtenerTramoOsrm(paradas[i].coords, paradas[i + 1].coords);
+        totalMin += tramo.minutos;
+        trazaCompleta = trazaCompleta.concat(tramo.coords);
+      }
+
+      const [sHh, sMm] = horaSalida.split(":").map(Number);
+      const acumMin = sHh * 60 + sMm + totalMin;
+      const hFinal = String(Math.floor((acumMin % 1440) / 60)).padStart(2, "0");
+      const mFinal = String(acumMin % 60).padStart(2, "0");
+      const horaLlegada = leerHora24h("pubLlegada24Hh", "pubLlegada24Mm", `${hFinal}:${mFinal}`);
+      paradas[paradas.length - 1].hora = horaLlegada;
+      document.getElementById("pubLlegada24Hh").value = hFinal;
+      document.getElementById("pubLlegada24Mm").value = mFinal;
+      dibujarPuntosParadasEnMapa(paradas, trazaCompleta);
 
       const stamp = Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       const nuevoViaje = {
@@ -2639,6 +2744,8 @@
       };
       nuevoViaje.venceAtMs = calcularVencimientoViajeMs(nuevoViaje);
 
+      viajesEliminadosClaves = viajesEliminadosClaves.filter(h => h !== claveHuellaViaje(origen, destino, fecha, horaSalida));
+      escribirAlmacenSeguro(STORAGE_ELIMINADOS_KEY, JSON.stringify(viajesEliminadosClaves));
       viajesInterurbanos.unshift(nuevoViaje);
 
       if (sb) {
@@ -2665,7 +2772,9 @@
         const paradasVuelta = [...paradas].reverse().map((p, idx) => ({
           nombre: p.nombre,
           hora: idx === 0 ? retHora : (idx === paradas.length - 1 ? "Llegada" : "Tramo"),
-          precioHastaArs: idx === paradas.length - 1 ? pubPrecioArs : null,
+          precioHastaArs: idx === paradas.length - 1
+            ? pubPrecioArs
+            : (typeof p.precioHastaArs === "number" && p.precioHastaArs > 0 ? p.precioHastaArs : null),
           coords: p.coords
         }));
         const viajeVuelta = {
@@ -2686,6 +2795,8 @@
           activoGps: true
         };
         viajeVuelta.venceAtMs = calcularVencimientoViajeMs(viajeVuelta);
+        viajesEliminadosClaves = viajesEliminadosClaves.filter(h => h !== claveHuellaViaje(destino, origen, retFecha, retHora));
+        escribirAlmacenSeguro(STORAGE_ELIMINADOS_KEY, JSON.stringify(viajesEliminadosClaves));
         viajesInterurbanos.unshift(viajeVuelta);
 
         if (sb) {
@@ -2724,20 +2835,11 @@
       const ok = confirm(`¿Seguro que querés eliminar este viaje (${v.tipoSentido || "Ida"}: ${v.paradas[0].nombre} → ${v.paradas[v.paradas.length - 1].nombre} del ${v.fecha} a las ${v.horaSalida})?`);
       if (!ok) return;
 
+      registrarViajeEliminado(v);
       viajesInterurbanos = viajesInterurbanos.filter(x => x.id !== viajeId);
       guardarViajesPersistidos();
 
-      if (sb) {
-        try {
-          await sb.from("viajes_interurbano")
-            .delete()
-            .eq("chofer_id", usuarioActual.id)
-            .eq("origen", v.paradas[0].nombre)
-            .eq("destino", v.paradas[v.paradas.length - 1].nombre)
-            .eq("fecha", v.fecha)
-            .eq("hora_salida", v.horaSalida);
-        } catch (e) {}
-      }
+      await eliminarViajeEnSupabase(v);
 
       if (viajeEnSeguimiento && viajeEnSeguimiento.id === viajeId) {
         viajeEnSeguimiento = viajesInterurbanos[0] || null;
@@ -2820,13 +2922,19 @@
         const btnFinalizarHtml = esIda
           ? `<button type="button" class="btn-finalizar-viaje" ${v.finalizado ? "disabled" : ""} onclick="finalizarViajeIdaChofer('${v.id}')">${v.finalizado ? "✓ Viaje finalizado" : "🏁 Finalizar viaje"}</button>`
           : "";
+        const intermediasPrecios = obtenerPreciosParadasIntermedias(v);
+        const preciosChoferHtml = intermediasPrecios.length > 0
+          ? `<div class="mis-viajes-meta" style="color:#86EFAC;">Paradas intermedias: ${intermediasPrecios.join(" • ")}</div>`
+          : "";
+
         return `
         <div class="linea-tiempo-viaje mis-viajes-card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
             <strong class="mis-viajes-titulo-item">${v.paradas[0].nombre} → ${v.paradas[v.paradas.length - 1].nombre}</strong>
             <span class="badge-tramo-libre">${v.tipoSentido || "Ida"}</span>
           </div>
-          <div class="mis-viajes-meta">Fecha: <strong>${v.fecha}</strong> • Salida: <strong>${v.horaSalida}</strong>${v.horaLlegada && v.horaLlegada !== "Llegada" ? ` • Llegada: <strong>${v.horaLlegada}</strong>` : ""} • ${fmtPrecio(v.precioArs)} por asiento</div>
+          <div class="mis-viajes-meta">Fecha: <strong>${v.fecha}</strong> • Salida: <strong>${v.horaSalida}</strong>${v.horaLlegada && v.horaLlegada !== "Llegada" ? ` • Llegada: <strong>${v.horaLlegada}</strong>` : ""} • Total viaje: <strong>${fmtPrecio(v.precioArs)}</strong> por asiento</div>
+          ${preciosChoferHtml}
           <div class="mis-viajes-meta" style="color:#7DD3FC;">${resumenAsientosViajeHtml(v)}</div>
           ${btnFinalizarHtml}
           <button type="button" class="btn-eliminar-viaje" onclick="eliminarViajePublicado('${v.id}')">🗑️ Eliminar este viaje (${v.fecha} • ${v.horaSalida})</button>
