@@ -162,14 +162,14 @@
       height: 18px;
     }
     .reloj-24-box {
-      display: flex; align-items: center; gap: 6px;
+      display: flex; align-items: center; gap: 5px;
       background: #09101F; border: 1px solid rgba(56, 189, 248, 0.38);
-      border-radius: 11px; padding: 6px 10px; min-height: 40px;
+      border-radius: 11px; padding: 5px 8px; min-height: 38px;
     }
     .reloj-24-box input {
-      width: 48px; text-align: center; background: #101B31; color: #F8FAFC;
-      border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 8px;
-      padding: 5px 4px; font-size: 14px; font-weight: 900;
+      width: 42px; text-align: center; background: #101B31; color: #F8FAFC;
+      border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 7px;
+      padding: 4px 2px; font-size: 13px; font-weight: 900;
     }
     .selector-pasajeros {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
@@ -495,7 +495,7 @@
         </div>
 
         <div id="listaParadasPublicar"></div>
-        <button type="button" class="btn-agregar-parada" id="btnAgregarParada" onclick="agregarParadaPublicar()">+ Agregar parada intermedia (localidad / calle / mapa)</button>
+        <button type="button" class="btn-agregar-parada" id="btnAgregarParada" onclick="agregarParadaPublicar()">+ Agregar parada intermedia (hora 24h, precio y mapa)</button>
 
         <button type="button" class="btn-secundario-oscuro" onclick="calcularTiemposYDistanciasMapa()">⏱ Calcular tiempos y distancias según el mapa</button>
         <div id="resumenTiemposMapa" style="font-size:12px; color:#7DD3FC; margin-top:6px; font-weight:700;"></div>
@@ -551,7 +551,7 @@
 
         <div style="margin-top:14px;">
           <div style="font-size:12px; font-weight:800; color:#CBD5E1; text-align:center;" id="lblPrecioLibre">
-            Precio por asiento (libre según oferta y demanda, sin comisiones en app)
+            Precio por asiento tramo completo (libre según oferta y demanda, sin comisiones en app)
           </div>
           <div class="stepper-pm">
             <button type="button" class="btn-pm" onclick="ajustarPrecioPublicar(-1000)">-</button>
@@ -882,7 +882,7 @@
         Canal interno de la aplicación (no se comparten números de teléfono por chat).
       </div>
 
-      <div id="listaMensajesViaje" style="height:150px; overflow-y:auto; background:#09101F; border:1px solid rgba(148,163,184,0.2); border-radius:12px; padding:10px; margin-top:10px;">
+      <div id="listaMensajesViaje" style="height:150px; overflow-y:auto; background:#09101F; border:1px solid rgba(148, 163, 184, 0.2); border-radius:12px; padding:10px; margin-top:10px;">
         <div class="msg-linea"><strong>[Vixi]</strong> Mensajero interno habilitado para coordinar puntos de subida y bajada.</div>
       </div>
 
@@ -1372,6 +1372,7 @@
     let pubPrecioArs = 25000;
     let pubRetornoAsientos = 4;
     let modoClicMapa = "origin";
+    let contadorParadasPub = 0;
 
     let coordsFijadas = {
       origin: [-26.8241, -65.2226],
@@ -1407,9 +1408,9 @@
       horaSalida: "08:30",
       horaLlegada: "10:55",
       paradas: [
-        { nombre: "San Miguel de Tucumán (Terminal)", hora: "08:30", coords: [-26.8241, -65.2226] },
-        { nombre: "Termas de Río Hondo", hora: "09:45", coords: [-27.4936, -64.8669] },
-        { nombre: "Santiago del Estero (Perú 636)", hora: "10:55", coords: [-27.7834, -64.2642] }
+        { nombre: "San Miguel de Tucumán (Terminal)", hora: "08:30", precioHastaArs: null, coords: [-26.8241, -65.2226] },
+        { nombre: "Termas de Río Hondo", hora: "09:45", precioHastaArs: 15000, coords: [-27.4936, -64.8669] },
+        { nombre: "Santiago del Estero (Perú 636)", hora: "10:55", precioHastaArs: 25000, coords: [-27.7834, -64.2642] }
       ],
       capacidadTotal: 4,
       reservasPorTramo: [4, 2],
@@ -1443,7 +1444,11 @@
       const vigentes = lista.filter(v => !estaViajeVencido(v));
       if (vigentes.length === 0) {
         if (!estaViajeVencido(VIAJE_DEMO_BASE)) {
-          return [{ ...VIAJE_DEMO_BASE, reservasPorTramo: [...VIAJE_DEMO_BASE.reservasPorTramo] }];
+          return [{
+            ...VIAJE_DEMO_BASE,
+            paradas: VIAJE_DEMO_BASE.paradas.map(p => ({ ...p })),
+            reservasPorTramo: [...VIAJE_DEMO_BASE.reservasPorTramo]
+          }];
         }
         return [];
       }
@@ -1540,11 +1545,12 @@
             ? fila.paradas.map((nombreParada, idx) => ({
                 nombre: String(nombreParada),
                 hora: idx === 0 ? (fila.hora_salida || "08:00") : (idx === fila.paradas.length - 1 ? "Llegada" : "Parada"),
+                precioHastaArs: idx === fila.paradas.length - 1 ? (Number(fila.precio_ars) || 25000) : null,
                 coords: buscarCoordsAproximadas(String(nombreParada))
               }))
             : [
-                { nombre: fila.origen || "Origen", hora: fila.hora_salida || "08:00", coords: buscarCoordsAproximadas(fila.origen || "") },
-                { nombre: fila.destino || "Destino", hora: "Llegada", coords: buscarCoordsAproximadas(fila.destino || "") }
+                { nombre: fila.origen || "Origen", hora: fila.hora_salida || "08:00", precioHastaArs: null, coords: buscarCoordsAproximadas(fila.origen || "") },
+                { nombre: fila.destino || "Destino", hora: "Llegada", precioHastaArs: Number(fila.precio_ars) || 25000, coords: buscarCoordsAproximadas(fila.destino || "") }
               ];
 
           const cap = Number(fila.asientos_totales) || 4;
@@ -1610,10 +1616,10 @@
 
     // Calificaciones (dedito arriba / dedito abajo)
     let pasajerosCalificables = [
-      { id: "pax_1", nombre: "Lucía Gómez", tramoBaja: "parada", pulgar: null },
-      { id: "pax_2", nombre: "Martín Paz", tramoBaja: "parada", pulgar: null },
-      { id: "pax_3", nombre: "Sofía Herrera", tramoBaja: "final", pulgar: null },
-      { id: "pax_4", nombre: "Diego Navarro", tramoBaja: "final", pulgar: null }
+      { id: "pax_1", nombre: "Lucía Gómez", tramoBaja: "parada", asientos: 1, pulgar: null },
+      { id: "pax_2", nombre: "Martín Paz", tramoBaja: "parada", asientos: 1, pulgar: null },
+      { id: "pax_3", nombre: "Sofía Herrera", tramoBaja: "final", asientos: 1, pulgar: null },
+      { id: "pax_4", nombre: "Diego Navarro", tramoBaja: "final", asientos: 1, pulgar: null }
     ];
     let etapaCalificacionActiva = "parada"; // "parada" | "final"
     let viajeCompletadoParaChofer = false;
@@ -2068,6 +2074,21 @@
       return [-26.8241, -65.2226];
     }
 
+    function calcularPrecioTramoArs(viaje, idxSubida, idxBajada) {
+      const paradaBajada = viaje.paradas && viaje.paradas[idxBajada];
+      if (paradaBajada && typeof paradaBajada.precioHastaArs === "number" && paradaBajada.precioHastaArs > 0) {
+        if (idxSubida === 0) {
+          return paradaBajada.precioHastaArs;
+        }
+        const paradaSubida = viaje.paradas[idxSubida];
+        if (paradaSubida && typeof paradaSubida.precioHastaArs === "number" && paradaSubida.precioHastaArs > 0 && paradaBajada.precioHastaArs > paradaSubida.precioHastaArs) {
+          return paradaBajada.precioHastaArs - paradaSubida.precioHastaArs;
+        }
+        return paradaBajada.precioHastaArs;
+      }
+      return viaje.precioArs;
+    }
+
     function asientosLibresEnTramo(viaje, idxSubida, idxBajada) {
       if (!viaje.reservasPorTramo || viaje.reservasPorTramo.length === 0) return viaje.capacidadTotal;
       const inicio = Math.max(0, idxSubida);
@@ -2095,7 +2116,7 @@
         if (oNorm && (pNorm.includes(oNorm) || oNorm.includes(pNorm.split(" (")[0]))) {
           if (idxO === -1) idxO = idx;
         }
-        if (dNorm && (pNorm.includes(dNorm) || dNorm.includes(pNorm.split(" (")[0]))) {
+        if (dNorm && (pNorm.includes(dNorm) || oNorm && dNorm.includes(pNorm.split(" (")[0]))) {
           idxD = idx;
         }
       });
@@ -2124,7 +2145,8 @@
           const res = resolverIndicesRuta(v, ori, des);
           if (!res.coincide) return null;
           const libresTramo = asientosLibresEnTramo(v, res.idxSubida, res.idxBajada);
-          return { viaje: v, ...res, libresTramo };
+          const precioTramoArs = calcularPrecioTramoArs(v, res.idxSubida, res.idxBajada);
+          return { viaje: v, ...res, libresTramo, precioTramoArs };
         })
         .filter(Boolean)
         .filter(item => item.libresTramo >= busqAsientos);
@@ -2137,11 +2159,14 @@
         return;
       }
 
-      cont.innerHTML = filtrados.map(({ viaje, idxSubida, idxBajada, libresTramo }) => {
+      cont.innerHTML = filtrados.map(({ viaje, idxSubida, idxBajada, libresTramo, precioTramoArs }) => {
         const pasosHtml = viaje.paradas.map((p, idx) => {
           const esIntermedia = idx > 0 && idx < viaje.paradas.length - 1;
+          const precioParadaTxt = (typeof p.precioHastaArs === "number" && p.precioHastaArs > 0 && idx > 0)
+            ? ` • ${fmtPrecio(p.precioHastaArs)}`
+            : "";
           const badgeLibre = esIntermedia
-            ? `<span class="badge-tramo-libre">${asientosLibresEnTramo(viaje, idx, viaje.paradas.length - 1)} libres desde acá</span>`
+            ? `<span class="badge-tramo-libre">${asientosLibresEnTramo(viaje, idx, viaje.paradas.length - 1)} libres desde acá${precioParadaTxt}</span>`
             : "";
           return `
             <div class="paso-ruta">
@@ -2163,7 +2188,7 @@
                 <span>${viaje.vehiculo} • ${viaje.fecha}</span>
               </div>
               <div class="precio-libre-box">
-                <strong>${fmtPrecio(viaje.precioArs)}</strong>
+                <strong>${fmtPrecio(precioTramoArs)}</strong>
                 <span>por asiento</span>
               </div>
             </div>
@@ -2212,6 +2237,7 @@
         v.reservasPorTramo[i] = (v.reservasPorTramo[i] || 0) + busqAsientos;
       }
 
+      const precioUnitarioTramo = calcularPrecioTramoArs(v, idxSubida, idxBajada);
       const estadoReserva = v.modoReserva === "automatica" ? "Confirmada automáticamente" : "Pendiente de revisión del chofer";
       const tramoNombre = `${v.paradas[idxSubida].nombre} → ${v.paradas[idxBajada].nombre}`;
       const pasajeroNombre = usuarioActual.nombre || "Pasajero Vixi";
@@ -2226,7 +2252,7 @@
         fecha: v.fecha,
         hora: v.paradas[idxSubida].hora,
         asientos: busqAsientos,
-        precioTotalArs: v.precioArs * busqAsientos,
+        precioTotalArs: precioUnitarioTramo * busqAsientos,
         estado: estadoReserva
       });
 
@@ -2273,7 +2299,10 @@
       }
     }
 
+    // --- PARADA INTERMEDIA CON RELOJ 24H Y PRECIO DEL CHOFER ---
     function agregarParadaPublicar() {
+      contadorParadasPub += 1;
+      const pid = "p24_" + contadorParadasPub;
       const cont = document.getElementById("listaParadasPublicar");
       const div = document.createElement("div");
       div.className = "campo-ruta-box";
@@ -2281,9 +2310,22 @@
         <div class="fila-punto" style="border-top:none;">
           <span class="pin-parada"></span>
           <input type="text" class="inp-limpio inp-parada-pub" placeholder="Parada: localidad, provincia/estado y calle" />
-          <input type="time" class="inp-fecha" style="width:auto; padding:5px 7px; min-height:34px;" value="09:30" onclick="abrirSelectorNativo(this)" />
           <button type="button" class="btn-mini" onclick="seleccionarModoClicMapa('stop', this)">📍</button>
           <button type="button" class="btn-quitar-parada" onclick="this.parentElement.parentElement.remove()">✕</button>
+        </div>
+        <div class="fila-punto" style="gap:8px; justify-content:space-between;">
+          <div style="display:flex; align-items:center; gap:5px;">
+            <span style="font-size:10px; font-weight:800; color:#7DD3FC;">HORA 24H:</span>
+            <div class="reloj-24-box" style="min-height:32px; padding:3px 6px;">
+              <input type="number" id="${pid}_hh" class="inp-parada-hh" min="0" max="23" value="09" onchange="normalizarReloj24h('${pid}_hh', '${pid}_mm')" />
+              <strong>:</strong>
+              <input type="number" id="${pid}_mm" class="inp-parada-mm" min="0" max="59" step="5" value="30" onchange="normalizarReloj24h('${pid}_hh', '${pid}_mm')" />
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:5px; flex:1; max-width:210px;">
+            <span style="font-size:10px; font-weight:800; color:#7DD3FC; white-space:nowrap;">PRECIO ARS:</span>
+            <input type="number" class="inp-detalle inp-parada-precio" min="0" step="500" placeholder="Ej: 15000" />
+          </div>
         </div>
       `;
       cont.appendChild(div);
@@ -2386,13 +2428,17 @@
       const comentario = document.getElementById("pubComentario").value.trim();
       const vehiculo = document.getElementById("pubPatente").value.trim() || "Vehículo habilitado";
 
-      const paradas = [{ nombre: origen, hora: horaSalida, coords: coordsFijadas.origin }];
-      document.querySelectorAll("#listaParadasPublicar .fila-punto").forEach(fila => {
-        const txt = fila.querySelector(".inp-parada-pub").value.trim();
-        const hr = fila.querySelector("input[type='time']").value || horaSalida;
-        if (txt) paradas.push({ nombre: txt, hora: hr, coords: buscarCoordsAproximadas(txt) });
+      const paradas = [{ nombre: origen, hora: horaSalida, precioHastaArs: null, coords: coordsFijadas.origin }];
+      document.querySelectorAll("#listaParadasPublicar .campo-ruta-box").forEach(box => {
+        const txt = box.querySelector(".inp-parada-pub")?.value.trim();
+        const hh = Math.min(23, Math.max(0, parseInt(box.querySelector(".inp-parada-hh")?.value || "9", 10) || 0));
+        const mm = Math.min(59, Math.max(0, parseInt(box.querySelector(".inp-parada-mm")?.value || "0", 10) || 0));
+        const hr = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+        const precioRaw = parseFloat(box.querySelector(".inp-parada-precio")?.value || "");
+        const precioHastaArs = (!Number.isNaN(precioRaw) && precioRaw > 0) ? precioRaw : null;
+        if (txt) paradas.push({ nombre: txt, hora: hr, precioHastaArs, coords: buscarCoordsAproximadas(txt) });
       });
-      paradas.push({ nombre: destino, hora: horaLlegada, coords: coordsFijadas.dest });
+      paradas.push({ nombre: destino, hora: horaLlegada, precioHastaArs: pubPrecioArs, coords: coordsFijadas.dest });
 
       const stamp = Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       const nuevoViaje = {
@@ -2439,6 +2485,7 @@
         const paradasVuelta = [...paradas].reverse().map((p, idx) => ({
           nombre: p.nombre,
           hora: idx === 0 ? retHora : (idx === paradas.length - 1 ? "Llegada" : "Tramo"),
+          precioHastaArs: idx === paradas.length - 1 ? pubPrecioArs : null,
           coords: p.coords
         }));
         const viajeVuelta = {
@@ -2550,6 +2597,17 @@
       renderizarViajesFiltrados();
     }
 
+    function resumenAsientosViajeHtml(v) {
+      const nTramos = Math.max(1, (v.paradas ? v.paradas.length - 1 : 1));
+      const partes = [];
+      for (let i = 0; i < nTramos; i++) {
+        const libres = asientosLibresEnTramo(v, i, i + 1);
+        const desdeNombre = (v.paradas && v.paradas[i]) ? v.paradas[i].nombre.split(" (")[0] : `Tramo ${i + 1}`;
+        partes.push(`Desde ${desdeNombre}: <strong>${libres}/${v.capacidadTotal} libres</strong>`);
+      }
+      return partes.join(" • ");
+    }
+
     function construirHtmlListaChofer(publicadosChofer) {
       if (publicadosChofer.length === 0) {
         return `<div style="font-size:13px; color:#94A3B8;">Todavía no cargaste viajes propios. Completá origen, destino, fecha y hora arriba y tocá <strong>Publicar viaje</strong>.</div>`;
@@ -2560,7 +2618,8 @@
             <strong class="mis-viajes-titulo-item">${v.paradas[0].nombre} → ${v.paradas[v.paradas.length - 1].nombre}</strong>
             <span class="badge-tramo-libre">${v.tipoSentido || "Ida"}</span>
           </div>
-          <div class="mis-viajes-meta">Fecha: <strong>${v.fecha}</strong> • Salida: <strong>${v.horaSalida}</strong>${v.horaLlegada && v.horaLlegada !== "Llegada" ? ` • Llegada: <strong>${v.horaLlegada}</strong>` : ""} • ${fmtPrecio(v.precioArs)} por asiento • Cupo: ${v.capacidadTotal}</div>
+          <div class="mis-viajes-meta">Fecha: <strong>${v.fecha}</strong> • Salida: <strong>${v.horaSalida}</strong>${v.horaLlegada && v.horaLlegada !== "Llegada" ? ` • Llegada: <strong>${v.horaLlegada}</strong>` : ""} • ${fmtPrecio(v.precioArs)} por asiento</div>
+          <div class="mis-viajes-meta" style="color:#7DD3FC;">${resumenAsientosViajeHtml(v)}</div>
           <button type="button" class="btn-eliminar-viaje" onclick="eliminarViajePublicado('${v.id}')">🗑️ Eliminar este viaje (${v.fecha} • ${v.horaSalida})</button>
         </div>
       `).join("");
@@ -2604,9 +2663,25 @@
       renderizarCalificaciones();
     }
 
-    // --- CALIFICACIONES POR TRAMO / FIN DE VIAJE (DEDO ARRIBA / DEDO ABAJO) ---
+    // --- CALIFICACIONES POR TRAMO / FIN DE VIAJE + LIBERACIÓN DE ASIENTOS AL BAJAR EN PARADA ---
     function marcarLlegadaParadaIntermedia() {
       etapaCalificacionActiva = "parada";
+      const bajados = pasajerosCalificables.filter(p => p.tramoBaja === "parada");
+      const asientosQueBajan = bajados.reduce((acc, p) => acc + (Number(p.asientos) || 1), 0);
+
+      // Liberar asientos en tramos posteriores a la primera parada en los viajes activos publicados
+      if (asientosQueBajan > 0) {
+        viajesInterurbanos.forEach(v => {
+          if (v.id !== "viaje_demo_1" && Array.isArray(v.reservasPorTramo) && v.reservasPorTramo.length > 1) {
+            for (let i = 1; i < v.reservasPorTramo.length; i++) {
+              v.reservasPorTramo[i] = Math.max(0, (v.reservasPorTramo[i] || 0) - asientosQueBajan);
+            }
+          }
+        });
+        guardarViajesPersistidos();
+        renderizarMisViajes();
+        renderizarViajesFiltrados();
+      }
       renderizarCalificaciones();
     }
 
@@ -2638,7 +2713,7 @@
         : pasajerosCalificables;
 
       const subTitulo = etapaCalificacionActiva === "parada"
-        ? "Pasajeros que bajan en parada intermedia (habilitados ahora):"
+        ? "Pasajeros que bajan en parada intermedia (asientos liberados para el próximo tramo):"
         : "Todos los pasajeros del viaje (habilitados al finalizar todo el viaje):";
 
       cont.innerHTML = `<div style="font-size:12px; font-weight:800; color:#7DD3FC; margin-bottom:6px;">${subTitulo}</div>` +
