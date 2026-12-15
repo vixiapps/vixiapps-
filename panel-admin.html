@@ -100,6 +100,7 @@
       background: rgba(250,204,21,0.15); color: #FDE047; border: 1px solid rgba(250,204,21,0.4);
       border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
+    .btn-tenue { opacity: 0.55; }
     .filtros-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(2,6,23,0.82);
@@ -136,17 +137,6 @@
       <input type="password" id="inpClave" class="campo" placeholder="Ingresá tu clave de acceso" autocomplete="off" value="" />
       <div class="acciones-fila" style="margin-top:10px;">
         <button type="button" class="btn-azul" onclick="entrarPanel()">Ingresar</button>
-        <button type="button" class="btn-secundario" onclick="toggleRecuperarClave()">Recuperar / cambiar clave</button>
-      </div>
-
-      <div id="boxRecuperarClave" class="oculto" style="margin-top:12px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.1);">
-        <h2>Recuperar o cambiar clave de acceso</h2>
-        <div class="fila-sub">Validá con tu DNI y derivá el aviso a <strong>vixivixiapps@gmail.com</strong>.</div>
-        <input type="text" id="inpDniRecupero" class="campo" placeholder="Tu DNI (solo números)" />
-        <input type="text" id="inpNuevaClave" class="campo" placeholder="Nueva clave deseada (opcional)" />
-        <div class="acciones-fila" style="margin-top:10px;">
-          <button type="button" class="btn-azul" onclick="procesarRecuperacionClave()">Derivar a vixivixiapps@gmail.com</button>
-        </div>
       </div>
     </div>
 
@@ -189,9 +179,9 @@
           </select>
           <select id="filtroRol" class="campo" onchange="aplicarFiltrosYRender()">
             <option value="todos">Todos los roles</option>
-            <option value="conductor">Choferes / Fleteros (pagan)</option>
-            <option value="pasajero">Pasajeros (no pagan)</option>
-            <option value="cliente_envios">Clientes de envíos (no pagan)</option>
+            <option value="conductor">Choferes / Fleteros</option>
+            <option value="pasajero">Pasajeros</option>
+            <option value="cliente_envios">Clientes de envíos</option>
           </select>
         </div>
         <div id="listaUsuarios">
@@ -200,12 +190,12 @@
       </div>
 
       <div class="card">
-        <h2>Soporte, mensajero de avisos/multas y chats (vixivixiapps@gmail.com)</h2>
+        <h2>Soporte, mensajero de avisos/multas y chats (vixiapps@gmail.com)</h2>
         <div class="fila-sub">Registro de mensajes de soporte, avisos enviados al mensajero del usuario (con multa y link de cobro si aplica) y chats guardados.</div>
-        <input type="text" id="inpChatRemitente" class="campo" placeholder="Participantes o usuario (ej: Pasajero Pablito Pérez / Fletero)" />
+        <input type="text" id="inpChatRemitente" class="campo" placeholder="Participantes o usuario (ej: Pasajero / Fletero / Cliente)" />
         <input type="text" id="inpChatMensaje" class="campo" placeholder="Mensaje de soporte, aviso o resumen de chat a guardar y derivar" />
         <div class="acciones-fila" style="margin-top:10px;">
-          <button type="button" class="btn-azul" onclick="guardarYDerivarSoporteChat()">Guardar y derivar a vixivixiapps@gmail.com</button>
+          <button type="button" class="btn-azul" onclick="guardarYDerivarSoporteChat()">Guardar y derivar a vixiapps@gmail.com</button>
         </div>
         <div id="listaSoporteChats">
           <div class="fila-item">Sin mensajes guardados todavía.</div>
@@ -260,11 +250,10 @@
   <script>
     const SUPABASE_URL = "https://tfgpbrqmvhfasjqufkwc.supabase.co";
     const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
-    const CLAVE_PANEL_DEFAULT = "vixi2026";
+    const CLAVE_PANEL = "25003638";
     const DIAS_GRACIA_INICIAL = 100;
-    const CORREO_DESTINO = "vixivixiapps@gmail.com";
+    const CORREO_DESTINO = "vixiapps@gmail.com";
 
-    const CLAVE_STORAGE_KEY = "vixi_panel_clave_v1";
     const EXENTOS_STORAGE_KEY = "vixi_choferes_exentos";
     const ELIMINADOS_STORAGE_KEY = "vixi_perfiles_eliminados_ids";
     const OVERRIDES_STORAGE_KEY = "vixi_perfiles_overrides_v1";
@@ -295,35 +284,6 @@
       try {
         localStorage.setItem(clave, JSON.stringify(valor));
       } catch (e) {}
-    }
-
-    function obtenerClaveActiva() {
-      try {
-        const guardada = localStorage.getItem(CLAVE_STORAGE_KEY);
-        return guardada && guardada.trim() ? guardada.trim() : CLAVE_PANEL_DEFAULT;
-      } catch (e) {
-        return CLAVE_PANEL_DEFAULT;
-      }
-    }
-
-    function toggleRecuperarClave() {
-      document.getElementById("boxRecuperarClave").classList.toggle("oculto");
-    }
-
-    function procesarRecuperacionClave() {
-      const dni = (document.getElementById("inpDniRecupero").value || "").replace(/\D/g, "");
-      const nueva = (document.getElementById("inpNuevaClave").value || "").trim();
-      if (!dni || dni.length < 6) {
-        alert("Ingresá un DNI válido para validar la recuperación.");
-        return;
-      }
-      if (nueva) {
-        try { localStorage.setItem(CLAVE_STORAGE_KEY, nueva); } catch (e) {}
-      }
-      const asunto = `Recuperacion de clave Panel Vixi - DNI ${dni}`;
-      const cuerpo = `Solicitud de recuperacion/cambio de clave para el Panel de Control Vixi.\nDNI validado: ${dni}\n${nueva ? "Nueva clave configurada localmente: " + nueva : "Clave actual vigente: " + obtenerClaveActiva()}`;
-      window.open(`mailto:${CORREO_DESTINO}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`, "_blank", "noopener");
-      alert(nueva ? "Clave actualizada en este equipo y aviso derivado a vixivixiapps@gmail.com." : "Solicitud derivada a vixivixiapps@gmail.com.");
     }
 
     function claveMesActual(fecha = new Date()) {
@@ -380,12 +340,7 @@
       return "pasajero";
     }
 
-    function esRolPagador(rolNorm) {
-      return rolNorm === "conductor";
-    }
-
-    function esChoferExento(perfil, rolNorm) {
-      if (!esRolPagador(rolNorm)) return false;
+    function esChoferExento(perfil) {
       const idStr = String(perfil.id);
       const nombreNorm = String(perfil.nombre || "").toLowerCase().trim();
       const esNorberto = nombreNorm.includes("norberto") && nombreNorm.includes("villarreal");
@@ -393,25 +348,23 @@
       return esNorberto || marcadoLocal || Boolean(perfil.exento_membresia);
     }
 
-    async function alternarExencionChofer(id, nombre) {
+    async function establecerExencion(id, activarExento, nombre) {
       const idStr = String(id);
       const exentos = obtenerExentosLocales();
-      const yaExento = exentos.includes(idStr);
-      const nuevoEstadoExento = !yaExento;
-
-      const nuevaLista = nuevoEstadoExento
+      const nuevaLista = activarExento
         ? [...exentos, idStr]
         : exentos.filter(x => x !== idStr);
+
       guardarExentosLocales(nuevaLista);
       guardarOverridePerfil(idStr, {
-        exento_membresia: nuevoEstadoExento,
-        bloqueado: nuevoEstadoExento ? false : undefined,
-        motivo_bloqueo: nuevoEstadoExento ? null : undefined
+        exento_membresia: activarExento,
+        bloqueado: activarExento ? false : undefined,
+        motivo_bloqueo: activarExento ? null : undefined
       });
 
       if (sb) {
         try {
-          const payload = nuevoEstadoExento
+          const payload = activarExento
             ? { exento_membresia: true, bloqueado: false, motivo_bloqueo: null }
             : { exento_membresia: false };
           await sb.from("perfiles").update(payload).eq("id", id);
@@ -419,11 +372,11 @@
       }
 
       alert(
-        nuevoEstadoExento
-          ? `Excepción de franquicia ACTIVADA para ${nombre || idStr}: queda liberado del pago de membresía.`
-          : `Excepción de franquicia QUITADA para ${nombre || idStr}.`
+        activarExento
+          ? `Excepción OTORGADA a ${nombre || idStr}.`
+          : `Excepción QUITADA a ${nombre || idStr}.`
       );
-      await cargarTodo(true);
+      await cargarTodo(false);
     }
 
     function obtenerFechaAlta(perfil) {
@@ -503,7 +456,6 @@
       if (!res.comentarios.length) {
         cont.innerHTML = `<div class="resena-card"><div class="fila-sub">No hay comentarios registrados todavía para este usuario (👍 ${res.arriba} • 👎 ${res.abajo}).</div></div>`;
       } else {
-        // Mostramos primero las reseñas malas para facilitar la decisión
         const ordenadas = [...res.comentarios].sort((a, b) => Number(b.esMala) - Number(a.esMala));
         cont.innerHTML = ordenadas.map(c => `
           <div class="resena-card ${c.esMala ? "resena-mala" : ""}">
@@ -553,7 +505,6 @@
         multa_link: linkCobro || null
       });
 
-      // Guardar en registro local de soporte/mensajero y derivar a vixivixiapps@gmail.com
       const registros = leerJsonStorage(SOPORTE_CHATS_KEY, []);
       const nuevoAviso = {
         id: String(Date.now()),
@@ -608,7 +559,7 @@
 
     function entrarPanel() {
       const val = (document.getElementById("inpClave").value || "").trim();
-      if (val !== obtenerClaveActiva()) {
+      if (val !== CLAVE_PANEL) {
         alert("Clave incorrecta.");
         return;
       }
@@ -696,8 +647,7 @@
         const copia = { ...p };
         const modulo = normalizarModulo(copia);
         const rol = normalizarRol(copia);
-        const esPagador = esRolPagador(rol);
-        const exento = esChoferExento(copia, rol);
+        const exento = esChoferExento(copia);
         const infoCiclo = calcularCicloUsuario(copia, ahora);
 
         if (exento && copia.bloqueado) {
@@ -709,15 +659,14 @@
           perfil: copia,
           modulo,
           rol,
-          esPagador,
           exento,
           infoCiclo
         };
       });
 
       const total = estadoGlobalPerfiles.length;
-      const choferes = estadoGlobalPerfiles.filter(x => x.esPagador).length;
-      const noPagadores = estadoGlobalPerfiles.filter(x => !x.esPagador).length;
+      const choferes = estadoGlobalPerfiles.filter(x => x.rol === "conductor").length;
+      const noPagadores = estadoGlobalPerfiles.filter(x => x.rol !== "conductor").length;
       const bloqueados = estadoGlobalPerfiles.filter(x => Boolean(x.perfil.bloqueado)).length;
 
       const pagosConfirmados = pagos.filter(pagoEstaConfirmado);
@@ -788,7 +737,7 @@
         return;
       }
 
-      cont.innerHTML = lista.map(({ perfil: p, modulo, rol, esPagador, exento, infoCiclo }) => {
+      cont.innerHTML = lista.map(({ perfil: p, modulo, rol, exento, infoCiclo }) => {
         const estaBloq = Boolean(p.bloqueado);
         const nombre = p.nombre || "Sin nombre";
         const nombreSeguro = String(nombre).replace(/'/g, "");
@@ -797,7 +746,7 @@
         const vtoDia10Txt = infoCiclo.vencimientoDia10.toLocaleDateString("es-AR");
         const resenas = obtenerResenasDePerfil(p);
 
-        let badgeEstadoTiempo = `<span class="badge-dias">${infoCiclo.restantes}d restantes de ${DIAS_GRACIA_INICIAL}d (Vto. día 10: ${vtoDia10Txt})</span>`;
+        let badgeEstadoTiempo = `<span class="badge-dias">${infoCiclo.restantes}d restantes de ${DIAS_GRACIA_INICIAL}d (Vto. pago día 10: ${vtoDia10Txt})</span>`;
         if (exento) {
           badgeEstadoTiempo = `<span class="badge-exento">Exento de franquicia (0 cobro)</span>`;
         } else if (infoCiclo.vencidoTrasDia10) {
@@ -805,10 +754,6 @@
         } else if (infoCiclo.enVentanaPago) {
           badgeEstadoTiempo = `<span class="badge-alerta">Plazo de pago hasta el día 10 (${vtoDia10Txt})</span>`;
         }
-
-        const botonExcepcionHtml = esPagador
-          ? `<button type="button" class="btn-exento" onclick="alternarExencionChofer('${p.id}', '${nombreSeguro}')">${exento ? "Quitar excepción" : "Excepción franquicia"}</button>`
-          : "";
 
         return `
           <div class="fila-item">
@@ -826,11 +771,10 @@
             </div>
             <div class="acciones-fila">
               <button type="button" class="btn-resenas" onclick="abrirModalResenas('${p.id}')">Ver reseñas</button>
-              ${estaBloq
-                ? `<button type="button" class="btn-desbloquear" onclick="desbloquearCuenta('${p.id}', '${nombreSeguro}')">Desbloquear</button>`
-                : `<button type="button" class="btn-bloquear" onclick="abrirModalBloqueo('${p.id}', '${nombreSeguro}')">Bloquear</button>`
-              }
-              ${botonExcepcionHtml}
+              <button type="button" class="btn-bloquear ${estaBloq ? "btn-tenue" : ""}" onclick="abrirModalBloqueo('${p.id}', '${nombreSeguro}')">Bloquear</button>
+              <button type="button" class="btn-desbloquear ${!estaBloq ? "btn-tenue" : ""}" onclick="desbloquearCuenta('${p.id}', '${nombreSeguro}')">Desbloquear</button>
+              <button type="button" class="btn-exento ${exento ? "btn-tenue" : ""}" onclick="establecerExencion('${p.id}', true, '${nombreSeguro}')">Dar excepción</button>
+              <button type="button" class="btn-exento ${!exento ? "btn-tenue" : ""}" onclick="establecerExencion('${p.id}', false, '${nombreSeguro}')">Quitar excepción</button>
               <button type="button" class="btn-eliminar" onclick="eliminarCuenta('${p.id}', '${nombreSeguro}')">Eliminar</button>
             </div>
           </div>
