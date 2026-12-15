@@ -1583,7 +1583,6 @@ async function calcularViajeCompleto(silencioso = false) {
     if (c) coords.push(c);
   }
 
-  // Respaldo si Nominatim no devuelve coordenadas exactas para alguna calle
   if (coords.length < 2) {
     const base = ultimaPosGps ? [ultimaPosGps.lat, ultimaPosGps.lng] : [-26.832, -65.208];
     coords.length = 0;
@@ -1672,7 +1671,13 @@ function desbloquearAudio() {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       audioCtxGlobal = new Ctx();
     }
-    if (audioCtxGlobal.state === "suspended") audioCtxGlobal.resume();
+    if (audioCtxGlobal.state === "suspended") {
+      audioCtxGlobal.resume().then(() => {
+        if (rol === "chofer" && !alarmaSilenciadaChofer && !document.getElementById("choOferta").classList.contains("oculto")) {
+          tocarTimbrePedido();
+        }
+      }).catch(() => {});
+    }
   } catch (e) {}
 }
 
@@ -1692,11 +1697,15 @@ function actualizarBotonesAlarmaChofer() {
 }
 
 function tocarTimbrePedido() {
-  // Únicamente el chofer puede escuchar la alarma y solo si no fue silenciada
   if (rol !== "chofer" || alarmaSilenciadaChofer) return;
   try {
-    desbloquearAudio();
-    if (!audioCtxGlobal) return;
+    if (!audioCtxGlobal) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtxGlobal = new Ctx();
+    }
+    if (audioCtxGlobal.state === "suspended") {
+      audioCtxGlobal.resume().catch(() => {});
+    }
     const t = audioCtxGlobal.currentTime;
     const osc = audioCtxGlobal.createOscillator();
     const g = audioCtxGlobal.createGain();
@@ -1704,7 +1713,7 @@ function tocarTimbrePedido() {
     osc.frequency.setValueAtTime(980, t);
     osc.frequency.setValueAtTime(1320, t + 0.14);
     osc.frequency.setValueAtTime(980, t + 0.28);
-    g.gain.setValueAtTime(0.3, t);
+    g.gain.setValueAtTime(0.35, t);
     g.gain.exponentialRampToValueAtTime(0.01, t + 0.5);
     osc.connect(g);
     g.connect(audioCtxGlobal.destination);
@@ -1783,7 +1792,7 @@ async function pedidoEstaEnZonaChofer(row) {
 
 function presentarOfertaPedido(row) {
   if (!row || pedidosRechazadosIds.has(String(row.id))) return;
-  if (pedidoIdActual && String(pedidoIdActual) === String(row.id)) return;
+  if (pedidoIdActual && String(pedidoIdActual) === String(row.id) && !document.getElementById("choOferta").classList.contains("oculto")) return;
   if (!document.getElementById("choEnViaje").classList.contains("oculto")) return;
 
   const tramos = parsearTramosDesdePedido(row);
@@ -1800,6 +1809,7 @@ function presentarOfertaPedido(row) {
   };
 
   pedidoPendienteParaChofer = false;
+  alarmaSilenciadaChofer = false;
   document.getElementById("choContador").textContent = "Solicitudes: 1";
   document.getElementById("choRadar").classList.add("oculto");
   const oferta = document.getElementById("choOferta");
@@ -1820,11 +1830,9 @@ function presentarOfertaPedido(row) {
   });
 
   actualizarBotonesAlarmaChofer();
-  if (!alarmaSilenciadaChofer) {
-    tocarTimbrePedido();
-    clearInterval(intervaloSonido);
-    intervaloSonido = setInterval(tocarTimbrePedido, 1800);
-  }
+  tocarTimbrePedido();
+  clearInterval(intervaloSonido);
+  intervaloSonido = setInterval(tocarTimbrePedido, 1800);
   arrancar20s();
 }
 
@@ -1918,6 +1926,7 @@ async function tomarPedidoChofer() {
     };
   }
   pedidoPendienteParaChofer = false;
+  alarmaSilenciadaChofer = false;
   document.getElementById("choRadar").classList.add("oculto");
   const oferta = document.getElementById("choOferta");
   oferta.classList.remove("oculto");
@@ -1937,11 +1946,9 @@ async function tomarPedidoChofer() {
   });
 
   actualizarBotonesAlarmaChofer();
-  if (!alarmaSilenciadaChofer) {
-    tocarTimbrePedido();
-    clearInterval(intervaloSonido);
-    intervaloSonido = setInterval(tocarTimbrePedido, 1800);
-  }
+  tocarTimbrePedido();
+  clearInterval(intervaloSonido);
+  intervaloSonido = setInterval(tocarTimbrePedido, 1800);
   arrancar20s();
 }
 
@@ -2037,13 +2044,11 @@ async function insertarPedidoEnSupabase(dirs, montoArsCalc, cod) {
       continue;
     }
 
-    // Si el error es por id auto-incremental (tipo bigint/uuid), quitamos 'id' y reintentamos
     if ((msg.includes("invalid input syntax") || msg.includes("id")) && Object.prototype.hasOwnProperty.call(payload, "id")) {
       delete payload.id;
       continue;
     }
 
-    // Si RLS bloquea el SELECT post-insert pero permite INSERT simple:
     const resSinSelect = await sb.from("pedidos_viaje_vixi").insert(payload);
     if (!resSinSelect.error) {
       return { ...payload, id: payload.id || idGenerado };
@@ -2100,7 +2105,6 @@ async function pedirViaje() {
     document.getElementById("choContador").textContent = "Solicitudes: 1";
     document.getElementById("txtBannerTop").textContent = "Vixi Urbano • Viaje publicado";
     iniciarSondeoEstadoPasajero();
-    // No se dispara alarma sonora en el pasajero
   } finally {
     if (btnPedir) btnPedir.disabled = false;
   }
