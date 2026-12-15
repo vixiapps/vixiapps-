@@ -143,7 +143,7 @@
       <p style="font-size:12px; color:#94A3B8; margin-top:6px;">
         Control unificado de <strong>Vixi Urbano</strong>, <strong>Vixi Interurbano</strong> y <strong>Vixi Ruta</strong>.
       </p>
-      <input type="password" id="inpClaveAdmin" class="campo" inputmode="numeric" autocomplete="off" value="" placeholder="Ingresá tu clave" />
+      <input type="password" id="inpClaveAdmin" class="campo" autocomplete="off" value="" placeholder="Ingresá tu clave" />
       <button type="submit" id="btnIngresarPanel" class="btn-primario">Ingresar al panel</button>
       <div id="lblErrorLogin" style="font-size:12px; color:#FCA5A5; margin-top:8px;"></div>
     </form>
@@ -264,7 +264,7 @@
     (function () {
       const SUPABASE_URL = "https://tfgpbrqmvhfasjqufkwc.supabase.co";
       const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
-      const CLAVE_ADMIN_DNI = "25003638";
+      const CLAVE_ADMIN_FIJA = "25003638";
       const DIAS_CONTADOR = 100;
       const STORAGE_EXTRAS_KEY = "vixi_admin_extras_v1";
 
@@ -284,22 +284,8 @@
       let datosMensajes = [];
       let timerRefresco = null;
 
-      function leerExtras() {
-        try {
-          return JSON.parse(localStorage.getItem(STORAGE_EXTRAS_KEY) || "{}");
-        } catch (e) {
-          return {};
-        }
-      }
-
-      function guardarExtras(obj) {
-        try {
-          localStorage.setItem(STORAGE_EXTRAS_KEY, JSON.stringify(obj));
-        } catch (e) {}
-      }
-
-      function normalizarDni(v) {
-        return String(v || "").replace(/\D+/g, "").trim();
+      function limpiarClave(v) {
+        return String(v || "").replace(/[^0-9a-zA-Z]/g, "").trim();
       }
 
       function esc(str) {
@@ -320,6 +306,20 @@
         } catch (e) {
           return String(iso);
         }
+      }
+
+      function leerExtras() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_EXTRAS_KEY) || "{}");
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function guardarExtras(obj) {
+        try {
+          localStorage.setItem(STORAGE_EXTRAS_KEY, JSON.stringify(obj));
+        } catch (e) {}
       }
 
       function calcularContador100Dias(fechaAlta) {
@@ -369,12 +369,12 @@
         const errEl = document.getElementById("lblErrorLogin");
         if (errEl) errEl.textContent = "";
 
-        const dniIngresado = normalizarDni(inp ? inp.value : "");
-        if (!dniIngresado) {
+        const claveIngresada = limpiarClave(inp ? inp.value : "");
+        if (!claveIngresada) {
           if (errEl) errEl.textContent = "Ingresá tu clave para acceder.";
           return;
         }
-        if (dniIngresado !== CLAVE_ADMIN_DNI) {
+        if (claveIngresada !== CLAVE_ADMIN_FIJA) {
           if (errEl) errEl.textContent = "Clave incorrecta.";
           return;
         }
