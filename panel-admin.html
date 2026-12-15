@@ -2,920 +2,671 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vixi • Panel de Control</title>
-  <meta name="theme-color" content="#101242" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>VIXI • Panel de Administración Central</title>
+  <meta name="theme-color" content="#0B0F19" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0B0F19; color: #F8FAFC; min-height: 100vh; padding: 14px; }
-    .shell { max-width: 840px; margin: 0 auto; }
+    body { background: #0B0F19; color: #F8FAFC; min-height: 100vh; }
+
     .topbar {
-      background: #101242; border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 16px; padding: 14px 16px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 1000;
+      background: #101242; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
     }
-    .topbar h1 { font-size: 18px; font-weight: 900; }
-    .topbar span { font-size: 12px; color: #94A3B8; display: block; margin-top: 2px; }
-    .card {
-      background: #141A26; border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 16px; padding: 15px; margin-top: 12px;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: #2563EB; color: #fff; font-weight: 900; font-size: 13px;
+      padding: 5px 10px; border-radius: 9px; letter-spacing: 0.5px;
+    }
+    .brand strong { font-size: 16px; font-weight: 900; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-top {
+      background: rgba(255,255,255,0.12); color: #F8FAFC;
+      border: 1px solid rgba(255,255,255,0.2); border-radius: 10px;
+      padding: 7px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .btn-top.verde { background: rgba(34,197,94,0.2); border-color: rgba(34,197,94,0.5); color: #86EFAC; }
+    .btn-top.rojo { background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.5); color: #FCA5A5; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
+
+    /* Login */
+    .login-box {
+      max-width: 400px; margin: 60px auto; background: #141A26;
+      border: 1px solid rgba(255,255,255,0.16); border-radius: 20px; padding: 22px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
     }
     .campo {
-      width: 100%; background: #0B0F19; border: 1px solid rgba(255,255,255,0.16);
-      color: #F8FAFC; border-radius: 11px; padding: 11px 12px; font-size: 14px; margin-top: 8px;
+      width: 100%; background: #0B0F19; border: 1px solid rgba(255,255,255,0.18);
+      color: #F8FAFC; border-radius: 11px; padding: 11px 13px; font-size: 14px; margin-top: 10px;
     }
-    textarea.campo { min-height: 78px; resize: vertical; }
-    .btn-azul {
-      background: #2563EB; color: #fff; border: none; border-radius: 11px;
-      padding: 11px 14px; font-size: 13px; font-weight: 800; cursor: pointer;
+    .btn-primario {
+      width: 100%; background: #22C55E; color: #052E16; border: none;
+      border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 900;
+      cursor: pointer; margin-top: 14px;
     }
-    .btn-secundario {
-      background: rgba(148,163,184,0.14); color: #E2E8F0; border: 1px solid rgba(148,163,184,0.35);
-      border-radius: 11px; padding: 10px 13px; font-size: 12px; font-weight: 800; cursor: pointer;
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px; margin-bottom: 16px;
     }
-    .btn-refresh {
-      background: #1E293B; color: #7DD3FC; border: 1px solid rgba(56,189,248,0.4);
-      border-radius: 11px; padding: 9px 13px; font-size: 12px; font-weight: 800; cursor: pointer;
+    .kpi-card {
+      background: #141A26; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px; padding: 13px;
     }
-    .btn-refresh:disabled { opacity: 0.6; cursor: wait; }
-    .estado-sync { font-size: 11px; color: #94A3B8; margin-top: 8px; min-height: 16px; }
-    .kpis {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px;
+    .kpi-label { font-size: 11px; color: #94A3B8; font-weight: 700; text-transform: uppercase; }
+    .kpi-val { font-size: 24px; font-weight: 900; margin-top: 4px; color: #F8FAFC; }
+    .kpi-sub { font-size: 11px; color: #38BDF8; margin-top: 2px; font-weight: 700; }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
     }
-    @media (min-width: 640px) {
-      .kpis { grid-template-columns: repeat(5, 1fr); }
+    .tab-btn {
+      background: #1E293B; color: #CBD5E1; border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 11px; padding: 9px 14px; font-size: 13px; font-weight: 800;
+      cursor: pointer; white-space: nowrap;
     }
-    .kpi {
-      background: #0B0F19; border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 14px; padding: 12px;
+    .tab-btn.activo { background: #2563EB; color: #fff; border-color: #60A5FA; }
+
+    /* Filtros */
+    .filtros-bar {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center;
     }
-    .kpi small { font-size: 11px; color: #94A3B8; display: block; }
-    .kpi strong { font-size: 20px; font-weight: 900; color: #38BDF8; margin-top: 4px; display: block; }
-    .fila-item {
-      background: #0B0F19; border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 12px; padding: 12px; margin-top: 8px;
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+    .filtros-bar input, .filtros-bar select {
+      background: #141A26; border: 1px solid rgba(255,255,255,0.16);
+      color: #F8FAFC; border-radius: 10px; padding: 8px 12px; font-size: 13px;
     }
-    .fila-sub { font-size: 11px; color: #94A3B8; margin-top: 4px; line-height: 1.45; }
-    .badges-linea { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-    .badge-dias {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
-      background: rgba(56,189,248,0.15); color: #7DD3FC; border: 1px solid rgba(56,189,248,0.35);
+    .filtros-bar input { flex: 1; min-width: 210px; }
+
+    /* Tarjetas de datos */
+    .lista-items { display: flex; flex-direction: column; gap: 10px; }
+    .item-card {
+      background: #141A26; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px; padding: 14px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
     }
-    .badge-modulo {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
-      background: rgba(59,130,246,0.15); color: #93C5FD; border: 1px solid rgba(59,130,246,0.35);
+    .item-card.bloqueado { border-color: rgba(239,68,68,0.65); background: rgba(127,29,29,0.18); }
+    .item-card.pendiente { border-color: rgba(250,204,21,0.55); }
+    .item-info { flex: 1; min-width: 240px; }
+    .item-titulo { font-size: 15px; font-weight: 900; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .item-meta { font-size: 12px; color: #94A3B8; margin-top: 5px; line-height: 1.5; }
+    .item-acciones { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    .tag {
+      font-size: 10px; font-weight: 900; padding: 3px 8px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.4px;
     }
-    .badge-exento {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
-      background: rgba(168,85,247,0.2); color: #E9D5FF; border: 1px solid rgba(168,85,247,0.45);
+    .tag-urbano { background: rgba(56,189,248,0.18); color: #7DD3FC; border: 1px solid rgba(56,189,248,0.4); }
+    .tag-inter { background: rgba(168,85,247,0.18); color: #D8B4FE; border: 1px solid rgba(168,85,247,0.4); }
+    .tag-ruta { background: rgba(249,115,22,0.18); color: #FDBA74; border: 1px solid rgba(249,115,22,0.4); }
+    .tag-ok { background: rgba(34,197,94,0.18); color: #4ADE80; border: 1px solid rgba(34,197,94,0.4); }
+    .tag-warn { background: rgba(250,204,21,0.18); color: #FACC15; border: 1px solid rgba(250,204,21,0.4); }
+    .tag-bad { background: rgba(239,68,68,0.2); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.45); }
+
+    .btn-acc {
+      border: none; border-radius: 9px; padding: 7px 11px; font-size: 12px;
+      font-weight: 800; cursor: pointer;
     }
-    .badge-alerta {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
-      background: rgba(239,68,68,0.2); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.45);
-    }
-    .badge-dedos {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
-      background: rgba(148,163,184,0.14); color: #E2E8F0; border: 1px solid rgba(148,163,184,0.3);
-    }
-    .acciones-fila { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .btn-bloquear {
-      background: rgba(239,68,68,0.2); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.45);
-      border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .btn-desbloquear {
-      background: rgba(34,197,94,0.2); color: #86EFAC; border: 1px solid rgba(34,197,94,0.45);
-      border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .btn-eliminar {
-      background: rgba(148,163,184,0.14); color: #E2E8F0; border: 1px solid rgba(148,163,184,0.35);
-      border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .btn-exento {
-      background: rgba(168,85,247,0.18); color: #F3E8FF; border: 1px solid rgba(168,85,247,0.45);
-      border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .btn-resenas {
-      background: rgba(250,204,21,0.15); color: #FDE047; border: 1px solid rgba(250,204,21,0.4);
-      border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .btn-tenue { opacity: 0.55; }
-    .filtros-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2,6,23,0.82);
-      display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 50;
-    }
-    .modal-box {
-      width: 100%; max-width: 580px; background: #141A26;
-      border: 1px solid rgba(255,255,255,0.18); border-radius: 16px; padding: 16px;
-      max-height: 90vh; overflow-y: auto;
-    }
-    .resena-card {
-      background: #0B0F19; border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 10px; padding: 10px; margin-top: 8px;
-    }
-    .resena-mala { border-color: rgba(239,68,68,0.45); background: rgba(127,29,29,0.16); }
+    .btn-acc.verde { background: #22C55E; color: #052E16; }
+    .btn-acc.rojo { background: rgba(239,68,68,0.2); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.45); }
+    .btn-acc.azul { background: #2563EB; color: #fff; }
+    .btn-acc.gris { background: #1E293B; color: #CBD5E1; border: 1px solid rgba(255,255,255,0.16); }
+
     .oculto { display: none !important; }
-    h2 { font-size: 15px; font-weight: 800; color: #E2E8F0; }
+    .status-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: #22C55E; margin-right: 5px;
+    }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <div class="topbar">
-      <div>
-        <h1>Vixi • Panel de Control</h1>
-        <span>Urbano • Interurbano • Fletes • Reseñas, Avisos de Bloqueo y Multas</span>
-      </div>
-      <button type="button" id="btnActualizar" class="btn-refresh" onclick="cargarTodo(true)">↻ Actualizar</button>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">ADMIN</span>
+      <strong>VIXI Central • Norberto</strong>
     </div>
-
-    <!-- ACCESO -->
-    <div class="card" id="boxAcceso">
-      <h2>Acceso al panel</h2>
-      <div class="fila-sub">Ingresá tu clave para administrar choferes/fleteros, pasajeros y clientes de envíos.</div>
-      <input type="password" id="inpClave" class="campo" placeholder="Ingresá tu clave de acceso" autocomplete="off" value="" />
-      <div class="acciones-fila" style="margin-top:10px;">
-        <button type="button" class="btn-azul" onclick="entrarPanel()">Ingresar</button>
-      </div>
+    <div class="top-actions" id="topActionsAdmin">
+      <span style="font-size:11px; color:#86EFAC; font-weight:800;"><span class="status-dot"></span>En vivo</span>
+      <button type="button" class="btn-top verde" onclick="cargarTodoEnVivo()">↻ Actualizar</button>
+      <button type="button" class="btn-top rojo" onclick="cerrarSesionAdmin()">Salir</button>
     </div>
+  </header>
 
-    <!-- CONTENIDO DEL PANEL -->
-    <div id="boxPanel" class="oculto">
-      <div id="estadoSync" class="estado-sync"></div>
-
-      <div class="kpis">
-        <div class="kpi">
-          <small>Total registrados</small>
-          <strong id="numTotal">0</strong>
-        </div>
-        <div class="kpi">
-          <small>Choferes / Fleteros</small>
-          <strong id="numChoferes">0</strong>
-        </div>
-        <div class="kpi">
-          <small>Pasajeros / Clientes</small>
-          <strong id="numPasajeros">0</strong>
-        </div>
-        <div class="kpi">
-          <small>Bloqueados</small>
-          <strong id="numBloqueados" style="color:#F87171;">0</strong>
-        </div>
-        <div class="kpi">
-          <small>Cobros confirmados</small>
-          <strong id="numRecaudado" style="color:#4ADE80;">$0</strong>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Usuarios registrados (Urbano • Interurbano • Fletes)</h2>
-        <div class="fila-sub">Contador desde el alta (100 días / 3 meses; vencimiento hasta el día 10 del mes siguiente tras cumplir el plazo). Revisá 👍 / 👎 y tocá <strong>Ver reseñas</strong> para ver comentarios antes de bloquear.</div>
-        <div class="filtros-grid">
-          <select id="filtroModulo" class="campo" onchange="aplicarFiltrosYRender()">
-            <option value="todos">Todos los módulos (Urbano, Interurbano, Fletes)</option>
-            <option value="urbano">Urbano</option>
-            <option value="interurbano">Interurbano</option>
-            <option value="fletes">Fletes y cargas</option>
-          </select>
-          <select id="filtroRol" class="campo" onchange="aplicarFiltrosYRender()">
-            <option value="todos">Todos los roles</option>
-            <option value="conductor">Choferes / Fleteros</option>
-            <option value="pasajero">Pasajeros</option>
-            <option value="cliente_envios">Clientes de envíos</option>
-          </select>
-        </div>
-        <div id="listaUsuarios">
-          <div class="fila-item">Cargando...</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Soporte, mensajero de avisos/multas y chats (vixiapps@gmail.com)</h2>
-        <div class="fila-sub">Registro de mensajes de soporte, avisos enviados al mensajero del usuario (con multa y link de cobro si aplica) y chats guardados.</div>
-        <input type="text" id="inpChatRemitente" class="campo" placeholder="Participantes o usuario (ej: Pasajero / Fletero / Cliente)" />
-        <input type="text" id="inpChatMensaje" class="campo" placeholder="Mensaje de soporte, aviso o resumen de chat a guardar y derivar" />
-        <div class="acciones-fila" style="margin-top:10px;">
-          <button type="button" class="btn-azul" onclick="guardarYDerivarSoporteChat()">Guardar y derivar a vixiapps@gmail.com</button>
-        </div>
-        <div id="listaSoporteChats">
-          <div class="fila-item">Sin mensajes guardados todavía.</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Pagos / Membresías y Multas</h2>
-        <div class="fila-sub" id="subResumenPagos">Solo se contabilizan en el total los pagos con estado confirmado/aprobado.</div>
-        <div id="listaPagos">
-          <div class="fila-item">Cargando...</div>
-        </div>
-      </div>
+  <!-- PANTALLA DE ACCESO -->
+  <div id="vistaLogin" class="container">
+    <div class="login-box">
+      <strong style="font-size:18px; display:block;">Acceso Administrador VIXI</strong>
+      <p style="font-size:12px; color:#94A3B8; margin-top:6px;">
+        Control unificado de <strong>Vixi Urbano</strong>, <strong>Vixi Interurbano</strong> y <strong>Vixi Ruta</strong>.
+      </p>
+      <input type="password" id="inpClaveAdmin" class="campo" placeholder="Clave de administrador" onkeydown="if(event.key==='Enter') entrarAdmin()" />
+      <button type="button" class="btn-primario" onclick="entrarAdmin()">Ingresar al panel</button>
+      <div id="lblErrorLogin" style="font-size:12px; color:#FCA5A5; margin-top:8px;"></div>
     </div>
   </div>
 
-  <!-- MODAL RESEÑAS -->
-  <div id="modalResenas" class="modal-backdrop oculto" onclick="cerrarModalSiFondo(event, 'modalResenas')">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <h2 id="tituloModalResenas">Reseñas del usuario</h2>
-        <button type="button" class="btn-secundario" onclick="cerrarModal('modalResenas')">Cerrar</button>
+  <!-- PANEL PRINCIPAL -->
+  <div id="vistaPanel" class="container oculto">
+
+    <!-- RESUMEN KPI -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Perfiles totales</div>
+        <div class="kpi-val" id="kpiPerfiles">0</div>
+        <div class="kpi-sub" id="kpiChoferesSub">0 choferes • 0 bloqueados</div>
       </div>
-      <div id="subModalResenas" class="fila-sub"></div>
-      <div id="contenidoModalResenas"></div>
-    </div>
-  </div>
-
-  <!-- MODAL AVISO PREVIO, MULTA Y BLOQUEO -->
-  <div id="modalBloqueo" class="modal-backdrop oculto" onclick="cerrarModalSiFondo(event, 'modalBloqueo')">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <h2 id="tituloModalBloqueo">Aviso previo y bloqueo de cuenta</h2>
-        <button type="button" class="btn-secundario" onclick="cerrarModal('modalBloqueo')">Cerrar</button>
+      <div class="kpi-card">
+        <div class="kpi-label">Viajes Urbano</div>
+        <div class="kpi-val" id="kpiViajesUrbano">0</div>
+        <div class="kpi-sub" id="kpiViajesActivos">0 activos ahora</div>
       </div>
-      <div id="subModalBloqueo" class="fila-sub"></div>
-
-      <label class="fila-sub" style="display:block; margin-top:10px; color:#E2E8F0;"><strong>1. Mensaje escrito para enviar a su mensajero:</strong></label>
-      <textarea id="txtMensajeBloqueo" class="campo" placeholder="Ej: Su cuenta se bloqueará debido a irregularidades de su conducta..."></textarea>
-
-      <label class="fila-sub" style="display:block; margin-top:10px; color:#E2E8F0;"><strong>2. Multa y link de cobro (opcional, para enviarle al mensajero y que pueda abonar):</strong></label>
-      <input type="text" id="inpMontoMulta" class="campo" placeholder="Monto de multa en ARS (ej: 15000 o dejar vacío si no aplica)" />
-      <input type="text" id="inpLinkCobroMulta" class="campo" placeholder="Link de cobro / pago para enviarle al mensajero (ej: https://...)" />
-
-      <div class="acciones-fila" style="margin-top:12px;">
-        <button type="button" class="btn-bloquear" onclick="confirmarEnvioYBloqueo()">Enviar mensaje al mensajero y bloquear cuenta</button>
-        <button type="button" class="btn-secundario" onclick="cerrarModal('modalBloqueo')">Cancelar</button>
+      <div class="kpi-card">
+        <div class="kpi-label">Pagos Membresía</div>
+        <div class="kpi-val" id="kpiPagosPend">0</div>
+        <div class="kpi-sub" id="kpiPagosAprob">0 aprobados</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Actividad Ruta / Inter</div>
+        <div class="kpi-val" id="kpiMensajes">0</div>
+        <div class="kpi-sub" id="kpiAlertasMora">0 avisos de mora</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Reseñas 👍 / 👎</div>
+        <div class="kpi-val" id="kpiResenas">0</div>
+        <div class="kpi-sub" id="kpiPulgaresSub">👍 0 • 👎 0</div>
       </div>
     </div>
+
+    <!-- SOLAPAS -->
+    <div class="tabs-bar">
+      <button type="button" class="tab-btn activo" id="tabBtn_usuarios" onclick="cambiarSolapa('usuarios')">👥 Usuarios y Choferes</button>
+      <button type="button" class="tab-btn" id="tabBtn_pagos" onclick="cambiarSolapa('pagos')">💳 Membresías ($50.000 ARS)</button>
+      <button type="button" class="tab-btn" id="tabBtn_viajes" onclick="cambiarSolapa('viajes')">🚘 Pedidos Urbano</button>
+      <button type="button" class="tab-btn" id="tabBtn_actividad" onclick="cambiarSolapa('actividad')">🛣️ Interurbano / Ruta / Chats</button>
+      <button type="button" class="tab-btn" id="tabBtn_resenas" onclick="cambiarSolapa('resenas')">👍👎 Calificaciones</button>
+    </div>
+
+    <!-- SOLAPA: USUARIOS Y CHOFERES -->
+    <section id="sec_usuarios">
+      <div class="filtros-bar">
+        <input type="text" id="filtroUsuarioTxt" placeholder="Buscar por nombre, DNI, teléfono o ID..." oninput="renderizarUsuarios()" />
+        <select id="filtroUsuarioRol" onchange="renderizarUsuarios()">
+          <option value="todos">Todos los roles</option>
+          <option value="chofer">Solo Choferes</option>
+          <option value="pasajero">Solo Pasajeros</option>
+          <option value="bloqueados">Solo Bloqueados</option>
+        </select>
+      </div>
+      <div id="listaUsuarios" class="lista-items"></div>
+    </section>
+
+    <!-- SOLAPA: MEMBRESÍAS Y COBROS -->
+    <section id="sec_pagos" class="oculto">
+      <div class="filtros-bar">
+        <input type="text" id="filtroPagoTxt" placeholder="Buscar por chofer, DNI, medio o referencia..." oninput="renderizarPagos()" />
+        <select id="filtroPagoEstado" onchange="renderizarPagos()">
+          <option value="todos">Todos los estados</option>
+          <option value="pendiente">Pendientes de verificar</option>
+          <option value="aprobado">Aprobados</option>
+        </select>
+      </div>
+      <div id="listaPagos" class="lista-items"></div>
+    </section>
+
+    <!-- SOLAPA: VIAJES URBANO -->
+    <section id="sec_viajes" class="oculto">
+      <div class="filtros-bar">
+        <input type="text" id="filtroViajeTxt" placeholder="Buscar por origen, destino o código..." oninput="renderizarViajes()" />
+        <select id="filtroViajeEstado" onchange="renderizarViajes()">
+          <option value="todos">Todos los viajes</option>
+          <option value="activos">En curso / Buscando</option>
+          <option value="finalizado">Finalizados</option>
+          <option value="cancelado">Cancelados</option>
+        </select>
+      </div>
+      <div id="listaViajes" class="lista-items"></div>
+    </section>
+
+    <!-- SOLAPA: INTERURBANO, RUTA Y CHATS -->
+    <section id="sec_actividad" class="oculto">
+      <div class="filtros-bar">
+        <input type="text" id="filtroActividadTxt" placeholder="Filtrar reservas, chats, alertas de bloqueo..." oninput="renderizarActividad()" />
+        <select id="filtroActividadApp" onchange="renderizarActividad()">
+          <option value="todos">Todas las apps</option>
+          <option value="interurbano">Vixi Interurbano</option>
+          <option value="ruta">Vixi Ruta</option>
+          <option value="urbano">Vixi Urbano</option>
+          <option value="mora">Alertas de Mora / Bloqueo</option>
+        </select>
+      </div>
+      <div id="listaActividad" class="lista-items"></div>
+    </section>
+
+    <!-- SOLAPA: CALIFICACIONES Y RESEÑAS -->
+    <section id="sec_resenas" class="oculto">
+      <div class="filtros-bar">
+        <input type="text" id="filtroResenaTxt" placeholder="Buscar por DNI, nombre o texto de reseña..." oninput="renderizarResenas()" />
+        <select id="filtroResenaPulgar" onchange="renderizarResenas()">
+          <option value="todos">Todas (👍 y 👎)</option>
+          <option value="up">Solo 👍 Buenas</option>
+          <option value="down">Solo 👎 Malas</option>
+        </select>
+      </div>
+      <div id="listaResenas" class="lista-items"></div>
+    </section>
+
   </div>
 
   <script>
     const SUPABASE_URL = "https://tfgpbrqmvhfasjqufkwc.supabase.co";
     const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
-    const CLAVE_PANEL = "25003638";
-    const DIAS_GRACIA_INICIAL = 100;
-    const CORREO_DESTINO = "vixiapps@gmail.com";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const EXENTOS_STORAGE_KEY = "vixi_choferes_exentos";
-    const ELIMINADOS_STORAGE_KEY = "vixi_perfiles_eliminados_ids";
-    const OVERRIDES_STORAGE_KEY = "vixi_perfiles_overrides_v1";
-    const CACHE_PERFILES_KEY = "vixi_panel_perfiles_cache_v1";
-    const CACHE_PAGOS_KEY = "vixi_panel_pagos_cache_v1";
-    const CACHE_RESENAS_KEY = "vixi_panel_resenas_cache_v1";
-    const SOPORTE_CHATS_KEY = "vixi_soporte_chats_v1";
+    // Clave de acceso al panel (podés cambiarla cuando quieras)
+    const CLAVE_ADMIN = "vixi2026";
+    const SESSION_KEY_ADMIN = "vixi_admin_auth_ok";
 
-    const sb = (window.supabase && window.supabase.createClient)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-      : null;
+    let datosPerfiles = [];
+    let datosPagos = [];
+    let datosViajes = [];
+    let datosMensajes = [];
+    let timerRefresco = null;
 
-    let ultimoErrorSync = "";
-    let estadoGlobalPerfiles = [];
-    let resenasGlobales = [];
-    let usuarioPendienteBloqueo = null;
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
+    }
 
-    function leerJsonStorage(clave, defecto) {
+    function fmtFecha(iso) {
+      if (!iso) return "-";
       try {
-        const raw = localStorage.getItem(clave);
-        return raw ? JSON.parse(raw) : defecto;
-      } catch (e) {
-        return defecto;
-      }
-    }
-
-    function escribirJsonStorage(clave, valor) {
-      try {
-        localStorage.setItem(clave, JSON.stringify(valor));
-      } catch (e) {}
-    }
-
-    function claveMesActual(fecha = new Date()) {
-      const y = fecha.getFullYear();
-      const m = String(fecha.getMonth() + 1).padStart(2, "0");
-      return `${y}-${m}`;
-    }
-
-    function obtenerExentosLocales() {
-      const arr = leerJsonStorage(EXENTOS_STORAGE_KEY, []);
-      return Array.isArray(arr) ? arr.map(String) : [];
-    }
-
-    function guardarExentosLocales(lista) {
-      escribirJsonStorage(EXENTOS_STORAGE_KEY, Array.from(new Set(lista.map(String))));
-    }
-
-    function obtenerEliminadosLocales() {
-      const arr = leerJsonStorage(ELIMINADOS_STORAGE_KEY, []);
-      return Array.isArray(arr) ? arr.map(String) : [];
-    }
-
-    function guardarEliminadosLocales(lista) {
-      escribirJsonStorage(ELIMINADOS_STORAGE_KEY, Array.from(new Set(lista.map(String))));
-    }
-
-    function obtenerOverridesLocales() {
-      const obj = leerJsonStorage(OVERRIDES_STORAGE_KEY, {});
-      return obj && typeof obj === "object" ? obj : {};
-    }
-
-    function guardarOverridePerfil(id, cambios) {
-      const key = String(id);
-      const actuales = obtenerOverridesLocales();
-      actuales[key] = {
-        ...(actuales[key] || {}),
-        ...cambios,
-        actualizadoEn: Date.now()
-      };
-      escribirJsonStorage(OVERRIDES_STORAGE_KEY, actuales);
-    }
-
-    function normalizarModulo(perfil) {
-      const raw = String(perfil.modulo || perfil.modalidad || perfil.app || perfil.servicio || "urbano").toLowerCase().trim();
-      if (raw.includes("inter")) return "interurbano";
-      if (raw.includes("flete") || raw.includes("carga")) return "fletes";
-      return "urbano";
-    }
-
-    function normalizarRol(perfil) {
-      const raw = String(perfil.rol || perfil.tipo_usuario || perfil.tipo || "pasajero").toLowerCase().trim();
-      if (raw.includes("envio") || raw.includes("cliente")) return "cliente_envios";
-      if (raw.includes("chofer") || raw.includes("fletero") || raw.includes("conductor")) return "conductor";
-      return "pasajero";
-    }
-
-    function esChoferExento(perfil) {
-      const idStr = String(perfil.id);
-      const nombreNorm = String(perfil.nombre || "").toLowerCase().trim();
-      const esNorberto = nombreNorm.includes("norberto") && nombreNorm.includes("villarreal");
-      const marcadoLocal = obtenerExentosLocales().includes(idStr);
-      return esNorberto || marcadoLocal || Boolean(perfil.exento_membresia);
-    }
-
-    async function establecerExencion(id, activarExento, nombre) {
-      const idStr = String(id);
-      const exentos = obtenerExentosLocales();
-      const nuevaLista = activarExento
-        ? [...exentos, idStr]
-        : exentos.filter(x => x !== idStr);
-
-      guardarExentosLocales(nuevaLista);
-      guardarOverridePerfil(idStr, {
-        exento_membresia: activarExento,
-        bloqueado: activarExento ? false : undefined,
-        motivo_bloqueo: activarExento ? null : undefined
-      });
-
-      if (sb) {
-        try {
-          const payload = activarExento
-            ? { exento_membresia: true, bloqueado: false, motivo_bloqueo: null }
-            : { exento_membresia: false };
-          await sb.from("perfiles").update(payload).eq("id", id);
-        } catch (e) {}
-      }
-
-      alert(
-        activarExento
-          ? `Excepción OTORGADA a ${nombre || idStr}.`
-          : `Excepción QUITADA a ${nombre || idStr}.`
-      );
-      await cargarTodo(false);
-    }
-
-    function obtenerFechaAlta(perfil) {
-      const candidata = perfil.fecha_aceptacion || perfil.creado_en || perfil.created_at || null;
-      const d = candidata ? new Date(candidata) : new Date();
-      return Number.isNaN(d.getTime()) ? new Date() : d;
-    }
-
-    function calcularCicloUsuario(perfil, ahora = new Date()) {
-      const fechaAlta = obtenerFechaAlta(perfil);
-      const msPorDia = 1000 * 60 * 60 * 24;
-      const transcurridos = Math.max(0, Math.floor((ahora.getTime() - fechaAlta.getTime()) / msPorDia));
-      const restantes = Math.max(0, DIAS_GRACIA_INICIAL - transcurridos);
-
-      const finPeriodoInicial = new Date(fechaAlta.getTime() + DIAS_GRACIA_INICIAL * msPorDia);
-      const vencimientoDia10 = new Date(finPeriodoInicial.getFullYear(), finPeriodoInicial.getMonth() + 1, 10);
-      const enVentanaPago = transcurridos >= DIAS_GRACIA_INICIAL;
-      const vencidoTrasDia10 = enVentanaPago && ahora.getTime() > vencimientoDia10.getTime();
-
-      return {
-        fechaAlta,
-        transcurridos,
-        restantes,
-        vencimientoDia10,
-        enVentanaPago,
-        vencidoTrasDia10
-      };
-    }
-
-    function obtenerResenasDePerfil(perfil) {
-      const idStr = String(perfil.id);
-      const dniStr = String(perfil.dni || "").trim();
-      const listaRelacionada = resenasGlobales.filter(r => {
-        const targetId = String(r.objetivo_id || r.perfil_id || r.usuario_id || r.chofer_id || r.pasajero_id || "");
-        const targetDni = String(r.objetivo_dni || r.dni || "").trim();
-        return (targetId && targetId === idStr) || (dniStr && targetDni && targetDni === dniStr);
-      });
-
-      let arriba = Number(perfil.dedos_arriba ?? perfil.likes ?? perfil.calificaciones_positivas ?? 0);
-      let abajo = Number(perfil.dedos_abajo ?? perfil.dislikes ?? perfil.calificaciones_negativas ?? 0);
-
-      const comentarios = listaRelacionada.map(r => {
-        const esMala = Boolean(
-          r.es_mala ||
-          r.negativa ||
-          r.dedo === "abajo" ||
-          r.tipo === "negativa" ||
-          (typeof r.puntaje === "number" && r.puntaje < 3)
-        );
-        return {
-          autor: r.autor_nombre || r.autor || "Usuario de la app",
-          comentario: r.comentario || r.motivo || r.reseña || r.resena || "Sin comentario escrito",
-          fecha: r.creado_en || r.created_at || "",
-          esMala
-        };
-      });
-
-      if (listaRelacionada.length > 0 && arriba === 0 && abajo === 0) {
-        arriba = comentarios.filter(c => !c.esMala).length;
-        abajo = comentarios.filter(c => c.esMala).length;
-      }
-
-      return { arriba, abajo, comentarios };
-    }
-
-    function abrirModalResenas(idUsuario) {
-      const item = estadoGlobalPerfiles.find(x => String(x.perfil.id) === String(idUsuario));
-      if (!item) return;
-      const p = item.perfil;
-      const res = obtenerResenasDePerfil(p);
-
-      document.getElementById("tituloModalResenas").textContent = `Reseñas de ${p.nombre || "Usuario"}`;
-      document.getElementById("subModalResenas").textContent =
-        `${etiquetaRol(item.rol)} • ${etiquetaModulo(item.modulo)} • 👍 ${res.arriba} / 👎 ${res.abajo}`;
-
-      const cont = document.getElementById("contenidoModalResenas");
-      if (!res.comentarios.length) {
-        cont.innerHTML = `<div class="resena-card"><div class="fila-sub">No hay comentarios registrados todavía para este usuario (👍 ${res.arriba} • 👎 ${res.abajo}).</div></div>`;
-      } else {
-        const ordenadas = [...res.comentarios].sort((a, b) => Number(b.esMala) - Number(a.esMala));
-        cont.innerHTML = ordenadas.map(c => `
-          <div class="resena-card ${c.esMala ? "resena-mala" : ""}">
-            <strong>${c.esMala ? "👎 Reseña mala / reporte" : "👍 Reseña positiva"}</strong> • <span class="fila-sub" style="display:inline;">${c.autor}</span>
-            <div class="fila-sub" style="color:#F8FAFC; margin-top:6px;">${c.comentario}</div>
-            ${c.fecha ? `<div class="fila-sub">${new Date(c.fecha).toLocaleString("es-AR")}</div>` : ""}
-          </div>
-        `).join("");
-      }
-
-      document.getElementById("modalResenas").classList.remove("oculto");
-    }
-
-    function abrirModalBloqueo(idUsuario, nombre) {
-      const item = estadoGlobalPerfiles.find(x => String(x.perfil.id) === String(idUsuario));
-      usuarioPendienteBloqueo = { id: String(idUsuario), nombre: nombre || (item && item.perfil.nombre) || "Usuario" };
-      document.getElementById("tituloModalBloqueo").textContent = `Aviso previo y bloqueo • ${usuarioPendienteBloqueo.nombre}`;
-      document.getElementById("subModalBloqueo").textContent =
-        "Escribí el aviso que irá a su mensajero antes de bloquear. Si corresponde multa, agregá monto y link de cobro.";
-      document.getElementById("txtMensajeBloqueo").value =
-        "Su cuenta se bloqueará debido a irregularidades de su conducta. Para regularizar y desbloquear, deberá abonar la multa correspondiente y enviar el comprobante.";
-      document.getElementById("inpMontoMulta").value = "";
-      document.getElementById("inpLinkCobroMulta").value = "";
-      document.getElementById("modalBloqueo").classList.remove("oculto");
-    }
-
-    async function confirmarEnvioYBloqueo() {
-      if (!usuarioPendienteBloqueo) return;
-      const mensaje = (document.getElementById("txtMensajeBloqueo").value || "").trim();
-      const montoMulta = (document.getElementById("inpMontoMulta").value || "").trim();
-      const linkCobro = (document.getElementById("inpLinkCobroMulta").value || "").trim();
-
-      if (!mensaje) {
-        alert("Escribí el mensaje de aviso antes de bloquear.");
-        return;
-      }
-
-      const detalleMulta = (montoMulta || linkCobro)
-        ? ` | Multa: ${montoMulta ? "$" + montoMulta + " ARS" : "A definir"}${linkCobro ? " | Link cobro: " + linkCobro : ""}`
-        : "";
-
-      guardarOverridePerfil(usuarioPendienteBloqueo.id, {
-        bloqueado: true,
-        motivo_bloqueo: mensaje + detalleMulta,
-        aviso_mensajero: mensaje,
-        multa_monto: montoMulta || null,
-        multa_link: linkCobro || null
-      });
-
-      const registros = leerJsonStorage(SOPORTE_CHATS_KEY, []);
-      const nuevoAviso = {
-        id: String(Date.now()),
-        remitente: `Aviso de bloqueo -> ${usuarioPendienteBloqueo.nombre}`,
-        mensaje: `${mensaje}${detalleMulta}`,
-        fecha: new Date().toLocaleString("es-AR")
-      };
-      escribirJsonStorage(SOPORTE_CHATS_KEY, [nuevoAviso, ...registros]);
-
-      if (sb) {
-        try {
-          await sb.from("perfiles").update({
-            bloqueado: true,
-            motivo_bloqueo: mensaje + detalleMulta
-          }).eq("id", usuarioPendienteBloqueo.id);
-        } catch (e) {}
-
-        try {
-          await sb.from("mensajes_soporte").insert({
-            perfil_id: usuarioPendienteBloqueo.id,
-            remitente: "Panel Admin Vixi",
-            mensaje: `${mensaje}${detalleMulta}`,
-            tipo: "aviso_bloqueo_multa",
-            creado_en: new Date().toISOString()
-          });
-        } catch (e) {}
-      }
-
-      const asunto = `Aviso y bloqueo Vixi - ${usuarioPendienteBloqueo.nombre}`;
-      const cuerpo = `Usuario: ${usuarioPendienteBloqueo.nombre} (ID: ${usuarioPendienteBloqueo.id})\nMensaje enviado al mensajero:\n${mensaje}\nMulta: ${montoMulta || "No indicada"}\nLink de cobro: ${linkCobro || "No indicado"}`;
-      window.open(`mailto:${CORREO_DESTINO}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`, "_blank", "noopener");
-
-      cerrarModal("modalBloqueo");
-      usuarioPendienteBloqueo = null;
-      await cargarTodo(false);
-    }
-
-    function cerrarModal(id) {
-      document.getElementById(id).classList.add("oculto");
-    }
-
-    function cerrarModalSiFondo(event, id) {
-      if (event.target && event.target.id === id) {
-        cerrarModal(id);
-      }
-    }
-
-    function pagoEstaConfirmado(pago) {
-      const est = String(pago.estado || "").toLowerCase().trim();
-      return est === "aprobado" || est === "confirmado" || est === "pagado";
-    }
-
-    function entrarPanel() {
-      const val = (document.getElementById("inpClave").value || "").trim();
-      if (val !== CLAVE_PANEL) {
-        alert("Clave incorrecta.");
-        return;
-      }
-      document.getElementById("inpClave").value = "";
-      document.getElementById("boxAcceso").classList.add("oculto");
-      document.getElementById("boxPanel").classList.remove("oculto");
-      cargarTodo(true);
-    }
-
-    async function cargarTodo(mostrarFeedback = false) {
-      const btn = document.getElementById("btnActualizar");
-      const estadoEl = document.getElementById("estadoSync");
-      ultimoErrorSync = "";
-
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "↻ Actualizando...";
-      }
-      if (estadoEl) {
-        estadoEl.textContent = "Consultando y sincronizando datos...";
-      }
-
-      let perfiles = leerJsonStorage(CACHE_PERFILES_KEY, []);
-      let pagos = leerJsonStorage(CACHE_PAGOS_KEY, []);
-      resenasGlobales = leerJsonStorage(CACHE_RESENAS_KEY, []);
-
-      if (!sb) {
-        ultimoErrorSync = "No se inicializó el cliente de Supabase (mostrando caché local).";
-      } else {
-        try {
-          const { data: pRows, error: pErr } = await sb.from("perfiles").select("*");
-          if (pErr) {
-            ultimoErrorSync = "Error en perfiles: " + pErr.message;
-          } else if (Array.isArray(pRows)) {
-            perfiles = pRows;
-            escribirJsonStorage(CACHE_PERFILES_KEY, perfiles);
-          }
-        } catch (e) {
-          ultimoErrorSync = "Error de red en perfiles: " + (e.message || e);
-        }
-
-        try {
-          const { data: gRows, error: gErr } = await sb.from("pagos_membresia").select("*");
-          if (gErr) {
-            ultimoErrorSync = ultimoErrorSync || ("Error en pagos_membresia: " + gErr.message);
-          } else if (Array.isArray(gRows)) {
-            pagos = [...gRows].sort((a, b) => {
-              const fa = new Date(a.creado_en || a.confirmado_en || 0).getTime();
-              const fb = new Date(b.creado_en || b.confirmado_en || 0).getTime();
-              return fb - fa;
-            });
-            escribirJsonStorage(CACHE_PAGOS_KEY, pagos);
-          }
-        } catch (e) {
-          ultimoErrorSync = ultimoErrorSync || ("Error de red en pagos_membresia: " + (e.message || e));
-        }
-
-        try {
-          const { data: rRows, error: rErr } = await sb.from("resenas").select("*");
-          if (!rErr && Array.isArray(rRows)) {
-            resenasGlobales = rRows;
-            escribirJsonStorage(CACHE_RESENAS_KEY, resenasGlobales);
-          }
-        } catch (e) {}
-      }
-
-      const eliminadosIds = obtenerEliminadosLocales();
-      const overrides = obtenerOverridesLocales();
-      const exentosIds = obtenerExentosLocales();
-
-      const perfilesFiltrados = perfiles
-        .filter(p => !eliminadosIds.includes(String(p.id)))
-        .map(p => {
-          const idStr = String(p.id);
-          const ov = overrides[idStr] || {};
-          const merged = { ...p, ...ov };
-          if (exentosIds.includes(idStr)) {
-            merged.exento_membresia = true;
-          }
-          return merged;
+        return new Date(iso).toLocaleString("es-AR", {
+          day: "2-digit", month: "2-digit", year: "numeric",
+          hour: "2-digit", minute: "2-digit"
         });
+      } catch (e) {
+        return String(iso);
+      }
+    }
 
-      const ahora = new Date();
-      estadoGlobalPerfiles = perfilesFiltrados.map(p => {
-        const copia = { ...p };
-        const modulo = normalizarModulo(copia);
-        const rol = normalizarRol(copia);
-        const exento = esChoferExento(copia);
-        const infoCiclo = calcularCicloUsuario(copia, ahora);
+    function entrarAdmin() {
+      const clave = (document.getElementById("inpClaveAdmin").value || "").trim();
+      if (clave !== CLAVE_ADMIN) {
+        document.getElementById("lblErrorLogin").textContent = "Clave incorrecta.";
+        return;
+      }
+      sessionStorage.setItem(SESSION_KEY_ADMIN, "1");
+      mostrarPanelPrincipal();
+    }
 
-        if (exento && copia.bloqueado) {
-          copia.bloqueado = false;
-          copia.motivo_bloqueo = null;
-        }
+    function cerrarSesionAdmin() {
+      sessionStorage.removeItem(SESSION_KEY_ADMIN);
+      if (timerRefresco) clearInterval(timerRefresco);
+      document.getElementById("vistaPanel").classList.add("oculto");
+      document.getElementById("vistaLogin").classList.remove("oculto");
+      document.getElementById("inpClaveAdmin").value = "";
+    }
 
-        return {
-          perfil: copia,
-          modulo,
-          rol,
-          exento,
-          infoCiclo
-        };
+    function mostrarPanelPrincipal() {
+      document.getElementById("vistaLogin").classList.add("oculto");
+      document.getElementById("vistaPanel").classList.remove("oculto");
+      cargarTodoEnVivo();
+      if (timerRefresco) clearInterval(timerRefresco);
+      timerRefresco = setInterval(cargarTodoEnVivo, 12000);
+    }
+
+    function cambiarSolapa(nombre) {
+      ["usuarios", "pagos", "viajes", "actividad", "resenas"].forEach(s => {
+        document.getElementById("sec_" + s).classList.toggle("oculto", s !== nombre);
+        document.getElementById("tabBtn_" + s).classList.toggle("activo", s === nombre);
       });
+    }
 
-      const total = estadoGlobalPerfiles.length;
-      const choferes = estadoGlobalPerfiles.filter(x => x.rol === "conductor").length;
-      const noPagadores = estadoGlobalPerfiles.filter(x => x.rol !== "conductor").length;
-      const bloqueados = estadoGlobalPerfiles.filter(x => Boolean(x.perfil.bloqueado)).length;
+    async function cargarTodoEnVivo() {
+      try {
+        const [resPerfiles, resPagos, resViajes, resMensajes] = await Promise.all([
+          sb.from("perfiles").select("*").order("fecha_aceptacion", { ascending: false }).limit(300),
+          sb.from("pagos_membresia").select("*").order("id", { ascending: false }).limit(300),
+          sb.from("pedidos_viaje_vixi").select("*").order("id", { ascending: false }).limit(200),
+          sb.from("mensajes_viaje").select("*").order("id", { ascending: false }).limit(400)
+        ]);
 
-      const pagosConfirmados = pagos.filter(pagoEstaConfirmado);
-      const totalRecaudadoArs = pagosConfirmados.reduce((acc, g) => acc + Number(g.monto_ars || 0), 0);
+        datosPerfiles = resPerfiles.data || [];
+        datosPagos = resPagos.data || [];
+        datosViajes = resViajes.data || [];
+        datosMensajes = resMensajes.data || [];
 
-      document.getElementById("numTotal").textContent = String(total);
-      document.getElementById("numChoferes").textContent = String(choferes);
-      document.getElementById("numPasajeros").textContent = String(noPagadores);
-      document.getElementById("numBloqueados").textContent = String(bloqueados);
-      document.getElementById("numRecaudado").textContent = "$" + totalRecaudadoArs.toLocaleString("es-AR");
-
-      const subPagos = document.getElementById("subResumenPagos");
-      if (subPagos) {
-        subPagos.textContent =
-          `Confirmados: ${pagosConfirmados.length} de ${pagos.length} registros • Total acreditado: $${totalRecaudadoArs.toLocaleString("es-AR")} ARS.`;
-      }
-
-      aplicarFiltrosYRender();
-      renderPagos(pagos, estadoGlobalPerfiles.map(x => x.perfil));
-      renderSoporteChats();
-
-      const horaTxt = ahora.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      if (estadoEl) {
-        if (ultimoErrorSync) {
-          estadoEl.innerHTML = `<span style="color:#FACC15;">⚠ ${ultimoErrorSync} (Último intento: ${horaTxt})</span>`;
-        } else {
-          estadoEl.innerHTML = `<span style="color:#4ADE80;">✓ Panel sincronizado a las ${horaTxt}</span>`;
-        }
-      }
-
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = "↻ Actualizar";
-      }
-
-      if (mostrarFeedback && ultimoErrorSync) {
-        alert("Atención al actualizar: " + ultimoErrorSync);
+        actualizarKpis();
+        renderizarUsuarios();
+        renderizarPagos();
+        renderizarViajes();
+        renderizarActividad();
+        renderizarResenas();
+      } catch (e) {
+        console.error("Error leyendo Supabase:", e);
       }
     }
 
-    function aplicarFiltrosYRender() {
-      const modSel = (document.getElementById("filtroModulo")?.value || "todos");
-      const rolSel = (document.getElementById("filtroRol")?.value || "todos");
-      const filtrados = estadoGlobalPerfiles.filter(item => {
-        const okMod = modSel === "todos" || item.modulo === modSel;
-        const okRol = rolSel === "todos" || item.rol === rolSel;
-        return okMod && okRol;
-      });
-      renderUsuarios(filtrados);
+    function esMensajeCalificacion(txt) {
+      return txt.includes("[CALIFICACION_URBANO]") ||
+             txt.includes("[interurbano:calificacion]") ||
+             txt.includes("[ruta:calificacion]");
     }
 
-    function etiquetaRol(rol) {
-      if (rol === "conductor") return "Chofer / Fletero";
-      if (rol === "cliente_envios") return "Cliente de envíos";
-      return "Pasajero";
+    function actualizarKpis() {
+      const choferes = datosPerfiles.filter(p => String(p.rol || "").toLowerCase() === "chofer");
+      const bloqueados = choferes.filter(p => Boolean(p.bloqueado));
+      document.getElementById("kpiPerfiles").textContent = datosPerfiles.length;
+      document.getElementById("kpiChoferesSub").textContent = `${choferes.length} choferes • ${bloqueados.length} bloqueados`;
+
+      const activos = datosViajes.filter(v => ["buscando_chofer", "aceptado", "llegue", "en_viaje"].includes(String(v.estado || "")));
+      document.getElementById("kpiViajesUrbano").textContent = datosViajes.length;
+      document.getElementById("kpiViajesActivos").textContent = `${activos.length} activos ahora`;
+
+      const pend = datosPagos.filter(p => String(p.estado || "") !== "aprobado");
+      const aprob = datosPagos.filter(p => String(p.estado || "") === "aprobado");
+      document.getElementById("kpiPagosPend").textContent = pend.length;
+      document.getElementById("kpiPagosAprob").textContent = `${aprob.length} aprobados`;
+
+      const alertas = datosMensajes.filter(m => String(m.mensaje || "").includes("BLOQUEO_CHOFER"));
+      const operativos = datosMensajes.filter(m => !esMensajeCalificacion(String(m.mensaje || "")));
+      document.getElementById("kpiMensajes").textContent = operativos.length;
+      document.getElementById("kpiAlertasMora").textContent = `${alertas.length} avisos de mora`;
+
+      const resenas = datosMensajes.filter(m => esMensajeCalificacion(String(m.mensaje || "")));
+      const ups = resenas.filter(m => String(m.mensaje || "").includes("👍")).length;
+      const downs = resenas.filter(m => String(m.mensaje || "").includes("👎")).length;
+      document.getElementById("kpiResenas").textContent = resenas.length;
+      document.getElementById("kpiPulgaresSub").textContent = `👍 ${ups} • 👎 ${downs}`;
     }
 
-    function etiquetaModulo(modulo) {
-      if (modulo === "interurbano") return "Interurbano";
-      if (modulo === "fletes") return "Fletes y cargas";
-      return "Urbano";
-    }
-
-    function renderUsuarios(lista) {
+    function renderizarUsuarios() {
+      const q = (document.getElementById("filtroUsuarioTxt").value || "").toLowerCase().trim();
+      const fRol = document.getElementById("filtroUsuarioRol").value;
       const cont = document.getElementById("listaUsuarios");
-      if (!lista || lista.length === 0) {
-        cont.innerHTML = `<div class="fila-item">No hay usuarios que coincidan con el filtro seleccionado.</div>`;
+
+      const filtrados = datosPerfiles.filter(p => {
+        const rolStr = String(p.rol || "pasajero").toLowerCase();
+        if (fRol === "chofer" && rolStr !== "chofer") return false;
+        if (fRol === "pasajero" && rolStr === "chofer") return false;
+        if (fRol === "bloqueados" && !p.bloqueado) return false;
+        if (!q) return true;
+        const blob = `${p.nombre || ""} ${p.dni || ""} ${p.telefono || ""} ${p.correo || ""} ${p.id || ""}`.toLowerCase();
+        return blob.includes(q);
+      });
+
+      if (!filtrados.length) {
+        cont.innerHTML = `<div class="item-card"><span class="item-meta">No hay perfiles que coincidan con el filtro.</span></div>`;
         return;
       }
 
-      cont.innerHTML = lista.map(({ perfil: p, modulo, rol, exento, infoCiclo }) => {
-        const estaBloq = Boolean(p.bloqueado);
-        const nombre = p.nombre || "Sin nombre";
-        const nombreSeguro = String(nombre).replace(/'/g, "");
-        const dni = p.dni || "-";
-        const fechaAltaTxt = infoCiclo.fechaAlta.toLocaleDateString("es-AR");
-        const vtoDia10Txt = infoCiclo.vencimientoDia10.toLocaleDateString("es-AR");
-        const resenas = obtenerResenasDePerfil(p);
-
-        let badgeEstadoTiempo = `<span class="badge-dias">${infoCiclo.restantes}d restantes de ${DIAS_GRACIA_INICIAL}d (Vto. pago día 10: ${vtoDia10Txt})</span>`;
-        if (exento) {
-          badgeEstadoTiempo = `<span class="badge-exento">Exento de franquicia (0 cobro)</span>`;
-        } else if (infoCiclo.vencidoTrasDia10) {
-          badgeEstadoTiempo = `<span class="badge-alerta">Vencido tras día 10 (${vtoDia10Txt})</span>`;
-        } else if (infoCiclo.enVentanaPago) {
-          badgeEstadoTiempo = `<span class="badge-alerta">Plazo de pago hasta el día 10 (${vtoDia10Txt})</span>`;
+      cont.innerHTML = filtrados.map(p => {
+        const esChofer = String(p.rol || "").toLowerCase() === "chofer";
+        const bloq = Boolean(p.bloqueado);
+        const dni = p.dni || p.telefono || "-";
+        const alta = p.fecha_aceptacion ? new Date(p.fecha_aceptacion) : null;
+        let infoGracia = "";
+        if (esChofer && alta && !Number.isNaN(alta.getTime())) {
+          const finGracia = new Date(alta.getTime());
+          finGracia.setMonth(finGracia.getMonth() + 3);
+          const enGracia = new Date() < finGracia;
+          infoGracia = enGracia
+            ? ` • <span style="color:#4ADE80;">Gratis hasta ${finGracia.toLocaleDateString("es-AR")}</span>`
+            : ` • <span style="color:#FACC15;">Membresía activa ($50.000/mes día 10)</span>`;
         }
 
         return `
-          <div class="fila-item">
-            <div>
-              <strong>${nombre}</strong> • <span style="color:#7DD3FC;">${etiquetaRol(rol)}</span>
-              <div class="badges-linea">
-                <span class="badge-modulo">${etiquetaModulo(modulo)}</span>
-                <span class="badge-dedos">👍 ${resenas.arriba} • 👎 ${resenas.abajo}</span>
-                ${badgeEstadoTiempo}
+          <div class="item-card ${bloq ? "bloqueado" : ""}">
+            <div class="item-info">
+              <div class="item-titulo">
+                <span>${esc(p.nombre || "Sin nombre")}</span>
+                <span class="tag ${esChofer ? "tag-inter" : "tag-urbano"}">${esChofer ? "Chofer" : "Pasajero"}</span>
+                ${bloq ? `<span class="tag tag-bad">BLOQUEADO</span>` : `<span class="tag tag-ok">ACTIVO</span>`}
               </div>
-              <div class="fila-sub">
-                DNI: ${dni} • Alta: ${fechaAltaTxt} (${infoCiclo.transcurridos}d) • Estado: ${estaBloq ? "<strong style='color:#F87171;'>BLOQUEADO</strong>" : "<strong style='color:#4ADE80;'>ACTIVO</strong>"}
+              <div class="item-meta">
+                <strong>DNI/Tel:</strong> ${esc(dni)} • <strong>ID:</strong> ${esc(p.id)}<br />
+                <strong>Alta:</strong> ${fmtFecha(p.fecha_aceptacion)}${infoGracia}
+                ${p.motivo_bloqueo ? `<br /><span style="color:#FCA5A5;"><strong>Motivo:</strong> ${esc(p.motivo_bloqueo)}</span>` : ""}
               </div>
-              ${p.motivo_bloqueo ? `<div class="fila-sub" style="color:#FCA5A5;">Aviso / motivo: ${p.motivo_bloqueo}</div>` : ""}
             </div>
-            <div class="acciones-fila">
-              <button type="button" class="btn-resenas" onclick="abrirModalResenas('${p.id}')">Ver reseñas</button>
-              <button type="button" class="btn-bloquear ${estaBloq ? "btn-tenue" : ""}" onclick="abrirModalBloqueo('${p.id}', '${nombreSeguro}')">Bloquear</button>
-              <button type="button" class="btn-desbloquear ${!estaBloq ? "btn-tenue" : ""}" onclick="desbloquearCuenta('${p.id}', '${nombreSeguro}')">Desbloquear</button>
-              <button type="button" class="btn-exento ${exento ? "btn-tenue" : ""}" onclick="establecerExencion('${p.id}', true, '${nombreSeguro}')">Dar excepción</button>
-              <button type="button" class="btn-exento ${!exento ? "btn-tenue" : ""}" onclick="establecerExencion('${p.id}', false, '${nombreSeguro}')">Quitar excepción</button>
-              <button type="button" class="btn-eliminar" onclick="eliminarCuenta('${p.id}', '${nombreSeguro}')">Eliminar</button>
+            <div class="item-acciones">
+              ${bloq
+                ? `<button type="button" class="btn-acc verde" onclick="cambiarBloqueoPerfil('${esc(p.id)}', false)">Desbloquear</button>`
+                : `<button type="button" class="btn-acc rojo" onclick="cambiarBloqueoPerfil('${esc(p.id)}', true)">Bloquear por mora</button>`
+              }
             </div>
           </div>
         `;
       }).join("");
     }
 
-    function guardarYDerivarSoporteChat() {
-      const remitente = (document.getElementById("inpChatRemitente").value || "").trim();
-      const mensaje = (document.getElementById("inpChatMensaje").value || "").trim();
-      if (!mensaje) {
-        alert("Escribí el mensaje de soporte o chat antes de guardar.");
+    async function cambiarBloqueoPerfil(perfilId, bloquear) {
+      const payload = bloquear
+        ? { bloqueado: true, motivo_bloqueo: "Bloqueado desde Panel Admin (membresía $50.000 ARS pendiente)" }
+        : { bloqueado: false, motivo_bloqueo: null };
+
+      const { error } = await sb.from("perfiles").update(payload).eq("id", perfilId);
+      if (error) {
+        alert("Error actualizando perfil: " + error.message);
         return;
       }
-      const registros = leerJsonStorage(SOPORTE_CHATS_KEY, []);
-      const nuevo = {
-        id: String(Date.now()),
-        remitente: remitente || "Soporte / Chat Vixi",
-        mensaje,
-        fecha: new Date().toLocaleString("es-AR")
-      };
-      escribirJsonStorage(SOPORTE_CHATS_KEY, [nuevo, ...registros]);
-      document.getElementById("inpChatRemitente").value = "";
-      document.getElementById("inpChatMensaje").value = "";
-      renderSoporteChats();
-
-      const asunto = `Soporte / Chat Vixi - ${nuevo.remitente}`;
-      const cuerpo = `Fecha: ${nuevo.fecha}\nParticipantes/Remitente: ${nuevo.remitente}\nDetalle:\n${nuevo.mensaje}`;
-      window.open(`mailto:${CORREO_DESTINO}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`, "_blank", "noopener");
+      await cargarTodoEnVivo();
     }
 
-    function renderSoporteChats() {
-      const cont = document.getElementById("listaSoporteChats");
-      if (!cont) return;
-      const registros = leerJsonStorage(SOPORTE_CHATS_KEY, []);
-      if (!registros.length) {
-        cont.innerHTML = `<div class="fila-item">Sin mensajes guardados todavía.</div>`;
-        return;
-      }
-      cont.innerHTML = registros.map(r => `
-        <div class="fila-item">
-          <div>
-            <strong>${r.remitente}</strong> • <span style="color:#94A3B8;">${r.fecha}</span>
-            <div class="fila-sub">${r.mensaje}</div>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function renderPagos(pagos, perfiles) {
+    function renderizarPagos() {
+      const q = (document.getElementById("filtroPagoTxt").value || "").toLowerCase().trim();
+      const fEst = document.getElementById("filtroPagoEstado").value;
       const cont = document.getElementById("listaPagos");
-      if (!pagos || pagos.length === 0) {
-        cont.innerHTML = `<div class="fila-item">No hay pagos registrados todavía.</div>`;
+
+      const filtrados = datosPagos.filter(pg => {
+        const aprobado = String(pg.estado || "") === "aprobado";
+        if (fEst === "pendiente" && aprobado) return false;
+        if (fEst === "aprobado" && !aprobado) return false;
+        if (!q) return true;
+        const blob = `${pg.nombre_usuario || ""} ${pg.dni || ""} ${pg.medio_pago || ""} ${pg.referencia_o_comprobante || ""} ${pg.perfil_id || ""}`.toLowerCase();
+        return blob.includes(q);
+      });
+
+      if (!filtrados.length) {
+        cont.innerHTML = `<div class="item-card"><span class="item-meta">No hay pagos registrados con ese criterio.</span></div>`;
         return;
       }
 
-      const mapaNombres = {};
-      perfiles.forEach(p => {
-        mapaNombres[String(p.id)] = p.nombre || "";
-      });
-
-      cont.innerHTML = pagos.map(g => {
-        const montoNum = Number(g.monto_ars || 0);
-        const monto = montoNum.toLocaleString("es-AR");
-        const nombreMostrar = g.nombre_usuario || mapaNombres[String(g.perfil_id)] || "Usuario";
-        const confirmado = pagoEstaConfirmado(g);
+      cont.innerHTML = filtrados.map(pg => {
+        const aprobado = String(pg.estado || "") === "aprobado";
         return `
-          <div class="fila-item">
-            <div>
-              <strong>${nombreMostrar}</strong> • $${monto} ARS
-              <div class="fila-sub">
-                Medio: ${g.medio_pago || "-"} • Estado: ${confirmado ? "<strong style='color:#4ADE80;'>CONFIRMADO</strong>" : `<strong>${g.estado || "pendiente"}</strong>`} • Ref: ${g.referencia_o_comprobante || "-"}
+          <div class="item-card ${aprobado ? "" : "pendiente"}">
+            <div class="item-info">
+              <div class="item-titulo">
+                <span>${esc(pg.nombre_usuario || "Chofer")}</span>
+                <span class="tag ${aprobado ? "tag-ok" : "tag-warn"}">${aprobado ? "APROBADO" : "PENDIENTE VERIFICAR"}</span>
+                <span class="tag tag-urbano">$${Number(pg.monto_ars || 50000).toLocaleString("es-AR")} ARS</span>
               </div>
+              <div class="item-meta">
+                <strong>DNI:</strong> ${esc(pg.dni || "-")} • <strong>Perfil ID:</strong> ${esc(pg.perfil_id || "-")}<br />
+                <strong>Medio:</strong> ${esc(pg.medio_pago || "-")} (${esc(pg.moneda_origen || "ARS")})<br />
+                <strong>Comprobante / Hash:</strong> ${esc(pg.referencia_o_comprobante || "-")}
+              </div>
+            </div>
+            <div class="item-acciones">
+              ${!aprobado
+                ? `<button type="button" class="btn-acc verde" onclick="aprobarPagoYDesbloquear(${pg.id}, '${esc(pg.perfil_id || "")}')">✓ Aprobar y desbloquear</button>`
+                : `<span style="font-size:11px; color:#4ADE80; font-weight:800;">Confirmado ${fmtFecha(pg.confirmado_en)}</span>`
+              }
             </div>
           </div>
         `;
       }).join("");
     }
 
-    async function desbloquearCuenta(id, nombre) {
-      const constatoComprobante = confirm(
-        `¿Ya constataste el comprobante de pago / multa para "${nombre || "este usuario"}"?\n\n` +
-        "• Aceptar: desbloquea la cuenta y registra el comprobante como verificado.\n" +
-        "• Cancelar: no desbloquea todavía."
-      );
-      if (!constatoComprobante) return;
+    async function aprobarPagoYDesbloquear(pagoId, perfilId) {
+      await sb.from("pagos_membresia")
+        .update({ estado: "aprobado", confirmado_en: new Date().toISOString() })
+        .eq("id", pagoId);
 
-      const idStr = String(id);
-      const ovActual = obtenerOverridesLocales()[idStr] || {};
-      const montoMultaNum = Number(ovActual.multa_monto || 0);
-
-      guardarOverridePerfil(idStr, {
-        bloqueado: false,
-        motivo_bloqueo: null,
-        comprobante_constatado: true,
-        desbloqueado_en: new Date().toISOString()
-      });
-
-      if (sb) {
-        try {
-          await sb.from("perfiles").update({
-            bloqueado: false,
-            motivo_bloqueo: null
-          }).eq("id", id);
-
-          if (montoMultaNum > 0) {
-            await sb.from("pagos_membresia").insert({
-              perfil_id: id,
-              nombre_usuario: nombre || "Usuario Vixi",
-              monto_ars: montoMultaNum,
-              medio_pago: "multa_comprobante_verificado",
-              estado: "aprobado",
-              referencia_o_comprobante: "Multa verificada " + claveMesActual(),
-              confirmado_en: new Date().toISOString()
-            });
-          }
-        } catch (e) {}
+      if (perfilId) {
+        await sb.from("perfiles")
+          .update({ bloqueado: false, motivo_bloqueo: null })
+          .eq("id", perfilId);
       }
-
-      await cargarTodo(false);
+      await cargarTodoEnVivo();
     }
 
-    async function eliminarCuenta(id, nombre) {
-      const idStr = String(id);
-      const ok = confirm(
-        `¿Seguro que querés ELIMINAR la cuenta de "${nombre || idStr}"?\n` +
-        "Se quitará del panel y de la tabla perfiles."
-      );
-      if (!ok) return;
+    function renderizarViajes() {
+      const q = (document.getElementById("filtroViajeTxt").value || "").toLowerCase().trim();
+      const fEst = document.getElementById("filtroViajeEstado").value;
+      const cont = document.getElementById("listaViajes");
 
-      const eliminados = obtenerEliminadosLocales();
-      eliminados.push(idStr);
-      guardarEliminadosLocales(eliminados);
+      const filtrados = datosViajes.filter(v => {
+        const est = String(v.estado || "buscando_chofer").toLowerCase();
+        if (fEst === "activos" && !["buscando_chofer", "aceptado", "llegue", "en_viaje"].includes(est)) return false;
+        if (fEst === "finalizado" && est !== "finalizado") return false;
+        if (fEst === "cancelado" && !est.startsWith("cancelado")) return false;
+        if (!q) return true;
+        const blob = `${v.origen || ""} ${v.destino || ""} ${v.codigo_viaje || ""} ${v.estado || ""}`.toLowerCase();
+        return blob.includes(q);
+      });
 
-      if (sb) {
-        try {
-          await sb.from("perfiles").delete().eq("id", id);
-        } catch (e) {}
+      if (!filtrados.length) {
+        cont.innerHTML = `<div class="item-card"><span class="item-meta">No hay viajes urbanos registrados.</span></div>`;
+        return;
       }
 
-      await cargarTodo(false);
+      cont.innerHTML = filtrados.map(v => {
+        const est = String(v.estado || "buscando_chofer");
+        let clsTag = "tag-warn";
+        if (est === "finalizado") clsTag = "tag-ok";
+        else if (est.startsWith("cancelado")) clsTag = "tag-bad";
+        else if (est === "en_viaje" || est === "aceptado") clsTag = "tag-urbano";
+
+        return `
+          <div class="item-card">
+            <div class="item-info">
+              <div class="item-titulo">
+                <span>${esc(v.origen || "?")} → ${esc(v.destino || "?")}</span>
+                <span class="tag ${clsTag}">${esc(est)}</span>
+              </div>
+              <div class="item-meta">
+                <strong>Tarifa:</strong> $${Number(v.monto_ars || 0).toLocaleString("es-AR")} ARS (${v.distancia_km || 0} km • ${esc(v.vehiculo || "auto")}) • <strong>Código:</strong> ${esc(v.codigo_viaje || "-")}<br />
+                <strong>Creado:</strong> ${fmtFecha(v.created_at)}
+              </div>
+            </div>
+            <div class="item-acciones">
+              ${!est.startsWith("cancelado") && est !== "finalizado"
+                ? `<button type="button" class="btn-acc rojo" onclick="forzarCierreViaje(${v.id})">Cerrar viaje</button>`
+                : ""
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function forzarCierreViaje(viajeId) {
+      await sb.from("pedidos_viaje_vixi")
+        .update({ estado: "cancelado_por_admin" })
+        .eq("id", viajeId);
+      await cargarTodoEnVivo();
+    }
+
+    function detectarAppMensaje(txt) {
+      if (txt.includes("[interurbano:")) return { code: "interurbano", label: "Vixi Interurbano", cls: "tag-inter" };
+      if (txt.includes("[ruta:")) return { code: "ruta", label: "Vixi Ruta", cls: "tag-ruta" };
+      if (txt.includes("BLOQUEO_CHOFER")) return { code: "mora", label: "Alerta Mora", cls: "tag-bad" };
+      return { code: "urbano", label: "Vixi Urbano", cls: "tag-urbano" };
+    }
+
+    function renderizarActividad() {
+      const q = (document.getElementById("filtroActividadTxt").value || "").toLowerCase().trim();
+      const fApp = document.getElementById("filtroActividadApp").value;
+      const cont = document.getElementById("listaActividad");
+
+      const operativos = datosMensajes.filter(m => !esMensajeCalificacion(String(m.mensaje || "")));
+      const filtrados = operativos.filter(m => {
+        const txt = String(m.mensaje || "");
+        const app = detectarAppMensaje(txt);
+        if (fApp !== "todos" && app.code !== fApp) return false;
+        if (!q) return true;
+        return txt.toLowerCase().includes(q);
+      });
+
+      if (!filtrados.length) {
+        cont.innerHTML = `<div class="item-card"><span class="item-meta">No hay actividad registrada con ese filtro.</span></div>`;
+        return;
+      }
+
+      cont.innerHTML = filtrados.map(m => {
+        const txt = String(m.mensaje || "");
+        const app = detectarAppMensaje(txt);
+        return `
+          <div class="item-card">
+            <div class="item-info">
+              <div class="item-titulo">
+                <span class="tag ${app.cls}">${app.label}</span>
+                <span style="font-size:11px; color:#94A3B8; font-weight:700;">${fmtFecha(m.created_at)}</span>
+              </div>
+              <div class="item-meta" style="color:#E2E8F0; margin-top:6px;">${esc(txt)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderizarResenas() {
+      const q = (document.getElementById("filtroResenaTxt").value || "").toLowerCase().trim();
+      const fPulgar = document.getElementById("filtroResenaPulgar").value;
+      const cont = document.getElementById("listaResenas");
+
+      const resenas = datosMensajes.filter(m => esMensajeCalificacion(String(m.mensaje || "")));
+      const filtrados = resenas.filter(m => {
+        const txt = String(m.mensaje || "");
+        const esDown = txt.includes("👎");
+        if (fPulgar === "up" && esDown) return false;
+        if (fPulgar === "down" && !esDown) return false;
+        if (!q) return true;
+        return txt.toLowerCase().includes(q);
+      });
+
+      if (!filtrados.length) {
+        cont.innerHTML = `<div class="item-card"><span class="item-meta">Todavía no hay reseñas guardadas.</span></div>`;
+        return;
+      }
+
+      cont.innerHTML = filtrados.map(m => {
+        const txt = String(m.mensaje || "");
+        const esDown = txt.includes("👎");
+        let appTag = `<span class="tag tag-urbano">Urbano</span>`;
+        if (txt.includes("[interurbano:")) appTag = `<span class="tag tag-inter">Interurbano</span>`;
+        if (txt.includes("[ruta:")) appTag = `<span class="tag tag-ruta">Ruta</span>`;
+
+        return `
+          <div class="item-card">
+            <div class="item-info">
+              <div class="item-titulo">
+                <span class="tag ${esDown ? "tag-bad" : "tag-ok"}">${esDown ? "👎 Mala" : "👍 Buena"}</span>
+                ${appTag}
+                <span style="font-size:11px; color:#94A3B8;">${fmtFecha(m.created_at)}</span>
+              </div>
+              <div class="item-meta" style="color:#F8FAFC; margin-top:6px;">${esc(txt)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    if (sessionStorage.getItem(SESSION_KEY_ADMIN) === "1") {
+      mostrarPanelPrincipal();
     }
   </script>
 </body>
