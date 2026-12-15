@@ -331,7 +331,7 @@ body { background: #0B0F19; color: #F8FAFC; min-height: 100vh; overflow-x: hidde
       </div>
 
       <div id="pasEsperando" class="oculto">
-        <div style="font-size:14px; font-weight:800; color:#38BDF8;">Buscando chofer cercano...</div>
+        <div style="font-size:14px; font-weight:800; color:#38BDF8;" id="pasEstadoEspera">Buscando chofer cercano...</div>
         <div style="font-size:24px; font-weight:900; color:#22C55E; margin:8px 0;" id="pasCodigo">Código: 0000</div>
         <div style="font-size:12px; color:#CBD5E1;" id="pasRutaConfirmada"></div>
         <button type="button" class="btn-cancelar-viaje" onclick="cancelarViaje('pasajero')">Cancelar viaje</button>
@@ -339,8 +339,9 @@ body { background: #0B0F19; color: #F8FAFC; min-height: 100vh; overflow-x: hidde
 
       <div id="pasEnCurso" class="oculto">
         <div style="font-size:15px; font-weight:900; color:#4ADE80;">🟢 Viaje en curso</div>
-        <div style="font-size:13px; color:#CBD5E1; margin-top:6px;" id="pasDetalleCurso"></div>
-        <div style="font-size:11px; color:#94A3B8; margin-top:4px;">Se cerrará automáticamente cuando el chofer finalice el viaje.</div>
+        <div style="font-size:22px; font-weight:900; color:#22C55E; margin:6px 0;" id="pasCodigoCurso">Código: 0000</div>
+        <div style="font-size:13px; color:#CBD5E1; margin-top:4px;" id="pasDetalleCurso"></div>
+        <div style="font-size:11px; color:#94A3B8; margin-top:4px;" id="pasAyudaCodigo">Mostrá este código al chofer cuando llegue para iniciar el viaje.</div>
         <button type="button" class="btn-cancelar-viaje" onclick="cancelarViaje('pasajero')">Cancelar viaje</button>
       </div>
     </div>
@@ -1698,27 +1699,32 @@ function actualizarBotonesAlarmaChofer() {
 
 function tocarTimbrePedido() {
   if (rol !== "chofer" || alarmaSilenciadaChofer) return;
+  if (document.getElementById("choOferta").classList.contains("oculto")) return;
   try {
-    if (!audioCtxGlobal) {
+    if (!audioCtxGlobal || audioCtxGlobal.state === "closed") {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       audioCtxGlobal = new Ctx();
     }
     if (audioCtxGlobal.state === "suspended") {
       audioCtxGlobal.resume().catch(() => {});
     }
-    const t = audioCtxGlobal.currentTime;
+    const t = audioCtxGlobal.currentTime + 0.02;
     const osc = audioCtxGlobal.createOscillator();
     const g = audioCtxGlobal.createGain();
-    osc.type = "sawtooth";
+    osc.type = "triangle";
     osc.frequency.setValueAtTime(980, t);
-    osc.frequency.setValueAtTime(1320, t + 0.14);
-    osc.frequency.setValueAtTime(980, t + 0.28);
-    g.gain.setValueAtTime(0.35, t);
-    g.gain.exponentialRampToValueAtTime(0.01, t + 0.5);
+    osc.frequency.setValueAtTime(1320, t + 0.16);
+    osc.frequency.setValueAtTime(980, t + 0.32);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.4, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.01, t + 0.55);
     osc.connect(g);
     g.connect(audioCtxGlobal.destination);
     osc.start(t);
-    osc.stop(t + 0.52);
+    osc.stop(t + 0.56);
+    osc.onended = () => {
+      try { osc.disconnect(); g.disconnect(); } catch (e) {}
+    };
   } catch (e) {}
 }
 
@@ -1927,6 +1933,7 @@ async function tomarPedidoChofer() {
   }
   pedidoPendienteParaChofer = false;
   alarmaSilenciadaChofer = false;
+  document.getElementById("choContador").textContent = "Solicitudes: 1";
   document.getElementById("choRadar").classList.add("oculto");
   const oferta = document.getElementById("choOferta");
   oferta.classList.remove("oculto");
@@ -2098,10 +2105,13 @@ async function pedirViaje() {
     }
 
     pedidoPendienteParaChofer = true;
+    document.getElementById("pasEstadoEspera").textContent = "Buscando chofer cercano...";
     document.getElementById("pasCodigo").textContent = "Código: " + viaje.codigo;
+    document.getElementById("pasCodigoCurso").textContent = "Código: " + viaje.codigo;
     document.getElementById("pasRutaConfirmada").textContent = dirs.join(" → ") + " • " + fmtMoneda(viaje.montoArs);
     document.getElementById("pasPedir").classList.add("oculto");
     document.getElementById("pasEsperando").classList.remove("oculto");
+    document.getElementById("pasEnCurso").classList.add("oculto");
     document.getElementById("choContador").textContent = "Solicitudes: 1";
     document.getElementById("txtBannerTop").textContent = "Vixi Urbano • Viaje publicado";
     iniciarSondeoEstadoPasajero();
@@ -2143,6 +2153,35 @@ function rechazarPedido() {
 let timerSondeoPasajero = null;
 let canalViajePasajero = null;
 
+function restaurarEsperaPasajeroPorCancelacionChofer(row = null) {
+  const tramos = (viaje && Array.isArray(viaje.tramos) && viaje.tramos.length >= 2)
+    ? viaje.tramos
+    : (row ? parsearTramosDesdePedido(row) : obtenerListaDirecciones());
+  const montoArsActual = Number(row && row.monto_ars) || (viaje ? viaje.montoArs : calcArs(distanciaKm || 1.5));
+  const codigoActual = (viaje && viaje.codigo)
+    ? String(viaje.codigo)
+    : (row && (row.codigo_viaje || row.codigo_inicio) ? String(row.codigo_viaje || row.codigo_inicio) : String(Math.floor(1000 + Math.random() * 9000)));
+
+  viaje = {
+    ...(viaje || {}),
+    id: (row && row.id) || pedidoIdActual || (viaje && viaje.id),
+    tramos: tramos.length >= 2 ? tramos : ["Origen", "Destino"],
+    km: Number(row && row.distancia_km) || (viaje && viaje.km) || distanciaKm || 1.5,
+    montoArs: montoArsActual,
+    codigo: codigoActual
+  };
+
+  document.getElementById("pasPedir").classList.add("oculto");
+  document.getElementById("pasEnCurso").classList.add("oculto");
+  document.getElementById("pasEsperando").classList.remove("oculto");
+  document.getElementById("pasEstadoEspera").textContent = "El chofer canceló • Buscando otro chofer...";
+  document.getElementById("pasCodigo").textContent = "Código: " + viaje.codigo;
+  document.getElementById("pasCodigoCurso").textContent = "Código: " + viaje.codigo;
+  document.getElementById("pasRutaConfirmada").textContent = viaje.tramos.join(" → ") + " • " + fmtMoneda(viaje.montoArs);
+  document.getElementById("txtBannerTop").textContent = "Vixi Urbano • Buscando otro chofer";
+  document.getElementById("txtBannerSub").textContent = viaje.tramos.join(" → ");
+}
+
 function aplicarEstadoPedidoEnPasajero(row) {
   if (!row || !pedidoIdActual || String(row.id) !== String(pedidoIdActual)) return;
   const estado = String(row.estado || "").toLowerCase();
@@ -2150,27 +2189,59 @@ function aplicarEstadoPedidoEnPasajero(row) {
     ? viaje.tramos
     : parsearTramosDesdePedido(row);
   const montoTxt = fmtMoneda(Number(row.monto_ars) || (viaje ? viaje.montoArs : calcArs(distanciaKm)));
+  const codStr = (viaje && viaje.codigo)
+    ? String(viaje.codigo)
+    : String(row.codigo_viaje || row.codigo_inicio || "");
 
-  if (estado === "aceptado" || estado === "llegue" || estado === "en_viaje") {
+  if (estado === "aceptado" || estado === "llegue") {
     document.getElementById("pasPedir").classList.add("oculto");
     document.getElementById("pasEsperando").classList.add("oculto");
     document.getElementById("pasEnCurso").classList.remove("oculto");
+    const codEl = document.getElementById("pasCodigoCurso");
+    if (codEl && codStr) {
+      codEl.classList.remove("oculto");
+      codEl.textContent = "Código: " + codStr;
+    }
+    const ayudaEl = document.getElementById("pasAyudaCodigo");
+    if (ayudaEl) ayudaEl.classList.remove("oculto");
     document.getElementById("pasDetalleCurso").textContent =
-      (tramos.length >= 2 ? tramos.join(" → ") : "Viaje en curso") + " • Total: " + montoTxt;
+      (tramos.length >= 2 ? tramos.join(" → ") : "Viaje asignado") + " • Total: " + montoTxt;
 
     const pasEstadoTitulo = document.querySelector("#pasEnCurso > div:first-child");
     if (pasEstadoTitulo) {
       pasEstadoTitulo.textContent = estado === "aceptado"
         ? "🚘 Chofer en camino a buscarte"
-        : (estado === "llegue" ? "📍 El chofer llegó por vos" : "🟢 Viaje en curso");
+        : "📍 El chofer llegó por vos";
     }
-    document.getElementById("txtBannerTop").textContent = estado === "en_viaje"
-      ? "Vixi Urbano • En viaje"
-      : "Vixi Urbano • Chofer asignado";
+    document.getElementById("txtBannerTop").textContent = estado === "aceptado"
+      ? "Vixi Urbano • Chofer asignado"
+      : "Vixi Urbano • Chofer en el lugar";
+  } else if (estado === "en_viaje") {
+    document.getElementById("pasPedir").classList.add("oculto");
+    document.getElementById("pasEsperando").classList.add("oculto");
+    document.getElementById("pasEnCurso").classList.remove("oculto");
+    const codEl = document.getElementById("pasCodigoCurso");
+    if (codEl) {
+      codEl.classList.add("oculto");
+      codEl.textContent = "";
+    }
+    if (viaje) viaje.codigo = "";
+    const ayudaEl = document.getElementById("pasAyudaCodigo");
+    if (ayudaEl) ayudaEl.classList.add("oculto");
+    document.getElementById("pasDetalleCurso").textContent =
+      (tramos.length >= 2 ? tramos.join(" → ") : "Viaje en curso") + " • Total: " + montoTxt;
+
+    const pasEstadoTitulo = document.querySelector("#pasEnCurso > div:first-child");
+    if (pasEstadoTitulo) {
+      pasEstadoTitulo.textContent = "🟢 Viaje en curso";
+    }
+    document.getElementById("txtBannerTop").textContent = "Vixi Urbano • En viaje";
   } else if (estado === "finalizado") {
     detenerSondeoPasajero();
     resetearTodo();
     iniciarFlujoCalificacionAlFinalizar(montoTxt, "pasajero");
+  } else if (estado === "cancelado_por_chofer" || estado === "buscando_chofer") {
+    restaurarEsperaPasajeroPorCancelacionChofer(row);
   } else if (estado.startsWith("cancelado")) {
     detenerSondeoPasajero();
     alert("El viaje fue cancelado.");
@@ -2247,7 +2318,12 @@ async function aceptarPedidoChofer() {
   document.getElementById("choPasoCobrar").classList.add("oculto");
   document.getElementById("choEstadoViaje").textContent = "En camino al usuario";
   document.getElementById("choInfoViaje").textContent = "Subida: " + viaje.tramos[0];
-  aplicarEstadoPedidoEnPasajero({ id: idViaje, estado: "aceptado", monto_ars: viaje.montoArs });
+  aplicarEstadoPedidoEnPasajero({
+    id: idViaje,
+    estado: "aceptado",
+    monto_ars: viaje.montoArs,
+    codigo_viaje: viaje.codigo
+  });
 }
 
 async function choMarcarLlegue() {
@@ -2260,7 +2336,12 @@ async function choMarcarLlegue() {
       await sb.from("pedidos_viaje_vixi").update({ estado: "llegue" }).eq("id", idViaje);
     } catch (e) {}
   }
-  aplicarEstadoPedidoEnPasajero({ id: idViaje, estado: "llegue", monto_ars: viaje ? viaje.montoArs : 0 });
+  aplicarEstadoPedidoEnPasajero({
+    id: idViaje,
+    estado: "llegue",
+    monto_ars: viaje ? viaje.montoArs : 0,
+    codigo_viaje: viaje ? viaje.codigo : ""
+  });
 }
 
 function actualizarBotonSiguienteDestino() {
@@ -2302,6 +2383,13 @@ async function choIniciarViaje() {
   document.getElementById("pasPedir").classList.add("oculto");
   document.getElementById("pasEsperando").classList.add("oculto");
   document.getElementById("pasEnCurso").classList.remove("oculto");
+  const codEl = document.getElementById("pasCodigoCurso");
+  if (codEl) {
+    codEl.classList.add("oculto");
+    codEl.textContent = "";
+  }
+  const ayudaEl = document.getElementById("pasAyudaCodigo");
+  if (ayudaEl) ayudaEl.classList.add("oculto");
   document.getElementById("pasDetalleCurso").textContent =
     viaje.tramos.join(" → ") + " • Total: " + fmtMoneda(viaje.montoArs);
   const pasEstadoTitulo = document.querySelector("#pasEnCurso > div:first-child");
@@ -2336,6 +2424,37 @@ async function choFinalizarYCobrar() {
 
 async function cancelarViaje(quienCancela) {
   const idViaje = viaje ? (viaje.id || pedidoIdActual) : pedidoIdActual;
+  const yaInicioViaje = !document.getElementById("choPasoCobrar").classList.contains("oculto");
+
+  if (quienCancela === "chofer" && !yaInicioViaje && idViaje) {
+    pedidosRechazadosIds.add(String(idViaje));
+    if (sb) {
+      try {
+        await sb
+          .from("pedidos_viaje_vixi")
+          .update({ estado: "buscando_chofer" })
+          .eq("id", idViaje);
+      } catch (e) {}
+    }
+    clearInterval(intervalo20s);
+    detenerAlertaChofer();
+    viaje = null;
+    pedidoIdActual = null;
+    indiceDestinoActual = 1;
+    pedidoPendienteParaChofer = false;
+    document.getElementById("choInputCod").value = "";
+    document.getElementById("choOferta").classList.add("oculto");
+    document.getElementById("choEnViaje").classList.add("oculto");
+    document.getElementById("choRadar").classList.remove("oculto");
+    document.getElementById("choContador").textContent = "Solicitudes: 0";
+    restaurarEsperaPasajeroPorCancelacionChofer();
+    alert("Cancelaste el viaje. El pedido vuelve a quedar disponible para otro chofer.");
+    if (cuentaHabilitada && !bloqueoActivo) {
+      buscarPedidosPendientesEnZona();
+    }
+    return;
+  }
+
   if (sb && idViaje) {
     try {
       await sb
@@ -2363,6 +2482,14 @@ function resetearTodo() {
   document.getElementById("btnChoSiguienteDestino").classList.add("oculto");
   document.getElementById("choInputCod").value = "";
   document.getElementById("choContador").textContent = "Solicitudes: 0";
+  document.getElementById("pasEstadoEspera").textContent = "Buscando chofer cercano...";
+  const codCurso = document.getElementById("pasCodigoCurso");
+  if (codCurso) {
+    codCurso.classList.remove("oculto");
+    codCurso.textContent = "Código: 0000";
+  }
+  const ayudaCod = document.getElementById("pasAyudaCodigo");
+  if (ayudaCod) ayudaCod.classList.remove("oculto");
   document.getElementById("pasEsperando").classList.add("oculto");
   document.getElementById("pasEnCurso").classList.add("oculto");
   document.getElementById("pasPedir").classList.remove("oculto");
