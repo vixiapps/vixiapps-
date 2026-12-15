@@ -697,6 +697,7 @@ let distanciaKm = 0;
 let viaje = null;
 let codigoViajeActivo = "";
 let pedidoIdActual = null;
+let ultimoViajeCalificadoId = null;
 let pedidosRechazadosIds = new Set();
 let timerSondeoPedidos = null;
 let canalPedidosRealtime = null;
@@ -897,7 +898,7 @@ function mostrarSiguienteCalificacionEnCola() {
     document.getElementById("subtituloModalCalificacion").textContent =
       "Elegí 👍 (buena) o 👎 (mala) sobre el pasajero y dejá una reseña breve.";
   } else {
-    avisoCobroEl.textContent = "Turno del pasajero • Calificación al chofer";
+    avisoCobroEl.textContent = ultimoCobroTexto ? `Viaje finalizado • Total: ${ultimoCobroTexto}` : "Turno del pasajero • Calificación al chofer";
     document.getElementById("tituloModalCalificacion").textContent = "Calificar chofer • Viaje finalizado";
     document.getElementById("subtituloModalCalificacion").textContent =
       "Elegí 👍 (buena) o 👎 (mala) sobre el chofer y dejá una reseña breve.";
@@ -905,7 +906,15 @@ function mostrarSiguienteCalificacionEnCola() {
   modalEl.style.display = "block";
 }
 
-function iniciarFlujoCalificacionAlFinalizar(cobroTxt = "", rolDispositivo = null) {
+function iniciarFlujoCalificacionAlFinalizar(cobroTxt = "", rolDispositivo = null, viajeId = null) {
+  const claveViaje = viajeId ? `${rolDispositivo || rol}_${String(viajeId)}` : null;
+  if (claveViaje && ultimoViajeCalificadoId === claveViaje) {
+    return;
+  }
+  if (claveViaje) {
+    ultimoViajeCalificadoId = claveViaje;
+  }
+
   ultimoCobroTexto = cobroTxt || "";
   const r = rolDispositivo || rol;
   if (r === "chofer") {
@@ -2220,7 +2229,7 @@ function restaurarEsperaPasajeroPorCancelacionChofer(row = null) {
 
 function aplicarEstadoPedidoEnPasajero(row) {
   if (!row || !pedidoIdActual || String(row.id) !== String(pedidoIdActual)) return;
-  const estado = String(row.estado || "").toLowerCase();
+  const estado = String(row.estado || "").toLowerCase().trim();
   const tramos = (viaje && Array.isArray(viaje.tramos) && viaje.tramos.length >= 2)
     ? viaje.tramos
     : parsearTramosDesdePedido(row);
@@ -2261,9 +2270,10 @@ function aplicarEstadoPedidoEnPasajero(row) {
     }
     document.getElementById("txtBannerTop").textContent = "Vixi Urbano • En viaje";
   } else if (estado === "finalizado") {
+    const idFinalizado = row.id || pedidoIdActual;
     detenerSondeoPasajero();
     resetearTodo();
-    iniciarFlujoCalificacionAlFinalizar(montoTxt, "pasajero");
+    iniciarFlujoCalificacionAlFinalizar(montoTxt, "pasajero", idFinalizado);
   } else if (estado === "cancelado_por_chofer" || estado === "buscando_chofer") {
     restaurarEsperaPasajeroPorCancelacionChofer(row);
   } else if (estado.startsWith("cancelado")) {
@@ -2437,7 +2447,7 @@ async function choFinalizarYCobrar() {
     } catch (e) {}
   }
   resetearTodo();
-  iniciarFlujoCalificacionAlFinalizar(cobroTxt, "chofer");
+  iniciarFlujoCalificacionAlFinalizar(cobroTxt, "chofer", idViaje);
 }
 
 async function cancelarViaje(quienCancela) {
