@@ -43,6 +43,7 @@
     .campo {
       width: 100%; background: #0B0F19; border: 1px solid rgba(255,255,255,0.18);
       color: #F8FAFC; border-radius: 11px; padding: 12px 13px; font-size: 15px; margin-top: 14px;
+      -webkit-text-security: disc;
     }
     .btn-primario {
       width: 100%; background: #22C55E; color: #052E16; border: none;
@@ -131,10 +132,10 @@
       <span class="brand-badge">ADMIN</span>
       <strong>VIXI Central • Norberto</strong>
     </div>
-    <div class="top-actions" id="topActionsAdmin">
+    <div class="top-actions oculto" id="topActionsAdmin">
       <span id="lblEstadoConexion" style="font-size:11px; color:#86EFAC; font-weight:800;"><span class="status-dot"></span>Listo</span>
-      <button type="button" id="btnActualizarPanel" class="btn-top verde" onclick="window.vixiActualizar && window.vixiActualizar()">↻ Actualizar</button>
-      <button type="button" id="btnSalirPanel" class="btn-top rojo" onclick="window.vixiSalir && window.vixiSalir()">Salir</button>
+      <button type="button" id="btnActualizarPanel" class="btn-top verde" onclick="vixiActualizar()">↻ Actualizar</button>
+      <button type="button" id="btnSalirPanel" class="btn-top rojo" onclick="vixiSalir()">Salir</button>
     </div>
   </header>
 
@@ -144,8 +145,22 @@
       <p style="font-size:12px; color:#94A3B8; margin-top:6px;">
         Control unificado de <strong>Vixi Urbano</strong>, <strong>Vixi Interurbano</strong> y <strong>Vixi Ruta</strong>.
       </p>
-      <input type="password" id="inpClaveAdmin" class="campo" autocomplete="off" value="" placeholder="Ingresá tu clave" onkeydown="if(event.key==='Enter'){event.preventDefault();window.vixiIngresar&&window.vixiIngresar();}" />
-      <button type="button" id="btnIngresarPanel" class="btn-primario" onclick="window.vixiIngresar && window.vixiIngresar()">Ingresar al panel</button>
+      <input
+        type="text"
+        id="inpClaveAdmin"
+        name="vixi_codigo_unico_no_autofill"
+        class="campo"
+        inputmode="numeric"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        readonly
+        onfocus="this.removeAttribute('readonly');"
+        placeholder="Ingresá tu clave"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();vixiIngresar();}"
+      />
+      <button type="button" id="btnIngresarPanel" class="btn-primario" onclick="vixiIngresar()">Ingresar al panel</button>
       <div id="lblErrorLogin" style="font-size:12px; color:#FCA5A5; margin-top:8px;"></div>
     </div>
   </div>
@@ -181,17 +196,17 @@
     </div>
 
     <div class="tabs-bar">
-      <button type="button" class="tab-btn activo" id="tabBtn_usuarios" onclick="window.vixiTab('usuarios')">👥 Usuarios y Choferes</button>
-      <button type="button" class="tab-btn" id="tabBtn_pagos" onclick="window.vixiTab('pagos')">💳 Membresías ($50.000 ARS)</button>
-      <button type="button" class="tab-btn" id="tabBtn_viajes" onclick="window.vixiTab('viajes')">🚘 Pedidos Urbano</button>
-      <button type="button" class="tab-btn" id="tabBtn_actividad" onclick="window.vixiTab('actividad')">💬 Chats y Motivos de Bloqueo</button>
-      <button type="button" class="tab-btn" id="tabBtn_resenas" onclick="window.vixiTab('resenas')">👍👎 Calificaciones</button>
+      <button type="button" class="tab-btn activo" id="tabBtn_usuarios" onclick="vixiTab('usuarios')">👥 Usuarios y Choferes</button>
+      <button type="button" class="tab-btn" id="tabBtn_pagos" onclick="vixiTab('pagos')">💳 Membresías ($50.000 ARS)</button>
+      <button type="button" class="tab-btn" id="tabBtn_viajes" onclick="vixiTab('viajes')">🚘 Pedidos Urbano</button>
+      <button type="button" class="tab-btn" id="tabBtn_actividad" onclick="vixiTab('actividad')">💬 Chats y Motivos de Bloqueo</button>
+      <button type="button" class="tab-btn" id="tabBtn_resenas" onclick="vixiTab('resenas')">👍👎 Calificaciones</button>
     </div>
 
     <section id="sec_usuarios">
       <div class="filtros-bar">
-        <input type="text" id="filtroUsuarioTxt" placeholder="Buscar por nombre, DNI, teléfono o ID..." oninput="window.vixiRenderUsuarios()" />
-        <select id="filtroUsuarioRol" onchange="window.vixiRenderUsuarios()">
+        <input type="text" id="filtroUsuarioTxt" placeholder="Buscar por nombre, DNI, teléfono o ID..." oninput="vixiRenderUsuarios()" />
+        <select id="filtroUsuarioRol" onchange="vixiRenderUsuarios()">
           <option value="todos">Todos los roles</option>
           <option value="chofer">Solo Choferes</option>
           <option value="pasajero">Solo Pasajeros</option>
@@ -203,8 +218,8 @@
 
     <section id="sec_pagos" class="oculto">
       <div class="filtros-bar">
-        <input type="text" id="filtroPagoTxt" placeholder="Buscar por chofer, DNI, medio o referencia..." oninput="window.vixiRenderPagos()" />
-        <select id="filtroPagoEstado" onchange="window.vixiRenderPagos()">
+        <input type="text" id="filtroPagoTxt" placeholder="Buscar por chofer, DNI, medio o referencia..." oninput="vixiRenderPagos()" />
+        <select id="filtroPagoEstado" onchange="vixiRenderPagos()">
           <option value="todos">Todos los estados</option>
           <option value="pendiente">Pendientes de verificar</option>
           <option value="aprobado">Aprobados</option>
@@ -215,8 +230,8 @@
 
     <section id="sec_viajes" class="oculto">
       <div class="filtros-bar">
-        <input type="text" id="filtroViajeTxt" placeholder="Buscar por origen, destino o código..." oninput="window.vixiRenderViajes()" />
-        <select id="filtroViajeEstado" onchange="window.vixiRenderViajes()">
+        <input type="text" id="filtroViajeTxt" placeholder="Buscar por origen, destino o código..." oninput="vixiRenderViajes()" />
+        <select id="filtroViajeEstado" onchange="vixiRenderViajes()">
           <option value="todos">Todos los viajes</option>
           <option value="activos">En curso / Buscando</option>
           <option value="finalizado">Finalizados</option>
@@ -232,11 +247,11 @@
           <option value="GENERAL">Destino: General / Todos</option>
         </select>
         <input type="text" id="inpMensajeAdmin" placeholder="Escribí un mensaje o motivo de bloqueo para enviar..." />
-        <button type="button" id="btnEnviarMensajeAdmin" class="btn-acc verde" onclick="window.vixiEnviarMensaje()">Enviar mensaje</button>
+        <button type="button" id="btnEnviarMensajeAdmin" class="btn-acc verde" onclick="vixiEnviarMensaje()">Enviar mensaje</button>
       </div>
       <div class="filtros-bar">
-        <input type="text" id="filtroActividadTxt" placeholder="Filtrar chats, motivos de bloqueo, reservas..." oninput="window.vixiRenderActividad()" />
-        <select id="filtroActividadApp" onchange="window.vixiRenderActividad()">
+        <input type="text" id="filtroActividadTxt" placeholder="Filtrar chats, motivos de bloqueo, reservas..." oninput="vixiRenderActividad()" />
+        <select id="filtroActividadApp" onchange="vixiRenderActividad()">
           <option value="todos">Todas las apps / chats</option>
           <option value="chat_admin">Chats / Motivos Bloqueo</option>
           <option value="interurbano">Vixi Interurbano</option>
@@ -249,8 +264,8 @@
 
     <section id="sec_resenas" class="oculto">
       <div class="filtros-bar">
-        <input type="text" id="filtroResenaTxt" placeholder="Buscar por DNI, nombre o texto de reseña..." oninput="window.vixiRenderResenas()" />
-        <select id="filtroResenaPulgar" onchange="window.vixiRenderResenas()">
+        <input type="text" id="filtroResenaTxt" placeholder="Buscar por DNI, nombre o texto de reseña..." oninput="vixiRenderResenas()" />
+        <select id="filtroResenaPulgar" onchange="vixiRenderResenas()">
           <option value="todos">Todas (👍 y 👎)</option>
           <option value="up">Solo 👍 Buenas</option>
           <option value="down">Solo 👎 Malas</option>
@@ -262,31 +277,18 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "https://tfgpbrqmvhfasjqufkwc.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
-    const CLAVE_FIJA = "25003638";
-    const DIAS_CONTADOR = 100;
-    const STORAGE_EXTRAS_KEY = "vixi_admin_extras_v1";
+    var SUPABASE_URL = "https://tfgpbrqmvhfasjqufkwc.supabase.co";
+    var SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
+    var CLAVE_FIJA = "25003638";
+    var DIAS_CONTADOR = 100;
+    var STORAGE_EXTRAS_KEY = "vixi_admin_extras_v1";
 
-    let sb = null;
-    let datosPerfiles = [];
-    let filasUsuarios = [];
-    let datosPagos = [];
-    let datosViajes = [];
-    let datosMensajes = [];
-    let timerRefresco = null;
-
-    function inicializarSupabase() {
-      if (sb) return sb;
-      try {
-        if (window.supabase && typeof window.supabase.createClient === "function") {
-          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        }
-      } catch (e) {
-        sb = null;
-      }
-      return sb;
-    }
+    var datosPerfiles = [];
+    var filasUsuarios = [];
+    var datosPagos = [];
+    var datosViajes = [];
+    var datosMensajes = [];
+    var timerRefresco = null;
 
     function esc(str) {
       return String(str || "")
@@ -323,53 +325,54 @@
     }
 
     function calcularContador100Dias(fechaAlta) {
-      const inicio = fechaAlta ? new Date(fechaAlta) : new Date();
-      const baseTime = Number.isNaN(inicio.getTime()) ? Date.now() : inicio.getTime();
-      const transcurridos = Math.max(0, Math.floor((Date.now() - baseTime) / 86400000));
-      const restantes = Math.max(0, DIAS_CONTADOR - transcurridos);
-      const vencido = transcurridos >= DIAS_CONTADOR;
-      return { transcurridos, restantes, vencido };
+      var inicio = fechaAlta ? new Date(fechaAlta) : new Date();
+      var baseTime = isNaN(inicio.getTime()) ? Date.now() : inicio.getTime();
+      var transcurridos = Math.max(0, Math.floor((Date.now() - baseTime) / 86400000));
+      var restantes = Math.max(0, DIAS_CONTADOR - transcurridos);
+      var vencido = transcurridos >= DIAS_CONTADOR;
+      return { transcurridos: transcurridos, restantes: restantes, vencido: vencido };
     }
 
     function expandirRolesPerfil(p, extras) {
-      const idStr = String(p.id || "");
-      const ext = extras[idStr] || {};
+      var idStr = String(p.id || "");
+      var ext = extras[idStr] || {};
       if (ext.eliminado) return [];
 
-      const rawRol = String(p.rol || "pasajero").toLowerCase();
-      const roles = [];
-      const tieneChofer = rawRol.includes("chofer") || rawRol.includes("conductor") || Boolean(ext.es_chofer_extra);
-      const tienePasajero = rawRol.includes("pasajero") || (!tieneChofer) || Boolean(ext.es_pasajero_extra);
+      var rawRol = String(p.rol || "pasajero").toLowerCase();
+      var roles = [];
+      var tieneChofer = rawRol.indexOf("chofer") !== -1 || rawRol.indexOf("conductor") !== -1 || Boolean(ext.es_chofer_extra);
+      var tienePasajero = rawRol.indexOf("pasajero") !== -1 || (!tieneChofer) || Boolean(ext.es_pasajero_extra);
 
       if (tienePasajero) roles.push("pasajero");
       if (tieneChofer) roles.push("chofer");
       if (!roles.length) roles.push("pasajero");
 
-      const cont100 = calcularContador100Dias(p.fecha_aceptacion);
-      const excepcionActiva = Boolean(ext.excepcion ?? p.excepcion ?? false);
-      const bloqueadoManual = Boolean(ext.bloqueado ?? p.bloqueado ?? false);
-      const bloqueadoAutomatico = !excepcionActiva && cont100.vencido;
-      const estaBloqueado = bloqueadoManual || bloqueadoAutomatico;
+      var cont100 = calcularContador100Dias(p.fecha_aceptacion);
+      var excepcionActiva = Boolean(ext.excepcion !== undefined ? ext.excepcion : (p.excepcion || false));
+      var bloqueadoManual = Boolean(ext.bloqueado !== undefined ? ext.bloqueado : (p.bloqueado || false));
+      var bloqueadoAutomatico = !excepcionActiva && cont100.vencido;
+      var estaBloqueado = bloqueadoManual || bloqueadoAutomatico;
 
-      return roles.map(rolFila => ({
-        ...p,
-        id: idStr,
-        rolFila,
-        excepcionActiva,
-        estaBloqueado,
-        bloqueadoAutomatico,
-        diasTranscurridos: cont100.transcurridos,
-        diasRestantes: cont100.restantes,
-        motivoVisible: ext.motivo_bloqueo || p.motivo_bloqueo || (bloqueadoAutomatico ? "Plazo de 100 días cumplido (bloqueo automático)" : "")
-      }));
+      return roles.map(function (rolFila) {
+        return Object.assign({}, p, {
+          id: idStr,
+          rolFila: rolFila,
+          excepcionActiva: excepcionActiva,
+          estaBloqueado: estaBloqueado,
+          bloqueadoAutomatico: bloqueadoAutomatico,
+          diasTranscurridos: cont100.transcurridos,
+          diasRestantes: cont100.restantes,
+          motivoVisible: ext.motivo_bloqueo || p.motivo_bloqueo || (bloqueadoAutomatico ? "Plazo de 100 días cumplido (bloqueo automático)" : "")
+        });
+      });
     }
 
-    window.vixiIngresar = function () {
-      const inp = document.getElementById("inpClaveAdmin");
-      const errEl = document.getElementById("lblErrorLogin");
+    function vixiIngresar() {
+      var inp = document.getElementById("inpClaveAdmin");
+      var errEl = document.getElementById("lblErrorLogin");
       if (errEl) errEl.textContent = "";
 
-      const valor = String(inp ? inp.value : "").trim();
+      var valor = String(inp ? inp.value : "").replace(/\D/g, "");
       if (!valor) {
         if (errEl) errEl.textContent = "Ingresá tu clave.";
         return;
@@ -382,256 +385,263 @@
       if (inp) inp.value = "";
       document.getElementById("vistaLogin").classList.add("oculto");
       document.getElementById("vistaPanel").classList.remove("oculto");
+      document.getElementById("topActionsAdmin").classList.remove("oculto");
 
-      window.vixiActualizar();
+      vixiActualizar();
       if (timerRefresco) clearInterval(timerRefresco);
-      timerRefresco = setInterval(window.vixiActualizar, 15000);
-    };
+      timerRefresco = setInterval(vixiActualizar, 15000);
+    }
 
-    window.vixiSalir = function () {
+    function vixiSalir() {
       if (timerRefresco) {
         clearInterval(timerRefresco);
         timerRefresco = null;
       }
-      const panel = document.getElementById("vistaPanel");
-      const login = document.getElementById("vistaLogin");
-      const inp = document.getElementById("inpClaveAdmin");
-      const errEl = document.getElementById("lblErrorLogin");
-      if (panel) panel.classList.add("oculto");
-      if (login) login.classList.remove("oculto");
+      document.getElementById("vistaPanel").classList.add("oculto");
+      document.getElementById("topActionsAdmin").classList.add("oculto");
+      document.getElementById("vistaLogin").classList.remove("oculto");
+      var inp = document.getElementById("inpClaveAdmin");
+      var errEl = document.getElementById("lblErrorLogin");
       if (inp) inp.value = "";
       if (errEl) errEl.textContent = "";
-    };
+    }
 
-    window.vixiTab = function (nombre) {
-      ["usuarios", "pagos", "viajes", "actividad", "resenas"].forEach(s => {
-        const sec = document.getElementById("sec_" + s);
-        const btn = document.getElementById("tabBtn_" + s);
+    function vixiTab(nombre) {
+      ["usuarios", "pagos", "viajes", "actividad", "resenas"].forEach(function (s) {
+        var sec = document.getElementById("sec_" + s);
+        var btn = document.getElementById("tabBtn_" + s);
         if (sec) sec.classList.toggle("oculto", s !== nombre);
         if (btn) btn.classList.toggle("activo", s === nombre);
       });
-    };
-
-    async function consultarRestSupabase(tabla, queryStr) {
-      const url = `${SUPABASE_URL}/rest/v1/${tabla}?${queryStr}`;
-      const res = await fetch(url, {
-        headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`
-        }
-      });
-      if (!res.ok) return [];
-      return await res.json();
     }
 
-    window.vixiActualizar = async function () {
-      const lblCon = document.getElementById("lblEstadoConexion");
-      const btnAct = document.getElementById("btnActualizarPanel");
+    function consultarRestSupabase(tabla, queryStr) {
+      var url = SUPABASE_URL + "/rest/v1/" + tabla + "?" + queryStr;
+      return fetch(url, {
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY
+        }
+      }).then(function (res) {
+        if (!res.ok) return [];
+        return res.json();
+      }).catch(function () {
+        return [];
+      });
+    }
+
+    function vixiActualizar() {
+      var lblCon = document.getElementById("lblEstadoConexion");
+      var btnAct = document.getElementById("btnActualizarPanel");
       if (btnAct) {
         btnAct.textContent = "↻ Actualizando...";
         btnAct.disabled = true;
       }
 
-      try {
-        inicializarSupabase();
-        const [perfiles, pagos, viajes, mensajes] = await Promise.all([
-          consultarRestSupabase("perfiles", "select=*&order=fecha_aceptacion.desc&limit=300"),
-          consultarRestSupabase("pagos_membresia", "select=*&order=id.desc&limit=300"),
-          consultarRestSupabase("pedidos_viaje_vixi", "select=*&order=id.desc&limit=200"),
-          consultarRestSupabase("mensajes_viaje", "select=*&order=id.desc&limit=400")
-        ]);
+      Promise.all([
+        consultarRestSupabase("perfiles", "select=*&order=fecha_aceptacion.desc&limit=300"),
+        consultarRestSupabase("pagos_membresia", "select=*&order=id.desc&limit=300"),
+        consultarRestSupabase("pedidos_viaje_vixi", "select=*&order=id.desc&limit=200"),
+        consultarRestSupabase("mensajes_viaje", "select=*&order=id.desc&limit=400")
+      ]).then(function (resultados) {
+        datosPerfiles = Array.isArray(resultados[0]) ? resultados[0] : [];
+        datosPagos = Array.isArray(resultados[1]) ? resultados[1] : [];
+        datosViajes = Array.isArray(resultados[2]) ? resultados[2] : [];
+        datosMensajes = Array.isArray(resultados[3]) ? resultados[3] : [];
 
-        datosPerfiles = Array.isArray(perfiles) ? perfiles : [];
-        datosPagos = Array.isArray(pagos) ? pagos : [];
-        datosViajes = Array.isArray(viajes) ? viajes : [];
-        datosMensajes = Array.isArray(mensajes) ? mensajes : [];
-
-        const extras = leerExtras();
+        var extras = leerExtras();
         filasUsuarios = [];
-        datosPerfiles.forEach(p => {
-          filasUsuarios.push(...expandirRolesPerfil(p, extras));
+        datosPerfiles.forEach(function (p) {
+          filasUsuarios = filasUsuarios.concat(expandirRolesPerfil(p, extras));
         });
 
         poblarDestinatariosChat();
-        if (lblCon) lblCon.innerHTML = `<span class="status-dot"></span>Actualizado ${new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+        if (lblCon) {
+          lblCon.innerHTML = '<span class="status-dot"></span>Actualizado ' + new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        }
 
         actualizarKpis();
-        window.vixiRenderUsuarios();
-        window.vixiRenderPagos();
-        window.vixiRenderViajes();
-        window.vixiRenderActividad();
-        window.vixiRenderResenas();
-      } catch (e) {
-        if (lblCon) lblCon.textContent = "Sin conexión";
-      } finally {
+        vixiRenderUsuarios();
+        vixiRenderPagos();
+        vixiRenderViajes();
+        vixiRenderActividad();
+        vixiRenderResenas();
+      }).finally(function () {
         if (btnAct) {
           btnAct.textContent = "↻ Actualizar";
           btnAct.disabled = false;
         }
-      }
-    };
+      });
+    }
 
     function poblarDestinatariosChat() {
-      const sel = document.getElementById("selDestinatarioChat");
+      var sel = document.getElementById("selDestinatarioChat");
       if (!sel) return;
-      const actual = sel.value || "GENERAL";
-      const vistos = new Set();
-      const opts = [`<option value="GENERAL">Destino: General / Todos</option>`];
-      datosPerfiles.forEach(p => {
-        const id = String(p.id || "");
-        if (!id || vistos.has(id)) return;
-        vistos.add(id);
-        const label = `${p.nombre || "Usuario"} (${p.dni || p.telefono || id})`;
-        opts.push(`<option value="${esc(id)}" data-nombre="${esc(p.nombre || "Usuario")}">${esc(label)}</option>`);
+      var actual = sel.value || "GENERAL";
+      var vistos = {};
+      var opts = ['<option value="GENERAL">Destino: General / Todos</option>'];
+      datosPerfiles.forEach(function (p) {
+        var id = String(p.id || "");
+        if (!id || vistos[id]) return;
+        vistos[id] = true;
+        var label = (p.nombre || "Usuario") + " (" + (p.dni || p.telefono || id) + ")";
+        opts.push('<option value="' + esc(id) + '" data-nombre="' + esc(p.nombre || "Usuario") + '">' + esc(label) + '</option>');
       });
       sel.innerHTML = opts.join("");
       sel.value = actual;
     }
 
     function esMensajeCalificacion(txt) {
-      return txt.includes("[CALIFICACION_URBANO]") ||
-             txt.includes("[interurbano:calificacion]") ||
-             txt.includes("[ruta:calificacion]");
+      return txt.indexOf("[CALIFICACION_URBANO]") !== -1 ||
+             txt.indexOf("[interurbano:calificacion]") !== -1 ||
+             txt.indexOf("[ruta:calificacion]") !== -1;
     }
 
     function actualizarKpis() {
-      const choferes = filasUsuarios.filter(f => f.rolFila === "chofer");
-      const bloqueados = filasUsuarios.filter(f => f.estaBloqueado);
+      var choferes = filasUsuarios.filter(function (f) { return f.rolFila === "chofer"; });
+      var bloqueados = filasUsuarios.filter(function (f) { return f.estaBloqueado; });
       document.getElementById("kpiPerfiles").textContent = filasUsuarios.length;
-      document.getElementById("kpiChoferesSub").textContent = `${choferes.length} choferes • ${bloqueados.length} bloqueados`;
+      document.getElementById("kpiChoferesSub").textContent = choferes.length + " choferes • " + bloqueados.length + " bloqueados";
 
-      const activos = datosViajes.filter(v => ["buscando_chofer", "aceptado", "llegue", "en_viaje"].includes(String(v.estado || "")));
+      var activos = datosViajes.filter(function (v) {
+        return ["buscando_chofer", "aceptado", "llegue", "en_viaje"].indexOf(String(v.estado || "")) !== -1;
+      });
       document.getElementById("kpiViajesUrbano").textContent = datosViajes.length;
-      document.getElementById("kpiViajesActivos").textContent = `${activos.length} activos ahora`;
+      document.getElementById("kpiViajesActivos").textContent = activos.length + " activos ahora";
 
-      const pend = datosPagos.filter(p => String(p.estado || "") !== "aprobado");
-      const aprob = datosPagos.filter(p => String(p.estado || "") === "aprobado");
+      var pend = datosPagos.filter(function (p) { return String(p.estado || "") !== "aprobado"; });
+      var aprob = datosPagos.filter(function (p) { return String(p.estado || "") === "aprobado"; });
       document.getElementById("kpiPagosPend").textContent = pend.length;
-      document.getElementById("kpiPagosAprob").textContent = `${aprob.length} aprobados`;
+      document.getElementById("kpiPagosAprob").textContent = aprob.length + " aprobados";
 
-      const alertas = datosMensajes.filter(m => String(m.mensaje || "").includes("BLOQUEO_CHOFER") || String(m.mensaje || "").includes("[ADMIN_CHAT]"));
-      const operativos = datosMensajes.filter(m => !esMensajeCalificacion(String(m.mensaje || "")));
+      var alertas = datosMensajes.filter(function (m) {
+        var msg = String(m.mensaje || "");
+        return msg.indexOf("BLOQUEO_CHOFER") !== -1 || msg.indexOf("[ADMIN_CHAT]") !== -1;
+      });
+      var operativos = datosMensajes.filter(function (m) { return !esMensajeCalificacion(String(m.mensaje || "")); });
       document.getElementById("kpiMensajes").textContent = operativos.length;
-      document.getElementById("kpiAlertasMora").textContent = `${alertas.length} chats / avisos`;
+      document.getElementById("kpiAlertasMora").textContent = alertas.length + " chats / avisos";
 
-      const resenas = datosMensajes.filter(m => esMensajeCalificacion(String(m.mensaje || "")));
-      const ups = resenas.filter(m => String(m.mensaje || "").includes("👍")).length;
-      const downs = resenas.filter(m => String(m.mensaje || "").includes("👎")).length;
+      var resenas = datosMensajes.filter(function (m) { return esMensajeCalificacion(String(m.mensaje || "")); });
+      var ups = resenas.filter(function (m) { return String(m.mensaje || "").indexOf("👍") !== -1; }).length;
+      var downs = resenas.filter(function (m) { return String(m.mensaje || "").indexOf("👎") !== -1; }).length;
       document.getElementById("kpiResenas").textContent = resenas.length;
-      document.getElementById("kpiPulgaresSub").textContent = `👍 ${ups} • 👎 ${downs}`;
+      document.getElementById("kpiPulgaresSub").textContent = "👍 " + ups + " • 👎 " + downs;
     }
 
-    window.vixiRenderUsuarios = function () {
-      const q = (document.getElementById("filtroUsuarioTxt").value || "").toLowerCase().trim();
-      const fRol = document.getElementById("filtroUsuarioRol").value;
-      const cont = document.getElementById("listaUsuarios");
+    function vixiRenderUsuarios() {
+      var q = (document.getElementById("filtroUsuarioTxt").value || "").toLowerCase().trim();
+      var fRol = document.getElementById("filtroUsuarioRol").value;
+      var cont = document.getElementById("listaUsuarios");
 
-      const filtrados = filasUsuarios.filter(p => {
+      var filtrados = filasUsuarios.filter(function (p) {
         if (fRol === "chofer" && p.rolFila !== "chofer") return false;
         if (fRol === "pasajero" && p.rolFila !== "pasajero") return false;
         if (fRol === "bloqueados" && !p.estaBloqueado) return false;
         if (!q) return true;
-        const blob = `${p.nombre || ""} ${p.dni || ""} ${p.telefono || ""} ${p.correo || ""} ${p.id || ""} ${p.rolFila || ""}`.toLowerCase();
-        return blob.includes(q);
+        var blob = [p.nombre, p.dni, p.telefono, p.correo, p.id, p.rolFila].join(" ").toLowerCase();
+        return blob.indexOf(q) !== -1;
       });
 
       if (!filtrados.length) {
-        cont.innerHTML = `<div class="item-card"><span class="item-meta">No hay perfiles que coincidan con el filtro.</span></div>`;
+        cont.innerHTML = '<div class="item-card"><span class="item-meta">No hay perfiles que coincidan con el filtro.</span></div>';
         return;
       }
 
-      cont.innerHTML = filtrados.map(p => {
-        const esChofer = p.rolFila === "chofer";
-        const bloq = p.estaBloqueado;
-        const dni = p.dni || p.telefono || "-";
+      cont.innerHTML = filtrados.map(function (p) {
+        var esChofer = p.rolFila === "chofer";
+        var bloq = p.estaBloqueado;
+        var dni = p.dni || p.telefono || "-";
 
-        return `
-          <div class="item-card ${bloq ? "bloqueado" : ""}">
-            <div class="item-info">
-              <div class="item-titulo">
-                <span>${esc(p.nombre || "Sin nombre")}</span>
-                <span class="tag ${esChofer ? "tag-inter" : "tag-urbano"}">${esChofer ? "Chofer" : "Pasajero"}</span>
-                ${p.excepcionActiva ? `<span class="tag tag-warn">CON EXCEPCIÓN</span>` : ""}
-                ${bloq ? `<span class="tag tag-bad">${p.bloqueadoAutomatico ? "BLOQUEADO AUTO" : "BLOQUEADO"}</span>` : `<span class="tag tag-ok">ACTIVO</span>`}
-              </div>
-              <div class="item-meta">
-                <strong>DNI/Tel:</strong> ${esc(dni)} • <strong>ID:</strong> ${esc(p.id)}<br />
-                <strong>Contador 100 días:</strong> Día ${p.diasTranscurridos} de ${DIAS_CONTADOR} (${p.diasRestantes} días restantes)<br />
-                <strong>Alta:</strong> ${fmtFecha(p.fecha_aceptacion)}
-                ${p.motivoVisible ? `<br /><span style="color:#FCA5A5;"><strong>Motivo:</strong> ${esc(p.motivoVisible)}</span>` : ""}
-              </div>
-            </div>
-            <div class="item-acciones">
-              <button type="button" class="btn-acc rojo" onclick="window.vixiAccionPerfil('bloq','${esc(p.id)}','${esc(p.rolFila)}')">Bloquear</button>
-              <button type="button" class="btn-acc verde" onclick="window.vixiAccionPerfil('desbloq','${esc(p.id)}','${esc(p.rolFila)}')">Desbloquear</button>
-              <button type="button" class="btn-acc ambar" onclick="window.vixiAccionPerfil('dar-excep','${esc(p.id)}','${esc(p.rolFila)}')">Dar excepción</button>
-              <button type="button" class="btn-acc azul" onclick="window.vixiAccionPerfil('quitar-excep','${esc(p.id)}','${esc(p.rolFila)}')">Quitar excepción</button>
-              <button type="button" class="btn-acc rojo" onclick="window.vixiAccionPerfil('eliminar','${esc(p.id)}','${esc(p.rolFila)}')">Eliminar</button>
-            </div>
-          </div>
-        `;
+        return (
+          '<div class="item-card ' + (bloq ? "bloqueado" : "") + '">' +
+            '<div class="item-info">' +
+              '<div class="item-titulo">' +
+                '<span>' + esc(p.nombre || "Sin nombre") + '</span>' +
+                '<span class="tag ' + (esChofer ? "tag-inter" : "tag-urbano") + '">' + (esChofer ? "Chofer" : "Pasajero") + '</span>' +
+                (p.excepcionActiva ? '<span class="tag tag-warn">CON EXCEPCIÓN</span>' : '') +
+                (bloq ? '<span class="tag tag-bad">' + (p.bloqueadoAutomatico ? "BLOQUEADO AUTO" : "BLOQUEADO") + '</span>' : '<span class="tag tag-ok">ACTIVO</span>') +
+              '</div>' +
+              '<div class="item-meta">' +
+                '<strong>DNI/Tel:</strong> ' + esc(dni) + ' • <strong>ID:</strong> ' + esc(p.id) + '<br />' +
+                '<strong>Contador 100 días:</strong> Día ' + p.diasTranscurridos + ' de ' + DIAS_CONTADOR + ' (' + p.diasRestantes + ' días restantes)<br />' +
+                '<strong>Alta:</strong> ' + fmtFecha(p.fecha_aceptacion) +
+                (p.motivoVisible ? '<br /><span style="color:#FCA5A5;"><strong>Motivo:</strong> ' + esc(p.motivoVisible) + '</span>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="item-acciones">' +
+              '<button type="button" class="btn-acc rojo" onclick="vixiAccionPerfil(\'bloq\',\'' + esc(p.id) + '\',\'' + esc(p.rolFila) + '\')">Bloquear</button>' +
+              '<button type="button" class="btn-acc verde" onclick="vixiAccionPerfil(\'desbloq\',\'' + esc(p.id) + '\',\'' + esc(p.rolFila) + '\')">Desbloquear</button>' +
+              '<button type="button" class="btn-acc ambar" onclick="vixiAccionPerfil(\'dar-excep\',\'' + esc(p.id) + '\',\'' + esc(p.rolFila) + '\')">Dar excepción</button>' +
+              '<button type="button" class="btn-acc azul" onclick="vixiAccionPerfil(\'quitar-excep\',\'' + esc(p.id) + '\',\'' + esc(p.rolFila) + '\')">Quitar excepción</button>' +
+              '<button type="button" class="btn-acc rojo" onclick="vixiAccionPerfil(\'eliminar\',\'' + esc(p.id) + '\',\'' + esc(p.rolFila) + '\')">Eliminar</button>' +
+            '</div>' +
+          '</div>'
+        );
       }).join("");
-    };
+    }
 
-    async function patchSupabase(tabla, filtroQuery, bodyObj) {
-      await fetch(`${SUPABASE_URL}/rest/v1/${tabla}?${filtroQuery}`, {
+    function patchSupabase(tabla, filtroQuery, bodyObj) {
+      return fetch(SUPABASE_URL + "/rest/v1/" + tabla + "?" + filtroQuery, {
         method: "PATCH",
         headers: {
           "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`,
+          "Authorization": "Bearer " + SUPABASE_KEY,
           "Content-Type": "application/json",
           "Prefer": "return=minimal"
         },
         body: JSON.stringify(bodyObj)
-      });
+      }).catch(function () {});
     }
 
-    async function postSupabase(tabla, bodyObj) {
-      await fetch(`${SUPABASE_URL}/rest/v1/${tabla}`, {
+    function postSupabase(tabla, bodyObj) {
+      return fetch(SUPABASE_URL + "/rest/v1/" + tabla, {
         method: "POST",
         headers: {
           "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`,
+          "Authorization": "Bearer " + SUPABASE_KEY,
           "Content-Type": "application/json",
           "Prefer": "return=minimal"
         },
         body: JSON.stringify(bodyObj)
-      });
+      }).catch(function () {});
     }
 
-    async function deleteSupabase(tabla, filtroQuery) {
-      await fetch(`${SUPABASE_URL}/rest/v1/${tabla}?${filtroQuery}`, {
+    function deleteSupabase(tabla, filtroQuery) {
+      return fetch(SUPABASE_URL + "/rest/v1/" + tabla + "?" + filtroQuery, {
         method: "DELETE",
         headers: {
           "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`
+          "Authorization": "Bearer " + SUPABASE_KEY
         }
-      });
+      }).catch(function () {});
     }
 
-    window.vixiAccionPerfil = async function (acc, perfilId, rolFila) {
+    function vixiAccionPerfil(acc, perfilId, rolFila) {
       if (!perfilId) return;
-      const extras = leerExtras();
-      const curr = extras[perfilId] || {};
+      var extras = leerExtras();
+      var curr = extras[perfilId] || {};
+      var promesa = Promise.resolve();
 
       if (acc === "bloq") {
-        extras[perfilId] = { ...curr, bloqueado: true, excepcion: false, motivo_bloqueo: "Bloqueado por administración" };
+        extras[perfilId] = Object.assign({}, curr, { bloqueado: true, excepcion: false, motivo_bloqueo: "Bloqueado por administración" });
         guardarExtras(extras);
-        try { await patchSupabase("perfiles", `id=eq.${encodeURIComponent(perfilId)}`, { bloqueado: true, motivo_bloqueo: "Bloqueado por administración" }); } catch (e) {}
+        promesa = patchSupabase("perfiles", "id=eq." + encodeURIComponent(perfilId), { bloqueado: true, motivo_bloqueo: "Bloqueado por administración" });
       } else if (acc === "desbloq") {
-        extras[perfilId] = { ...curr, bloqueado: false, motivo_bloqueo: "" };
+        extras[perfilId] = Object.assign({}, curr, { bloqueado: false, motivo_bloqueo: "" });
         guardarExtras(extras);
-        try { await patchSupabase("perfiles", `id=eq.${encodeURIComponent(perfilId)}`, { bloqueado: false, motivo_bloqueo: null }); } catch (e) {}
+        promesa = patchSupabase("perfiles", "id=eq." + encodeURIComponent(perfilId), { bloqueado: false, motivo_bloqueo: null });
       } else if (acc === "dar-excep") {
-        extras[perfilId] = { ...curr, excepcion: true, bloqueado: false, motivo_bloqueo: "" };
+        extras[perfilId] = Object.assign({}, curr, { excepcion: true, bloqueado: false, motivo_bloqueo: "" });
         guardarExtras(extras);
-        try { await patchSupabase("perfiles", `id=eq.${encodeURIComponent(perfilId)}`, { bloqueado: false, motivo_bloqueo: null }); } catch (e) {}
+        promesa = patchSupabase("perfiles", "id=eq." + encodeURIComponent(perfilId), { bloqueado: false, motivo_bloqueo: null });
       } else if (acc === "quitar-excep") {
-        extras[perfilId] = { ...curr, excepcion: false };
+        extras[perfilId] = Object.assign({}, curr, { excepcion: false });
         guardarExtras(extras);
       } else if (acc === "eliminar") {
-        const raw = String((datosPerfiles.find(x => String(x.id) === perfilId) || {}).rol || "pasajero").toLowerCase();
-        if (raw.includes("chofer") && raw.includes("pasajero")) {
+        var found = datosPerfiles.filter(function (x) { return String(x.id) === perfilId; })[0] || {};
+        var raw = String(found.rol || "pasajero").toLowerCase();
+        if (raw.indexOf("chofer") !== -1 && raw.indexOf("pasajero") !== -1) {
           if (rolFila === "chofer") curr.es_chofer_extra = false;
           if (rolFila === "pasajero") curr.es_pasajero_extra = false;
           if (curr.es_chofer_extra === false && curr.es_pasajero_extra === false) curr.eliminado = true;
@@ -641,239 +651,234 @@
         extras[perfilId] = curr;
         guardarExtras(extras);
         if (curr.eliminado) {
-          try { await deleteSupabase("perfiles", `id=eq.${encodeURIComponent(perfilId)}`); } catch (e) {}
+          promesa = deleteSupabase("perfiles", "id=eq." + encodeURIComponent(perfilId));
         }
       }
 
-      await window.vixiActualizar();
-    };
+      promesa.finally(function () {
+        vixiActualizar();
+      });
+    }
 
-    window.vixiEnviarMensaje = async function () {
-      const inp = document.getElementById("inpMensajeAdmin");
-      const sel = document.getElementById("selDestinatarioChat");
-      const txt = (inp ? inp.value : "").trim();
+    function vixiEnviarMensaje() {
+      var inp = document.getElementById("inpMensajeAdmin");
+      var sel = document.getElementById("selDestinatarioChat");
+      var txt = (inp ? inp.value : "").trim();
       if (!txt) return;
 
-      const destId = sel ? sel.value : "GENERAL";
-      const optSel = sel && sel.selectedOptions ? sel.selectedOptions[0] : null;
-      const destNombre = optSel && optSel.dataset && optSel.dataset.nombre ? optSel.dataset.nombre : "General";
-      const mensajeFormateado = destId === "GENERAL"
-        ? `[ADMIN_CHAT] Para todos: ${txt}`
-        : `[ADMIN_CHAT] Para ${destNombre} (ID ${destId}): ${txt}`;
-
-      try {
-        await postSupabase("mensajes_viaje", [{ mensaje: mensajeFormateado }]);
-      } catch (e) {}
+      var destId = sel ? sel.value : "GENERAL";
+      var optSel = sel && sel.selectedOptions ? sel.selectedOptions[0] : null;
+      var destNombre = optSel && optSel.dataset && optSel.dataset.nombre ? optSel.dataset.nombre : "General";
+      var mensajeFormateado = destId === "GENERAL"
+        ? "[ADMIN_CHAT] Para todos: " + txt
+        : "[ADMIN_CHAT] Para " + destNombre + " (ID " + destId + "): " + txt;
 
       if (inp) inp.value = "";
-      await window.vixiActualizar();
-    };
+      postSupabase("mensajes_viaje", [{ mensaje: mensajeFormateado }]).finally(function () {
+        vixiActualizar();
+      });
+    }
 
-    window.vixiRenderPagos = function () {
-      const q = (document.getElementById("filtroPagoTxt").value || "").toLowerCase().trim();
-      const fEst = document.getElementById("filtroPagoEstado").value;
-      const cont = document.getElementById("listaPagos");
+    function vixiRenderPagos() {
+      var q = (document.getElementById("filtroPagoTxt").value || "").toLowerCase().trim();
+      var fEst = document.getElementById("filtroPagoEstado").value;
+      var cont = document.getElementById("listaPagos");
 
-      const filtrados = datosPagos.filter(pg => {
-        const aprobado = String(pg.estado || "") === "aprobado";
+      var filtrados = datosPagos.filter(function (pg) {
+        var aprobado = String(pg.estado || "") === "aprobado";
         if (fEst === "pendiente" && aprobado) return false;
         if (fEst === "aprobado" && !aprobado) return false;
         if (!q) return true;
-        const blob = `${pg.nombre_usuario || ""} ${pg.dni || ""} ${pg.medio_pago || ""} ${pg.referencia_o_comprobante || ""} ${pg.perfil_id || ""}`.toLowerCase();
-        return blob.includes(q);
+        var blob = [pg.nombre_usuario, pg.dni, pg.medio_pago, pg.referencia_o_comprobante, pg.perfil_id].join(" ").toLowerCase();
+        return blob.indexOf(q) !== -1;
       });
 
       if (!filtrados.length) {
-        cont.innerHTML = `<div class="item-card"><span class="item-meta">No hay pagos registrados con ese criterio.</span></div>`;
+        cont.innerHTML = '<div class="item-card"><span class="item-meta">No hay pagos registrados con ese criterio.</span></div>';
         return;
       }
 
-      cont.innerHTML = filtrados.map(pg => {
-        const aprobado = String(pg.estado || "") === "aprobado";
-        return `
-          <div class="item-card ${aprobado ? "" : "pendiente"}">
-            <div class="item-info">
-              <div class="item-titulo">
-                <span>${esc(pg.nombre_usuario || "Chofer")}</span>
-                <span class="tag ${aprobado ? "tag-ok" : "tag-warn"}">${aprobado ? "APROBADO" : "PENDIENTE VERIFICAR"}</span>
-                <span class="tag tag-urbano">$${Number(pg.monto_ars || 50000).toLocaleString("es-AR")} ARS</span>
-              </div>
-              <div class="item-meta">
-                <strong>DNI:</strong> ${esc(pg.dni || "-")} • <strong>Perfil ID:</strong> ${esc(pg.perfil_id || "-")}<br />
-                <strong>Medio:</strong> ${esc(pg.medio_pago || "-")} (${esc(pg.moneda_origen || "ARS")})<br />
-                <strong>Comprobante / Hash:</strong> ${esc(pg.referencia_o_comprobante || "-")}
-              </div>
-            </div>
-            <div class="item-acciones">
-              ${!aprobado
-                ? `<button type="button" class="btn-acc verde" onclick="window.vixiAprobarPago('${esc(pg.id)}','${esc(pg.perfil_id || "")}')">✓ Aprobar y desbloquear</button>`
-                : `<span style="font-size:11px; color:#4ADE80; font-weight:800;">Confirmado ${fmtFecha(pg.confirmado_en)}</span>`
-              }
-            </div>
-          </div>
-        `;
+      cont.innerHTML = filtrados.map(function (pg) {
+        var aprobado = String(pg.estado || "") === "aprobado";
+        return (
+          '<div class="item-card ' + (aprobado ? "" : "pendiente") + '">' +
+            '<div class="item-info">' +
+              '<div class="item-titulo">' +
+                '<span>' + esc(pg.nombre_usuario || "Chofer") + '</span>' +
+                '<span class="tag ' + (aprobado ? "tag-ok" : "tag-warn") + '">' + (aprobado ? "APROBADO" : "PENDIENTE VERIFICAR") + '</span>' +
+                '<span class="tag tag-urbano">$' + Number(pg.monto_ars || 50000).toLocaleString("es-AR") + ' ARS</span>' +
+              '</div>' +
+              '<div class="item-meta">' +
+                '<strong>DNI:</strong> ' + esc(pg.dni || "-") + ' • <strong>Perfil ID:</strong> ' + esc(pg.perfil_id || "-") + '<br />' +
+                '<strong>Medio:</strong> ' + esc(pg.medio_pago || "-") + ' (' + esc(pg.moneda_origen || "ARS") + ')<br />' +
+                '<strong>Comprobante / Hash:</strong> ' + esc(pg.referencia_o_comprobante || "-") +
+              '</div>' +
+            '</div>' +
+            '<div class="item-acciones">' +
+              (!aprobado
+                ? '<button type="button" class="btn-acc verde" onclick="vixiAprobarPago(\'' + esc(pg.id) + '\',\'' + esc(pg.perfil_id || "") + '\')">✓ Aprobar y desbloquear</button>'
+                : '<span style="font-size:11px; color:#4ADE80; font-weight:800;">Confirmado ' + fmtFecha(pg.confirmado_en) + '</span>') +
+            '</div>' +
+          '</div>'
+        );
       }).join("");
-    };
+    }
 
-    window.vixiAprobarPago = async function (pagoId, perfilId) {
-      try {
-        await patchSupabase("pagos_membresia", `id=eq.${encodeURIComponent(pagoId)}`, {
-          estado: "aprobado",
-          confirmado_en: new Date().toISOString()
-        });
-      } catch (e) {}
+    function vixiAprobarPago(pagoId, perfilId) {
+      patchSupabase("pagos_membresia", "id=eq." + encodeURIComponent(pagoId), {
+        estado: "aprobado",
+        confirmado_en: new Date().toISOString()
+      }).finally(function () {
+        if (perfilId) {
+          vixiAccionPerfil("desbloq", perfilId, "chofer");
+        } else {
+          vixiActualizar();
+        }
+      });
+    }
 
-      if (perfilId) {
-        await window.vixiAccionPerfil("desbloq", perfilId, "chofer");
-        return;
-      }
-      await window.vixiActualizar();
-    };
+    function vixiRenderViajes() {
+      var q = (document.getElementById("filtroViajeTxt").value || "").toLowerCase().trim();
+      var fEst = document.getElementById("filtroViajeEstado").value;
+      var cont = document.getElementById("listaViajes");
 
-    window.vixiRenderViajes = function () {
-      const q = (document.getElementById("filtroViajeTxt").value || "").toLowerCase().trim();
-      const fEst = document.getElementById("filtroViajeEstado").value;
-      const cont = document.getElementById("listaViajes");
-
-      const filtrados = datosViajes.filter(v => {
-        const est = String(v.estado || "buscando_chofer").toLowerCase();
-        if (fEst === "activos" && !["buscando_chofer", "aceptado", "llegue", "en_viaje"].includes(est)) return false;
+      var filtrados = datosViajes.filter(function (v) {
+        var est = String(v.estado || "buscando_chofer").toLowerCase();
+        if (fEst === "activos" && ["buscando_chofer", "aceptado", "llegue", "en_viaje"].indexOf(est) === -1) return false;
         if (fEst === "finalizado" && est !== "finalizado") return false;
-        if (fEst === "cancelado" && !est.startsWith("cancelado")) return false;
+        if (fEst === "cancelado" && est.indexOf("cancelado") !== 0) return false;
         if (!q) return true;
-        const blob = `${v.origen || ""} ${v.destino || ""} ${v.codigo_viaje || ""} ${v.estado || ""}`.toLowerCase();
-        return blob.includes(q);
+        var blob = [v.origen, v.destino, v.codigo_viaje, v.estado].join(" ").toLowerCase();
+        return blob.indexOf(q) !== -1;
       });
 
       if (!filtrados.length) {
-        cont.innerHTML = `<div class="item-card"><span class="item-meta">No hay viajes urbanos registrados.</span></div>`;
+        cont.innerHTML = '<div class="item-card"><span class="item-meta">No hay viajes urbanos registrados.</span></div>';
         return;
       }
 
-      cont.innerHTML = filtrados.map(v => {
-        const est = String(v.estado || "buscando_chofer");
-        let clsTag = "tag-warn";
+      cont.innerHTML = filtrados.map(function (v) {
+        var est = String(v.estado || "buscando_chofer");
+        var clsTag = "tag-warn";
         if (est === "finalizado") clsTag = "tag-ok";
-        else if (est.startsWith("cancelado")) clsTag = "tag-bad";
+        else if (est.indexOf("cancelado") === 0) clsTag = "tag-bad";
         else if (est === "en_viaje" || est === "aceptado") clsTag = "tag-urbano";
 
-        return `
-          <div class="item-card">
-            <div class="item-info">
-              <div class="item-titulo">
-                <span>${esc(v.origen || "?")} → ${esc(v.destino || "?")}</span>
-                <span class="tag ${clsTag}">${esc(est)}</span>
-              </div>
-              <div class="item-meta">
-                <strong>Tarifa:</strong> $${Number(v.monto_ars || 0).toLocaleString("es-AR")} ARS (${v.distancia_km || 0} km • ${esc(v.vehiculo || "auto")}) • <strong>Código:</strong> ${esc(v.codigo_viaje || "-")}<br />
-                <strong>Creado:</strong> ${fmtFecha(v.created_at)}
-              </div>
-            </div>
-            <div class="item-acciones">
-              ${!est.startsWith("cancelado") && est !== "finalizado"
-                ? `<button type="button" class="btn-acc rojo" onclick="window.vixiCerrarViaje('${esc(v.id)}')">Cerrar viaje</button>`
-                : ""
-              }
-            </div>
-          </div>
-        `;
+        return (
+          '<div class="item-card">' +
+            '<div class="item-info">' +
+              '<div class="item-titulo">' +
+                '<span>' + esc(v.origen || "?") + ' → ' + esc(v.destino || "?") + '</span>' +
+                '<span class="tag ' + clsTag + '">' + esc(est) + '</span>' +
+              '</div>' +
+              '<div class="item-meta">' +
+                '<strong>Tarifa:</strong> $' + Number(v.monto_ars || 0).toLocaleString("es-AR") + ' ARS (' + (v.distancia_km || 0) + ' km • ' + esc(v.vehiculo || "auto") + ') • <strong>Código:</strong> ' + esc(v.codigo_viaje || "-") + '<br />' +
+                '<strong>Creado:</strong> ' + fmtFecha(v.created_at) +
+              '</div>' +
+            '</div>' +
+            '<div class="item-acciones">' +
+              (est.indexOf("cancelado") !== 0 && est !== "finalizado"
+                ? '<button type="button" class="btn-acc rojo" onclick="vixiCerrarViaje(\'' + esc(v.id) + '\')">Cerrar viaje</button>'
+                : '') +
+            '</div>' +
+          '</div>'
+        );
       }).join("");
-    };
+    }
 
-    window.vixiCerrarViaje = async function (viajeId) {
-      try {
-        await patchSupabase("pedidos_viaje_vixi", `id=eq.${encodeURIComponent(viajeId)}`, {
-          estado: "cancelado_por_admin"
-        });
-      } catch (e) {}
-      await window.vixiActualizar();
-    };
+    function vixiCerrarViaje(viajeId) {
+      patchSupabase("pedidos_viaje_vixi", "id=eq." + encodeURIComponent(viajeId), {
+        estado: "cancelado_por_admin"
+      }).finally(function () {
+        vixiActualizar();
+      });
+    }
 
     function detectarAppMensaje(txt) {
-      if (txt.includes("[ADMIN_CHAT]")) return { code: "chat_admin", label: "Chat / Bloqueo", cls: "tag-warn" };
-      if (txt.includes("[interurbano:")) return { code: "interurbano", label: "Vixi Interurbano", cls: "tag-inter" };
-      if (txt.includes("[ruta:")) return { code: "ruta", label: "Vixi Ruta", cls: "tag-ruta" };
-      if (txt.includes("BLOQUEO_CHOFER")) return { code: "chat_admin", label: "Aviso Bloqueo", cls: "tag-bad" };
+      if (txt.indexOf("[ADMIN_CHAT]") !== -1) return { code: "chat_admin", label: "Chat / Bloqueo", cls: "tag-warn" };
+      if (txt.indexOf("[interurbano:") !== -1) return { code: "interurbano", label: "Vixi Interurbano", cls: "tag-inter" };
+      if (txt.indexOf("[ruta:") !== -1) return { code: "ruta", label: "Vixi Ruta", cls: "tag-ruta" };
+      if (txt.indexOf("BLOQUEO_CHOFER") !== -1) return { code: "chat_admin", label: "Aviso Bloqueo", cls: "tag-bad" };
       return { code: "urbano", label: "Vixi Urbano", cls: "tag-urbano" };
     }
 
-    window.vixiRenderActividad = function () {
-      const q = (document.getElementById("filtroActividadTxt").value || "").toLowerCase().trim();
-      const fApp = document.getElementById("filtroActividadApp").value;
-      const cont = document.getElementById("listaActividad");
+    function vixiRenderActividad() {
+      var q = (document.getElementById("filtroActividadTxt").value || "").toLowerCase().trim();
+      var fApp = document.getElementById("filtroActividadApp").value;
+      var cont = document.getElementById("listaActividad");
 
-      const operativos = datosMensajes.filter(m => !esMensajeCalificacion(String(m.mensaje || "")));
-      const filtrados = operativos.filter(m => {
-        const txt = String(m.mensaje || "");
-        const app = detectarAppMensaje(txt);
+      var operativos = datosMensajes.filter(function (m) { return !esMensajeCalificacion(String(m.mensaje || "")); });
+      var filtrados = operativos.filter(function (m) {
+        var txt = String(m.mensaje || "");
+        var app = detectarAppMensaje(txt);
         if (fApp !== "todos" && app.code !== fApp) return false;
         if (!q) return true;
-        return txt.toLowerCase().includes(q);
+        return txt.toLowerCase().indexOf(q) !== -1;
       });
 
       if (!filtrados.length) {
-        cont.innerHTML = `<div class="item-card"><span class="item-meta">No hay chats o actividad registrada con ese filtro.</span></div>`;
+        cont.innerHTML = '<div class="item-card"><span class="item-meta">No hay chats o actividad registrada con ese filtro.</span></div>';
         return;
       }
 
-      cont.innerHTML = filtrados.map(m => {
-        const txt = String(m.mensaje || "");
-        const app = detectarAppMensaje(txt);
-        return `
-          <div class="item-card">
-            <div class="item-info">
-              <div class="item-titulo">
-                <span class="tag ${app.cls}">${app.label}</span>
-                <span style="font-size:11px; color:#94A3B8; font-weight:700;">${fmtFecha(m.created_at)}</span>
-              </div>
-              <div class="item-meta" style="color:#E2E8F0; margin-top:6px;">${esc(txt)}</div>
-            </div>
-          </div>
-        `;
+      cont.innerHTML = filtrados.map(function (m) {
+        var txt = String(m.mensaje || "");
+        var app = detectarAppMensaje(txt);
+        return (
+          '<div class="item-card">' +
+            '<div class="item-info">' +
+              '<div class="item-titulo">' +
+                '<span class="tag ' + app.cls + '">' + app.label + '</span>' +
+                '<span style="font-size:11px; color:#94A3B8; font-weight:700;">' + fmtFecha(m.created_at) + '</span>' +
+              '</div>' +
+              '<div class="item-meta" style="color:#E2E8F0; margin-top:6px;">' + esc(txt) + '</div>' +
+            '</div>' +
+          '</div>'
+        );
       }).join("");
-    };
+    }
 
-    window.vixiRenderResenas = function () {
-      const q = (document.getElementById("filtroResenaTxt").value || "").toLowerCase().trim();
-      const fPulgar = document.getElementById("filtroResenaPulgar").value;
-      const cont = document.getElementById("listaResenas");
+    function vixiRenderResenas() {
+      var q = (document.getElementById("filtroResenaTxt").value || "").toLowerCase().trim();
+      var fPulgar = document.getElementById("filtroResenaPulgar").value;
+      var cont = document.getElementById("listaResenas");
 
-      const resenas = datosMensajes.filter(m => esMensajeCalificacion(String(m.mensaje || "")));
-      const filtrados = resenas.filter(m => {
-        const txt = String(m.mensaje || "");
-        const esDown = txt.includes("👎");
+      var resenas = datosMensajes.filter(function (m) { return esMensajeCalificacion(String(m.mensaje || "")); });
+      var filtrados = resenas.filter(function (m) {
+        var txt = String(m.mensaje || "");
+        var esDown = txt.indexOf("👎") !== -1;
         if (fPulgar === "up" && esDown) return false;
         if (fPulgar === "down" && !esDown) return false;
         if (!q) return true;
-        return txt.toLowerCase().includes(q);
+        return txt.toLowerCase().indexOf(q) !== -1;
       });
 
       if (!filtrados.length) {
-        cont.innerHTML = `<div class="item-card"><span class="item-meta">Todavía no hay reseñas guardadas.</span></div>`;
+        cont.innerHTML = '<div class="item-card"><span class="item-meta">Todavía no hay reseñas guardadas.</span></div>';
         return;
       }
 
-      cont.innerHTML = filtrados.map(m => {
-        const txt = String(m.mensaje || "");
-        const esDown = txt.includes("👎");
-        let appTag = `<span class="tag tag-urbano">Urbano</span>`;
-        if (txt.includes("[interurbano:")) appTag = `<span class="tag tag-inter">Interurbano</span>`;
-        if (txt.includes("[ruta:")) appTag = `<span class="tag tag-ruta">Ruta</span>`;
+      cont.innerHTML = filtrados.map(function (m) {
+        var txt = String(m.mensaje || "");
+        var esDown = txt.indexOf("👎") !== -1;
+        var appTag = '<span class="tag tag-urbano">Urbano</span>';
+        if (txt.indexOf("[interurbano:") !== -1) appTag = '<span class="tag tag-inter">Interurbano</span>';
+        if (txt.indexOf("[ruta:") !== -1) appTag = '<span class="tag tag-ruta">Ruta</span>';
 
-        return `
-          <div class="item-card">
-            <div class="item-info">
-              <div class="item-titulo">
-                <span class="tag ${esDown ? "tag-bad" : "tag-ok"}">${esDown ? "👎 Mala" : "👍 Buena"}</span>
-                ${appTag}
-                <span style="font-size:11px; color:#94A3B8;">${fmtFecha(m.created_at)}</span>
-              </div>
-              <div class="item-meta" style="color:#F8FAFC; margin-top:6px;">${esc(txt)}</div>
-            </div>
-          </div>
-        `;
+        return (
+          '<div class="item-card">' +
+            '<div class="item-info">' +
+              '<div class="item-titulo">' +
+                '<span class="tag ' + (esDown ? "tag-bad" : "tag-ok") + '">' + (esDown ? "👎 Mala" : "👍 Buena") + '</span>' +
+                appTag +
+                '<span style="font-size:11px; color:#94A3B8;">' + fmtFecha(m.created_at) + '</span>' +
+              '</div>' +
+              '<div class="item-meta" style="color:#F8FAFC; margin-top:6px;">' + esc(txt) + '</div>' +
+            '</div>' +
+          '</div>'
+        );
       }).join("");
-    };
+    }
   </script>
 </body>
 </html>
