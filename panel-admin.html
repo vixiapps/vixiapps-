@@ -34,23 +34,22 @@
 
     .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
 
-    /* Login */
     .login-box {
-      max-width: 400px; margin: 60px auto; background: #141A26;
+      max-width: 400px; margin: 50px auto; background: #141A26;
       border: 1px solid rgba(255,255,255,0.16); border-radius: 20px; padding: 22px;
       box-shadow: 0 12px 32px rgba(0,0,0,0.6);
     }
     .campo {
       width: 100%; background: #0B0F19; border: 1px solid rgba(255,255,255,0.18);
-      color: #F8FAFC; border-radius: 11px; padding: 11px 13px; font-size: 14px; margin-top: 10px;
+      color: #F8FAFC; border-radius: 11px; padding: 12px 13px; font-size: 15px; margin-top: 12px;
     }
     .btn-primario {
       width: 100%; background: #22C55E; color: #052E16; border: none;
-      border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 900;
-      cursor: pointer; margin-top: 14px;
+      border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 900;
+      cursor: pointer; margin-top: 14px; display: block;
     }
+    .btn-primario:active { transform: scale(0.99); }
 
-    /* KPIs */
     .kpi-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 10px; margin-bottom: 16px;
@@ -63,7 +62,6 @@
     .kpi-val { font-size: 24px; font-weight: 900; margin-top: 4px; color: #F8FAFC; }
     .kpi-sub { font-size: 11px; color: #38BDF8; margin-top: 2px; font-weight: 700; }
 
-    /* Tabs */
     .tabs-bar {
       display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px;
       border-bottom: 1px solid rgba(255,255,255,0.1);
@@ -75,7 +73,6 @@
     }
     .tab-btn.activo { background: #2563EB; color: #fff; border-color: #60A5FA; }
 
-    /* Filtros */
     .filtros-bar {
       display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center;
     }
@@ -85,7 +82,6 @@
     }
     .filtros-bar input { flex: 1; min-width: 210px; }
 
-    /* Tarjetas de datos */
     .lista-items { display: flex; flex-direction: column; gap: 10px; }
     .item-card {
       background: #141A26; border: 1px solid rgba(255,255,255,0.12);
@@ -117,7 +113,6 @@
     .btn-acc.verde { background: #22C55E; color: #052E16; }
     .btn-acc.rojo { background: rgba(239,68,68,0.2); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.45); }
     .btn-acc.azul { background: #2563EB; color: #fff; }
-    .btn-acc.gris { background: #1E293B; color: #CBD5E1; border: 1px solid rgba(255,255,255,0.16); }
 
     .oculto { display: none !important; }
     .status-dot {
@@ -134,29 +129,29 @@
       <strong>VIXI Central • Norberto</strong>
     </div>
     <div class="top-actions" id="topActionsAdmin">
-      <span style="font-size:11px; color:#86EFAC; font-weight:800;"><span class="status-dot"></span>En vivo</span>
+      <span id="lblEstadoConexion" style="font-size:11px; color:#86EFAC; font-weight:800;"><span class="status-dot"></span>En vivo</span>
       <button type="button" class="btn-top verde" onclick="cargarTodoEnVivo()">↻ Actualizar</button>
       <button type="button" class="btn-top rojo" onclick="cerrarSesionAdmin()">Salir</button>
     </div>
   </header>
 
-  <!-- PANTALLA DE ACCESO -->
   <div id="vistaLogin" class="container">
-    <div class="login-box">
+    <form class="login-box" onsubmit="event.preventDefault(); entrarAdmin();">
       <strong style="font-size:18px; display:block;">Acceso Administrador VIXI</strong>
       <p style="font-size:12px; color:#94A3B8; margin-top:6px;">
         Control unificado de <strong>Vixi Urbano</strong>, <strong>Vixi Interurbano</strong> y <strong>Vixi Ruta</strong>.
       </p>
-      <input type="password" id="inpClaveAdmin" class="campo" placeholder="Clave de administrador" onkeydown="if(event.key==='Enter') entrarAdmin()" />
-      <button type="button" class="btn-primario" onclick="entrarAdmin()">Ingresar al panel</button>
+      <p style="font-size:11px; color:#7DD3FC; margin-top:6px; font-weight:700;">
+        Clave fija: tu número de DNI (sin puntos).
+      </p>
+      <input type="password" id="inpClaveAdmin" class="campo" inputmode="numeric" placeholder="Tu DNI (clave fija)" />
+      <button type="submit" id="btnIngresarPanel" class="btn-primario">Ingresar al panel</button>
       <div id="lblErrorLogin" style="font-size:12px; color:#FCA5A5; margin-top:8px;"></div>
-    </div>
+    </form>
   </div>
 
-  <!-- PANEL PRINCIPAL -->
   <div id="vistaPanel" class="container oculto">
 
-    <!-- RESUMEN KPI -->
     <div class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">Perfiles totales</div>
@@ -185,7 +180,6 @@
       </div>
     </div>
 
-    <!-- SOLAPAS -->
     <div class="tabs-bar">
       <button type="button" class="tab-btn activo" id="tabBtn_usuarios" onclick="cambiarSolapa('usuarios')">👥 Usuarios y Choferes</button>
       <button type="button" class="tab-btn" id="tabBtn_pagos" onclick="cambiarSolapa('pagos')">💳 Membresías ($50.000 ARS)</button>
@@ -194,7 +188,6 @@
       <button type="button" class="tab-btn" id="tabBtn_resenas" onclick="cambiarSolapa('resenas')">👍👎 Calificaciones</button>
     </div>
 
-    <!-- SOLAPA: USUARIOS Y CHOFERES -->
     <section id="sec_usuarios">
       <div class="filtros-bar">
         <input type="text" id="filtroUsuarioTxt" placeholder="Buscar por nombre, DNI, teléfono o ID..." oninput="renderizarUsuarios()" />
@@ -208,7 +201,6 @@
       <div id="listaUsuarios" class="lista-items"></div>
     </section>
 
-    <!-- SOLAPA: MEMBRESÍAS Y COBROS -->
     <section id="sec_pagos" class="oculto">
       <div class="filtros-bar">
         <input type="text" id="filtroPagoTxt" placeholder="Buscar por chofer, DNI, medio o referencia..." oninput="renderizarPagos()" />
@@ -221,7 +213,6 @@
       <div id="listaPagos" class="lista-items"></div>
     </section>
 
-    <!-- SOLAPA: VIAJES URBANO -->
     <section id="sec_viajes" class="oculto">
       <div class="filtros-bar">
         <input type="text" id="filtroViajeTxt" placeholder="Buscar por origen, destino o código..." oninput="renderizarViajes()" />
@@ -235,7 +226,6 @@
       <div id="listaViajes" class="lista-items"></div>
     </section>
 
-    <!-- SOLAPA: INTERURBANO, RUTA Y CHATS -->
     <section id="sec_actividad" class="oculto">
       <div class="filtros-bar">
         <input type="text" id="filtroActividadTxt" placeholder="Filtrar reservas, chats, alertas de bloqueo..." oninput="renderizarActividad()" />
@@ -250,7 +240,6 @@
       <div id="listaActividad" class="lista-items"></div>
     </section>
 
-    <!-- SOLAPA: CALIFICACIONES Y RESEÑAS -->
     <section id="sec_resenas" class="oculto">
       <div class="filtros-bar">
         <input type="text" id="filtroResenaTxt" placeholder="Buscar por DNI, nombre o texto de reseña..." oninput="renderizarResenas()" />
@@ -268,11 +257,19 @@
   <script>
     const SUPABASE_URL = "https://tfgpbrqmvhfasjqufkwc.supabase.co";
     const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Clave de acceso al panel (podés cambiarla cuando quieras)
-    const CLAVE_ADMIN = "vixi2026";
+    // Clave fija: tu número de DNI (sin puntos)
+    const CLAVE_ADMIN_DNI = "25122175";
     const SESSION_KEY_ADMIN = "vixi_admin_auth_ok";
+
+    let sb = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === "function") {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (e) {
+      sb = null;
+    }
 
     let datosPerfiles = [];
     let datosPagos = [];
@@ -280,12 +277,16 @@
     let datosMensajes = [];
     let timerRefresco = null;
 
+    function normalizarDni(v) {
+      return String(v || "").replace(/\D+/g, "").trim();
+    }
+
     function esc(str) {
       return String(str || "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """);
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function fmtFecha(iso) {
@@ -301,21 +302,32 @@
     }
 
     function entrarAdmin() {
-      const clave = (document.getElementById("inpClaveAdmin").value || "").trim();
-      if (clave !== CLAVE_ADMIN) {
-        document.getElementById("lblErrorLogin").textContent = "Clave incorrecta.";
+      const inp = document.getElementById("inpClaveAdmin");
+      const errEl = document.getElementById("lblErrorLogin");
+      if (errEl) errEl.textContent = "";
+
+      let dniIngresado = normalizarDni(inp ? inp.value : "");
+      if (!dniIngresado) {
+        dniIngresado = CLAVE_ADMIN_DNI;
+        if (inp) inp.value = CLAVE_ADMIN_DNI;
+      }
+
+      if (dniIngresado !== CLAVE_ADMIN_DNI) {
+        if (errEl) errEl.textContent = "Clave incorrecta. La clave fija es tu DNI.";
         return;
       }
-      sessionStorage.setItem(SESSION_KEY_ADMIN, "1");
+
+      try { sessionStorage.setItem(SESSION_KEY_ADMIN, "1"); } catch (e) {}
       mostrarPanelPrincipal();
     }
 
     function cerrarSesionAdmin() {
-      sessionStorage.removeItem(SESSION_KEY_ADMIN);
+      try { sessionStorage.removeItem(SESSION_KEY_ADMIN); } catch (e) {}
       if (timerRefresco) clearInterval(timerRefresco);
       document.getElementById("vistaPanel").classList.add("oculto");
       document.getElementById("vistaLogin").classList.remove("oculto");
-      document.getElementById("inpClaveAdmin").value = "";
+      const inp = document.getElementById("inpClaveAdmin");
+      if (inp) inp.value = CLAVE_ADMIN_DNI;
     }
 
     function mostrarPanelPrincipal() {
@@ -334,6 +346,11 @@
     }
 
     async function cargarTodoEnVivo() {
+      const lblCon = document.getElementById("lblEstadoConexion");
+      if (!sb) {
+        if (lblCon) lblCon.textContent = "Sin conexión Supabase";
+        return;
+      }
       try {
         const [resPerfiles, resPagos, resViajes, resMensajes] = await Promise.all([
           sb.from("perfiles").select("*").order("fecha_aceptacion", { ascending: false }).limit(300),
@@ -347,6 +364,8 @@
         datosViajes = resViajes.data || [];
         datosMensajes = resMensajes.data || [];
 
+        if (lblCon) lblCon.innerHTML = `<span class="status-dot"></span>En vivo`;
+
         actualizarKpis();
         renderizarUsuarios();
         renderizarPagos();
@@ -354,7 +373,7 @@
         renderizarActividad();
         renderizarResenas();
       } catch (e) {
-        console.error("Error leyendo Supabase:", e);
+        if (lblCon) lblCon.textContent = "Reintentando...";
       }
     }
 
@@ -452,6 +471,7 @@
     }
 
     async function cambiarBloqueoPerfil(perfilId, bloquear) {
+      if (!sb) return;
       const payload = bloquear
         ? { bloqueado: true, motivo_bloqueo: "Bloqueado desde Panel Admin (membresía $50.000 ARS pendiente)" }
         : { bloqueado: false, motivo_bloqueo: null };
@@ -511,6 +531,7 @@
     }
 
     async function aprobarPagoYDesbloquear(pagoId, perfilId) {
+      if (!sb) return;
       await sb.from("pagos_membresia")
         .update({ estado: "aprobado", confirmado_en: new Date().toISOString() })
         .eq("id", pagoId);
@@ -574,6 +595,7 @@
     }
 
     async function forzarCierreViaje(viajeId) {
+      if (!sb) return;
       await sb.from("pedidos_viaje_vixi")
         .update({ estado: "cancelado_por_admin" })
         .eq("id", viajeId);
@@ -665,9 +687,16 @@
       }).join("");
     }
 
-    if (sessionStorage.getItem(SESSION_KEY_ADMIN) === "1") {
-      mostrarPanelPrincipal();
-    }
+    (function iniciarAdmin() {
+      const inp = document.getElementById("inpClaveAdmin");
+      if (inp) inp.value = CLAVE_ADMIN_DNI;
+
+      let ok = false;
+      try { ok = sessionStorage.getItem(SESSION_KEY_ADMIN) === "1"; } catch (e) {}
+      if (ok) {
+        mostrarPanelPrincipal();
+      }
+    })();
   </script>
 </body>
 </html>
