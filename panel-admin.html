@@ -134,8 +134,8 @@
     </div>
     <div class="top-actions oculto" id="topActionsAdmin">
       <span id="lblEstadoConexion" style="font-size:11px; color:#86EFAC; font-weight:800;"><span class="status-dot"></span>Listo</span>
-      <button type="button" id="btnActualizarPanel" class="btn-top verde" onclick="vixiActualizar()">↻ Actualizar</button>
-      <button type="button" id="btnSalirPanel" class="btn-top rojo" onclick="vixiSalir()">Salir</button>
+      <button type="button" id="btnActualizarPanel" class="btn-top verde">↻ Actualizar</button>
+      <button type="button" id="btnSalirPanel" class="btn-top rojo">Salir</button>
     </div>
   </header>
 
@@ -155,12 +155,9 @@
         autocorrect="off"
         autocapitalize="off"
         spellcheck="false"
-        readonly
-        onfocus="this.removeAttribute('readonly');"
         placeholder="Ingresá tu clave"
-        onkeydown="if(event.key==='Enter'){event.preventDefault();vixiIngresar();}"
       />
-      <button type="button" id="btnIngresarPanel" class="btn-primario" onclick="vixiIngresar()">Ingresar al panel</button>
+      <button type="button" id="btnIngresarPanel" class="btn-primario">Ingresar al panel</button>
       <div id="lblErrorLogin" style="font-size:12px; color:#FCA5A5; margin-top:8px;"></div>
     </div>
   </div>
@@ -292,10 +289,10 @@
 
     function esc(str) {
       return String(str || "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """);
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function fmtFecha(iso) {
@@ -879,6 +876,21 @@
         );
       }).join("");
     }
+
+    document.addEventListener("click", function (e) {
+      var target = e.target;
+      if (!target) return;
+      if (target.id === "btnIngresarPanel") vixiIngresar();
+      if (target.id === "btnActualizarPanel") vixiActualizar();
+      if (target.id === "btnSalirPanel") vixiSalir();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && e.target && e.target.id === "inpClaveAdmin") {
+        e.preventDefault();
+        vixiIngresar();
+      }
+    });
   </script>
 </body>
 </html>
