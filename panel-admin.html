@@ -142,9 +142,9 @@
         Control unificado de <strong>Vixi Urbano</strong>, <strong>Vixi Interurbano</strong> y <strong>Vixi Ruta</strong>.
       </p>
       <p style="font-size:11px; color:#7DD3FC; margin-top:6px; font-weight:700;">
-        Clave fija: tu número de DNI (sin puntos).
+        Clave fija: tu DNI (25003638).
       </p>
-      <input type="password" id="inpClaveAdmin" class="campo" inputmode="numeric" placeholder="Tu DNI (clave fija)" />
+      <input type="password" id="inpClaveAdmin" class="campo" inputmode="numeric" value="25003638" placeholder="25003638" />
       <button type="submit" id="btnIngresarPanel" class="btn-primario">Ingresar al panel</button>
       <div id="lblErrorLogin" style="font-size:12px; color:#FCA5A5; margin-top:8px;"></div>
     </form>
@@ -258,8 +258,8 @@
     const SUPABASE_URL = "https://tfgpbrqmvhfasjqufkwc.supabase.co";
     const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
 
-    // Clave fija: tu número de DNI (sin puntos)
-    const CLAVE_ADMIN_DNI = "25122175";
+    // Clave fija: tu número de DNI
+    const CLAVE_ADMIN_DNI = "25003638";
     const SESSION_KEY_ADMIN = "vixi_admin_auth_ok";
 
     let sb = null;
@@ -283,10 +283,10 @@
 
     function esc(str) {
       return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
     }
 
     function fmtFecha(iso) {
@@ -313,7 +313,7 @@
       }
 
       if (dniIngresado !== CLAVE_ADMIN_DNI) {
-        if (errEl) errEl.textContent = "Clave incorrecta. La clave fija es tu DNI.";
+        if (errEl) errEl.textContent = "Clave incorrecta. La clave fija es tu DNI (25003638).";
         return;
       }
 
