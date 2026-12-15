@@ -881,7 +881,7 @@ function abrirModalResenas(dni) {
 function mostrarSiguienteCalificacionEnCola() {
   const modalEl = document.getElementById("panelCalificacion");
   if (!colaCalificacionesPendientes.length) {
-    modalEl.style.display = "none";
+    if (modalEl) modalEl.style.setProperty("display", "none", "important");
     ultimoCobroTexto = "";
     return;
   }
@@ -903,7 +903,10 @@ function mostrarSiguienteCalificacionEnCola() {
     document.getElementById("subtituloModalCalificacion").textContent =
       "Elegí 👍 (buena) o 👎 (mala) sobre el chofer y dejá una reseña breve.";
   }
-  modalEl.style.display = "block";
+  if (modalEl) {
+    modalEl.classList.remove("oculto");
+    modalEl.style.setProperty("display", "block", "important");
+  }
 }
 
 function iniciarFlujoCalificacionAlFinalizar(cobroTxt = "", rolDispositivo = null, viajeId = null) {
@@ -2228,8 +2231,14 @@ function restaurarEsperaPasajeroPorCancelacionChofer(row = null) {
 }
 
 function aplicarEstadoPedidoEnPasajero(row) {
-  if (!row || !pedidoIdActual || String(row.id) !== String(pedidoIdActual)) return;
+  if (!row) return;
   const estado = String(row.estado || "").toLowerCase().trim();
+  const mismoPedido = pedidoIdActual && String(row.id) === String(pedidoIdActual);
+  const pasajeroEnViaje = !document.getElementById("pasEnCurso").classList.contains("oculto")
+    || !document.getElementById("pasEsperando").classList.contains("oculto");
+
+  if (!mismoPedido && !(estado === "finalizado" && pasajeroEnViaje)) return;
+
   const tramos = (viaje && Array.isArray(viaje.tramos) && viaje.tramos.length >= 2)
     ? viaje.tramos
     : parsearTramosDesdePedido(row);
@@ -2270,7 +2279,7 @@ function aplicarEstadoPedidoEnPasajero(row) {
     }
     document.getElementById("txtBannerTop").textContent = "Vixi Urbano • En viaje";
   } else if (estado === "finalizado") {
-    const idFinalizado = row.id || pedidoIdActual;
+    const idFinalizado = row.id || pedidoIdActual || ("fin_" + Date.now());
     detenerSondeoPasajero();
     resetearTodo();
     iniciarFlujoCalificacionAlFinalizar(montoTxt, "pasajero", idFinalizado);
