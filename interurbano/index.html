@@ -1130,6 +1130,7 @@
     const DURACION_POR_DEFECTO_MIN = 240;
 
     let audioCtxChofer = null;
+    let audioElActivo = null;
     let wavAlertaSuaveUrl = null;
     let timerAlarmaContinua = null;
     let alarmaSonandoActiva = false;
@@ -1202,8 +1203,13 @@
       } catch (e) {}
 
       try {
+        if (audioElActivo) {
+          audioElActivo.pause();
+          audioElActivo.currentTime = 0;
+        }
         const elAudio = new Audio(obtenerWavAlertaSuave());
         elAudio.volume = 0.28;
+        audioElActivo = elAudio;
         const prom = elAudio.play();
         if (prom && prom.catch) prom.catch(() => {});
       } catch (e) {}
@@ -1264,6 +1270,13 @@
         clearInterval(timerAlarmaContinua);
         timerAlarmaContinua = null;
       }
+      try {
+        if (audioElActivo) {
+          audioElActivo.pause();
+          audioElActivo.currentTime = 0;
+          audioElActivo = null;
+        }
+      } catch (e) {}
       try {
         if (navigator.vibrate) navigator.vibrate(0);
       } catch (e) {}
