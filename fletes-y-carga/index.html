@@ -176,6 +176,12 @@
       border-color: rgba(34, 197, 94, 0.35);
     }
 
+    .badge.warn {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
     .thumb-group {
       display: inline-flex;
       align-items: center;
@@ -374,6 +380,12 @@
     .btn-success {
       background: #16a34a;
       color: #ffffff;
+    }
+
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.45);
     }
 
     .btn-danger {
@@ -686,6 +698,7 @@
           <span>Ofertar / Tomar pedido abierto</span>
           <span class="badge">Oferta sin reloj</span>
         </div>
+        <div id="driverDocStatusBanner" class="offer-box" style="margin-bottom:10px;"></div>
         <div id="driverOfferForm">
           <label>Vehículo y equipamiento</label>
           <input id="offerVehiculo" type="text" value="Camioneta con carro • Fajas, mantas, zorra" />
@@ -706,6 +719,7 @@
           </div>
 
           <button class="btn btn-success" id="btnSubmitOffer" onclick="submitDriverOffer()">Enviar oferta</button>
+          <button class="btn btn-warn" id="btnSilenceOfferAlarm" type="button" onclick="silenceDriverAlarm()">🔕 Silenciar alarma</button>
           <button class="btn btn-danger" onclick="cancelarViaje('fletero')">↩ Cancelar viaje</button>
         </div>
       </div>
@@ -1740,6 +1754,7 @@
       state.driverTermsAccepted = true;
       saveState();
       closeModal("modalDriverTermsGate");
+      state.activeTab = "fletero";
       ["cliente", "ruta", "fletero"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== "fletero");
         document.getElementById("nav-" + t).classList.toggle("active", t === "fletero");
@@ -1796,6 +1811,7 @@
     }
 
     function playAlarmPulse() {
+      if (getCurrentRole() !== "fletero") return;
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
@@ -1818,10 +1834,12 @@
 
     function startConstantAlarmLoop() {
       stopConstantAlarmLoop();
-      if (!state.alarmEnabled || !state.freight || state.freight.estado !== "abierto") return;
+      if (getCurrentRole() !== "fletero" || !state.alarmEnabled || !state.freight || state.freight.estado !== "abierto") {
+        return;
+      }
       playAlarmPulse();
       constantAlarmInterval = setInterval(() => {
-        if (state.alarmEnabled && state.freight && state.freight.estado === "abierto") {
+        if (getCurrentRole() === "fletero" && state.alarmEnabled && state.freight && state.freight.estado === "abierto") {
           playAlarmPulse();
         } else {
           stopConstantAlarmLoop();
@@ -1834,6 +1852,14 @@
         clearInterval(constantAlarmInterval);
         constantAlarmInterval = null;
       }
+    }
+
+    function silenceDriverAlarm() {
+      state.alarmEnabled = false;
+      stopConstantAlarmLoop();
+      saveState();
+      renderAll();
+      showToast("Alarma silenciada");
     }
 
     function toggleConstantAlarm() {
@@ -1963,6 +1989,8 @@
           }
           if (state.freight.estado !== "abierto") {
             stopConstantAlarmLoop();
+          } else if (getCurrentRole() === "fletero" && state.alarmEnabled) {
+            startConstantAlarmLoop();
           }
           ensureAutoTripMovement();
           saveState();
@@ -2050,6 +2078,7 @@
       }
       saveState();
       refreshDriverDocStatuses(existing.docs);
+      renderDriverSection();
       showToast("✓ Archivo guardado: " + file.name);
     }
 
@@ -2161,20 +2190,20 @@
       showToast("Cuenta de cliente guardada: " + nombre);
     }
 
+    function getMissingDriverRequirements(driverObj) {
+      const missing = [];
+      if (!driverObj?.nombre) missing.push("Nombre y apellido");
+      if (!driverObj?.dni) missing.push("DNI");
+      const docs = driverObj?.docs || {};
+      DRIVER_DOC_FIELDS.forEach(f => {
+        if (!docs[f.key]?.name) missing.push(f.label);
+      });
+      if (!driverObj?.legalAccepted) missing.push("Aceptar condiciones de fletero");
+      return missing;
+    }
+
     function hasAllDriverDocuments(driverObj) {
-      if (!driverObj) return false;
-      const requiredKeys = [
-        "fotoPerfil",
-        "dniFrente",
-        "dniDorso",
-        "cedulaAuto",
-        "licenciaConducir",
-        "seguroRc",
-        "seguroCarga"
-      ];
-      const docs = driverObj.docs || {};
-      const hasAllFiles = requiredKeys.every(k => Boolean(docs[k]?.name));
-      return Boolean(driverObj.dni && driverObj.nombre && hasAllFiles && driverObj.legalAccepted);
+      return getMissingDriverRequirements(driverObj).length === 0;
     }
 
     function saveDriverAuth() {
@@ -2215,14 +2244,10 @@
       }
       saveState();
 
-      const missing = DRIVER_DOC_FIELDS.filter(f => !mergedDocs[f.key]?.name).map(f => f.label);
+      const missing = getMissingDriverRequirements(driverObj);
       if (missing.length) {
         renderAll();
-        return showToast("Falta subir en Mi cuenta: " + missing.join(", "));
-      }
-      if (!legalAccepted) {
-        renderAll();
-        return showToast("Aceptá las condiciones de uso de la aplicación para habilitar.");
+        return showToast("Falta en Mi cuenta: " + missing.join(", "));
       }
 
       closeModal("modalDriverAuth");
@@ -2271,7 +2296,11 @@
       saveState();
       syncFreightToSupabase(state.freight);
       renderAll();
-      startConstantAlarmLoop();
+      if (getCurrentRole() === "fletero") {
+        startConstantAlarmLoop();
+      } else {
+        stopConstantAlarmLoop();
+      }
       showToast("Pedido publicado por " + clienteSession.nombre + ".");
     }
 
@@ -2281,9 +2310,11 @@
       if (modStatus === "bloqueado" || modStatus === "suspendido") {
         return showToast("Este fletero está " + modStatus + " y no puede ofertar.");
       }
-      if (!hasAllDriverDocuments(driver)) {
+
+      const missing = getMissingDriverRequirements(driver);
+      if (missing.length) {
         openModal("modalDriverAuth");
-        return showToast("Para ofertar o tomar pedido, cargá toda la documentación y aceptá las condiciones en Mi cuenta.");
+        return showToast("Para ofertar, completá en Mi cuenta: " + missing.join(", "));
       }
 
       if (!state.freight || state.freight.estado !== "abierto") {
@@ -2305,6 +2336,8 @@
       };
 
       state.freight.offers = [offerObj, ...(state.freight.offers || [])];
+      state.alarmEnabled = false;
+      stopConstantAlarmLoop();
       saveState();
       await syncFreightToSupabase(state.freight);
 
@@ -2502,12 +2535,18 @@
         return;
       }
       state.activeTab = tabName;
+      if (tabName !== "fletero") {
+        stopConstantAlarmLoop();
+      }
       saveState();
       ["cliente", "ruta", "fletero"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
         document.getElementById("nav-" + t).classList.toggle("active", t === tabName);
       });
       renderAll();
+      if (tabName === "fletero" && state.alarmEnabled && state.freight && state.freight.estado === "abierto") {
+        startConstantAlarmLoop();
+      }
       if (tabName === "cliente" || tabName === "fletero") {
         pullLatestFreightFromSupabase();
       }
@@ -2558,6 +2597,7 @@
       const incomingBox = document.getElementById("driverIncomingFreightBox");
       const offerCard = document.getElementById("driverOfferCard");
       const assignedChatCard = document.getElementById("driverAssignedChatCard");
+      const docBanner = document.getElementById("driverDocStatusBanner");
 
       if (!f || f.estado === "cancelado") {
         incomingBox.innerHTML = `<div class="muted">No hay pedidos publicados en este momento.</div>`;
@@ -2624,6 +2664,17 @@
       } else {
         offerCard.classList.remove("hidden");
         assignedChatCard.classList.add("hidden");
+        if (docBanner) {
+          const missing = getMissingDriverRequirements(driver);
+          if (!missing.length) {
+            docBanner.innerHTML = `<div class="file-saved-ok">✓ Fletero habilitado para ofertar (${driver.nombre}).</div>`;
+          } else {
+            docBanner.innerHTML = `
+              <div class="muted" style="color:#fde68a;"><b>Falta completar para ofertar:</b> ${missing.join(", ")}.</div>
+              <button type="button" class="btn btn-secondary btn-sm" style="margin-top:8px;" onclick="openModal('modalDriverAuth')">Abrir Mi cuenta y completar</button>
+            `;
+          }
+        }
       }
     }
 
@@ -2737,6 +2788,11 @@
         alarmBtn.textContent = state.alarmEnabled ? "🔔 Alarma: ON" : "🔕 Alarma: OFF";
       }
 
+      const silenceOfferBtn = document.getElementById("btnSilenceOfferAlarm");
+      if (silenceOfferBtn) {
+        silenceOfferBtn.textContent = state.alarmEnabled ? "🔕 Silenciar alarma" : "🔔 Alarma silenciada";
+      }
+
       const currSel = document.getElementById("currencyPesoSelect");
       if (currSel && state.pesoCode) {
         const cfg = getPesoConfig();
@@ -2769,7 +2825,7 @@
         if (initialTab === "ruta") {
           initMap();
         }
-        if (state.alarmEnabled && state.freight && state.freight.estado === "abierto") {
+        if (initialTab === "fletero" && state.alarmEnabled && state.freight && state.freight.estado === "abierto") {
           startConstantAlarmLoop();
         }
       }
