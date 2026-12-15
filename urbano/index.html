@@ -338,10 +338,10 @@ body { background: #0B0F19; color: #F8FAFC; min-height: 100vh; overflow-x: hidde
       </div>
 
       <div id="pasEnCurso" class="oculto">
-        <div style="font-size:15px; font-weight:900; color:#4ADE80;">🟢 Viaje en curso</div>
-        <div style="font-size:22px; font-weight:900; color:#22C55E; margin:6px 0;" id="pasCodigoCurso">Código: 0000</div>
+        <div style="font-size:15px; font-weight:900; color:#4ADE80;" id="pasEstadoCurso">🚘 Chofer asignado</div>
+        <div style="font-size:24px; font-weight:900; color:#22C55E; margin:6px 0;" id="pasCodigoCurso">Código: 0000</div>
         <div style="font-size:13px; color:#CBD5E1; margin-top:4px;" id="pasDetalleCurso"></div>
-        <div style="font-size:11px; color:#94A3B8; margin-top:4px;" id="pasAyudaCodigo">Mostrá este código al chofer cuando llegue para iniciar el viaje.</div>
+        <div style="font-size:11px; color:#94A3B8; margin-top:4px;" id="pasAyudaCodigo">Conservá este código hasta que el chofer llegue, suba y lo cargue para iniciar el viaje.</div>
         <button type="button" class="btn-cancelar-viaje" onclick="cancelarViaje('pasajero')">Cancelar viaje</button>
       </div>
     </div>
@@ -695,6 +695,7 @@ let rol = "pasajero";
 let vehiculo = "auto";
 let distanciaKm = 0;
 let viaje = null;
+let codigoViajeActivo = "";
 let pedidoIdActual = null;
 let pedidosRechazadosIds = new Set();
 let timerSondeoPedidos = null;
@@ -742,6 +743,42 @@ let usuarioActual = {
   ultimoMesPagado: "",
   notificacionEnviadaClave: ""
 };
+
+function setearCodigoPasajeroVisible(cod) {
+  const limpio = String(cod || "").trim();
+  if (!limpio) return;
+  codigoViajeActivo = limpio;
+  if (viaje) viaje.codigo = limpio;
+
+  const espEl = document.getElementById("pasCodigo");
+  if (espEl) {
+    espEl.classList.remove("oculto");
+    espEl.textContent = "Código: " + limpio;
+  }
+  const curEl = document.getElementById("pasCodigoCurso");
+  if (curEl) {
+    curEl.classList.remove("oculto");
+    curEl.textContent = "Código: " + limpio;
+  }
+  const ayuEl = document.getElementById("pasAyudaCodigo");
+  if (ayuEl) ayuEl.classList.remove("oculto");
+}
+
+function borrarCodigoPasajeroAlIniciarViaje() {
+  codigoViajeActivo = "";
+  if (viaje) viaje.codigo = "";
+
+  const espEl = document.getElementById("pasCodigo");
+  if (espEl) espEl.textContent = "";
+
+  const curEl = document.getElementById("pasCodigoCurso");
+  if (curEl) {
+    curEl.classList.add("oculto");
+    curEl.textContent = "";
+  }
+  const ayuEl = document.getElementById("pasAyudaCodigo");
+  if (ayuEl) ayuEl.classList.add("oculto");
+}
 
 function normalizarDni(valor) {
   return String(valor || "").replace(/\D+/g, "").trim();
@@ -1806,12 +1843,13 @@ function presentarOfertaPedido(row) {
 
   pedidoIdActual = row.id;
   distanciaKm = Number(row.distancia_km) || distanciaKm || 1;
+  const codOferta = String(row.codigo_viaje || row.codigo_inicio || "").trim() || String(Math.floor(1000 + Math.random() * 9000));
   viaje = {
     id: row.id,
     tramos,
     km: distanciaKm,
     montoArs: Number(row.monto_ars) || calcArs(distanciaKm),
-    codigo: String(row.codigo_viaje || "").trim() || String(Math.floor(1000 + Math.random() * 9000))
+    codigo: codOferta
   };
 
   pedidoPendienteParaChofer = false;
@@ -1928,7 +1966,7 @@ async function tomarPedidoChofer() {
       tramos: dirs,
       km: distanciaKm,
       montoArs: calcArs(distanciaKm),
-      codigo: String(Math.floor(1000 + Math.random() * 9000))
+      codigo: codigoViajeActivo || String(Math.floor(1000 + Math.random() * 9000))
     };
   }
   pedidoPendienteParaChofer = false;
@@ -2106,8 +2144,7 @@ async function pedirViaje() {
 
     pedidoPendienteParaChofer = true;
     document.getElementById("pasEstadoEspera").textContent = "Buscando chofer cercano...";
-    document.getElementById("pasCodigo").textContent = "Código: " + viaje.codigo;
-    document.getElementById("pasCodigoCurso").textContent = "Código: " + viaje.codigo;
+    setearCodigoPasajeroVisible(cod);
     document.getElementById("pasRutaConfirmada").textContent = dirs.join(" → ") + " • " + fmtMoneda(viaje.montoArs);
     document.getElementById("pasPedir").classList.add("oculto");
     document.getElementById("pasEsperando").classList.remove("oculto");
@@ -2158,9 +2195,9 @@ function restaurarEsperaPasajeroPorCancelacionChofer(row = null) {
     ? viaje.tramos
     : (row ? parsearTramosDesdePedido(row) : obtenerListaDirecciones());
   const montoArsActual = Number(row && row.monto_ars) || (viaje ? viaje.montoArs : calcArs(distanciaKm || 1.5));
-  const codigoActual = (viaje && viaje.codigo)
-    ? String(viaje.codigo)
-    : (row && (row.codigo_viaje || row.codigo_inicio) ? String(row.codigo_viaje || row.codigo_inicio) : String(Math.floor(1000 + Math.random() * 9000)));
+  const codigoActual = codigoViajeActivo
+    || (viaje && viaje.codigo ? String(viaje.codigo) : "")
+    || (row && (row.codigo_viaje || row.codigo_inicio) ? String(row.codigo_viaje || row.codigo_inicio) : String(Math.floor(1000 + Math.random() * 9000)));
 
   viaje = {
     ...(viaje || {}),
@@ -2175,8 +2212,7 @@ function restaurarEsperaPasajeroPorCancelacionChofer(row = null) {
   document.getElementById("pasEnCurso").classList.add("oculto");
   document.getElementById("pasEsperando").classList.remove("oculto");
   document.getElementById("pasEstadoEspera").textContent = "El chofer canceló • Buscando otro chofer...";
-  document.getElementById("pasCodigo").textContent = "Código: " + viaje.codigo;
-  document.getElementById("pasCodigoCurso").textContent = "Código: " + viaje.codigo;
+  setearCodigoPasajeroVisible(codigoActual);
   document.getElementById("pasRutaConfirmada").textContent = viaje.tramos.join(" → ") + " • " + fmtMoneda(viaje.montoArs);
   document.getElementById("txtBannerTop").textContent = "Vixi Urbano • Buscando otro chofer";
   document.getElementById("txtBannerSub").textContent = viaje.tramos.join(" → ");
@@ -2189,25 +2225,20 @@ function aplicarEstadoPedidoEnPasajero(row) {
     ? viaje.tramos
     : parsearTramosDesdePedido(row);
   const montoTxt = fmtMoneda(Number(row.monto_ars) || (viaje ? viaje.montoArs : calcArs(distanciaKm)));
-  const codStr = (viaje && viaje.codigo)
-    ? String(viaje.codigo)
-    : String(row.codigo_viaje || row.codigo_inicio || "");
+  const codRow = String(row.codigo_viaje || row.codigo_inicio || "").trim();
+  const codPersistido = codigoViajeActivo || (viaje && viaje.codigo ? String(viaje.codigo).trim() : "") || codRow;
 
   if (estado === "aceptado" || estado === "llegue") {
     document.getElementById("pasPedir").classList.add("oculto");
     document.getElementById("pasEsperando").classList.add("oculto");
     document.getElementById("pasEnCurso").classList.remove("oculto");
-    const codEl = document.getElementById("pasCodigoCurso");
-    if (codEl && codStr) {
-      codEl.classList.remove("oculto");
-      codEl.textContent = "Código: " + codStr;
+    if (codPersistido) {
+      setearCodigoPasajeroVisible(codPersistido);
     }
-    const ayudaEl = document.getElementById("pasAyudaCodigo");
-    if (ayudaEl) ayudaEl.classList.remove("oculto");
     document.getElementById("pasDetalleCurso").textContent =
       (tramos.length >= 2 ? tramos.join(" → ") : "Viaje asignado") + " • Total: " + montoTxt;
 
-    const pasEstadoTitulo = document.querySelector("#pasEnCurso > div:first-child");
+    const pasEstadoTitulo = document.getElementById("pasEstadoCurso");
     if (pasEstadoTitulo) {
       pasEstadoTitulo.textContent = estado === "aceptado"
         ? "🚘 Chofer en camino a buscarte"
@@ -2217,21 +2248,14 @@ function aplicarEstadoPedidoEnPasajero(row) {
       ? "Vixi Urbano • Chofer asignado"
       : "Vixi Urbano • Chofer en el lugar";
   } else if (estado === "en_viaje") {
+    borrarCodigoPasajeroAlIniciarViaje();
     document.getElementById("pasPedir").classList.add("oculto");
     document.getElementById("pasEsperando").classList.add("oculto");
     document.getElementById("pasEnCurso").classList.remove("oculto");
-    const codEl = document.getElementById("pasCodigoCurso");
-    if (codEl) {
-      codEl.classList.add("oculto");
-      codEl.textContent = "";
-    }
-    if (viaje) viaje.codigo = "";
-    const ayudaEl = document.getElementById("pasAyudaCodigo");
-    if (ayudaEl) ayudaEl.classList.add("oculto");
     document.getElementById("pasDetalleCurso").textContent =
       (tramos.length >= 2 ? tramos.join(" → ") : "Viaje en curso") + " • Total: " + montoTxt;
 
-    const pasEstadoTitulo = document.querySelector("#pasEnCurso > div:first-child");
+    const pasEstadoTitulo = document.getElementById("pasEstadoCurso");
     if (pasEstadoTitulo) {
       pasEstadoTitulo.textContent = "🟢 Viaje en curso";
     }
@@ -2372,6 +2396,7 @@ async function choIniciarViaje() {
     } catch (e) {}
   }
 
+  borrarCodigoPasajeroAlIniciarViaje();
   indiceDestinoActual = 1;
   seguirAutoGps = true;
   document.getElementById("choPasoCodigo").classList.add("oculto");
@@ -2383,16 +2408,9 @@ async function choIniciarViaje() {
   document.getElementById("pasPedir").classList.add("oculto");
   document.getElementById("pasEsperando").classList.add("oculto");
   document.getElementById("pasEnCurso").classList.remove("oculto");
-  const codEl = document.getElementById("pasCodigoCurso");
-  if (codEl) {
-    codEl.classList.add("oculto");
-    codEl.textContent = "";
-  }
-  const ayudaEl = document.getElementById("pasAyudaCodigo");
-  if (ayudaEl) ayudaEl.classList.add("oculto");
   document.getElementById("pasDetalleCurso").textContent =
     viaje.tramos.join(" → ") + " • Total: " + fmtMoneda(viaje.montoArs);
-  const pasEstadoTitulo = document.querySelector("#pasEnCurso > div:first-child");
+  const pasEstadoTitulo = document.getElementById("pasEstadoCurso");
   if (pasEstadoTitulo) pasEstadoTitulo.textContent = "🟢 Viaje en curso";
 
   document.getElementById("txtBannerTop").textContent = "Vixi Urbano • En viaje";
@@ -2474,6 +2492,7 @@ function resetearTodo() {
   limpiarMapaMarcadores();
   limpiarCamposPasajero();
   viaje = null;
+  codigoViajeActivo = "";
   pedidoIdActual = null;
   indiceDestinoActual = 1;
   distanciaKm = 0;
