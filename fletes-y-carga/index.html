@@ -14,6 +14,8 @@
   <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png" />
   <link rel="manifest" href="./manifest.json" />
 
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -23,7 +25,7 @@
       --bg-main: #070d1a;
       --bg-card: #0e182d;
       --bg-card-2: #13213d;
-      --border: rgba(56, 189, 248, 0.22);
+      --border: rgba(56, 189, 248, 0.24);
       --cyan: #38bdf8;
       --cyan-strong: #0ea5e9;
       --text: #f1f5f9;
@@ -31,17 +33,21 @@
       --ok: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
+      --shadow-card: 0 14px 34px rgba(2, 8, 23, 0.65), inset 0 1px 0 rgba(186, 230, 253, 0.14);
+      --shadow-glow: 0 8px 24px rgba(14, 165, 233, 0.28);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
       margin: 0;
-      padding: 0 0 84px 0;
-      background: var(--bg-main);
+      padding: 0 0 88px 0;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(14, 165, 233, 0.22), transparent 52%),
+        var(--bg-main);
       color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overscroll-behavior-y: contain;
@@ -51,10 +57,12 @@
       position: sticky;
       top: 0;
       z-index: 400;
-      background: rgba(7, 13, 26, 0.96);
-      backdrop-filter: blur(10px);
+      background: rgba(7, 13, 26, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       padding: 10px 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
 
     .top-standard-bar {
@@ -83,10 +91,11 @@
     .brand-logo {
       width: 48px;
       height: 48px;
-      border-radius: 12px;
+      border-radius: 14px;
       object-fit: cover;
-      border: 1px solid var(--cyan);
+      border: 1.5px solid var(--cyan);
       background: var(--bg-card);
+      box-shadow: var(--shadow-glow);
     }
 
     .brand-title {
@@ -94,27 +103,34 @@
       font-weight: 800;
       line-height: 1.15;
       color: #ffffff;
+      letter-spacing: -0.01em;
     }
 
     .brand-sub {
       font-size: 12px;
       font-weight: 800;
       color: var(--cyan);
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
       margin-top: 2px;
     }
 
     .pill-btn, a.pill-btn, select.pill-btn {
-      background: var(--bg-card-2);
+      background: linear-gradient(180deg, rgba(25, 44, 80, 0.92), rgba(14, 24, 45, 0.95));
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 10px;
+      padding: 6px 11px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
       width: auto;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .pill-btn:active, select.pill-btn:active {
+      transform: scale(0.96);
+      border-color: var(--cyan);
     }
 
     select.pill-btn {
@@ -126,7 +142,7 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      margin: 8px 0 10px 0;
+      margin: 0 0 12px 0;
     }
 
     .container {
@@ -136,11 +152,19 @@
     }
 
     .card {
-      background: var(--bg-card);
+      background: linear-gradient(165deg, rgba(19, 33, 61, 0.92), rgba(11, 20, 38, 0.96));
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 20px;
+      padding: 16px;
       margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+      transform: translateZ(0);
+      animation: cardEnter 0.24s ease-out;
+    }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .card-title {
@@ -156,30 +180,30 @@
     .muted {
       color: var(--muted);
       font-size: 12px;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .badge {
       display: inline-block;
-      padding: 3px 8px;
+      padding: 4px 10px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 700;
-      background: rgba(56, 189, 248, 0.14);
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.16);
       color: var(--cyan);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      border: 1px solid rgba(56, 189, 248, 0.35);
     }
 
     .badge.ok {
-      background: rgba(34, 197, 94, 0.15);
+      background: rgba(34, 197, 94, 0.16);
       color: #4ade80;
-      border-color: rgba(34, 197, 94, 0.35);
+      border-color: rgba(34, 197, 94, 0.38);
     }
 
     .badge.warn {
-      background: rgba(245, 158, 11, 0.15);
+      background: rgba(245, 158, 11, 0.16);
       color: #fbbf24;
-      border-color: rgba(245, 158, 11, 0.35);
+      border-color: rgba(245, 158, 11, 0.38);
     }
 
     .thumb-group {
@@ -255,11 +279,18 @@
     .cargo-thumb-btn {
       padding: 0;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
       background: var(--bg-main);
       cursor: pointer;
       aspect-ratio: 4 / 3;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .cargo-thumb-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--cyan);
     }
 
     .cargo-thumb-btn img {
@@ -276,7 +307,7 @@
       position: relative;
       background: #030711;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       margin-top: 8px;
       touch-action: none;
       cursor: grab;
@@ -307,20 +338,28 @@
 
     input, select, textarea {
       width: 100%;
-      background: var(--bg-main);
+      background: rgba(6, 12, 24, 0.88);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 12px;
+      padding: 11px 13px;
       font-size: 14px;
       font-family: inherit;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
     }
 
     .recover-banner {
-      background: rgba(14, 165, 233, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 12px;
-      padding: 10px 12px;
+      background: rgba(14, 165, 233, 0.13);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 14px;
+      padding: 11px 13px;
       margin-bottom: 10px;
     }
 
@@ -358,17 +397,23 @@
     .btn {
       width: 100%;
       border: none;
-      border-radius: 12px;
-      padding: 11px 14px;
+      border-radius: 14px;
+      padding: 12px 15px;
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
       margin-top: 8px;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
     }
 
     .btn-primary {
-      background: var(--cyan-strong);
-      color: #04101d;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #031120;
+      box-shadow: var(--shadow-glow);
     }
 
     .btn-secondary {
@@ -378,8 +423,9 @@
     }
 
     .btn-success {
-      background: #16a34a;
+      background: linear-gradient(135deg, #22c55e, #15803d);
       color: #ffffff;
+      box-shadow: 0 8px 22px rgba(22, 163, 74, 0.28);
     }
 
     .btn-warn {
@@ -396,19 +442,20 @@
 
     .btn-sm {
       width: auto;
-      padding: 7px 11px;
+      padding: 8px 12px;
       font-size: 12px;
       margin-top: 0;
     }
 
     #map {
       width: 100%;
-      height: 300px;
-      border-radius: 12px;
+      height: 330px;
+      border-radius: 16px;
       overflow: hidden;
       border: 1px solid var(--border);
       margin-top: 8px;
-      background: #0d1b2a;
+      background: #0b192c;
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5);
     }
 
     .map-controls {
@@ -419,16 +466,17 @@
     }
 
     .offer-box {
-      background: var(--bg-card-2);
+      background: linear-gradient(155deg, rgba(22, 39, 73, 0.88), rgba(14, 24, 45, 0.94));
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px;
+      border-radius: 14px;
+      padding: 12px;
       margin-top: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
     }
 
     .offer-box.selected-offer {
       border-color: #22c55e;
-      background: rgba(34, 197, 94, 0.1);
+      background: rgba(34, 197, 94, 0.12);
     }
 
     .offer-top {
@@ -477,9 +525,12 @@
       z-index: 500;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      background: rgba(7, 13, 26, 0.97);
+      background: rgba(7, 13, 26, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
-      padding: 6px 4px 10px 4px;
+      padding: 7px 6px 11px 6px;
+      box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.55);
     }
 
     .nav-item {
@@ -494,10 +545,23 @@
       font-weight: 700;
       cursor: pointer;
       padding: 4px;
+      border-radius: 12px;
+      transition: color 0.16s ease, transform 0.16s ease;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     .nav-item.active {
       color: var(--cyan);
+      transform: translateY(-1px);
     }
 
     .modal-backdrop {
@@ -522,8 +586,9 @@
       overflow-y: auto;
       background: var(--bg-card);
       border: 1px solid var(--cyan);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 16px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.75);
     }
 
     .legal-box {
@@ -672,6 +737,7 @@
         <div class="map-controls">
           <button class="btn btn-secondary btn-sm" id="btnToggleFollow" onclick="toggleFollowCamera()">🔓 Libre</button>
           <button class="btn btn-secondary btn-sm" onclick="centerOnVehicle()">◎ Centrar ahora</button>
+          <button class="btn btn-secondary btn-sm" id="btnToggleTilt" onclick="toggleMapTilt()">📐 2.5D</button>
         </div>
 
         <div class="muted" id="coordsReadout" style="margin-top:8px;">Posición: -26.8083, -65.2176</div>
@@ -730,15 +796,15 @@
 
   <nav class="bottom-nav" id="appBottomNav">
     <button class="nav-item active" id="nav-cliente" onclick="switchTab('cliente')">
-      <span>📦</span>
+      <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
       <span>Cliente</span>
     </button>
     <button class="nav-item" id="nav-ruta" onclick="switchTab('ruta')">
-      <span>🗺️</span>
+      <svg viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
       <span>Ruta</span>
     </button>
     <button class="nav-item" id="nav-fletero" onclick="switchTab('fletero')">
-      <span>🚛</span>
+      <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
       <span>Fletero</span>
     </button>
   </nav>
@@ -1150,6 +1216,9 @@
     let state = loadState();
     let constantAlarmInterval = null;
     let mapInstance = null;
+    let mapLibreInstance = null;
+    let mapLibreReady = false;
+    let mapTilt25D = true;
     let vehicleMarker = null;
     let routePolyline = null;
     let simTimer = null;
@@ -2427,15 +2496,117 @@
       renderDriverSection();
     }
 
+    function syncMapVehiclePosition(pt) {
+      if (vehicleMarker) vehicleMarker.setLatLng(pt);
+      if (mapInstance && followVehicle) mapInstance.panTo(pt, { animate: true });
+
+      if (mapLibreInstance && mapLibreReady) {
+        const lngLat = [pt[1], pt[0]];
+        const src = mapLibreInstance.getSource("vixi-vehicle");
+        if (src) {
+          src.setData({
+            type: "FeatureCollection",
+            features: [{ type: "Feature", geometry: { type: "Point", coordinates: lngLat } }]
+          });
+        }
+        if (followVehicle) {
+          mapLibreInstance.easeTo({
+            center: lngLat,
+            pitch: mapTilt25D ? 52 : 0,
+            duration: 900
+          });
+        }
+      }
+    }
+
     function initMap() {
-      if (!window.L) return;
-      if (!mapInstance) {
-        mapInstance = L.map("map", { zoomControl: true }).setView(routePoints[simIndex] || routePoints[0], 7);
-        const osmLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      const startPt = routePoints[simIndex] || routePoints[0];
+
+      if (window.maplibregl && !mapLibreInstance) {
+        try {
+          mapLibreInstance = new maplibregl.Map({
+            container: "map",
+            style: "https://tiles.openfreemap.org/styles/positron",
+            center: [startPt[1], startPt[0]],
+            zoom: 7.2,
+            pitch: mapTilt25D ? 52 : 0,
+            bearing: -14,
+            antialias: false
+          });
+          mapLibreInstance.addControl(new maplibregl.NavigationControl({ showCompass: true }), "top-right");
+
+          mapLibreInstance.on("load", () => {
+            mapLibreReady = true;
+            const coords = routePoints.map(p => [p[1], p[0]]);
+            mapLibreInstance.addSource("vixi-route", {
+              type: "geojson",
+              data: { type: "Feature", geometry: { type: "LineString", coordinates: coords } }
+            });
+            mapLibreInstance.addLayer({
+              id: "vixi-route-line",
+              type: "line",
+              source: "vixi-route",
+              paint: { "line-color": "#38bdf8", "line-width": 5, "line-dasharray": [2, 1.5] }
+            });
+
+            mapLibreInstance.addSource("vixi-vehicle", {
+              type: "geojson",
+              data: {
+                type: "FeatureCollection",
+                features: [{ type: "Feature", geometry: { type: "Point", coordinates: [startPt[1], startPt[0]] } }]
+              }
+            });
+            mapLibreInstance.addLayer({
+              id: "vixi-vehicle-halo",
+              type: "circle",
+              source: "vixi-vehicle",
+              paint: { "circle-radius": 18, "circle-color": "rgba(56, 189, 248, 0.25)" }
+            });
+            mapLibreInstance.addLayer({
+              id: "vixi-vehicle-dot",
+              type: "circle",
+              source: "vixi-vehicle",
+              paint: {
+                "circle-radius": 9,
+                "circle-color": "#0ea5e9",
+                "circle-stroke-width": 3,
+                "circle-stroke-color": "#ffffff"
+              }
+            });
+
+            const styleObj = mapLibreInstance.getStyle();
+            const buildingSrc = styleObj && styleObj.sources && (styleObj.sources.openmaptiles || styleObj.sources.protomaps);
+            if (buildingSrc && mapTilt25D) {
+              const srcKey = Object.keys(styleObj.sources).find(k => k.includes("tile") || k.includes("map"));
+              if (srcKey && !mapLibreInstance.getLayer("vixi-3d-buildings")) {
+                try {
+                  mapLibreInstance.addLayer({
+                    id: "vixi-3d-buildings",
+                    source: srcKey,
+                    "source-layer": "building",
+                    type: "fill-extrusion",
+                    minzoom: 14,
+                    paint: {
+                      "fill-extrusion-color": "#38bdf8",
+                      "fill-extrusion-height": ["coalesce", ["get", "render_height"], 14],
+                      "fill-extrusion-opacity": 0.55
+                    }
+                  });
+                } catch (e) {}
+              }
+            }
+          });
+        } catch (e) {
+          mapLibreInstance = null;
+        }
+      }
+
+      if (!mapLibreInstance && window.L && !mapInstance) {
+        mapInstance = L.map("map", { zoomControl: true }).setView(startPt, 7);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 19,
           attribution: "© OpenStreetMap"
-        });
-        osmLayer.addTo(mapInstance);
+        }).addTo(mapInstance);
 
         routePolyline = L.polyline(routePoints, {
           color: "#38bdf8",
@@ -2446,7 +2617,7 @@
         L.circleMarker(routePoints[0], { radius: 7, color: "#22c55e", fillColor: "#22c55e", fillOpacity: 1 }).addTo(mapInstance).bindPopup("Origen");
         L.circleMarker(routePoints[routePoints.length - 1], { radius: 7, color: "#f59e0b", fillColor: "#f59e0b", fillOpacity: 1 }).addTo(mapInstance).bindPopup("Destino");
 
-        vehicleMarker = L.circleMarker(routePoints[simIndex], {
+        vehicleMarker = L.circleMarker(startPt, {
           radius: 10,
           color: "#ffffff",
           weight: 2,
@@ -2454,15 +2625,22 @@
           fillOpacity: 1
         }).addTo(mapInstance).bindPopup("Flete en movimiento");
       }
+
       setTimeout(() => {
-        if (mapInstance) {
-          mapInstance.invalidateSize();
-          if (vehicleMarker && followVehicle) {
-            mapInstance.panTo(vehicleMarker.getLatLng());
-          }
-        }
-      }, 160);
-      updateCoordsText(routePoints[simIndex]);
+        if (mapLibreInstance) mapLibreInstance.resize();
+        if (mapInstance) mapInstance.invalidateSize();
+      }, 180);
+      updateCoordsText(startPt);
+    }
+
+    function toggleMapTilt() {
+      mapTilt25D = !mapTilt25D;
+      const btn = document.getElementById("btnToggleTilt");
+      if (btn) btn.textContent = mapTilt25D ? "📐 2.5D" : "🗺️ Plano";
+      if (mapLibreInstance) {
+        mapLibreInstance.easeTo({ pitch: mapTilt25D ? 52 : 0, duration: 500 });
+      }
+      showToast(mapTilt25D ? "Vista inclinada 2.5D activa" : "Vista plana activa");
     }
 
     function updateCoordsText(pt) {
@@ -2473,12 +2651,7 @@
     function stepMovement() {
       simIndex = (simIndex + 1) % routePoints.length;
       const pt = routePoints[simIndex];
-      if (vehicleMarker) {
-        vehicleMarker.setLatLng(pt);
-      }
-      if (mapInstance && followVehicle) {
-        mapInstance.panTo(pt, { animate: true });
-      }
+      syncMapVehiclePosition(pt);
       updateCoordsText(pt);
     }
 
@@ -2505,14 +2678,17 @@
       followVehicle = !followVehicle;
       document.getElementById("btnToggleFollow").textContent = followVehicle ? "🔓 Libre" : "🎯 Seguir";
       document.getElementById("gpsFollowBadge").textContent = followVehicle ? "Seguimiento: ACTIVO" : "Seguimiento: LIBRE";
-      if (followVehicle && mapInstance && vehicleMarker) {
-        mapInstance.panTo(vehicleMarker.getLatLng());
+      if (followVehicle) {
+        syncMapVehiclePosition(routePoints[simIndex] || routePoints[0]);
       }
     }
 
     function centerOnVehicle() {
       initMap();
-      if (mapInstance && vehicleMarker) {
+      const pt = routePoints[simIndex] || routePoints[0];
+      if (mapLibreInstance) {
+        mapLibreInstance.easeTo({ center: [pt[1], pt[0]], zoom: 8, pitch: mapTilt25D ? 52 : 0 });
+      } else if (mapInstance && vehicleMarker) {
         mapInstance.setView(vehicleMarker.getLatLng(), 8, { animate: true });
       }
     }
