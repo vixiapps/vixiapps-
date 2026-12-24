@@ -206,6 +206,34 @@
       border-color: rgba(245, 158, 11, 0.38);
     }
 
+    .photo-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .photo-action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .photo-action-btn.camera {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(14, 165, 233, 0.16);
+      color: #e0f2fe;
+    }
+
     .thumb-group {
       display: inline-flex;
       align-items: center;
@@ -678,7 +706,7 @@
           <span id="publishCardTitle">Publicar flete o carga</span>
           <span class="badge">Pedido del día</span>
         </div>
-        <p class="muted">Subí todas las fotos que necesites de la carga, indicá origen, destino y cargadores.</p>
+        <p class="muted">Sacá foto directa de la carga o elegí varias desde tu galería, indicá origen, destino y cargadores.</p>
 
         <label>Tipo de servicio</label>
         <select id="fleteTipo">
@@ -712,10 +740,17 @@
             </select>
           </div>
           <div>
-            <label>Fotos de la carga (varias)</label>
-            <input id="fleteFotoInput" type="file" accept="image/*" multiple onchange="handleCargoPhoto(event)" />
+            <label>Fotos de la carga</label>
+            <input id="fleteCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleCargoPhoto(event)" />
+            <input id="fleteFotoInput" type="file" accept="image/*" multiple class="hidden" onchange="handleCargoPhoto(event)" />
+            <div class="photo-actions-row">
+              <button type="button" class="photo-action-btn camera" onclick="document.getElementById('fleteCameraInput').click()">📷 Sacar foto</button>
+              <button type="button" class="photo-action-btn" onclick="document.getElementById('fleteFotoInput').click()">🖼️ Galería</button>
+            </div>
           </div>
         </div>
+
+        <div id="draftPhotoPreview" class="cargo-gallery"></div>
 
         <button class="btn btn-primary" id="btnPublishFreight" onclick="publishFreight()">Publicar pedido de flete</button>
       </div>
@@ -864,19 +899,19 @@
 
       <div class="doc-upload-box">
         <label>Foto de perfil (obligatorio):</label>
-        <input id="gateFotoPerfil" type="file" accept="image/*" onchange="handleGateUpload('fotoPerfil', event)" />
+        <input id="gateFotoPerfil" type="file" accept="image/*" capture="user" onchange="handleGateUpload('fotoPerfil', event)" />
         <div class="file-saved-ok" id="gateStatusFotoPerfil"></div>
       </div>
 
       <div class="doc-upload-box">
         <label>DNI frente (obligatorio):</label>
-        <input id="gateDniFrente" type="file" accept="image/*,application/pdf" onchange="handleGateUpload('dniFrente', event)" />
+        <input id="gateDniFrente" type="file" accept="image/*,application/pdf" capture="environment" onchange="handleGateUpload('dniFrente', event)" />
         <div class="file-saved-ok" id="gateStatusDniFrente"></div>
       </div>
 
       <div class="doc-upload-box">
         <label>DNI dorso (obligatorio):</label>
-        <input id="gateDniDorso" type="file" accept="image/*,application/pdf" onchange="handleGateUpload('dniDorso', event)" />
+        <input id="gateDniDorso" type="file" accept="image/*,application/pdf" capture="environment" onchange="handleGateUpload('dniDorso', event)" />
         <div class="file-saved-ok" id="gateStatusDniDorso"></div>
       </div>
 
@@ -990,7 +1025,7 @@
       </div>
 
       <label>Foto de perfil</label>
-      <input id="clientFotoInput" type="file" accept="image/*" onchange="handleRoleFoto('cliente', event)" />
+      <input id="clientFotoInput" type="file" accept="image/*" capture="user" onchange="handleRoleFoto('cliente', event)" />
       <div class="file-saved-ok" id="clientFotoStatus"></div>
 
       <label style="margin-top:10px;">
@@ -1037,43 +1072,43 @@
 
       <div class="doc-upload-box">
         <label>Foto de perfil:</label>
-        <input id="fileDriverFoto" type="file" accept="image/*" onchange="handleDriverDocUpload('fotoPerfil', event)" />
+        <input id="fileDriverFoto" type="file" accept="image/*" capture="user" onchange="handleDriverDocUpload('fotoPerfil', event)" />
         <div class="file-saved-ok" id="statusDriverFoto"></div>
       </div>
 
       <div class="doc-upload-box">
         <label>DNI frente:</label>
-        <input id="fileDniFrente" type="file" accept="image/*,application/pdf" onchange="handleDriverDocUpload('dniFrente', event)" />
+        <input id="fileDniFrente" type="file" accept="image/*,application/pdf" capture="environment" onchange="handleDriverDocUpload('dniFrente', event)" />
         <div class="file-saved-ok" id="statusDniFrente"></div>
       </div>
 
       <div class="doc-upload-box">
         <label>DNI dorso:</label>
-        <input id="fileDniDorso" type="file" accept="image/*,application/pdf" onchange="handleDriverDocUpload('dniDorso', event)" />
+        <input id="fileDniDorso" type="file" accept="image/*,application/pdf" capture="environment" onchange="handleDriverDocUpload('dniDorso', event)" />
         <div class="file-saved-ok" id="statusDniDorso"></div>
       </div>
 
       <div class="doc-upload-box">
         <label>Cédula del automotor:</label>
-        <input id="fileCedulaAuto" type="file" accept="image/*,application/pdf" onchange="handleDriverDocUpload('cedulaAuto', event)" />
+        <input id="fileCedulaAuto" type="file" accept="image/*,application/pdf" capture="environment" onchange="handleDriverDocUpload('cedulaAuto', event)" />
         <div class="file-saved-ok" id="statusCedulaAuto"></div>
       </div>
 
       <div class="doc-upload-box">
         <label>Licencia de conducir:</label>
-        <input id="fileLicenciaConducir" type="file" accept="image/*,application/pdf" onchange="handleDriverDocUpload('licenciaConducir', event)" />
+        <input id="fileLicenciaConducir" type="file" accept="image/*,application/pdf" capture="environment" onchange="handleDriverDocUpload('licenciaConducir', event)" />
         <div class="file-saved-ok" id="statusLicenciaConducir"></div>
       </div>
 
       <div class="doc-upload-box">
         <label>Seguro de responsabilidad civil:</label>
-        <input id="fileSeguroRc" type="file" accept="image/*,application/pdf" onchange="handleDriverDocUpload('seguroRc', event)" />
+        <input id="fileSeguroRc" type="file" accept="image/*,application/pdf" capture="environment" onchange="handleDriverDocUpload('seguroRc', event)" />
         <div class="file-saved-ok" id="statusSeguroRc"></div>
       </div>
 
       <div class="doc-upload-box">
         <label>Seguro de carga (roturas / daños):</label>
-        <input id="fileSeguroCarga" type="file" accept="image/*,application/pdf" onchange="handleDriverDocUpload('seguroCarga', event)" />
+        <input id="fileSeguroCarga" type="file" accept="image/*,application/pdf" capture="environment" onchange="handleDriverDocUpload('seguroCarga', event)" />
         <div class="file-saved-ok" id="statusSeguroCarga"></div>
       </div>
 
@@ -1278,6 +1313,21 @@
         <div class="muted" style="margin-top:8px;"><b>Fotos de la carga (${photos.length}) — tocá para mover y acercar:</b></div>
         <div class="cargo-gallery">${thumbs}</div>
       `;
+    }
+
+    function renderDraftPhotoPreview() {
+      const box = document.getElementById("draftPhotoPreview");
+      if (!box) return;
+      const photos = getCargoPhotosList();
+      if (!photos.length) {
+        box.innerHTML = "";
+        return;
+      }
+      box.innerHTML = photos.map((src, idx) => `
+        <button type="button" class="cargo-thumb-btn" onclick="openCargoPhotoViewer(${idx})" title="Ver foto ${idx + 1}">
+          <img src="${src}" alt="Vista previa ${idx + 1}" />
+        </button>
+      `).join("");
     }
 
     function applyPhotoViewerTransform() {
@@ -1801,8 +1851,8 @@
         docs: mergedDriverDocs,
         altaDate: prevDriver.altaDate || altaDate
       };
+      state.profilesByDni.fletero[dni] = driverObj;
       state.sessions.fletero = driverObj;
-      state.profilesByDni.fletero[driverObj.dni] = driverObj;
 
       saveState();
       syncGateVisibility();
@@ -1825,8 +1875,8 @@
       closeModal("modalDriverTermsGate");
       state.activeTab = "fletero";
       ["cliente", "ruta", "fletero"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== "fletero");
-        document.getElementById("nav-" + t).classList.toggle("active", t === "fletero");
+        document.getElementById("tab-" + t)?.classList.toggle("hidden", t !== "fletero");
+        document.getElementById("nav-" + t)?.classList.toggle("active", t === "fletero");
       });
       renderAll();
       pullLatestFreightFromSupabase();
@@ -2071,7 +2121,14 @@
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        const compactState = {
+          ...state,
+          cargoPhotoData: "",
+          cargoPhotos: (state.cargoPhotos || []).filter(p => typeof p === "string" && p.startsWith("http"))
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(compactState));
+      } catch (e) {}
       if (state.sessions?.cliente) {
         syncUserToSupabase(state.sessions.cliente, "cliente");
       }
@@ -2088,31 +2145,50 @@
       showToast._t = setTimeout(() => el.classList.remove("show"), 3600);
     }
 
+    function compressImageFile(file, maxWidth = 1024, quality = 0.72) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          const scale = Math.min(1, maxWidth / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve("");
+        };
+        img.src = url;
+      });
+    }
+
     async function handleCargoPhoto(e) {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
       state.cargoPhotos = Array.isArray(state.cargoPhotos) ? [...state.cargoPhotos] : [];
 
       for (const file of files) {
-        const dataUrl = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = () => resolve("");
-          reader.readAsDataURL(file);
-        });
+        const compressedDataUrl = await compressImageFile(file);
         const uploadedUrl = await uploadFileToBucket(file, "cargas");
-        const bestSrc = dataUrl || uploadedUrl;
+        const bestSrc = uploadedUrl || compressedDataUrl;
         if (bestSrc && !state.cargoPhotos.includes(bestSrc)) {
           state.cargoPhotos.push(bestSrc);
         }
-        if (dataUrl) state.cargoPhotoData = dataUrl;
+        if (compressedDataUrl) state.cargoPhotoData = compressedDataUrl;
         if (uploadedUrl) state.cargoPhotoUrl = uploadedUrl;
       }
 
+      e.target.value = "";
       saveState();
+      renderDraftPhotoPreview();
       renderFreightCard();
       renderDriverSection();
-      showToast(`${files.length} foto(s) de carga agregada(s)`);
+      showToast(`${files.length} foto(s) lista(s)`);
     }
 
     async function handleRoleFoto(role, e) {
@@ -2325,52 +2401,56 @@
     }
 
     function publishFreight() {
-      const clienteSession = state.sessions.cliente;
-      if (!clienteSession?.dni || !clienteSession?.nombre || !clienteSession?.legalAccepted) {
-        openModal("modalClientAuth");
-        return showToast("Completá tu nombre, apellido, DNI y aceptá las condiciones de uso.");
-      }
-      const modStatus = getUserModerationStatus("cliente", clienteSession.dni);
-      if (modStatus === "bloqueado" || modStatus === "suspendido") {
-        return showToast("Tu cuenta de cliente está " + modStatus + ".");
-      }
+      try {
+        const clienteSession = state.sessions.cliente;
+        if (!clienteSession?.dni || !clienteSession?.nombre || !clienteSession?.legalAccepted) {
+          openModal("modalClientAuth");
+          return showToast("Completá tu nombre, apellido, DNI y aceptá las condiciones de uso.");
+        }
+        const modStatus = getUserModerationStatus("cliente", clienteSession.dni);
+        if (modStatus === "bloqueado" || modStatus === "suspendido") {
+          return showToast("Tu cuenta de cliente está " + modStatus + ".");
+        }
 
-      const tipo = document.getElementById("fleteTipo").value;
-      const origen = (document.getElementById("fleteOrigen").value || "").trim();
-      const destino = (document.getElementById("fleteDestino").value || "").trim();
-      const detalle = (document.getElementById("fleteDetalle").value || "Carga general").trim();
-      const cargadores = document.getElementById("fleteCargadores").value;
+        const tipo = document.getElementById("fleteTipo").value;
+        const origen = (document.getElementById("fleteOrigen").value || "").trim();
+        const destino = (document.getElementById("fleteDestino").value || "").trim();
+        const detalle = (document.getElementById("fleteDetalle").value || "Carga general").trim();
+        const cargadores = document.getElementById("fleteCargadores").value;
 
-      state.freight = {
-        id: "FLT-" + Math.floor(1000 + Math.random() * 9000),
-        clienteNombre: clienteSession.nombre,
-        clienteDni: clienteSession.dni,
-        tipo,
-        origen,
-        destino,
-        detalle,
-        cargadores,
-        estado: "abierto",
-        acceptedOfferId: null,
-        assignedDriverDni: null,
-        finishedBy: { cliente: false, fletero: false },
-        offers: [],
-        messages: [
-          { sender: "Sistema Vixi", text: `Pedido publicado por ${clienteSession.nombre} (DNI ${clienteSession.dni}). Chat interno habilitado.` }
-        ]
-      };
+        state.freight = {
+          id: "FLT-" + Math.floor(1000 + Math.random() * 9000),
+          clienteNombre: clienteSession.nombre,
+          clienteDni: clienteSession.dni,
+          tipo,
+          origen,
+          destino,
+          detalle,
+          cargadores,
+          estado: "abierto",
+          acceptedOfferId: null,
+          assignedDriverDni: null,
+          finishedBy: { cliente: false, fletero: false },
+          offers: [],
+          messages: [
+            { sender: "Sistema Vixi", text: `Pedido publicado por ${clienteSession.nombre} (DNI ${clienteSession.dni}). Chat interno habilitado.` }
+          ]
+        };
 
-      state.alarmEnabled = true;
-      updateRouteTitle();
-      saveState();
-      syncFreightToSupabase(state.freight);
-      renderAll();
-      if (getCurrentRole() === "fletero") {
-        startConstantAlarmLoop();
-      } else {
-        stopConstantAlarmLoop();
+        state.alarmEnabled = true;
+        updateRouteTitle();
+        saveState();
+        syncFreightToSupabase(state.freight);
+        renderAll();
+        if (getCurrentRole() === "fletero") {
+          startConstantAlarmLoop();
+        } else {
+          stopConstantAlarmLoop();
+        }
+        showToast("Pedido publicado por " + clienteSession.nombre + ".");
+      } catch (err) {
+        showToast("Error al publicar: " + (err?.message || "revisá los datos"));
       }
-      showToast("Pedido publicado por " + clienteSession.nombre + ".");
     }
 
     async function submitDriverOffer() {
@@ -2497,140 +2577,124 @@
     }
 
     function syncMapVehiclePosition(pt) {
-      if (vehicleMarker) vehicleMarker.setLatLng(pt);
-      if (mapInstance && followVehicle) mapInstance.panTo(pt, { animate: true });
+      try {
+        if (vehicleMarker) vehicleMarker.setLatLng(pt);
+        if (mapInstance && followVehicle) mapInstance.panTo(pt, { animate: true });
 
-      if (mapLibreInstance && mapLibreReady) {
-        const lngLat = [pt[1], pt[0]];
-        const src = mapLibreInstance.getSource("vixi-vehicle");
-        if (src) {
-          src.setData({
-            type: "FeatureCollection",
-            features: [{ type: "Feature", geometry: { type: "Point", coordinates: lngLat } }]
-          });
+        if (mapLibreInstance && mapLibreReady) {
+          const lngLat = [pt[1], pt[0]];
+          const src = mapLibreInstance.getSource("vixi-vehicle");
+          if (src) {
+            src.setData({
+              type: "FeatureCollection",
+              features: [{ type: "Feature", geometry: { type: "Point", coordinates: lngLat } }]
+            });
+          }
+          if (followVehicle) {
+            mapLibreInstance.easeTo({
+              center: lngLat,
+              pitch: mapTilt25D ? 52 : 0,
+              duration: 900
+            });
+          }
         }
-        if (followVehicle) {
-          mapLibreInstance.easeTo({
-            center: lngLat,
-            pitch: mapTilt25D ? 52 : 0,
-            duration: 900
-          });
-        }
-      }
+      } catch (e) {}
     }
 
     function initMap() {
-      const startPt = routePoints[simIndex] || routePoints[0];
+      try {
+        const startPt = routePoints[simIndex] || routePoints[0];
 
-      if (window.maplibregl && !mapLibreInstance) {
-        try {
-          mapLibreInstance = new maplibregl.Map({
-            container: "map",
-            style: "https://tiles.openfreemap.org/styles/positron",
-            center: [startPt[1], startPt[0]],
-            zoom: 7.2,
-            pitch: mapTilt25D ? 52 : 0,
-            bearing: -14,
-            antialias: false
-          });
-          mapLibreInstance.addControl(new maplibregl.NavigationControl({ showCompass: true }), "top-right");
+        if (window.maplibregl && !mapLibreInstance) {
+          try {
+            mapLibreInstance = new maplibregl.Map({
+              container: "map",
+              style: "https://tiles.openfreemap.org/styles/positron",
+              center: [startPt[1], startPt[0]],
+              zoom: 7.2,
+              pitch: mapTilt25D ? 52 : 0,
+              bearing: -14,
+              antialias: false
+            });
+            mapLibreInstance.addControl(new maplibregl.NavigationControl({ showCompass: true }), "top-right");
 
-          mapLibreInstance.on("load", () => {
-            mapLibreReady = true;
-            const coords = routePoints.map(p => [p[1], p[0]]);
-            mapLibreInstance.addSource("vixi-route", {
-              type: "geojson",
-              data: { type: "Feature", geometry: { type: "LineString", coordinates: coords } }
-            });
-            mapLibreInstance.addLayer({
-              id: "vixi-route-line",
-              type: "line",
-              source: "vixi-route",
-              paint: { "line-color": "#38bdf8", "line-width": 5, "line-dasharray": [2, 1.5] }
-            });
+            mapLibreInstance.on("load", () => {
+              mapLibreReady = true;
+              const coords = routePoints.map(p => [p[1], p[0]]);
+              mapLibreInstance.addSource("vixi-route", {
+                type: "geojson",
+                data: { type: "Feature", geometry: { type: "LineString", coordinates: coords } }
+              });
+              mapLibreInstance.addLayer({
+                id: "vixi-route-line",
+                type: "line",
+                source: "vixi-route",
+                paint: { "line-color": "#38bdf8", "line-width": 5, "line-dasharray": [2, 1.5] }
+              });
 
-            mapLibreInstance.addSource("vixi-vehicle", {
-              type: "geojson",
-              data: {
-                type: "FeatureCollection",
-                features: [{ type: "Feature", geometry: { type: "Point", coordinates: [startPt[1], startPt[0]] } }]
-              }
+              mapLibreInstance.addSource("vixi-vehicle", {
+                type: "geojson",
+                data: {
+                  type: "FeatureCollection",
+                  features: [{ type: "Feature", geometry: { type: "Point", coordinates: [startPt[1], startPt[0]] } }]
+                }
+              });
+              mapLibreInstance.addLayer({
+                id: "vixi-vehicle-halo",
+                type: "circle",
+                source: "vixi-vehicle",
+                paint: { "circle-radius": 18, "circle-color": "rgba(56, 189, 248, 0.25)" }
+              });
+              mapLibreInstance.addLayer({
+                id: "vixi-vehicle-dot",
+                type: "circle",
+                source: "vixi-vehicle",
+                paint: {
+                  "circle-radius": 9,
+                  "circle-color": "#0ea5e9",
+                  "circle-stroke-width": 3,
+                  "circle-stroke-color": "#ffffff"
+                }
+              });
             });
-            mapLibreInstance.addLayer({
-              id: "vixi-vehicle-halo",
-              type: "circle",
-              source: "vixi-vehicle",
-              paint: { "circle-radius": 18, "circle-color": "rgba(56, 189, 248, 0.25)" }
-            });
-            mapLibreInstance.addLayer({
-              id: "vixi-vehicle-dot",
-              type: "circle",
-              source: "vixi-vehicle",
-              paint: {
-                "circle-radius": 9,
-                "circle-color": "#0ea5e9",
-                "circle-stroke-width": 3,
-                "circle-stroke-color": "#ffffff"
-              }
-            });
-
-            const styleObj = mapLibreInstance.getStyle();
-            const buildingSrc = styleObj && styleObj.sources && (styleObj.sources.openmaptiles || styleObj.sources.protomaps);
-            if (buildingSrc && mapTilt25D) {
-              const srcKey = Object.keys(styleObj.sources).find(k => k.includes("tile") || k.includes("map"));
-              if (srcKey && !mapLibreInstance.getLayer("vixi-3d-buildings")) {
-                try {
-                  mapLibreInstance.addLayer({
-                    id: "vixi-3d-buildings",
-                    source: srcKey,
-                    "source-layer": "building",
-                    type: "fill-extrusion",
-                    minzoom: 14,
-                    paint: {
-                      "fill-extrusion-color": "#38bdf8",
-                      "fill-extrusion-height": ["coalesce", ["get", "render_height"], 14],
-                      "fill-extrusion-opacity": 0.55
-                    }
-                  });
-                } catch (e) {}
-              }
-            }
-          });
-        } catch (e) {
-          mapLibreInstance = null;
+          } catch (e) {
+            mapLibreInstance = null;
+          }
         }
-      }
 
-      if (!mapLibreInstance && window.L && !mapInstance) {
-        mapInstance = L.map("map", { zoomControl: true }).setView(startPt, 7);
-        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19,
-          attribution: "© OpenStreetMap"
-        }).addTo(mapInstance);
+        if (!mapLibreInstance && window.L && !mapInstance) {
+          mapInstance = L.map("map", { zoomControl: true }).setView(startPt, 7);
+          L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: "© OpenStreetMap"
+          }).addTo(mapInstance);
 
-        routePolyline = L.polyline(routePoints, {
-          color: "#38bdf8",
-          weight: 4,
-          dashArray: "8, 6"
-        }).addTo(mapInstance);
+          routePolyline = L.polyline(routePoints, {
+            color: "#38bdf8",
+            weight: 4,
+            dashArray: "8, 6"
+          }).addTo(mapInstance);
 
-        L.circleMarker(routePoints[0], { radius: 7, color: "#22c55e", fillColor: "#22c55e", fillOpacity: 1 }).addTo(mapInstance).bindPopup("Origen");
-        L.circleMarker(routePoints[routePoints.length - 1], { radius: 7, color: "#f59e0b", fillColor: "#f59e0b", fillOpacity: 1 }).addTo(mapInstance).bindPopup("Destino");
+          L.circleMarker(routePoints[0], { radius: 7, color: "#22c55e", fillColor: "#22c55e", fillOpacity: 1 }).addTo(mapInstance).bindPopup("Origen");
+          L.circleMarker(routePoints[routePoints.length - 1], { radius: 7, color: "#f59e0b", fillColor: "#f59e0b", fillOpacity: 1 }).addTo(mapInstance).bindPopup("Destino");
 
-        vehicleMarker = L.circleMarker(startPt, {
-          radius: 10,
-          color: "#ffffff",
-          weight: 2,
-          fillColor: "#0ea5e9",
-          fillOpacity: 1
-        }).addTo(mapInstance).bindPopup("Flete en movimiento");
-      }
+          vehicleMarker = L.circleMarker(startPt, {
+            radius: 10,
+            color: "#ffffff",
+            weight: 2,
+            fillColor: "#0ea5e9",
+            fillOpacity: 1
+          }).addTo(mapInstance).bindPopup("Flete en movimiento");
+        }
 
-      setTimeout(() => {
-        if (mapLibreInstance) mapLibreInstance.resize();
-        if (mapInstance) mapInstance.invalidateSize();
-      }, 180);
-      updateCoordsText(startPt);
+        setTimeout(() => {
+          try {
+            if (mapLibreInstance) mapLibreInstance.resize();
+            if (mapInstance) mapInstance.invalidateSize();
+          } catch (e) {}
+        }, 180);
+        updateCoordsText(startPt);
+      } catch (e) {}
     }
 
     function toggleMapTilt() {
@@ -2638,7 +2702,7 @@
       const btn = document.getElementById("btnToggleTilt");
       if (btn) btn.textContent = mapTilt25D ? "📐 2.5D" : "🗺️ Plano";
       if (mapLibreInstance) {
-        mapLibreInstance.easeTo({ pitch: mapTilt25D ? 52 : 0, duration: 500 });
+        try { mapLibreInstance.easeTo({ pitch: mapTilt25D ? 52 : 0, duration: 500 }); } catch (e) {}
       }
       showToast(mapTilt25D ? "Vista inclinada 2.5D activa" : "Vista plana activa");
     }
@@ -2687,7 +2751,7 @@
       initMap();
       const pt = routePoints[simIndex] || routePoints[0];
       if (mapLibreInstance) {
-        mapLibreInstance.easeTo({ center: [pt[1], pt[0]], zoom: 8, pitch: mapTilt25D ? 52 : 0 });
+        try { mapLibreInstance.easeTo({ center: [pt[1], pt[0]], zoom: 8, pitch: mapTilt25D ? 52 : 0 }); } catch (e) {}
       } else if (mapInstance && vehicleMarker) {
         mapInstance.setView(vehicleMarker.getLatLng(), 8, { animate: true });
       }
@@ -2701,33 +2765,37 @@
     }
 
     function switchTab(tabName) {
-      if (!hasCompletedEntryGate()) {
-        syncGateVisibility();
-        return;
-      }
-      if (tabName === "fletero" && !state.driverTermsAccepted && !state.sessions.fletero?.legalAccepted) {
-        document.getElementById("acceptDriverTabLegalCheck").checked = false;
-        openModal("modalDriverTermsGate");
-        return;
-      }
-      state.activeTab = tabName;
-      if (tabName !== "fletero") {
-        stopConstantAlarmLoop();
-      }
-      saveState();
-      ["cliente", "ruta", "fletero"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
-        document.getElementById("nav-" + t).classList.toggle("active", t === tabName);
-      });
-      renderAll();
-      if (tabName === "fletero" && state.alarmEnabled && state.freight && state.freight.estado === "abierto") {
-        startConstantAlarmLoop();
-      }
-      if (tabName === "cliente" || tabName === "fletero") {
-        pullLatestFreightFromSupabase();
-      }
-      if (tabName === "ruta") {
-        initMap();
+      try {
+        if (!hasCompletedEntryGate()) {
+          syncGateVisibility();
+          return;
+        }
+        if (tabName === "fletero" && !state.driverTermsAccepted && !state.sessions.fletero?.legalAccepted) {
+          document.getElementById("acceptDriverTabLegalCheck").checked = false;
+          openModal("modalDriverTermsGate");
+          return;
+        }
+        state.activeTab = tabName;
+        if (tabName !== "fletero") {
+          stopConstantAlarmLoop();
+        }
+        saveState();
+        ["cliente", "ruta", "fletero"].forEach(t => {
+          document.getElementById("tab-" + t)?.classList.toggle("hidden", t !== tabName);
+          document.getElementById("nav-" + t)?.classList.toggle("active", t === tabName);
+        });
+        renderAll();
+        if (tabName === "fletero" && state.alarmEnabled && state.freight && state.freight.estado === "abierto") {
+          startConstantAlarmLoop();
+        }
+        if (tabName === "cliente" || tabName === "fletero") {
+          pullLatestFreightFromSupabase();
+        }
+        if (tabName === "ruta") {
+          initMap();
+        }
+      } catch (err) {
+        showToast("No se pudo cambiar de pestaña.");
       }
     }
 
@@ -2983,6 +3051,7 @@
       applyLanguageTexts();
       updateRouteTitle();
       ensureAutoTripMovement();
+      renderDraftPhotoPreview();
       renderFreightCard();
       renderDriverSection();
     }
@@ -2992,8 +3061,8 @@
       syncGateVisibility();
       const initialTab = ["cliente", "ruta", "fletero"].includes(state.activeTab) ? state.activeTab : "cliente";
       ["cliente", "ruta", "fletero"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== initialTab);
-        document.getElementById("nav-" + t).classList.toggle("active", t === initialTab);
+        document.getElementById("tab-" + t)?.classList.toggle("hidden", t !== initialTab);
+        document.getElementById("nav-" + t)?.classList.toggle("active", t === initialTab);
       });
       renderAll();
       if (hasCompletedEntryGate()) {
