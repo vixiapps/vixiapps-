@@ -162,25 +162,27 @@ html, body {
 
 .flotantes-mapa {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 432px;
+  left: 14px;
+  right: 14px;
+  bottom: 455px;
   z-index: 750;
   max-width: 560px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   pointer-events: none;
   transition: bottom 0.25s ease;
 }
 .app-shell.sheet-expandido .flotantes-mapa {
-  bottom: 585px;
+  bottom: 600px;
 }
 .btn-gps-float {
   pointer-events: auto;
   width: 46px;
   height: 46px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: rgba(15, 23, 42, 0.94);
   border: 1px solid rgba(56, 189, 248, 0.45);
@@ -208,20 +210,21 @@ html, body {
   bottom: 0;
   z-index: 850;
   max-width: 560px;
-  max-height: 82dvh;
+  max-height: 78dvh;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   margin: 0 auto;
-  background: linear-gradient(180deg, rgba(17, 24, 39, 0.96) 0%, rgba(11, 16, 28, 0.99) 100%);
+  background: linear-gradient(180deg, rgba(17, 24, 39, 0.97) 0%, rgba(11, 16, 28, 0.99) 100%);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 28px 28px 0 0;
-  padding: 10px 16px 22px;
+  padding: 10px 16px 40px;
   box-shadow: 0 -16px 42px rgba(0, 0, 0, 0.78);
   transition: max-height 0.25s ease;
 }
 .app-shell.sheet-expandido .bottom-sheet {
-  max-height: 82dvh;
+  max-height: 84dvh;
 }
 .handle-btn {
   display: block;
@@ -408,6 +411,7 @@ html, body {
   gap: 10px;
   margin-top: 14px;
   padding-top: 12px;
+  padding-bottom: 6px;
   border-top: 1px solid rgba(255, 255, 255, 0.09);
 }
 .avatar-cir {
