@@ -47,7 +47,7 @@
     <div class="topbar">
       <div>
         <h1>Vixi Urbano • Panel de Control</h1>
-        <span>Contador 100 días solo choferes • Reseñas (Urbano, Interurbano, Fletes)</span>
+        <span>Choferes: 6 meses + 10 días (190d) • Membresía $20.000 ARS • Pasajeros gratis</span>
       </div>
       <div class="acciones-fila">
         <button type="button" id="btnActualizar" class="btn-refresh" onclick="cargarTodo()">↻ Actualizar</button>
@@ -90,7 +90,7 @@
       </div>
 
       <div class="card">
-        <h2>Pagos / Membresías ($50.000 ARS)</h2>
+        <h2>Pagos / Membresías ($20.000 ARS)</h2>
         <div class="fila-sub" id="subResumenPagos"></div>
         <div id="listaPagos"><div class="fila-item">Cargando...</div></div>
       </div>
@@ -101,7 +101,8 @@
     const SUPABASE_URL = "https://tfgpbrqmvfasjqutfkwc.supabase.co";
     const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
     const CLAVE_PANEL = "25003638";
-    const DIAS_CICLO_CHOFER = 100;
+    const DIAS_CICLO_CHOFER = 190;
+    const MONTO_MEMBRESIA = 20000;
 
     const K_EX = "vixi_choferes_exentos";
     const K_EL = "vixi_perfiles_eliminados_ids";
@@ -264,7 +265,7 @@
       const pasajeros = rows.length - choferes;
       const bloqueados = rows.filter(x => Boolean(x.p.bloqueado)).length;
       const conf = pagos.filter(g => ["aprobado","confirmado","pagado"].includes(String(g.estado || "").toLowerCase()));
-      const totalArs = conf.reduce((a, g) => a + Number(g.monto_ars || 0), 0);
+      const totalArs = conf.reduce((a, g) => a + Number(g.monto_ars || MONTO_MEMBRESIA), 0);
 
       document.getElementById("numTotal").textContent = rows.length;
       document.getElementById("numChoferes").textContent = choferes;
@@ -275,13 +276,13 @@
 
       document.getElementById("listaUsuarios").innerHTML = rows.length ? rows.map(({ p, esChofer, exento, fAlta, diasTrans, rest }) => {
         const nom = String(p.nombre || "Sin nombre").replace(/'/g, "");
-        const badge = !esChofer ? `<span class="badge-gratis">Gratuito</span>` : (exento ? `<span class="badge-exento">Exento</span>` : (rest <= 0 ? `<span class="badge-alerta">0/100d</span>` : `<span class="badge-dias">${rest}/100d</span>`));
+        const badge = !esChofer ? `<span class="badge-gratis">Gratuito</span>` : (exento ? `<span class="badge-exento">Exento</span>` : (rest <= 0 ? `<span class="badge-alerta">0/190d</span>` : `<span class="badge-dias">${rest}/190d</span>`));
         const btnEx = esChofer ? `<button type="button" class="btn-exento" onclick="alternarExencion('${p.id}')">${exento ? "Quitar excepción" : "Dar excepción"}</button>` : "";
         return `<div class="fila-item"><div><strong>${p.nombre || "Sin nombre"}</strong> • ${esChofer ? "Chofer" : "Pasajero"}<div class="badges-linea">${badge}</div><div class="fila-sub">Tel: ${p.telefono || p.dni || "-"}${esChofer ? ` • Alta: ${fAlta.toLocaleDateString("es-AR")} (${diasTrans}d)` : ""} • ${p.bloqueado ? "BLOQUEADO" : "ACTIVO"}</div></div><div class="acciones-fila"><button type="button" class="btn-rol-mini" onclick="alternarRol('${p.id}','${esChofer ? "chofer" : "pasajero"}')">${esChofer ? "Pasar a Pasajero" : "Pasar a Chofer"}</button>${p.bloqueado ? `<button type="button" class="btn-desbloquear" onclick="cambiarBloqueo('${p.id}',false)">Desbloquear</button>` : `<button type="button" class="btn-bloquear" onclick="cambiarBloqueo('${p.id}',true)">Bloquear</button>`}${btnEx}<button type="button" class="btn-eliminar" onclick="eliminarCuenta('${p.id}','${nom}')">Eliminar</button></div></div>`;
       }).join("") : `<div class="fila-item">Sin usuarios.</div>`;
 
       renderResenas();
-      document.getElementById("listaPagos").innerHTML = pagos.length ? pagos.map(g => `<div class="fila-item"><div><strong>${g.nombre_usuario || "Usuario"}</strong> • $${Number(g.monto_ars || 0).toLocaleString("es-AR")} ARS<div class="fila-sub">${g.estado || "pendiente"}</div></div></div>`).join("") : `<div class="fila-item">Sin pagos.</div>`;
+      document.getElementById("listaPagos").innerHTML = pagos.length ? pagos.map(g => `<div class="fila-item"><div><strong>${g.nombre_usuario || "Usuario"}</strong> • $${Number(g.monto_ars || MONTO_MEMBRESIA).toLocaleString("es-AR")} ARS<div class="fila-sub">${g.estado || "pendiente"}</div></div></div>`).join("") : `<div class="fila-item">Sin pagos.</div>`;
 
       const h = ahora.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       st.innerHTML = err ? `<span style="color:#FACC15;">⚠ ${err} (${h}) — <button type="button" onclick="limpiarTodoLocal()" style="background:none;border:none;color:#7DD3FC;text-decoration:underline;cursor:pointer;">Limpiar caché</button></span>` : `<span style="color:#4ADE80;">✓ Sincronizado ${h}</span>`;
