@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vixi Urbano • Panel de Control</title>
   <meta name="theme-color" content="#101242" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #0B0F19; color: #F8FAFC; min-height: 100vh; padding: 14px; }
@@ -104,6 +105,8 @@
     const DIAS_CICLO_CHOFER = 190;
     const MONTO_MEMBRESIA = 20000;
 
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     const K_EX = "vixi_choferes_exentos";
     const K_EL = "vixi_perfiles_eliminados_ids";
     const K_OV = "vixi_perfiles_overrides_v1";
@@ -138,28 +141,6 @@
       cargarTodo();
     }
 
-    async function restGet(tabla, qs = "select=*") {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${tabla}?${qs}`, {
-        cache: "no-store",
-        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-      });
-      if (!res.ok) throw new Error(`${tabla} HTTP ${res.status}`);
-      return res.json();
-    }
-    async function restPatch(tabla, id, body) {
-      await fetch(`${SUPABASE_URL}/rest/v1/${tabla}?id=eq.${encodeURIComponent(id)}`, {
-        method: "PATCH",
-        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify(body)
-      }).catch(() => {});
-    }
-    async function restDelete(tabla, id) {
-      await fetch(`${SUPABASE_URL}/rest/v1/${tabla}?id=eq.${encodeURIComponent(id)}`, {
-        method: "DELETE",
-        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-      }).catch(() => {});
-    }
-
     const getEx = () => rJSON(K_EX, []).map(String);
     const setEx = (a) => wJSON(K_EX, [...new Set(a.map(String))]);
     const getEl = () => rJSON(K_EL, []).map(String);
@@ -176,25 +157,25 @@
       const idS = String(id), ex = getEx(), next = !ex.includes(idS);
       setEx(next ? [...ex, idS] : ex.filter(x => x !== idS));
       setOv(idS, { exento_membresia: next, bloqueado: next ? false : undefined });
-      await restPatch("perfiles", id, next ? { exento_membresia: true, bloqueado: false } : { exento_membresia: false });
+      await sb.from("perfiles").update(next ? { exento_membresia: true, bloqueado: false } : { exento_membresia: false }).eq("id", id);
       cargarTodo();
     }
     async function alternarRol(id, rolActual) {
       const nuevoRol = rolActual === "chofer" ? "pasajero" : "chofer";
       const body = nuevoRol === "pasajero" ? { rol: nuevoRol, exento_membresia: false, bloqueado: false } : { rol: nuevoRol };
       setOv(id, body);
-      await restPatch("perfiles", id, body);
+      await sb.from("perfiles").update(body).eq("id", id);
       cargarTodo();
     }
     async function cambiarBloqueo(id, bloquear) {
       setOv(id, { bloqueado: bloquear });
-      await restPatch("perfiles", id, { bloqueado: bloquear });
+      await sb.from("perfiles").update({ bloqueado: bloquear }).eq("id", id);
       cargarTodo();
     }
     async function eliminarCuenta(id, nombre) {
       if (!confirm(`¿Eliminar a "${nombre || id}"?`)) return;
       setEl([...getEl(), String(id)]);
-      await restDelete("perfiles", id);
+      await sb.from("perfiles").delete().eq("id", id);
       cargarTodo();
     }
 
@@ -225,29 +206,31 @@
       let err = "", perfiles = [], pagos = [];
       resenasCache = [];
 
-      const [p, fletes, pg, ms] = await Promise.allSettled([
-        restGet("perfiles"),
-        restGet("usuarios_fletes"),
-        restGet("pagos_membresia"),
-        restGet("mensajes_viaje", "select=*&limit=250")
+      const [rPerf, rFlet, rPag, rMsj] = await Promise.all([
+        sb.from("perfiles").select("*"),
+        sb.from("usuarios_fletes").select("*"),
+        sb.from("pagos_membresia").select("*"),
+        sb.from("mensajes_viaje").select("*").limit(250)
       ]);
 
-      if (p.status === "fulfilled" && Array.isArray(p.value)) {
-        const extra = fletes.status === "fulfilled" && Array.isArray(fletes.value) ? fletes.value : [];
-        const map = new Map();
-        for (const row of p.value) map.set(String(row.id), row);
-        for (const row of extra) {
-          const k = String(row.id || row.usuario_id || row.telefono || "");
-          if (k && !map.has(k)) map.set(k, { id: k, nombre: row.nombre || row.full_name || "Fletero", telefono: row.telefono || "", rol: "chofer" });
-        }
-        perfiles = [...map.values()];
+      if (rPerf.error) {
+        err = rPerf.error.message;
       } else {
-        err = p.reason ? p.reason.message : "Failed to fetch";
+        const map = new Map();
+        (rPerf.data || []).forEach((row, i) => {
+          const id = String(row.id || row.telefono || ("row_" + i));
+          map.set(id, { ...row, id });
+        });
+        (rFlet.data || []).forEach((row, i) => {
+          const id = String(row.id || row.usuario_id || row.telefono || ("fl_" + i));
+          if (!map.has(id)) map.set(id, { id, nombre: row.nombre || row.full_name || "Fletero", telefono: row.telefono || "", rol: "chofer" });
+        });
+        perfiles = [...map.values()];
       }
 
-      if (pg.status === "fulfilled" && Array.isArray(pg.value)) pagos = pg.value;
-      if (ms.status === "fulfilled" && Array.isArray(ms.value)) {
-        resenasCache = ms.value.map(m => String(m.mensaje || "")).filter(esResena).map(texto => ({ app: detectarApp(texto), pulgar: texto.includes("👎") ? "👎" : "👍", texto }));
+      if (!rPag.error && Array.isArray(rPag.data)) pagos = rPag.data;
+      if (!rMsj.error && Array.isArray(rMsj.data)) {
+        resenasCache = rMsj.data.map(m => String(m.mensaje || "")).filter(esResena).map(texto => ({ app: detectarApp(texto), pulgar: texto.includes("👎") ? "👎" : "👍", texto }));
       }
 
       const el = getEl(), ov = getOv(), ahora = new Date();
