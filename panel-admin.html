@@ -1,201 +1,292 @@
-<script>
-  const SUPABASE_URL = "https://tfgpbrqmvfasjqutfkwc.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
-  const CLAVE_PANEL = "25003638";
-  const DIAS_CICLO_CHOFER = 100;
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vixi Urbano • Panel de Control</title>
+  <meta name="theme-color" content="#101242" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0B0F19; color: #F8FAFC; min-height: 100vh; padding: 14px; }
+    .shell { max-width: 820px; margin: 0 auto; }
+    .topbar { background: #101242; border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .topbar h1 { font-size: 18px; font-weight: 900; }
+    .topbar span { font-size: 12px; color: #94A3B8; display: block; margin-top: 2px; }
+    .card { background: #141A26; border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 15px; margin-top: 12px; }
+    .campo { width: 100%; background: #0B0F19; border: 1px solid rgba(255,255,255,0.16); color: #F8FAFC; border-radius: 11px; padding: 11px 12px; font-size: 14px; margin-top: 8px; }
+    .btn-azul { background: #2563EB; color: #fff; border: none; border-radius: 11px; padding: 11px 14px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .btn-refresh { background: #1E293B; color: #7DD3FC; border: 1px solid rgba(56,189,248,0.4); border-radius: 11px; padding: 9px 13px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .estado-sync { font-size: 11px; color: #94A3B8; margin-top: 8px; min-height: 16px; }
+    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+    @media (min-width: 600px) { .kpis { grid-template-columns: repeat(5, 1fr); } }
+    .kpi { background: #0B0F19; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 12px; }
+    .kpi small { font-size: 11px; color: #94A3B8; display: block; }
+    .kpi strong { font-size: 20px; font-weight: 900; color: #38BDF8; margin-top: 4px; display: block; }
+    .tabs-app { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .tab-app { background: #0B0F19; color: #CBD5E1; border: 1px solid rgba(255,255,255,0.14); border-radius: 9px; padding: 6px 11px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .tab-app.activa { background: #2563EB; color: #fff; border-color: #60A5FA; }
+    .fila-item { background: #0B0F19; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .fila-sub { font-size: 11px; color: #94A3B8; margin-top: 4px; line-height: 1.45; }
+    .badges-linea { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .badge-dias { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: rgba(56,189,248,0.15); color: #7DD3FC; border: 1px solid rgba(56,189,248,0.35); }
+    .badge-exento { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: rgba(168,85,247,0.2); color: #E9D5FF; border: 1px solid rgba(168,85,247,0.45); }
+    .badge-alerta { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: rgba(239,68,68,0.2); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.45); }
+    .badge-gratis { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: rgba(34,197,94,0.15); color: #86EFAC; border: 1px solid rgba(34,197,94,0.35); }
+    .acciones-fila { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .btn-bloquear { background: rgba(239,68,68,0.2); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.45); border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .btn-desbloquear { background: rgba(34,197,94,0.2); color: #86EFAC; border: 1px solid rgba(34,197,94,0.45); border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .btn-eliminar { background: rgba(148,163,184,0.14); color: #E2E8F0; border: 1px solid rgba(148,163,184,0.35); border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .btn-exento { background: rgba(168,85,247,0.18); color: #F3E8FF; border: 1px solid rgba(168,85,247,0.45); border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .btn-rol-mini { background: rgba(37,99,235,0.18); color: #93C5FD; border: 1px solid rgba(59,130,246,0.4); border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .oculto { display: none; }
+    h2 { font-size: 15px; font-weight: 800; color: #E2E8F0; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div>
+        <h1>Vixi Urbano • Panel de Control</h1>
+        <span>Contador 100 días solo choferes • Reseñas (Urbano, Interurbano, Fletes)</span>
+      </div>
+      <div class="acciones-fila">
+        <button type="button" id="btnActualizar" class="btn-refresh" onclick="cargarTodo()">↻ Actualizar</button>
+        <button type="button" id="btnSalir" class="btn-bloquear oculto" onclick="salirPanel()">Salir</button>
+      </div>
+    </div>
 
-  const K_EX = "vixi_choferes_exentos";
-  const K_EL = "vixi_perfiles_eliminados_ids";
-  const K_OV = "vixi_perfiles_overrides_v1";
+    <div class="card" id="boxAcceso">
+      <h2>Acceso al panel</h2>
+      <form onsubmit="event.preventDefault(); entrarPanel();" autocomplete="off">
+        <input type="password" id="inpClave" class="campo" placeholder="Clave de acceso" autocomplete="new-password" />
+        <div style="margin-top:10px;"><button type="submit" class="btn-azul">Ingresar</button></div>
+      </form>
+    </div>
 
-  let resenasCache = [], appResenaActiva = "todas";
+    <div id="boxPanel" class="oculto">
+      <div id="estadoSync" class="estado-sync"></div>
+      <div class="kpis">
+        <div class="kpi"><small>Total usuarios</small><strong id="numTotal">0</strong></div>
+        <div class="kpi"><small>Choferes</small><strong id="numChoferes">0</strong></div>
+        <div class="kpi"><small>Pasajeros</small><strong id="numPasajeros">0</strong></div>
+        <div class="kpi"><small>Bloqueados</small><strong id="numBloqueados" style="color:#F87171;">0</strong></div>
+        <div class="kpi"><small>Cobros confirmados</small><strong id="numRecaudado" style="color:#4ADE80;">$0</strong></div>
+      </div>
 
-  const rJSON = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
-  const wJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-  const limpiarClave = () => { const el = document.getElementById("inpClave"); if (el) el.value = ""; };
-  window.addEventListener("DOMContentLoaded", limpiarClave);
-  window.addEventListener("pageshow", limpiarClave);
+      <div class="card">
+        <h2>Usuarios registrados</h2>
+        <div id="listaUsuarios"><div class="fila-item">Cargando...</div></div>
+      </div>
 
-  function entrarPanel() {
-    const inp = document.getElementById("inpClave");
-    if ((inp.value || "").trim() !== CLAVE_PANEL) { alert("Clave incorrecta."); return; }
-    limpiarClave();
-    document.getElementById("boxAcceso").classList.add("oculto");
-    document.getElementById("boxPanel").classList.remove("oculto");
-    document.getElementById("btnSalir").classList.remove("oculto");
-    cargarTodo(false);
-  }
+      <div class="card">
+        <h2>Reseñas y calificaciones (3 apps)</h2>
+        <div class="tabs-app">
+          <button type="button" class="tab-app activa" data-app="todas" onclick="seleccionarAppResenas('todas')">Todas</button>
+          <button type="button" class="tab-app" data-app="urbano" onclick="seleccionarAppResenas('urbano')">Urbano</button>
+          <button type="button" class="tab-app" data-app="interurbano" onclick="seleccionarAppResenas('interurbano')">Interurbano</button>
+          <button type="button" class="tab-app" data-app="fletes" onclick="seleccionarAppResenas('fletes')">Fletes</button>
+        </div>
+        <div id="listaResenas"><div class="fila-item">Cargando...</div></div>
+      </div>
 
-  function salirPanel() {
-    limpiarClave();
-    document.getElementById("boxPanel").classList.add("oculto");
-    document.getElementById("btnSalir").classList.add("oculto");
-    document.getElementById("boxAcceso").classList.remove("oculto");
-  }
+      <div class="card">
+        <h2>Pagos / Membresías ($50.000 ARS)</h2>
+        <div class="fila-sub" id="subResumenPagos"></div>
+        <div id="listaPagos"><div class="fila-item">Cargando...</div></div>
+      </div>
+    </div>
+  </div>
 
-  function limpiarTodoLocal() {
-    [K_EX, K_EL, K_OV, "vixi_panel_perfiles_cache_v1", "vixi_panel_pagos_cache_v1", "vixi_panel_resenas_cache_v1"].forEach(k => {
-      try { localStorage.removeItem(k); } catch {}
-    });
-    cargarTodo(false);
-  }
+  <script>
+    const SUPABASE_URL = "https://tfgpbrqmvfasjqutfkwc.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
+    const CLAVE_PANEL = "25003638";
+    const DIAS_CICLO_CHOFER = 100;
 
-  async function restGet(tabla, qs = "select=*") {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/${tabla}?${qs}`, {
-      cache: "no-store",
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-    });
-    if (!res.ok) throw new Error(`${tabla} HTTP ${res.status}`);
-    return res.json();
-  }
+    const K_EX = "vixi_choferes_exentos";
+    const K_EL = "vixi_perfiles_eliminados_ids";
+    const K_OV = "vixi_perfiles_overrides_v1";
 
-  async function restPatch(tabla, id, body) {
-    await fetch(`${SUPABASE_URL}/rest/v1/${tabla}?id=eq.${encodeURIComponent(id)}`, {
-      method: "PATCH",
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-      body: JSON.stringify(body)
-    }).catch(() => {});
-  }
+    let resenasCache = [], appResenaActiva = "todas";
 
-  async function restDelete(tabla, id) {
-    await fetch(`${SUPABASE_URL}/rest/v1/${tabla}?id=eq.${encodeURIComponent(id)}`, {
-      method: "DELETE",
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-    }).catch(() => {});
-  }
+    const rJSON = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+    const wJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+    const limpiarClave = () => { const el = document.getElementById("inpClave"); if (el) el.value = ""; };
+    window.addEventListener("DOMContentLoaded", limpiarClave);
+    window.addEventListener("pageshow", limpiarClave);
 
-  const getEx = () => rJSON(K_EX, []).map(String);
-  const setEx = (a) => wJSON(K_EX, [...new Set(a.map(String))]);
-  const getEl = () => rJSON(K_EL, []).map(String);
-  const setEl = (a) => wJSON(K_EL, [...new Set(a.map(String))]);
-  const getOv = () => rJSON(K_OV, {});
-  const setOv = (id, c) => { const o = getOv(); o[String(id)] = { ...(o[String(id)] || {}), ...c }; wJSON(K_OV, o); };
+    function entrarPanel() {
+      const inp = document.getElementById("inpClave");
+      if ((inp.value || "").trim() !== CLAVE_PANEL) { alert("Clave incorrecta."); return; }
+      limpiarClave();
+      document.getElementById("boxAcceso").classList.add("oculto");
+      document.getElementById("boxPanel").classList.remove("oculto");
+      document.getElementById("btnSalir").classList.remove("oculto");
+      cargarTodo();
+    }
+    function salirPanel() {
+      limpiarClave();
+      document.getElementById("boxPanel").classList.add("oculto");
+      document.getElementById("btnSalir").classList.add("oculto");
+      document.getElementById("boxAcceso").classList.remove("oculto");
+    }
+    function limpiarTodoLocal() {
+      [K_EX, K_EL, K_OV, "vixi_panel_perfiles_cache_v1", "vixi_panel_pagos_cache_v1", "vixi_panel_resenas_cache_v1"].forEach(k => {
+        try { localStorage.removeItem(k); } catch {}
+      });
+      cargarTodo();
+    }
 
-  const esExento = (p) => {
-    const n = String(p.nombre || "").toLowerCase();
-    return (n.includes("norberto") && n.includes("villarreal")) || getEx().includes(String(p.id)) || Boolean(p.exento_membresia);
-  };
+    async function restGet(tabla, qs = "select=*") {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${tabla}?${qs}`, {
+        cache: "no-store",
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+      });
+      if (!res.ok) throw new Error(`${tabla} HTTP ${res.status}`);
+      return res.json();
+    }
+    async function restPatch(tabla, id, body) {
+      await fetch(`${SUPABASE_URL}/rest/v1/${tabla}?id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify(body)
+      }).catch(() => {});
+    }
+    async function restDelete(tabla, id) {
+      await fetch(`${SUPABASE_URL}/rest/v1/${tabla}?id=eq.${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+      }).catch(() => {});
+    }
 
-  async function alternarExencion(id) {
-    const idS = String(id), ex = getEx(), next = !ex.includes(idS);
-    setEx(next ? [...ex, idS] : ex.filter(x => x !== idS));
-    setOv(idS, { exento_membresia: next, bloqueado: next ? false : undefined });
-    await restPatch("perfiles", id, next ? { exento_membresia: true, bloqueado: false } : { exento_membresia: false });
-    cargarTodo(false);
-  }
+    const getEx = () => rJSON(K_EX, []).map(String);
+    const setEx = (a) => wJSON(K_EX, [...new Set(a.map(String))]);
+    const getEl = () => rJSON(K_EL, []).map(String);
+    const setEl = (a) => wJSON(K_EL, [...new Set(a.map(String))]);
+    const getOv = () => rJSON(K_OV, {});
+    const setOv = (id, c) => { const o = getOv(); o[String(id)] = { ...(o[String(id)] || {}), ...c }; wJSON(K_OV, o); };
 
-  async function alternarRol(id, rolActual) {
-    const nuevoRol = rolActual === "chofer" ? "pasajero" : "chofer";
-    const body = nuevoRol === "pasajero" ? { rol: nuevoRol, exento_membresia: false, bloqueado: false } : { rol: nuevoRol };
-    setOv(id, body);
-    await restPatch("perfiles", id, body);
-    cargarTodo(false);
-  }
+    const esExento = (p) => {
+      const n = String(p.nombre || "").toLowerCase();
+      return (n.includes("norberto") && n.includes("villarreal")) || getEx().includes(String(p.id)) || Boolean(p.exento_membresia);
+    };
 
-  async function cambiarBloqueo(id, bloquear) {
-    setOv(id, { bloqueado: bloquear });
-    await restPatch("perfiles", id, { bloqueado: bloquear });
-    cargarTodo(false);
-  }
+    async function alternarExencion(id) {
+      const idS = String(id), ex = getEx(), next = !ex.includes(idS);
+      setEx(next ? [...ex, idS] : ex.filter(x => x !== idS));
+      setOv(idS, { exento_membresia: next, bloqueado: next ? false : undefined });
+      await restPatch("perfiles", id, next ? { exento_membresia: true, bloqueado: false } : { exento_membresia: false });
+      cargarTodo();
+    }
+    async function alternarRol(id, rolActual) {
+      const nuevoRol = rolActual === "chofer" ? "pasajero" : "chofer";
+      const body = nuevoRol === "pasajero" ? { rol: nuevoRol, exento_membresia: false, bloqueado: false } : { rol: nuevoRol };
+      setOv(id, body);
+      await restPatch("perfiles", id, body);
+      cargarTodo();
+    }
+    async function cambiarBloqueo(id, bloquear) {
+      setOv(id, { bloqueado: bloquear });
+      await restPatch("perfiles", id, { bloqueado: bloquear });
+      cargarTodo();
+    }
+    async function eliminarCuenta(id, nombre) {
+      if (!confirm(`¿Eliminar a "${nombre || id}"?`)) return;
+      setEl([...getEl(), String(id)]);
+      await restDelete("perfiles", id);
+      cargarTodo();
+    }
 
-  async function eliminarCuenta(id, nombre) {
-    if (!confirm(`¿Eliminar a "${nombre || id}"?`)) return;
-    setEl([...getEl(), String(id)]);
-    await restDelete("perfiles", id);
-    cargarTodo(false);
-  }
+    function detectarApp(t) {
+      const s = String(t || "").toLowerCase();
+      if (s.includes("[fletes:") || s.includes("flete")) return "fletes";
+      if (s.includes("[interurbano:") || s.includes("interurbano")) return "interurbano";
+      return "urbano";
+    }
+    function esResena(t) {
+      const s = String(t || "");
+      return s.includes("[CALIFICACION_URBANO]") || s.includes("[interurbano:calificacion]") || s.includes("[fletes:calificacion]") || s.includes("👍") || s.includes("👎");
+    }
+    function seleccionarAppResenas(app) {
+      appResenaActiva = app;
+      document.querySelectorAll(".tab-app").forEach(b => b.classList.toggle("activa", b.dataset.app === app));
+      renderResenas();
+    }
+    function renderResenas() {
+      const cont = document.getElementById("listaResenas");
+      const list = resenasCache.filter(r => appResenaActiva === "todas" || r.app === appResenaActiva);
+      cont.innerHTML = list.length ? list.map(r => `<div class="fila-item"><div><strong>${r.app.toUpperCase()}</strong> • ${r.pulgar}<div class="fila-sub">${r.texto}</div></div></div>`).join("") : `<div class="fila-item">Sin reseñas.</div>`;
+    }
 
-  function detectarApp(t) {
-    const s = String(t || "").toLowerCase();
-    if (s.includes("[fletes:") || s.includes("flete")) return "fletes";
-    if (s.includes("[interurbano:") || s.includes("interurbano")) return "interurbano";
-    return "urbano";
-  }
+    async function cargarTodo() {
+      const btn = document.getElementById("btnActualizar"), st = document.getElementById("estadoSync");
+      btn.disabled = true; btn.textContent = "↻ Actualizando...";
+      let err = "", perfiles = [], pagos = [];
+      resenasCache = [];
 
-  function esResena(t) {
-    const s = String(t || "");
-    return s.includes("[CALIFICACION_URBANO]") || s.includes("[interurbano:calificacion]") || s.includes("[fletes:calificacion]") || s.includes("👍") || s.includes("👎");
-  }
+      const [p, fletes, pg, ms] = await Promise.allSettled([
+        restGet("perfiles"),
+        restGet("usuarios_fletes"),
+        restGet("pagos_membresia"),
+        restGet("mensajes_viaje", "select=*&limit=250")
+      ]);
 
-  function seleccionarAppResenas(app) {
-    appResenaActiva = app;
-    document.querySelectorAll(".tab-app").forEach(b => b.classList.toggle("activa", b.dataset.app === app));
-    renderResenas();
-  }
-
-  function renderResenas() {
-    const cont = document.getElementById("listaResenas");
-    const list = resenasCache.filter(r => appResenaActiva === "todas" || r.app === appResenaActiva);
-    cont.innerHTML = list.length ? list.map(r => `<div class="fila-item"><div><strong>${r.app.toUpperCase()}</strong> • ${r.pulgar}<div class="fila-sub">${r.texto}</div></div></div>`).join("") : `<div class="fila-item">Sin reseñas.</div>`;
-  }
-
-  async function cargarTodo() {
-    const btn = document.getElementById("btnActualizar"), st = document.getElementById("estadoSync");
-    btn.disabled = true; btn.textContent = "↻ Actualizando...";
-    let err = "", perfiles = [], pagos = [];
-    resenasCache = [];
-
-    const [p, fletes, pg, ms] = await Promise.allSettled([
-      restGet("perfiles"),
-      restGet("usuarios_fletes"),
-      restGet("pagos_membresia"),
-      restGet("mensajes_viaje", "select=*&limit=250")
-    ]);
-
-    if (p.status === "fulfilled" && Array.isArray(p.value)) {
-      const extra = fletes.status === "fulfilled" && Array.isArray(fletes.value) ? fletes.value : [];
-      const map = new Map();
-      for (const row of p.value) map.set(String(row.id), row);
-      for (const row of extra) {
-        const k = String(row.id || row.usuario_id || row.telefono || "");
-        if (k && !map.has(k)) map.set(k, { id: k, nombre: row.nombre || row.full_name || "Fletero", telefono: row.telefono || "", rol: "chofer" });
+      if (p.status === "fulfilled" && Array.isArray(p.value)) {
+        const extra = fletes.status === "fulfilled" && Array.isArray(fletes.value) ? fletes.value : [];
+        const map = new Map();
+        for (const row of p.value) map.set(String(row.id), row);
+        for (const row of extra) {
+          const k = String(row.id || row.usuario_id || row.telefono || "");
+          if (k && !map.has(k)) map.set(k, { id: k, nombre: row.nombre || row.full_name || "Fletero", telefono: row.telefono || "", rol: "chofer" });
+        }
+        perfiles = [...map.values()];
+      } else {
+        err = p.reason ? p.reason.message : "Failed to fetch";
       }
-      perfiles = [...map.values()];
-    } else {
-      err = p.reason ? p.reason.message : "Failed to fetch";
+
+      if (pg.status === "fulfilled" && Array.isArray(pg.value)) pagos = pg.value;
+      if (ms.status === "fulfilled" && Array.isArray(ms.value)) {
+        resenasCache = ms.value.map(m => String(m.mensaje || "")).filter(esResena).map(texto => ({ app: detectarApp(texto), pulgar: texto.includes("👎") ? "👎" : "👍", texto }));
+      }
+
+      const el = getEl(), ov = getOv(), ahora = new Date();
+      const rows = perfiles.filter(p => !el.includes(String(p.id))).map(p => {
+        const m = { ...p, ...(ov[String(p.id)] || {}) };
+        const esChofer = m.rol === "chofer";
+        const exento = esChofer && esExento(m);
+        const fAlta = new Date(m.fecha_aceptacion || m.creado_en || m.created_at || ahora);
+        const diasTrans = Math.max(0, Math.floor((ahora - (isNaN(fAlta) ? ahora : fAlta)) / 86400000));
+        const rest = Math.max(0, DIAS_CICLO_CHOFER - diasTrans);
+        return { p: m, esChofer, exento, fAlta, diasTrans, rest };
+      });
+
+      const choferes = rows.filter(x => x.esChofer).length;
+      const pasajeros = rows.length - choferes;
+      const bloqueados = rows.filter(x => Boolean(x.p.bloqueado)).length;
+      const conf = pagos.filter(g => ["aprobado","confirmado","pagado"].includes(String(g.estado || "").toLowerCase()));
+      const totalArs = conf.reduce((a, g) => a + Number(g.monto_ars || 0), 0);
+
+      document.getElementById("numTotal").textContent = rows.length;
+      document.getElementById("numChoferes").textContent = choferes;
+      document.getElementById("numPasajeros").textContent = pasajeros;
+      document.getElementById("numBloqueados").textContent = bloqueados;
+      document.getElementById("numRecaudado").textContent = "$" + totalArs.toLocaleString("es-AR");
+      document.getElementById("subResumenPagos").textContent = `Confirmados: ${conf.length} de ${pagos.length} • $${totalArs.toLocaleString("es-AR")} ARS`;
+
+      document.getElementById("listaUsuarios").innerHTML = rows.length ? rows.map(({ p, esChofer, exento, fAlta, diasTrans, rest }) => {
+        const nom = String(p.nombre || "Sin nombre").replace(/'/g, "");
+        const badge = !esChofer ? `<span class="badge-gratis">Gratuito</span>` : (exento ? `<span class="badge-exento">Exento</span>` : (rest <= 0 ? `<span class="badge-alerta">0/100d</span>` : `<span class="badge-dias">${rest}/100d</span>`));
+        const btnEx = esChofer ? `<button type="button" class="btn-exento" onclick="alternarExencion('${p.id}')">${exento ? "Quitar excepción" : "Dar excepción"}</button>` : "";
+        return `<div class="fila-item"><div><strong>${p.nombre || "Sin nombre"}</strong> • ${esChofer ? "Chofer" : "Pasajero"}<div class="badges-linea">${badge}</div><div class="fila-sub">Tel: ${p.telefono || p.dni || "-"}${esChofer ? ` • Alta: ${fAlta.toLocaleDateString("es-AR")} (${diasTrans}d)` : ""} • ${p.bloqueado ? "BLOQUEADO" : "ACTIVO"}</div></div><div class="acciones-fila"><button type="button" class="btn-rol-mini" onclick="alternarRol('${p.id}','${esChofer ? "chofer" : "pasajero"}')">${esChofer ? "Pasar a Pasajero" : "Pasar a Chofer"}</button>${p.bloqueado ? `<button type="button" class="btn-desbloquear" onclick="cambiarBloqueo('${p.id}',false)">Desbloquear</button>` : `<button type="button" class="btn-bloquear" onclick="cambiarBloqueo('${p.id}',true)">Bloquear</button>`}${btnEx}<button type="button" class="btn-eliminar" onclick="eliminarCuenta('${p.id}','${nom}')">Eliminar</button></div></div>`;
+      }).join("") : `<div class="fila-item">Sin usuarios.</div>`;
+
+      renderResenas();
+      document.getElementById("listaPagos").innerHTML = pagos.length ? pagos.map(g => `<div class="fila-item"><div><strong>${g.nombre_usuario || "Usuario"}</strong> • $${Number(g.monto_ars || 0).toLocaleString("es-AR")} ARS<div class="fila-sub">${g.estado || "pendiente"}</div></div></div>`).join("") : `<div class="fila-item">Sin pagos.</div>`;
+
+      const h = ahora.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      st.innerHTML = err ? `<span style="color:#FACC15;">⚠ ${err} (${h}) — <button type="button" onclick="limpiarTodoLocal()" style="background:none;border:none;color:#7DD3FC;text-decoration:underline;cursor:pointer;">Limpiar caché</button></span>` : `<span style="color:#4ADE80;">✓ Sincronizado ${h}</span>`;
+      btn.disabled = false; btn.textContent = "↻ Actualizar";
     }
-
-    if (pg.status === "fulfilled" && Array.isArray(pg.value)) pagos = pg.value;
-    if (ms.status === "fulfilled" && Array.isArray(ms.value)) {
-      resenasCache = ms.value.map(m => String(m.mensaje || "")).filter(esResena).map(texto => ({ app: detectarApp(texto), pulgar: texto.includes("👎") ? "👎" : "👍", texto }));
-    }
-
-    const el = getEl(), ov = getOv(), ahora = new Date();
-    const rows = perfiles.filter(p => !el.includes(String(p.id))).map(p => {
-      const m = { ...p, ...(ov[String(p.id)] || {}) };
-      const esChofer = m.rol === "chofer";
-      const exento = esChofer && esExento(m);
-      const fAlta = new Date(m.fecha_aceptacion || m.creado_en || m.created_at || ahora);
-      const diasTrans = Math.max(0, Math.floor((ahora - (isNaN(fAlta) ? ahora : fAlta)) / 86400000));
-      const rest = Math.max(0, DIAS_CICLO_CHOFER - diasTrans);
-      return { p: m, esChofer, exento, fAlta, diasTrans, rest };
-    });
-
-    const choferes = rows.filter(x => x.esChofer).length;
-    const pasajeros = rows.length - choferes;
-    const bloqueados = rows.filter(x => Boolean(x.p.bloqueado)).length;
-    const conf = pagos.filter(g => ["aprobado","confirmado","pagado"].includes(String(g.estado || "").toLowerCase()));
-    const totalArs = conf.reduce((a, g) => a + Number(g.monto_ars || 0), 0);
-
-    document.getElementById("numTotal").textContent = rows.length;
-    document.getElementById("numChoferes").textContent = choferes;
-    document.getElementById("numPasajeros").textContent = pasajeros;
-    document.getElementById("numBloqueados").textContent = bloqueados;
-    document.getElementById("numRecaudado").textContent = "$" + totalArs.toLocaleString("es-AR");
-    document.getElementById("subResumenPagos").textContent = `Confirmados: ${conf.length} de ${pagos.length} • $${totalArs.toLocaleString("es-AR")} ARS`;
-
-    document.getElementById("listaUsuarios").innerHTML = rows.length ? rows.map(({ p, esChofer, exento, fAlta, diasTrans, rest }) => {
-      const nom = String(p.nombre || "Sin nombre").replace(/'/g, "");
-      const badge = !esChofer ? `<span class="badge-gratis">Gratuito</span>` : (exento ? `<span class="badge-exento">Exento</span>` : (rest <= 0 ? `<span class="badge-alerta">0/100d</span>` : `<span class="badge-dias">${rest}/100d</span>`));
-      const btnEx = esChofer ? `<button type="button" class="btn-exento" onclick="alternarExencion('${p.id}')">${exento ? "Quitar excepción" : "Dar excepción"}</button>` : "";
-      return `<div class="fila-item"><div><strong>${p.nombre || "Sin nombre"}</strong> • ${esChofer ? "Chofer" : "Pasajero"}<div class="badges-linea">${badge}</div><div class="fila-sub">Tel: ${p.telefono || p.dni || "-"}${esChofer ? ` • Alta: ${fAlta.toLocaleDateString("es-AR")} (${diasTrans}d)` : ""} • ${p.bloqueado ? "BLOQUEADO" : "ACTIVO"}</div></div><div class="acciones-fila"><button type="button" class="btn-rol-mini" onclick="alternarRol('${p.id}','${esChofer ? "chofer" : "pasajero"}')">${esChofer ? "Pasar a Pasajero" : "Pasar a Chofer"}</button>${p.bloqueado ? `<button type="button" class="btn-desbloquear" onclick="cambiarBloqueo('${p.id}',false)">Desbloquear</button>` : `<button type="button" class="btn-bloquear" onclick="cambiarBloqueo('${p.id}',true)">Bloquear</button>`}${btnEx}<button type="button" class="btn-eliminar" onclick="eliminarCuenta('${p.id}','${nom}')">Eliminar</button></div></div>`;
-    }).join("") : `<div class="fila-item">Sin usuarios.</div>`;
-
-    renderResenas();
-    document.getElementById("listaPagos").innerHTML = pagos.length ? pagos.map(g => `<div class="fila-item"><div><strong>${g.nombre_usuario || "Usuario"}</strong> • $${Number(g.monto_ars || 0).toLocaleString("es-AR")} ARS<div class="fila-sub">${g.estado || "pendiente"}</div></div></div>`).join("") : `<div class="fila-item">Sin pagos.</div>`;
-
-    const h = ahora.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    st.innerHTML = err ? `<span style="color:#FACC15;">⚠ ${err} (${h}) — <button type="button" onclick="limpiarTodoLocal()" style="background:none;border:none;color:#7DD3FC;text-decoration:underline;cursor:pointer;">Limpiar caché</button></span>` : `<span style="color:#4ADE80;">✓ Sincronizado ${h}</span>`;
-    btn.disabled = false; btn.textContent = "↻ Actualizar";
-  }
-</script>
+  </script>
+</body>
+</html>
