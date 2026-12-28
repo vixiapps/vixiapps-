@@ -72,6 +72,10 @@
       display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
       background: rgba(239,68,68,0.2); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.45);
     }
+    .badge-gratis {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: rgba(34,197,94,0.15); color: #86EFAC; border: 1px solid rgba(34,197,94,0.35);
+    }
     .acciones-fila { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .btn-bloquear {
       background: rgba(239,68,68,0.2); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.45);
@@ -102,7 +106,7 @@
     <div class="topbar">
       <div>
         <h1>Vixi Urbano • Panel de Control</h1>
-        <span>Uso exclusivo de administración • Contador 100 días + Reseñas (Urbano, Interurbano, Fletes)</span>
+        <span>Uso exclusivo de administración • Contador 100 días solo choferes + Reseñas (Urbano, Interurbano, Fletes)</span>
       </div>
       <button type="button" id="btnActualizar" class="btn-refresh" onclick="cargarTodo(true)">↻ Actualizar</button>
     </div>
@@ -131,7 +135,7 @@
 
       <div class="card">
         <h2>Usuarios registrados (Choferes y Pasajeros)</h2>
-        <div class="fila-sub">Ciclo de 100 días (90 días + 10 de gracia) desde el alta. Cada cuenta tiene sus botones fijos: Bloquear, Eliminar y Excepción franquicia.</div>
+        <div class="fila-sub">Pasajeros: sin contador ni franquicia (gratuito). Choferes: ciclo de 100 días (90 + 10 de gracia) con Dar excepción / Quitar excepción.</div>
         <div id="listaUsuarios"><div class="fila-item">Cargando...</div></div>
       </div>
 
@@ -224,17 +228,20 @@
         } catch (e) {}
       }
       alert(nuevoEstadoExento
-        ? `Excepción de franquicia ACTIVADA para ${nombre || idStr}: queda liberado del pago de membresía.`
-        : `Excepción de franquicia QUITADA para ${nombre || idStr}.`);
-      await cargarTodo(true);
+        ? `Excepción dada a ${nombre || idStr}: queda liberado de pagar franquicia.`
+        : `Excepción quitada a ${nombre || idStr}.`);
+      await cargarTodo(false);
     }
 
     async function alternarRolUsuario(id, rolActual, nombre) {
       const nuevoRol = rolActual === "chofer" ? "pasajero" : "chofer";
-      guardarOverridePerfil(String(id), { rol: nuevoRol });
-      if (sb) { try { await sb.from("perfiles").update({ rol: nuevoRol }).eq("id", id); } catch (e) {} }
+      const cambios = nuevoRol === "pasajero"
+        ? { rol: nuevoRol, exento_membresia: false, bloqueado: false, motivo_bloqueo: null }
+        : { rol: nuevoRol };
+      guardarOverridePerfil(String(id), cambios);
+      if (sb) { try { await sb.from("perfiles").update(cambios).eq("id", id); } catch (e) {} }
       alert(`Rol de ${nombre || id} actualizado a ${nuevoRol === "chofer" ? "Chofer" : "Pasajero"}.`);
-      await cargarTodo(true);
+      await cargarTodo(false);
     }
 
     function obtenerFechaAlta(perfil) {
@@ -273,7 +280,7 @@
       document.getElementById("inpClave").value = "";
       document.getElementById("boxAcceso").classList.add("oculto");
       document.getElementById("boxPanel").classList.remove("oculto");
-      cargarTodo(true);
+      cargarTodo(false);
     }
 
     function detectarAppResena(texto) {
@@ -367,7 +374,8 @@
         .map(p => {
           const idStr = String(p.id);
           const merged = { ...p, ...(overrides[idStr] || {}) };
-          if (exentosIds.includes(idStr)) merged.exento_membresia = true;
+          if (merged.rol === "chofer" && exentosIds.includes(idStr)) merged.exento_membresia = true;
+          if (merged.rol !== "chofer") merged.exento_membresia = false;
           return merged;
         });
 
@@ -375,10 +383,17 @@
       for (const p of perfilesFiltrados) {
         const copia = { ...p };
         const esChofer = copia.rol === "chofer";
-        const exento = esChoferExento(copia);
-        const infoDias = calcularDiasRestantes100(copia, ahora);
-        if (exento && copia.bloqueado) { copia.bloqueado = false; copia.motivo_bloqueo = null; }
-        else if (esChofer && !exento && infoDias.restantes <= 0 && !copia.bloqueado) {
+        const exento = esChofer && esChoferExento(copia);
+        const infoDias = esChofer ? calcularDiasRestantes100(copia, ahora) : null;
+
+        if (!esChofer && copia.bloqueado && copia.motivo_bloqueo === "Contador de 100 días llegó a 0") {
+          copia.bloqueado = false;
+          copia.motivo_bloqueo = null;
+        }
+        if (esChofer && exento && copia.bloqueado) {
+          copia.bloqueado = false;
+          copia.motivo_bloqueo = null;
+        } else if (esChofer && !exento && infoDias && infoDias.restantes <= 0 && !copia.bloqueado) {
           copia.bloqueado = true;
           copia.motivo_bloqueo = "Contador de 100 días llegó a 0";
           guardarOverridePerfil(copia.id, { bloqueado: true, motivo_bloqueo: copia.motivo_bloqueo });
@@ -414,7 +429,7 @@
           : `<span style="color:#4ADE80;">✓ Panel sincronizado a las ${horaTxt}</span>`;
       }
       if (btn) { btn.disabled = false; btn.textContent = "↻ Actualizar"; }
-      if (mostrarFeedback && ultimoErrorSync) alert("Atención al actualizar: " + ultimoErrorSync);
+      if (mostrarFeedback && ultimoErrorSync) console.warn("Atención al actualizar:", ultimoErrorSync);
     }
 
     function renderUsuarios(lista) {
@@ -424,24 +439,36 @@
         const estaBloq = Boolean(p.bloqueado);
         const nombre = p.nombre || "Sin nombre";
         const nombreSeguro = String(nombre).replace(/'/g, "");
-        const badgeDiasHtml = exento
-          ? `<span class="badge-exento">Exento de franquicia (0 cobro)</span>`
-          : (infoDias.restantes <= 0 && esChofer
-              ? `<span class="badge-alerta">0 de ${DIAS_CICLO_CHOFER} días (Vencido)</span>`
-              : `<span class="badge-dias">${infoDias.restantes} de ${DIAS_CICLO_CHOFER} días</span>`);
+
+        let badgeHtml = `<span class="badge-gratis">Gratuito (sin franquicia)</span>`;
+        let detalleExtra = "";
+
+        if (esChofer) {
+          badgeHtml = exento
+            ? `<span class="badge-exento">Exento de franquicia (0 cobro)</span>`
+            : (infoDias.restantes <= 0
+                ? `<span class="badge-alerta">0 de ${DIAS_CICLO_CHOFER} días (Vencido)</span>`
+                : `<span class="badge-dias">${infoDias.restantes} de ${DIAS_CICLO_CHOFER} días</span>`);
+          detalleExtra = ` • Alta: ${infoDias.fechaAlta.toLocaleDateString("es-AR")} (${infoDias.transcurridos}d)`;
+        }
+
+        const botonExcepcion = esChofer
+          ? `<button type="button" class="btn-exento" onclick="alternarExencionChofer('${p.id}', '${nombreSeguro}')">${exento ? "Quitar excepción" : "Dar excepción"}</button>`
+          : "";
+
         return `
           <div class="fila-item">
             <div>
               <strong>${nombre}</strong> • <span style="color:#7DD3FC;">${esChofer ? "Chofer" : "Pasajero"}</span>
-              <div class="badges-linea">${badgeDiasHtml}</div>
-              <div class="fila-sub">DNI: ${p.dni || "-"} • Alta: ${infoDias.fechaAlta.toLocaleDateString("es-AR")} (${infoDias.transcurridos}d) • Estado: ${estaBloq ? "<strong style='color:#F87171;'>BLOQUEADO</strong>" : "<strong style='color:#4ADE80;'>ACTIVO</strong>"}</div>
+              <div class="badges-linea">${badgeHtml}</div>
+              <div class="fila-sub">DNI: ${p.dni || "-"}${detalleExtra} • Estado: ${estaBloq ? "<strong style='color:#F87171;'>BLOQUEADO</strong>" : "<strong style='color:#4ADE80;'>ACTIVO</strong>"}</div>
             </div>
             <div class="acciones-fila">
               <button type="button" class="btn-rol-mini" onclick="alternarRolUsuario('${p.id}', '${esChofer ? "chofer" : "pasajero"}', '${nombreSeguro}')">${esChofer ? "Pasar a Pasajero" : "Pasar a Chofer"}</button>
               ${estaBloq
                 ? `<button type="button" class="btn-desbloquear" onclick="desbloquearCuenta('${p.id}', '${nombreSeguro}')">Desbloquear</button>`
                 : `<button type="button" class="btn-bloquear" onclick="cambiarBloqueo('${p.id}', true, false, '${nombreSeguro}')">Bloquear</button>`}
-              <button type="button" class="btn-exento" onclick="alternarExencionChofer('${p.id}', '${nombreSeguro}')">${exento ? "Quitar excepción" : "Excepción franquicia"}</button>
+              ${botonExcepcion}
               <button type="button" class="btn-eliminar" onclick="eliminarCuenta('${p.id}', '${nombreSeguro}')">Eliminar</button>
             </div>
           </div>`;
