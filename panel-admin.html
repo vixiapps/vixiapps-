@@ -143,7 +143,7 @@
     <div class="login-box">
       <strong style="font-size:18px; display:block;">Acceso Administrador VIXI</strong>
       <p style="font-size:12px; color:#94A3B8; margin-top:6px;">
-        Control unificado de <strong>Vixi Urbano</strong>, <strong>Vixi Interurbano</strong> y <strong>Vixi Ruta</strong>.
+        Control unificado de <strong>Vixi Urbano</strong>, <strong>Vixi Interurbano</strong>, <strong>Vixi Ruta</strong> y <strong>Vixi Fletes & Cargas</strong>.
       </p>
       <input
         type="text"
@@ -194,7 +194,7 @@
 
     <div class="tabs-bar">
       <button type="button" class="tab-btn activo" id="tabBtn_usuarios" onclick="vixiTab('usuarios')">👥 Usuarios y Choferes</button>
-      <button type="button" class="tab-btn" id="tabBtn_pagos" onclick="vixiTab('pagos')">💳 Membresías ($50.000 ARS)</button>
+      <button type="button" class="tab-btn" id="tabBtn_pagos" onclick="vixiTab('pagos')">💳 Membresías ($20.000 ARS)</button>
       <button type="button" class="tab-btn" id="tabBtn_viajes" onclick="vixiTab('viajes')">🚘 Pedidos Urbano</button>
       <button type="button" class="tab-btn" id="tabBtn_actividad" onclick="vixiTab('actividad')">💬 Chats y Motivos de Bloqueo</button>
       <button type="button" class="tab-btn" id="tabBtn_resenas" onclick="vixiTab('resenas')">👍👎 Calificaciones</button>
@@ -205,8 +205,8 @@
         <input type="text" id="filtroUsuarioTxt" placeholder="Buscar por nombre, DNI, teléfono o ID..." oninput="vixiRenderUsuarios()" />
         <select id="filtroUsuarioRol" onchange="vixiRenderUsuarios()">
           <option value="todos">Todos los roles</option>
-          <option value="chofer">Solo Choferes</option>
-          <option value="pasajero">Solo Pasajeros</option>
+          <option value="chofer">Solo Choferes / Fleteros</option>
+          <option value="pasajero">Solo Pasajeros / Clientes</option>
           <option value="bloqueados">Solo Bloqueados</option>
         </select>
       </div>
@@ -253,6 +253,7 @@
           <option value="chat_admin">Chats / Motivos Bloqueo</option>
           <option value="interurbano">Vixi Interurbano</option>
           <option value="ruta">Vixi Ruta</option>
+          <option value="fletes">Vixi Fletes</option>
           <option value="urbano">Vixi Urbano</option>
         </select>
       </div>
@@ -274,10 +275,10 @@
   </div>
 
   <script>
-    var SUPABASE_URL = "https://tfgpbrqmvhfasjqufkwc.supabase.co";
+    var SUPABASE_URL = "https://tfgpbrqmvfasjqutfkwc.supabase.co";
     var SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
     var CLAVE_FIJA = "25003638";
-    var DIAS_CONTADOR = 100;
+    var DIAS_CONTADOR = 180; // 6 meses bonificados de referencia (ajustable según tracción)
     var STORAGE_EXTRAS_KEY = "vixi_admin_extras_v1";
 
     var datosPerfiles = [];
@@ -289,10 +290,10 @@
 
     function esc(str) {
       return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
     }
 
     function fmtFecha(iso) {
@@ -321,7 +322,7 @@
       } catch (e) {}
     }
 
-    function calcularContador100Dias(fechaAlta) {
+    function calcularContadorBonificacion(fechaAlta) {
       var inicio = fechaAlta ? new Date(fechaAlta) : new Date();
       var baseTime = isNaN(inicio.getTime()) ? Date.now() : inicio.getTime();
       var transcurridos = Math.max(0, Math.floor((Date.now() - baseTime) / 86400000));
@@ -337,17 +338,17 @@
 
       var rawRol = String(p.rol || "pasajero").toLowerCase();
       var roles = [];
-      var tieneChofer = rawRol.indexOf("chofer") !== -1 || rawRol.indexOf("conductor") !== -1 || Boolean(ext.es_chofer_extra);
+      var tieneChofer = rawRol.indexOf("chofer") !== -1 || rawRol.indexOf("conductor") !== -1 || rawRol.indexOf("fletero") !== -1 || Boolean(ext.es_chofer_extra);
       var tienePasajero = rawRol.indexOf("pasajero") !== -1 || (!tieneChofer) || Boolean(ext.es_pasajero_extra);
 
       if (tienePasajero) roles.push("pasajero");
       if (tieneChofer) roles.push("chofer");
       if (!roles.length) roles.push("pasajero");
 
-      var cont100 = calcularContador100Dias(p.fecha_aceptacion);
+      var cont = calcularContadorBonificacion(p.fecha_aceptacion || p.creado_en);
       var excepcionActiva = Boolean(ext.excepcion !== undefined ? ext.excepcion : (p.excepcion || false));
       var bloqueadoManual = Boolean(ext.bloqueado !== undefined ? ext.bloqueado : (p.bloqueado || false));
-      var bloqueadoAutomatico = !excepcionActiva && cont100.vencido;
+      var bloqueadoAutomatico = !excepcionActiva && cont.vencido;
       var estaBloqueado = bloqueadoManual || bloqueadoAutomatico;
 
       return roles.map(function (rolFila) {
@@ -357,9 +358,9 @@
           excepcionActiva: excepcionActiva,
           estaBloqueado: estaBloqueado,
           bloqueadoAutomatico: bloqueadoAutomatico,
-          diasTranscurridos: cont100.transcurridos,
-          diasRestantes: cont100.restantes,
-          motivoVisible: ext.motivo_bloqueo || p.motivo_bloqueo || (bloqueadoAutomatico ? "Plazo de 100 días cumplido (bloqueo automático)" : "")
+          diasTranscurridos: cont.transcurridos,
+          diasRestantes: cont.restantes,
+          motivoVisible: ext.motivo_bloqueo || p.motivo_bloqueo || (bloqueadoAutomatico ? "Plazo de bonificación cumplido (revisión automática)" : "")
         });
       });
     }
@@ -436,10 +437,10 @@
       }
 
       Promise.all([
-        consultarRestSupabase("perfiles", "select=*&order=fecha_aceptacion.desc&limit=300"),
-        consultarRestSupabase("pagos_membresia", "select=*&order=id.desc&limit=300"),
-        consultarRestSupabase("pedidos_viaje_vixi", "select=*&order=id.desc&limit=200"),
-        consultarRestSupabase("mensajes_viaje", "select=*&order=id.desc&limit=400")
+        consultarRestSupabase("perfiles", "select=*&limit=300"),
+        consultarRestSupabase("pagos_membresia", "select=*&limit=300"),
+        consultarRestSupabase("pedidos_viaje_vixi", "select=*&limit=200"),
+        consultarRestSupabase("mensajes_viaje", "select=*&limit=400")
       ]).then(function (resultados) {
         datosPerfiles = Array.isArray(resultados[0]) ? resultados[0] : [];
         datosPagos = Array.isArray(resultados[1]) ? resultados[1] : [];
@@ -491,7 +492,8 @@
     function esMensajeCalificacion(txt) {
       return txt.indexOf("[CALIFICACION_URBANO]") !== -1 ||
              txt.indexOf("[interurbano:calificacion]") !== -1 ||
-             txt.indexOf("[ruta:calificacion]") !== -1;
+             txt.indexOf("[ruta:calificacion]") !== -1 ||
+             txt.indexOf("[fletes:calificacion]") !== -1;
     }
 
     function actualizarKpis() {
@@ -536,7 +538,7 @@
         if (fRol === "pasajero" && p.rolFila !== "pasajero") return false;
         if (fRol === "bloqueados" && !p.estaBloqueado) return false;
         if (!q) return true;
-        var blob = [p.nombre, p.dni, p.telefono, p.correo, p.id, p.rolFila].join(" ").toLowerCase();
+        var blob = [p.nombre, p.dni, p.telefono, p.correo, p.id, p.rolFila, p.servicio].join(" ").toLowerCase();
         return blob.indexOf(q) !== -1;
       });
 
@@ -555,14 +557,15 @@
             '<div class="item-info">' +
               '<div class="item-titulo">' +
                 '<span>' + esc(p.nombre || "Sin nombre") + '</span>' +
-                '<span class="tag ' + (esChofer ? "tag-inter" : "tag-urbano") + '">' + (esChofer ? "Chofer" : "Pasajero") + '</span>' +
+                '<span class="tag ' + (esChofer ? "tag-inter" : "tag-urbano") + '">' + (esChofer ? "Chofer / Fletero" : "Pasajero / Cliente") + '</span>' +
+                (p.servicio ? '<span class="tag tag-ruta">' + esc(p.servicio) + '</span>' : '') +
                 (p.excepcionActiva ? '<span class="tag tag-warn">CON EXCEPCIÓN</span>' : '') +
-                (bloq ? '<span class="tag tag-bad">' + (p.bloqueadoAutomatico ? "BLOQUEADO AUTO" : "BLOQUEADO") + '</span>' : '<span class="tag tag-ok">ACTIVO</span>') +
+                (bloq ? '<span class="tag tag-bad">' + (p.bloqueadoAutomatico ? "REVISIÓN AUTO" : "BLOQUEADO") + '</span>' : '<span class="tag tag-ok">ACTIVO</span>') +
               '</div>' +
               '<div class="item-meta">' +
                 '<strong>DNI/Tel:</strong> ' + esc(dni) + ' • <strong>ID:</strong> ' + esc(p.id) + '<br />' +
-                '<strong>Contador 100 días:</strong> Día ' + p.diasTranscurridos + ' de ' + DIAS_CONTADOR + ' (' + p.diasRestantes + ' días restantes)<br />' +
-                '<strong>Alta:</strong> ' + fmtFecha(p.fecha_aceptacion) +
+                '<strong>Bonificación (6 meses):</strong> Día ' + p.diasTranscurridos + ' de ' + DIAS_CONTADOR + ' (' + p.diasRestantes + ' días restantes)<br />' +
+                '<strong>Alta:</strong> ' + fmtFecha(p.fecha_aceptacion || p.creado_en) +
                 (p.motivoVisible ? '<br /><span style="color:#FCA5A5;"><strong>Motivo:</strong> ' + esc(p.motivoVisible) + '</span>' : '') +
               '</div>' +
             '</div>' +
@@ -636,20 +639,9 @@
         extras[perfilId] = Object.assign({}, curr, { excepcion: false });
         guardarExtras(extras);
       } else if (acc === "eliminar") {
-        var found = datosPerfiles.filter(function (x) { return String(x.id) === perfilId; })[0] || {};
-        var raw = String(found.rol || "pasajero").toLowerCase();
-        if (raw.indexOf("chofer") !== -1 && raw.indexOf("pasajero") !== -1) {
-          if (rolFila === "chofer") curr.es_chofer_extra = false;
-          if (rolFila === "pasajero") curr.es_pasajero_extra = false;
-          if (curr.es_chofer_extra === false && curr.es_pasajero_extra === false) curr.eliminado = true;
-        } else {
-          curr.eliminado = true;
-        }
-        extras[perfilId] = curr;
+        extras[perfilId] = Object.assign({}, curr, { eliminado: true });
         guardarExtras(extras);
-        if (curr.eliminado) {
-          promesa = deleteSupabase("perfiles", "id=eq." + encodeURIComponent(perfilId));
-        }
+        promesa = deleteSupabase("perfiles", "id=eq." + encodeURIComponent(perfilId));
       }
 
       promesa.finally(function () {
@@ -701,9 +693,9 @@
           '<div class="item-card ' + (aprobado ? "" : "pendiente") + '">' +
             '<div class="item-info">' +
               '<div class="item-titulo">' +
-                '<span>' + esc(pg.nombre_usuario || "Chofer") + '</span>' +
+                '<span>' + esc(pg.nombre_usuario || "Chofer / Fletero") + '</span>' +
                 '<span class="tag ' + (aprobado ? "tag-ok" : "tag-warn") + '">' + (aprobado ? "APROBADO" : "PENDIENTE VERIFICAR") + '</span>' +
-                '<span class="tag tag-urbano">$' + Number(pg.monto_ars || 50000).toLocaleString("es-AR") + ' ARS</span>' +
+                '<span class="tag tag-urbano">$' + Number(pg.monto_ars || 20000).toLocaleString("es-AR") + ' ARS</span>' +
               '</div>' +
               '<div class="item-meta">' +
                 '<strong>DNI:</strong> ' + esc(pg.dni || "-") + ' • <strong>Perfil ID:</strong> ' + esc(pg.perfil_id || "-") + '<br />' +
@@ -795,6 +787,7 @@
       if (txt.indexOf("[ADMIN_CHAT]") !== -1) return { code: "chat_admin", label: "Chat / Bloqueo", cls: "tag-warn" };
       if (txt.indexOf("[interurbano:") !== -1) return { code: "interurbano", label: "Vixi Interurbano", cls: "tag-inter" };
       if (txt.indexOf("[ruta:") !== -1) return { code: "ruta", label: "Vixi Ruta", cls: "tag-ruta" };
+      if (txt.indexOf("[fletes:") !== -1) return { code: "fletes", label: "Vixi Fletes", cls: "tag-ok" };
       if (txt.indexOf("BLOQUEO_CHOFER") !== -1) return { code: "chat_admin", label: "Aviso Bloqueo", cls: "tag-bad" };
       return { code: "urbano", label: "Vixi Urbano", cls: "tag-urbano" };
     }
@@ -861,6 +854,7 @@
         var appTag = '<span class="tag tag-urbano">Urbano</span>';
         if (txt.indexOf("[interurbano:") !== -1) appTag = '<span class="tag tag-inter">Interurbano</span>';
         if (txt.indexOf("[ruta:") !== -1) appTag = '<span class="tag tag-ruta">Ruta</span>';
+        if (txt.indexOf("[fletes:") !== -1) appTag = '<span class="tag tag-ok">Fletes</span>';
 
         return (
           '<div class="item-card">' +
