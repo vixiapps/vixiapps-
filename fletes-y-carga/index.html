@@ -200,12 +200,6 @@
       border-color: rgba(34, 197, 94, 0.38);
     }
 
-    .badge.warn {
-      background: rgba(245, 158, 11, 0.16);
-      color: #fbbf24;
-      border-color: rgba(245, 158, 11, 0.38);
-    }
-
     .photo-actions-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -344,10 +338,7 @@
       justify-content: center;
     }
 
-    .pan-viewer-stage:active {
-      cursor: grabbing;
-    }
-
+    .pan-viewer-stage:active { cursor: grabbing; }
     .pan-viewer-stage img {
       max-width: 100%;
       max-height: 100%;
@@ -391,24 +382,6 @@
       margin-bottom: 10px;
     }
 
-    .doc-upload-box {
-      background: var(--bg-main);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-top: 10px;
-    }
-
-    .doc-upload-box label {
-      margin: 0 0 6px 0;
-      color: var(--text);
-    }
-
-    .doc-upload-box input[type="file"] {
-      padding: 7px 8px;
-      font-size: 12px;
-    }
-
     .file-saved-ok {
       color: #4ade80;
       font-size: 12px;
@@ -434,46 +407,13 @@
       transition: transform 0.14s ease, filter 0.14s ease;
     }
 
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #38bdf8, #0284c7);
-      color: #031120;
-      box-shadow: var(--shadow-glow);
-    }
-
-    .btn-secondary {
-      background: var(--bg-card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-success {
-      background: linear-gradient(135deg, #22c55e, #15803d);
-      color: #ffffff;
-      box-shadow: 0 8px 22px rgba(22, 163, 74, 0.28);
-    }
-
-    .btn-warn {
-      background: rgba(245, 158, 11, 0.2);
-      color: #fde68a;
-      border: 1px solid rgba(245, 158, 11, 0.45);
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.45);
-    }
-
-    .btn-sm {
-      width: auto;
-      padding: 8px 12px;
-      font-size: 12px;
-      margin-top: 0;
-    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #031120; box-shadow: var(--shadow-glow); }
+    .btn-secondary { background: var(--bg-card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-success { background: linear-gradient(135deg, #22c55e, #15803d); color: #ffffff; box-shadow: 0 8px 22px rgba(22, 163, 74, 0.28); }
+    .btn-warn { background: rgba(245, 158, 11, 0.2); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .btn-sm { width: auto; padding: 8px 12px; font-size: 12px; margin-top: 0; }
 
     #map {
       width: 100%;
@@ -486,12 +426,7 @@
       box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5);
     }
 
-    .map-controls {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
+    .map-controls { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 
     .offer-box {
       background: linear-gradient(155deg, rgba(22, 39, 73, 0.88), rgba(14, 24, 45, 0.94));
@@ -507,19 +442,8 @@
       background: rgba(34, 197, 94, 0.12);
     }
 
-    .offer-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .price-tag {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--cyan);
-      white-space: nowrap;
-    }
+    .offer-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .price-tag { font-size: 15px; font-weight: 800; color: var(--cyan); white-space: nowrap; }
 
     .chat-box {
       max-height: 220px;
@@ -531,19 +455,8 @@
       margin-top: 8px;
     }
 
-    .msg {
-      padding: 8px 10px;
-      border-radius: 10px;
-      margin-bottom: 8px;
-      font-size: 13px;
-      background: var(--bg-card-2);
-    }
-
-    .msg-meta {
-      font-size: 10px;
-      color: var(--muted);
-      margin-bottom: 3px;
-    }
+    .msg { padding: 8px 10px; border-radius: 10px; margin-bottom: 8px; font-size: 13px; background: var(--bg-card-2); }
+    .msg-meta { font-size: 10px; color: var(--muted); margin-bottom: 3px; }
 
     .bottom-nav {
       position: fixed;
@@ -587,10 +500,7 @@
       stroke-linejoin: round;
     }
 
-    .nav-item.active {
-      color: var(--cyan);
-      transform: translateY(-1px);
-    }
+    .nav-item.active { color: var(--cyan); transform: translateY(-1px); }
 
     .modal-backdrop {
       position: fixed;
@@ -603,9 +513,7 @@
       padding: 14px;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-card {
       width: 100%;
@@ -651,13 +559,8 @@
       text-align: center;
     }
 
-    .toast.show {
-      display: block;
-    }
-
-    .hidden {
-      display: none !important;
-    }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -758,7 +661,7 @@
       <div id="activeFreightCard" class="card hidden"></div>
     </section>
 
-    <!-- SECCIÓN 2: RUTA (CENTRO) -->
+    <!-- SECCIÓN 2: RUTA -->
     <section id="tab-ruta" class="hidden">
       <div class="card">
         <div class="card-title">
@@ -844,7 +747,7 @@
     </button>
   </nav>
 
-  <!-- VISOR INTERACTIVO DE FOTOS DE CARGA (MOVER + ZOOM) -->
+  <!-- VISOR INTERACTIVO DE FOTOS DE CARGA -->
   <div class="modal-backdrop" id="modalPhotoViewer">
     <div class="modal-card">
       <div class="card-title">
@@ -863,63 +766,34 @@
     </div>
   </div>
 
-  <!-- INGRESO POR DNI O PRIMER REGISTRO -->
+  <!-- INGRESO SIMPLE POR DNI -->
   <div class="modal-backdrop" id="modalEntryGate">
     <div class="modal-card">
       <div class="card-title">
-        <span>Ingreso • Vixi Fletes & Cargas</span>
+        <span>Ingreso rápido • Vixi Fletes & Cargas</span>
       </div>
 
       <div class="recover-banner">
         <div class="muted" style="color:#ffffff; font-weight:800;">¿Ya estás registrado? Poné solo tu DNI y entrá:</div>
         <div class="grid-2" style="margin-top:6px;">
-          <input id="gateQuickDni" type="text" placeholder="Ingresá tu DNI" />
+          <input id="gateQuickDni" type="text" inputmode="numeric" placeholder="Ingresá tu DNI" />
           <button class="btn btn-primary btn-sm" onclick="quickLoginByDni()">Entrar con DNI</button>
         </div>
       </div>
 
-      <p class="muted">Si es tu primera vez en el sistema, completá tus datos, subí los archivos requeridos y aceptá las condiciones de uso.</p>
+      <p class="muted">Completá tu nombre, apellido y DNI, y aceptá las condiciones de uso.</p>
 
       <label>Nombre y apellido (obligatorio)</label>
       <input id="gateNombre" type="text" placeholder="Ej: Norberto Villarreal" />
 
       <label>DNI (obligatorio)</label>
-      <input id="gateDni" type="text" placeholder="Ej: 30123456" />
-
-      <div class="grid-2">
-        <div>
-          <label>Teléfono (opcional)</label>
-          <input id="gateTelefono" type="tel" placeholder="Teléfono (opcional)" />
-        </div>
-        <div>
-          <label>Email (opcional)</label>
-          <input id="gateEmail" type="email" placeholder="Email (opcional)" />
-        </div>
-      </div>
-
-      <div class="doc-upload-box">
-        <label>Foto de perfil (obligatorio):</label>
-        <input id="gateFotoPerfil" type="file" accept="image/*" capture="user" onchange="handleGateUpload('fotoPerfil', event)" />
-        <div class="file-saved-ok" id="gateStatusFotoPerfil"></div>
-      </div>
-
-      <div class="doc-upload-box">
-        <label>DNI frente (obligatorio):</label>
-        <input id="gateDniFrente" type="file" accept="image/*,application/pdf" capture="environment" onchange="handleGateUpload('dniFrente', event)" />
-        <div class="file-saved-ok" id="gateStatusDniFrente"></div>
-      </div>
-
-      <div class="doc-upload-box">
-        <label>DNI dorso (obligatorio):</label>
-        <input id="gateDniDorso" type="file" accept="image/*,application/pdf" capture="environment" onchange="handleGateUpload('dniDorso', event)" />
-        <div class="file-saved-ok" id="gateStatusDniDorso"></div>
-      </div>
+      <input id="gateDni" type="text" inputmode="numeric" placeholder="Ej: 30123456" />
 
       <label>Condiciones de uso de la aplicación</label>
       <div class="legal-box">
         <b>TÉRMINOS Y CONDICIONES GENERALES DE USO – VIXI FLETES & CARGAS</b><br /><br />
         <b>1. Intermediación Tecnológica:</b> VIXI Fletes & Cargas conecta de forma independiente a clientes y fleteros; no es empresa de transporte ni operador logístico.<br /><br />
-        <b>2. Identidad y Documentación:</b> El ingreso requiere nombre, apellido, DNI, foto de perfil y DNI frente y dorso. Para operar como fletero y ofertar o tomar pedidos se exige completar la documentación de fletero y aceptar las condiciones de fletero en Mi cuenta.<br /><br />
+        <b>2. Identidad:</b> El ingreso requiere nombre, apellido y DNI. Los clientes no abonan membresía.<br /><br />
         <b>3. Responsabilidad por Cargas y Traslados:</b> La plataforma no responde por pérdida, robo, extravío, demora, rotura o daños en la carga, ni por infracciones o accidentes viales. Queda prohibido el traslado de bienes ilícitos.<br /><br />
         <b>4. Datos y Seguridad:</b> Los datos y registros del sistema se utilizan para la operación y seguridad de la plataforma.
       </div>
@@ -940,13 +814,12 @@
         <span>Condiciones de uso • Fletero</span>
         <button class="pill-btn" onclick="cancelDriverTermsGate()">✕</button>
       </div>
-      <p class="muted">Para usar la solapa Fletero debés aceptar las condiciones de uso de fletero. Para ofertar o tomar pedido, cargá tus papeles y aceptá nuevamente en <b>Mi cuenta</b>.</p>
+      <p class="muted">Para usar la solapa Fletero debés aceptar las condiciones de uso de fletero.</p>
 
       <div class="legal-box">
         <b>TÉRMINOS Y CONDICIONES PARA FLETEROS – VIXI FLETES & CARGAS</b><br /><br />
         <b>1. Actuación Independiente:</b> El fletero opera por cuenta propia y bajo su exclusiva responsabilidad civil, vial, aduanera y laboral.<br /><br />
-        <b>2. Documentación y Habilitación:</b> Para hacer oferta o tomar pedido, el fletero debe ingresar a <b>Mi cuenta</b>, subir Cédula del automotor, Licencia de conducir, Seguro de responsabilidad civil y Seguro de carga, y aceptar las condiciones de uso.<br /><br />
-        <b>3. Membresía:</b> 3 meses de prueba gratis desde el alta y luego $50.000 ARS/mes con vencimiento el día 10 de cada mes.
+        <b>2. Membresía:</b> 6 meses bonificados desde el alta y luego $20.000 ARS/mes con corte a partir del día 10 de cada mes (sujeto a ajustes por disponibilidad operativa y tracción).
       </div>
 
       <label style="margin-top:10px;">
@@ -958,7 +831,7 @@
     </div>
   </div>
 
-  <!-- MODAL CALIFICACIÓN (👍 / 👎) Y RESEÑA BREVE AL FINALIZAR VIAJE -->
+  <!-- MODAL CALIFICACIÓN -->
   <div class="modal-backdrop" id="modalRating">
     <div class="modal-card">
       <div class="card-title">
@@ -1002,7 +875,7 @@
       <div class="recover-banner">
         <div class="muted" style="color:#ffffff; font-weight:700;">¿Ya te registraste?</div>
         <div class="grid-2" style="margin-top:6px;">
-          <input id="clientRecoverDni" type="text" placeholder="Ingresá tu DNI" />
+          <input id="clientRecoverDni" type="text" inputmode="numeric" placeholder="Ingresá tu DNI" />
           <button class="btn btn-primary btn-sm" onclick="recoverRoleByDni('cliente')">Recuperar por DNI</button>
         </div>
       </div>
@@ -1011,22 +884,7 @@
       <input id="clientNombre" type="text" placeholder="Ej: Norberto Villarreal" />
 
       <label>DNI</label>
-      <input id="clientDni" type="text" placeholder="Ej: 30123456" />
-
-      <div class="grid-2">
-        <div>
-          <label>Teléfono (opcional)</label>
-          <input id="clientTelefono" type="tel" placeholder="Teléfono (opcional)" />
-        </div>
-        <div>
-          <label>Email (opcional)</label>
-          <input id="clientEmail" type="email" placeholder="Email (opcional)" />
-        </div>
-      </div>
-
-      <label>Foto de perfil</label>
-      <input id="clientFotoInput" type="file" accept="image/*" capture="user" onchange="handleRoleFoto('cliente', event)" />
-      <div class="file-saved-ok" id="clientFotoStatus"></div>
+      <input id="clientDni" type="text" inputmode="numeric" placeholder="Ej: 30123456" />
 
       <label style="margin-top:10px;">
         <input type="checkbox" id="acceptClientLegalCheck" style="width:auto; margin-right:6px;" />
@@ -1048,7 +906,7 @@
       <div class="recover-banner">
         <div class="muted" style="color:#ffffff; font-weight:700;">¿Ya te registraste como fletero?</div>
         <div class="grid-2" style="margin-top:6px;">
-          <input id="driverRecoverDni" type="text" placeholder="Ingresá tu DNI" />
+          <input id="driverRecoverDni" type="text" inputmode="numeric" placeholder="Ingresá tu DNI" />
           <button class="btn btn-primary btn-sm" onclick="recoverRoleByDni('fletero')">Recuperar por DNI</button>
         </div>
       </div>
@@ -1057,71 +915,19 @@
       <input id="driverNombre" type="text" placeholder="Ej: Juancito Pérez" />
 
       <label>DNI</label>
-      <input id="driverDni" type="text" placeholder="Ej: 28445112" />
-
-      <div class="grid-2">
-        <div>
-          <label>Teléfono (opcional)</label>
-          <input id="driverTelefono" type="tel" placeholder="Teléfono (opcional)" />
-        </div>
-        <div>
-          <label>Email (opcional)</label>
-          <input id="driverEmail" type="email" placeholder="Email (opcional)" />
-        </div>
-      </div>
-
-      <div class="doc-upload-box">
-        <label>Foto de perfil:</label>
-        <input id="fileDriverFoto" type="file" accept="image/*" capture="user" onchange="handleDriverDocUpload('fotoPerfil', event)" />
-        <div class="file-saved-ok" id="statusDriverFoto"></div>
-      </div>
-
-      <div class="doc-upload-box">
-        <label>DNI frente:</label>
-        <input id="fileDniFrente" type="file" accept="image/*,application/pdf" capture="environment" onchange="handleDriverDocUpload('dniFrente', event)" />
-        <div class="file-saved-ok" id="statusDniFrente"></div>
-      </div>
-
-      <div class="doc-upload-box">
-        <label>DNI dorso:</label>
-        <input id="fileDniDorso" type="file" accept="image/*,application/pdf" capture="environment" onchange="handleDriverDocUpload('dniDorso', event)" />
-        <div class="file-saved-ok" id="statusDniDorso"></div>
-      </div>
-
-      <div class="doc-upload-box">
-        <label>Cédula del automotor:</label>
-        <input id="fileCedulaAuto" type="file" accept="image/*,application/pdf" capture="environment" onchange="handleDriverDocUpload('cedulaAuto', event)" />
-        <div class="file-saved-ok" id="statusCedulaAuto"></div>
-      </div>
-
-      <div class="doc-upload-box">
-        <label>Licencia de conducir:</label>
-        <input id="fileLicenciaConducir" type="file" accept="image/*,application/pdf" capture="environment" onchange="handleDriverDocUpload('licenciaConducir', event)" />
-        <div class="file-saved-ok" id="statusLicenciaConducir"></div>
-      </div>
-
-      <div class="doc-upload-box">
-        <label>Seguro de responsabilidad civil:</label>
-        <input id="fileSeguroRc" type="file" accept="image/*,application/pdf" capture="environment" onchange="handleDriverDocUpload('seguroRc', event)" />
-        <div class="file-saved-ok" id="statusSeguroRc"></div>
-      </div>
-
-      <div class="doc-upload-box">
-        <label>Seguro de carga (roturas / daños):</label>
-        <input id="fileSeguroCarga" type="file" accept="image/*,application/pdf" capture="environment" onchange="handleDriverDocUpload('seguroCarga', event)" />
-        <div class="file-saved-ok" id="statusSeguroCarga"></div>
-      </div>
+      <input id="driverDni" type="text" inputmode="numeric" placeholder="Ej: 28445112" />
 
       <div class="offer-box" style="margin-top:12px;">
         <div class="muted" style="color:#ffffff;">
-          <b>Membresía fletero ($50.000 ARS/mes):</b> 3 meses gratis desde que te anotás; después corre el <b>día 10 de cada mes</b> en ARS (Lemon / CVU / Alias) o pagos internacionales en USD (GrabrFi SWIFT / ACH / USDT Polygon) o Bitcoin.
+          <b>Membresía fletero ($20.000 ARS/mes):</b> <b>6 meses gratis</b> desde que te anotás; después corre a partir del <b>día 10 de cada mes</b> en ARS (Lemon / CVU / Alias) o pagos internacionales en USD (GrabrFi SWIFT / ACH / USDT Polygon) o Bitcoin.<br />
+          <span style="color:#94A3B8;">Sujeto a disponibilidad operativa y tracción; la bonificación y el arancel mensual pueden ajustarse previa notificación.</span>
         </div>
       </div>
 
       <label>Condiciones de uso de la aplicación para fleteros</label>
       <div class="legal-box">
         <b>TÉRMINOS Y CONDICIONES GENERALES DE USO – VIXI FLETES & CARGAS</b><br /><br />
-        El fletero declara que la documentación cargada es válida y vigente, que actúa por cuenta propia y que acepta las condiciones de uso de la aplicación para tomar pedidos o hacer ofertas.
+        El fletero declara que actúa por cuenta propia, que la documentación de su unidad y seguros están al día bajo su exclusiva responsabilidad y que acepta las condiciones de uso para tomar pedidos o hacer ofertas.
       </div>
 
       <label style="margin-top:10px;">
@@ -1141,9 +947,10 @@
         <button class="pill-btn" onclick="closeModal('modalMembership')">✕</button>
       </div>
       <p class="muted">
-        - <b>Cliente:</b> $0.<br />
-        - <b>Fletero:</b> <b>3 meses de prueba gratis</b> desde el alta. Luego <b>$50.000 ARS / mes</b> con vencimiento el <b>día 10</b> de cada mes.<br />
-        - Medios: <b>Lemon (ARS)</b> o <b>GrabrFi (USD)</b>.
+        • <b>Cliente:</b> $0.<br />
+        • <b>Fletero:</b> <b>6 meses gratis</b> desde el alta. Luego <b>$20.000 ARS / mes</b> con corte a partir del <b>día 10</b> de cada mes.<br />
+        • Medios: <b>Lemon (ARS)</b> o <b>GrabrFi (USD)</b>.<br />
+        • Nota técnica: la duración de la bonificación y el arancel mensual pueden revisarse según disponibilidad operativa y tracción de la plataforma.
       </p>
       <div class="offer-box" id="membershipInfoBox"></div>
       <button class="btn btn-primary" onclick="closeModal('modalMembership')">Entendido</button>
@@ -1169,16 +976,6 @@
       "vixi_fletes_cargas_state_v8"
     ];
 
-    const DRIVER_DOC_FIELDS = [
-      { key: "fotoPerfil", statusId: "statusDriverFoto", label: "Foto de perfil" },
-      { key: "dniFrente", statusId: "statusDniFrente", label: "DNI frente" },
-      { key: "dniDorso", statusId: "statusDniDorso", label: "DNI dorso" },
-      { key: "cedulaAuto", statusId: "statusCedulaAuto", label: "Cédula del automotor" },
-      { key: "licenciaConducir", statusId: "statusLicenciaConducir", label: "Licencia de conducir" },
-      { key: "seguroRc", statusId: "statusSeguroRc", label: "Seguro de responsabilidad civil" },
-      { key: "seguroCarga", statusId: "statusSeguroCarga", label: "Seguro de carga (roturas / daños)" }
-    ];
-
     const PESO_CURRENCIES = {
       "ARS": { symbol: "$", code: "ARS" },
       "MXN": { symbol: "$", code: "MXN" },
@@ -1191,30 +988,9 @@
     };
 
     const I18N_TEXTS = {
-      es: {
-        clienteTab: "Cliente",
-        rutaTab: "Ruta",
-        fleteroTab: "Fletero",
-        publishBtn: "Publicar pedido de flete",
-        sendOfferBtn: "Enviar oferta",
-        downloadApk: "⬇️ Descargar APK"
-      },
-      en: {
-        clienteTab: "Client",
-        rutaTab: "Route",
-        fleteroTab: "Carrier",
-        publishBtn: "Publish freight request",
-        sendOfferBtn: "Send offer",
-        downloadApk: "⬇️ Download APK"
-      },
-      pt: {
-        clienteTab: "Cliente",
-        rutaTab: "Rota",
-        fleteroTab: "Freteiro",
-        publishBtn: "Publicar pedido de frete",
-        sendOfferBtn: "Enviar oferta",
-        downloadApk: "⬇️ Baixar APK"
-      }
+      es: { clienteTab: "Cliente", rutaTab: "Ruta", fleteroTab: "Fletero", publishBtn: "Publicar pedido de flete", sendOfferBtn: "Enviar oferta", downloadApk: "⬇️ Descargar APK" },
+      en: { clienteTab: "Client", rutaTab: "Route", fleteroTab: "Carrier", publishBtn: "Publish freight request", sendOfferBtn: "Send offer", downloadApk: "⬇️ Download APK" },
+      pt: { clienteTab: "Cliente", rutaTab: "Rota", fleteroTab: "Freteiro", publishBtn: "Publicar pedido de frete", sendOfferBtn: "Enviar oferta", downloadApk: "⬇️ Baixar APK" }
     };
 
     const DEFAULT_STATE = {
@@ -1224,22 +1000,9 @@
       alarmEnabled: true,
       pesoCode: "ARS",
       lang: "es",
-      gateUser: {
-        nombre: "",
-        dni: "",
-        telefono: "",
-        email: "",
-        legalAccepted: false,
-        docs: {}
-      },
-      sessions: {
-        cliente: null,
-        fletero: null
-      },
-      profilesByDni: {
-        cliente: {},
-        fletero: {}
-      },
+      gateUser: { nombre: "", dni: "", legalAccepted: false },
+      sessions: { cliente: null, fletero: null },
+      profilesByDni: { cliente: {}, fletero: {} },
       moderationByUser: {},
       ratingsByUser: {},
       cargoPhotos: [],
@@ -1255,7 +1018,6 @@
     let mapLibreReady = false;
     let mapTilt25D = true;
     let vehicleMarker = null;
-    let routePolyline = null;
     let simTimer = null;
     let simIndex = 0;
     let followVehicle = true;
@@ -1265,9 +1027,6 @@
     const FREIGHT_APK_URL = "https://github.com/vixiapps/vixiapps-/releases/download/fletes/Vixi.Fletes.apk";
 
     function installFreightApp() {
-      if (!FREIGHT_APK_URL) {
-        return showToast("Falta cargar la URL del .apk en Releases de GitHub.");
-      }
       const link = document.createElement("a");
       link.href = FREIGHT_APK_URL;
       link.setAttribute("download", "");
@@ -1278,21 +1037,8 @@
       showToast("Descargando APK...");
     }
 
-    let viewerScale = 1;
-    let viewerOffsetX = 0;
-    let viewerOffsetY = 0;
-    let viewerDragging = false;
-    let viewerDragStartX = 0;
-    let viewerDragStartY = 0;
-
-    const routePoints = [
-      [-26.8083, -65.2176],
-      [-26.9500, -65.0500],
-      [-27.1500, -64.8200],
-      [-27.3800, -64.5800],
-      [-27.6000, -64.4000],
-      [-27.7834, -64.2642]
-    ];
+    let viewerScale = 1, viewerOffsetX = 0, viewerOffsetY = 0, viewerDragging = false, viewerDragStartX = 0, viewerDragStartY = 0;
+    const routePoints = [[-26.8083, -65.2176], [-26.9500, -65.0500], [-27.1500, -64.8200], [-27.3800, -64.5800], [-27.6000, -64.4000], [-27.7834, -64.2642]];
 
     function getCargoPhotosList() {
       const list = Array.isArray(state.cargoPhotos) ? [...state.cargoPhotos] : [];
@@ -1304,38 +1050,21 @@
     function renderCargoGalleryHtml() {
       const photos = getCargoPhotosList();
       if (!photos.length) return "";
-      const thumbs = photos.map((src, idx) => `
-        <button type="button" class="cargo-thumb-btn" onclick="openCargoPhotoViewer(${idx})" title="Ver y mover foto ${idx + 1}">
-          <img src="${src}" alt="Foto de carga ${idx + 1}" />
-        </button>
-      `).join("");
-      return `
-        <div class="muted" style="margin-top:8px;"><b>Fotos de la carga (${photos.length}) — tocá para mover y acercar:</b></div>
-        <div class="cargo-gallery">${thumbs}</div>
-      `;
+      const thumbs = photos.map((src, idx) => `<button type="button" class="cargo-thumb-btn" onclick="openCargoPhotoViewer(${idx})"><img src="${src}" alt="Foto de carga ${idx + 1}" /></button>`).join("");
+      return `<div class="muted" style="margin-top:8px;"><b>Fotos de la carga (${photos.length}) — tocá para mover y acercar:</b></div><div class="cargo-gallery">${thumbs}</div>`;
     }
 
     function renderDraftPhotoPreview() {
       const box = document.getElementById("draftPhotoPreview");
       if (!box) return;
       const photos = getCargoPhotosList();
-      if (!photos.length) {
-        box.innerHTML = "";
-        return;
-      }
-      box.innerHTML = photos.map((src, idx) => `
-        <button type="button" class="cargo-thumb-btn" onclick="openCargoPhotoViewer(${idx})" title="Ver foto ${idx + 1}">
-          <img src="${src}" alt="Vista previa ${idx + 1}" />
-        </button>
-      `).join("");
+      box.innerHTML = photos.map((src, idx) => `<button type="button" class="cargo-thumb-btn" onclick="openCargoPhotoViewer(${idx})"><img src="${src}" alt="Vista previa ${idx + 1}" /></button>`).join("");
     }
 
     function applyPhotoViewerTransform() {
       const img = document.getElementById("panViewerImg");
-      if (!img) return;
-      img.style.transform = `translate(${viewerOffsetX}px, ${viewerOffsetY}px) scale(${viewerScale})`;
+      if (img) img.style.transform = `translate(${viewerOffsetX}px, ${viewerOffsetY}px) scale(${viewerScale})`;
     }
-
     function openCargoPhotoViewer(index = 0) {
       const photos = getCargoPhotosList();
       const src = photos[index] || photos[0];
@@ -1344,62 +1073,21 @@
       resetPhotoViewer();
       openModal("modalPhotoViewer");
     }
-
-    function zoomPhotoViewer(delta) {
-      viewerScale = Math.min(4, Math.max(1, Number((viewerScale + delta).toFixed(2))));
-      if (viewerScale === 1) {
-        viewerOffsetX = 0;
-        viewerOffsetY = 0;
-      }
-      applyPhotoViewerTransform();
-    }
-
-    function resetPhotoViewer() {
-      viewerScale = 1;
-      viewerOffsetX = 0;
-      viewerOffsetY = 0;
-      applyPhotoViewerTransform();
-    }
-
+    function zoomPhotoViewer(delta) { viewerScale = Math.min(4, Math.max(1, Number((viewerScale + delta).toFixed(2)))); if (viewerScale === 1) { viewerOffsetX = 0; viewerOffsetY = 0; } applyPhotoViewerTransform(); }
+    function resetPhotoViewer() { viewerScale = 1; viewerOffsetX = 0; viewerOffsetY = 0; applyPhotoViewerTransform(); }
     function setupPhotoPanListeners() {
       const stage = document.getElementById("panViewerStage");
       if (!stage) return;
-
-      stage.addEventListener("pointerdown", (e) => {
-        viewerDragging = true;
-        viewerDragStartX = e.clientX - viewerOffsetX;
-        viewerDragStartY = e.clientY - viewerOffsetY;
-        stage.setPointerCapture(e.pointerId);
-      });
-
-      stage.addEventListener("pointermove", (e) => {
-        if (!viewerDragging) return;
-        viewerOffsetX = e.clientX - viewerDragStartX;
-        viewerOffsetY = e.clientY - viewerDragStartY;
-        applyPhotoViewerTransform();
-      });
-
-      stage.addEventListener("pointerup", () => {
-        viewerDragging = false;
-      });
-
-      stage.addEventListener("pointercancel", () => {
-        viewerDragging = false;
-      });
+      stage.addEventListener("pointerdown", (e) => { viewerDragging = true; viewerDragStartX = e.clientX - viewerOffsetX; viewerDragStartY = e.clientY - viewerOffsetY; stage.setPointerCapture(e.pointerId); });
+      stage.addEventListener("pointermove", (e) => { if (!viewerDragging) return; viewerOffsetX = e.clientX - viewerDragStartX; viewerOffsetY = e.clientY - viewerDragStartY; applyPhotoViewerTransform(); });
+      stage.addEventListener("pointerup", () => { viewerDragging = false; });
+      stage.addEventListener("pointercancel", () => { viewerDragging = false; });
     }
 
     function loadState() {
       try {
         let raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          for (const k of LEGACY_STORAGE_KEYS) {
-            const candidate = localStorage.getItem(k);
-            if (candidate) {
-              raw = candidate;
-              break;
-            }
-          }
-        }
+        if (!raw) for (const k of LEGACY_STORAGE_KEYS) { const c = localStorage.getItem(k); if (c) { raw = c; break; } }
         if (!raw) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
         const merged = {
@@ -1412,13 +1100,9 @@
           ratingsByUser: { ...(parsed.ratingsByUser || {}) },
           cargoPhotos: Array.isArray(parsed.cargoPhotos) ? parsed.cargoPhotos : []
         };
-        if (merged.sessions?.cliente?.dni && merged.sessions?.cliente?.nombre) {
-          merged.entryCompleted = true;
-        }
+        if (merged.sessions?.cliente?.dni && merged.sessions?.cliente?.nombre) merged.entryCompleted = true;
         return merged;
-      } catch (e) {
-        return structuredClone(DEFAULT_STATE);
-      }
+      } catch (e) { return structuredClone(DEFAULT_STATE); }
     }
 
     function applyFoundProfile(found, roleHint = "cliente") {
@@ -1426,573 +1110,156 @@
       const cleanDni = String(found.dni).trim();
       const targetRole = roleHint === "fletero" ? "fletero" : "cliente";
       const altaDate = found.altaDate || new Date().toISOString().slice(0, 10);
-      const docs = found.docs || {
-        ...(found.fotoName ? { fotoPerfil: { name: found.fotoName, url: found.fotoPerfilUrl || "" } } : {})
-      };
-
-      const normalized = {
-        ...found,
-        dni: cleanDni,
-        nombre: found.nombre || "Usuario",
-        telefono: found.telefono || "",
-        email: found.email || "",
-        fotoName: found.fotoName || docs.fotoPerfil?.name || "guardado_en_base",
-        fotoPerfilUrl: found.fotoPerfilUrl || docs.fotoPerfil?.url || "",
-        legalAccepted: true,
-        altaDate,
-        docs
-      };
-
-      state.profilesByDni[targetRole] = state.profilesByDni[targetRole] || {};
+      const normalized = { ...found, dni: cleanDni, nombre: found.nombre || "Usuario", legalAccepted: true, altaDate };
       state.profilesByDni[targetRole][cleanDni] = normalized;
       state.sessions[targetRole] = normalized;
-
-      const otherRole = targetRole === "cliente" ? "fletero" : "cliente";
-      if (!state.sessions[otherRole]) {
-        state.sessions[otherRole] = {
-          ...(state.profilesByDni[otherRole]?.[cleanDni] || {}),
-          dni: cleanDni,
-          nombre: normalized.nombre,
-          telefono: normalized.telefono,
-          email: normalized.email,
-          legalAccepted: otherRole === "fletero" ? Boolean(state.profilesByDni.fletero?.[cleanDni]?.legalAccepted || state.driverTermsAccepted) : true,
-          altaDate,
-          docs
-        };
-      }
-
-      state.gateUser = {
-        nombre: normalized.nombre,
-        dni: cleanDni,
-        telefono: normalized.telefono,
-        email: normalized.email,
-        legalAccepted: true,
-        altaDate,
-        docs: {
-          fotoPerfil: docs.fotoPerfil || { name: normalized.fotoName, url: normalized.fotoPerfilUrl },
-          dniFrente: docs.dniFrente || { name: "dni_frente_registrado" },
-          dniDorso: docs.dniDorso || { name: "dni_dorso_registrado" },
-          ...docs
-        }
-      };
+      state.gateUser = { nombre: normalized.nombre, dni: cleanDni, legalAccepted: true, altaDate };
       state.entryCompleted = true;
-
-      if (state.freight && state.freight.estado === "abierto" && state.freight.offers.length === 0 && targetRole === "cliente") {
-        state.freight.clienteNombre = normalized.nombre;
-        state.freight.clienteDni = cleanDni;
-      }
     }
 
     async function quickLoginByDni() {
-      const dni = (document.getElementById("gateQuickDni").value || document.getElementById("gateDni").value || "").trim();
-      if (!dni) {
-        return showToast("Ingresá tu DNI para buscarte en la base.");
-      }
+      const dni = (document.getElementById("gateQuickDni").value || document.getElementById("gateDni").value || "").replace(/\D+/g, "").trim();
+      if (!dni) return showToast("Ingresá tu DNI para buscarte en la base.");
+      const modClient = getUserModerationStatus("cliente", dni), modDriver = getUserModerationStatus("fletero", dni);
+      if (modClient === "bloqueado" || modDriver === "bloqueado" || modClient === "suspendido" || modDriver === "suspendido") return showToast("Este DNI está bloqueado o suspendido.");
 
-      const modClient = getUserModerationStatus("cliente", dni);
-      const modDriver = getUserModerationStatus("fletero", dni);
-      if (modClient === "bloqueado" || modDriver === "bloqueado" || modClient === "suspendido" || modDriver === "suspendido") {
-        return showToast("Este DNI está bloqueado o suspendido.");
-      }
-
-      let found = null;
-      let foundRole = "cliente";
-
-      if (state.profilesByDni?.cliente?.[dni]?.nombre) {
-        found = state.profilesByDni.cliente[dni];
-        foundRole = "cliente";
-      } else if (state.profilesByDni?.fletero?.[dni]?.nombre) {
-        found = state.profilesByDni.fletero[dni];
-        foundRole = "fletero";
-      } else if (state.sessions?.cliente?.dni === dni && state.sessions?.cliente?.nombre) {
-        found = state.sessions.cliente;
-        foundRole = "cliente";
-      } else if (state.sessions?.fletero?.dni === dni && state.sessions?.fletero?.nombre) {
-        found = state.sessions.fletero;
-        foundRole = "fletero";
-      } else if (state.gateUser?.dni === dni && state.gateUser?.nombre) {
-        found = state.gateUser;
-        foundRole = "cliente";
-      }
+      let found = state.profilesByDni?.cliente?.[dni] || state.profilesByDni?.fletero?.[dni] || (state.sessions?.cliente?.dni === dni ? state.sessions.cliente : null) || (state.sessions?.fletero?.dni === dni ? state.sessions.fletero : null) || (state.gateUser?.dni === dni ? state.gateUser : null);
+      const foundRole = state.profilesByDni?.fletero?.[dni] ? "fletero" : "cliente";
 
       if (!found && supabaseClient) {
         try {
-          const { data: cRow } = await supabaseClient
-            .from("usuarios_fletes")
-            .select("*")
-            .eq("dni", `cliente_${dni}`)
-            .maybeSingle();
+          const { data: cRow } = await supabaseClient.from("usuarios_fletes").select("*").eq("dni", `cliente_${dni}`).maybeSingle();
           if (cRow) {
-            if (cRow.estado_cuenta === "bloqueado" || cRow.estado_cuenta === "suspendido") {
-              return showToast("Este DNI está " + cRow.estado_cuenta + " en la base.");
-            }
-            found = cRow.payload || { dni, nombre: cRow.nombre, fotoPerfilUrl: cRow.foto_perfil_url, altaDate: cRow.fecha_alta };
+            if (cRow.estado_cuenta === "bloqueado" || cRow.estado_cuenta === "suspendido") return showToast("Este DNI está " + cRow.estado_cuenta + " en la base.");
+            found = cRow.payload || { dni, nombre: cRow.nombre, altaDate: cRow.fecha_alta };
             found.dni = dni;
-            foundRole = "cliente";
           }
         } catch (e) {}
-
-        if (!found) {
-          try {
-            const { data: fRow } = await supabaseClient
-              .from("usuarios_fletes")
-              .select("*")
-              .eq("dni", `fletero_${dni}`)
-              .maybeSingle();
-            if (fRow) {
-              if (fRow.estado_cuenta === "bloqueado" || fRow.estado_cuenta === "suspendido") {
-                return showToast("Este DNI está " + fRow.estado_cuenta + " en la base.");
-              }
-              found = fRow.payload || { dni, nombre: fRow.nombre, fotoPerfilUrl: fRow.foto_perfil_url, altaDate: fRow.fecha_alta };
-              found.dni = dni;
-              foundRole = "fletero";
-            }
-          } catch (e) {}
-        }
       }
 
-      if (!found) {
-        return showToast("No encontramos ese DNI todavía. Completá los datos de abajo una sola vez.");
-      }
-
+      if (!found) return showToast("No encontramos ese DNI todavía. Completá nombre y DNI abajo.");
       applyFoundProfile(found, foundRole);
-      saveState();
-      syncGateVisibility();
-      renderAll();
-      pullLatestFreightFromSupabase();
+      saveState(); syncGateVisibility(); renderAll(); pullLatestFreightFromSupabase();
       showToast("Bienvenido de nuevo, " + found.nombre + " (DNI " + dni + ")");
     }
 
-    function getUserKey(role, dni) {
-      return `${role}_${String(dni || "").trim()}`;
-    }
-
-    function getUserModerationStatus(role, dni) {
-      const cleanDni = String(dni || "").trim();
-      if (!cleanDni) return "activo";
-      return state.moderationByUser?.[getUserKey(role, cleanDni)] || "activo";
-    }
-
+    function getUserKey(role, dni) { return `${role}_${String(dni || "").trim()}`; }
+    function getUserModerationStatus(role, dni) { const d = String(dni || "").trim(); return d ? (state.moderationByUser?.[getUserKey(role, d)] || "activo") : "activo"; }
     function getUserThumbSummary(role, dni) {
-      const cleanDni = String(dni || "").trim();
-      if (!cleanDni) return { up: 0, down: 0, reviews: [] };
-      const list = state.ratingsByUser?.[getUserKey(role, cleanDni)] || [];
-      const up = list.filter(i => i.thumb === "up").length;
-      const down = list.filter(i => i.thumb === "down").length;
-      return { up, down, reviews: list };
+      const d = String(dni || "").trim();
+      if (!d) return { up: 0, down: 0, reviews: [] };
+      const list = state.ratingsByUser?.[getUserKey(role, d)] || [];
+      return { up: list.filter(i => i.thumb === "up").length, down: list.filter(i => i.thumb === "down").length, reviews: list };
     }
-
     function renderThumbsHtml(role, dni, labelName = "") {
-      const cleanDni = String(dni || "").trim();
-      if (!cleanDni) return "";
-      const summary = getUserThumbSummary(role, cleanDni);
-      const safeName = (labelName || cleanDni).replace(/'/g, "");
-      return `
-        <span class="thumb-group">
-          <button type="button" class="thumb-btn up" onclick="openReviewsModal('${role}', '${cleanDni}', '${safeName}')">👍 ${summary.up}</button>
-          <button type="button" class="thumb-btn down" onclick="openReviewsModal('${role}', '${cleanDni}', '${safeName}')">👎 ${summary.down}</button>
-        </span>
-      `;
+      const d = String(dni || "").trim();
+      if (!d) return "";
+      const s = getUserThumbSummary(role, d), safeName = (labelName || d).replace(/'/g, "");
+      return `<span class="thumb-group"><button type="button" class="thumb-btn up" onclick="openReviewsModal('${role}','${d}','${safeName}')">👍 ${s.up}</button><button type="button" class="thumb-btn down" onclick="openReviewsModal('${role}','${d}','${safeName}')">👎 ${s.down}</button></span>`;
     }
-
     function openReviewsModal(role, dni, displayName) {
-      const summary = getUserThumbSummary(role, dni);
-      document.getElementById("reviewsListTitle").textContent = `👍 ${summary.up} • 👎 ${summary.down} — ${displayName} (DNI ${dni})`;
-      if (!summary.reviews.length) {
-        document.getElementById("reviewsListBody").innerHTML = `<div class="muted">Todavía no hay reseñas registradas.</div>`;
-      } else {
-        document.getElementById("reviewsListBody").innerHTML = summary.reviews
-          .slice()
-          .reverse()
-          .map(r => `
-            <div class="offer-box">
-              <div class="offer-top">
-                <b>${r.thumb === "down" ? "👎 Mala" : "👍 Buena"}</b>
-                <span class="muted">${r.date || ""}</span>
-              </div>
-              <div class="muted" style="color:#ffffff; margin-top:4px;">${r.review || "Sin reseña breve."}</div>
-              <div class="msg-meta" style="margin-top:4px;">Por ${r.byName || "Usuario"}</div>
-            </div>
-          `).join("");
-      }
+      const s = getUserThumbSummary(role, dni);
+      document.getElementById("reviewsListTitle").textContent = `👍 ${s.up} • 👎 ${s.down} — ${displayName} (DNI ${dni})`;
+      document.getElementById("reviewsListBody").innerHTML = s.reviews.length ? s.reviews.slice().reverse().map(r => `<div class="offer-box"><div class="offer-top"><b>${r.thumb === "down" ? "👎 Mala" : "👍 Buena"}</b><span class="muted">${r.date || ""}</span></div><div class="muted" style="color:#ffffff; margin-top:4px;">${r.review || "Sin reseña breve."}</div></div>`).join("") : `<div class="muted">Todavía no hay reseñas registradas.</div>`;
       openModal("modalReviewsList");
     }
-
-    function selectThumbChoice(val) {
-      selectedThumbValue = val === "down" ? "down" : "up";
-      document.getElementById("btnThumbUpChoice").classList.toggle("active", selectedThumbValue === "up");
-      document.getElementById("btnThumbDownChoice").classList.toggle("active", selectedThumbValue === "down");
-    }
-
+    function selectThumbChoice(val) { selectedThumbValue = val === "down" ? "down" : "up"; document.getElementById("btnThumbUpChoice").classList.toggle("active", selectedThumbValue === "up"); document.getElementById("btnThumbDownChoice").classList.toggle("active", selectedThumbValue === "down"); }
     function openTripRatingModal(actor) {
-      const f = state.freight;
-      if (!f) return;
+      const f = state.freight; if (!f) return;
       const targetRole = actor === "cliente" ? "fletero" : "cliente";
-      let targetDni = "";
-      let targetName = "";
-
-      if (targetRole === "fletero") {
-        const agreed = (f.offers || []).find(o => o.id === f.acceptedOfferId) || (f.offers || [])[0];
-        targetDni = f.assignedDriverDni || agreed?.fleteroDni || state.sessions.fletero?.dni || "";
-        targetName = agreed?.fleteroNombre || state.sessions.fletero?.nombre || "Fletero";
-      } else {
-        targetDni = f.clienteDni || state.sessions.cliente?.dni || "";
-        targetName = f.clienteNombre || state.sessions.cliente?.nombre || "Cliente";
-      }
-
-      pendingRatingContext = {
-        actor,
-        targetRole,
-        targetDni,
-        targetName,
-        freightId: f.id
-      };
-      selectThumbChoice("up");
-      document.getElementById("ratingReviewInput").value = "";
-      document.getElementById("ratingModalTitle").textContent = actor === "cliente"
-        ? `Calificar a tu fletero (${targetName})`
-        : `Calificar a tu cliente (${targetName})`;
-      document.getElementById("ratingModalSubtitle").textContent = "Elegí 👍 (buena) o 👎 (mala) y escribí una reseña breve.";
+      const agreed = (f.offers || []).find(o => o.id === f.acceptedOfferId) || (f.offers || [])[0];
+      const targetDni = targetRole === "fletero" ? (f.assignedDriverDni || agreed?.fleteroDni || state.sessions.fletero?.dni || "") : (f.clienteDni || state.sessions.cliente?.dni || "");
+      const targetName = targetRole === "fletero" ? (agreed?.fleteroNombre || state.sessions.fletero?.nombre || "Fletero") : (f.clienteNombre || state.sessions.cliente?.nombre || "Cliente");
+      pendingRatingContext = { actor, targetRole, targetDni, targetName, freightId: f.id };
+      selectThumbChoice("up"); document.getElementById("ratingReviewInput").value = "";
+      document.getElementById("ratingModalTitle").textContent = actor === "cliente" ? `Calificar a tu fletero (${targetName})` : `Calificar a tu cliente (${targetName})`;
       openModal("modalRating");
     }
-
     async function submitTripRating() {
       if (!pendingRatingContext) return;
-      const review = (document.getElementById("ratingReviewInput").value || "").trim();
-      const ctx = pendingRatingContext;
-      const bySession = state.sessions[ctx.actor] || state.gateUser || {};
-      const entry = {
-        thumb: selectedThumbValue,
-        review,
-        byName: bySession.nombre || ctx.actor,
-        freightId: ctx.freightId,
-        date: new Date().toLocaleDateString("es-AR")
-      };
-
+      const review = (document.getElementById("ratingReviewInput").value || "").trim(), ctx = pendingRatingContext, bySession = state.sessions[ctx.actor] || state.gateUser || {};
       if (ctx.targetDni) {
         const key = getUserKey(ctx.targetRole, ctx.targetDni);
         state.ratingsByUser[key] = state.ratingsByUser[key] || [];
-        state.ratingsByUser[key].push(entry);
+        state.ratingsByUser[key].push({ thumb: selectedThumbValue, review, byName: bySession.nombre || ctx.actor, freightId: ctx.freightId, date: new Date().toLocaleDateString("es-AR") });
       }
-
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from("calificaciones_flete").insert({
-            pedido_id: ctx.freightId,
-            rol_calificado: ctx.targetRole,
-            dni_calificado: ctx.targetDni || null,
-            nombre_calificado: ctx.targetName,
-            calificacion_tipo: selectedThumbValue === "down" ? "mala" : "buena",
-            resena: review,
-            calificado_por: entry.byName
-          });
-        } catch (e) {}
-      }
-
-      saveState();
-      closeModal("modalRating");
-      pendingRatingContext = null;
-      renderAll();
+      saveState(); closeModal("modalRating"); pendingRatingContext = null; renderAll();
       showToast(selectedThumbValue === "down" ? "Calificación 👎 guardada" : "Calificación 👍 guardada");
     }
-
     async function finalizarViajePorParte(actor) {
-      const f = state.freight;
-      if (!f) return;
-
+      const f = state.freight; if (!f) return;
       openTripRatingModal(actor);
-
       f.finishedBy = f.finishedBy || { cliente: false, fletero: false };
       f.finishedBy[actor] = true;
-
       if (f.finishedBy.cliente && f.finishedBy.fletero) {
-        if (supabaseClient && f.id) {
-          try {
-            await supabaseClient.from("pedidos_flete").delete().eq("id", f.id);
-          } catch (e) {}
-        }
-        state.freight = null;
-        state.cargoPhotos = [];
-        state.cargoPhotoData = "";
-        state.cargoPhotoUrl = "";
-        state.alarmEnabled = false;
-        stopConstantAlarmLoop();
-        saveState();
-        renderAll();
-        showToast("Viaje finalizado por ambos y borrado del panel");
-        return;
+        if (supabaseClient && f.id) { try { await supabaseClient.from("pedidos_flete").delete().eq("id", f.id); } catch (e) {} }
+        state.freight = null; state.cargoPhotos = []; state.cargoPhotoData = ""; state.cargoPhotoUrl = ""; state.alarmEnabled = false; stopConstantAlarmLoop();
+        saveState(); renderAll(); showToast("Viaje finalizado por ambos y borrado del panel"); return;
       }
-
-      f.estado = "finalizado_parcial";
-      saveState();
-      await syncFreightToSupabase(f);
-      renderAll();
-      showToast(actor === "fletero"
-        ? "Marcaste el viaje como finalizado. Esperando confirmación del cliente para borrarlo."
-        : "Marcaste el viaje como finalizado. Esperando confirmación del fletero para borrarlo.");
+      f.estado = "finalizado_parcial"; saveState(); await syncFreightToSupabase(f); renderAll();
     }
 
     function hasCompletedEntryGate() {
-      const g = state.gateUser || {};
-      const c = state.sessions?.cliente || {};
-      const activeDni = g.dni || c.dni || "";
-      if (activeDni && getUserModerationStatus("cliente", activeDni) === "bloqueado") {
-        return false;
-      }
-      if (state.entryCompleted && activeDni && (g.nombre || c.nombre)) {
-        return true;
-      }
-      const docs = g.docs || {};
-      return Boolean(
-        g.nombre &&
-        g.dni &&
-        g.legalAccepted &&
-        docs.fotoPerfil?.name &&
-        docs.dniFrente?.name &&
-        docs.dniDorso?.name
-      );
+      const g = state.gateUser || {}, c = state.sessions?.cliente || {}, activeDni = g.dni || c.dni || "";
+      if (activeDni && getUserModerationStatus("cliente", activeDni) === "bloqueado") return false;
+      return Boolean((state.entryCompleted && activeDni && (g.nombre || c.nombre)) || (g.nombre && g.dni && g.legalAccepted));
     }
-
     function syncGateVisibility() {
       const unlocked = hasCompletedEntryGate();
-      const gateModal = document.getElementById("modalEntryGate");
-      const mainEl = document.getElementById("appMainContainer");
-      const navEl = document.getElementById("appBottomNav");
-      if (gateModal) gateModal.classList.toggle("open", !unlocked);
-      if (mainEl) mainEl.classList.toggle("hidden", !unlocked);
-      if (navEl) navEl.classList.toggle("hidden", !unlocked);
+      document.getElementById("modalEntryGate")?.classList.toggle("open", !unlocked);
+      document.getElementById("appMainContainer")?.classList.toggle("hidden", !unlocked);
+      document.getElementById("appBottomNav")?.classList.toggle("hidden", !unlocked);
     }
-
-    async function handleGateUpload(docKey, e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const dni = (document.getElementById("gateDni").value || state.gateUser?.dni || "sin_dni").trim();
-      const uploadedUrl = await uploadFileToBucket(file, `ingreso/${dni}/${docKey}`);
-      state.gateUser = state.gateUser || { docs: {} };
-      state.gateUser.docs = state.gateUser.docs || {};
-      state.gateUser.docs[docKey] = {
-        name: file.name,
-        url: uploadedUrl || "",
-        uploadedAt: new Date().toISOString()
-      };
-      const statusMap = {
-        fotoPerfil: "gateStatusFotoPerfil",
-        dniFrente: "gateStatusDniFrente",
-        dniDorso: "gateStatusDniDorso"
-      };
-      const statusEl = document.getElementById(statusMap[docKey]);
-      if (statusEl) statusEl.textContent = "✓ Archivo guardado: " + file.name;
-      saveState();
-      showToast("✓ Archivo guardado: " + file.name);
-    }
-
     function submitEntryGate() {
       const nombre = (document.getElementById("gateNombre").value || "").trim();
-      const dni = (document.getElementById("gateDni").value || "").trim();
-      const telefono = (document.getElementById("gateTelefono").value || "").trim();
-      const email = (document.getElementById("gateEmail").value || "").trim();
+      const dni = (document.getElementById("gateDni").value || "").replace(/\D+/g, "").trim();
       const legalAccepted = document.getElementById("gateAcceptLegalCheck").checked;
-      const docs = state.gateUser?.docs || {};
-
-      if (!nombre || !dni) {
-        return showToast("Nombre, apellido y DNI son obligatorios.");
-      }
+      if (!nombre || !dni) return showToast("Nombre, apellido y DNI son obligatorios.");
       const modStatus = getUserModerationStatus("cliente", dni);
-      if (modStatus === "bloqueado" || modStatus === "suspendido") {
-        return showToast("Este DNI está " + modStatus + " y no puede ingresar.");
-      }
-      if (!docs.fotoPerfil?.name || !docs.dniFrente?.name || !docs.dniDorso?.name) {
-        return showToast("Subí foto de perfil, DNI frente y DNI dorso.");
-      }
-      if (!legalAccepted) {
-        return showToast("Aceptá las condiciones de uso de la aplicación para entrar.");
-      }
-
+      if (modStatus === "bloqueado" || modStatus === "suspendido") return showToast("Este DNI está " + modStatus + " y no puede ingresar.");
+      if (!legalAccepted) return showToast("Aceptá las condiciones de uso de la aplicación para entrar.");
       const altaDate = new Date().toISOString().slice(0, 10);
-      state.gateUser = {
-        nombre,
-        dni,
-        telefono,
-        email,
-        legalAccepted: true,
-        docs,
-        altaDate
-      };
+      state.gateUser = { nombre, dni, legalAccepted: true, altaDate };
       state.entryCompleted = true;
-
-      const prevClient = state.sessions.cliente || state.profilesByDni.cliente[dni] || {};
-      const clientObj = {
-        ...prevClient,
-        dni,
-        nombre,
-        telefono,
-        email,
-        fotoName: prevClient.fotoName || docs.fotoPerfil.name,
-        fotoPerfilUrl: prevClient.fotoPerfilUrl || docs.fotoPerfil.url || "",
-        legalAccepted: true,
-        altaDate: prevClient.altaDate || altaDate
-      };
-      state.sessions.cliente = clientObj;
-      state.profilesByDni.cliente[dni] = clientObj;
-
-      const prevDriver = state.sessions.fletero || state.profilesByDni.fletero[dni] || {};
-      const mergedDriverDocs = {
-        fotoPerfil: docs.fotoPerfil,
-        dniFrente: docs.dniFrente,
-        dniDorso: docs.dniDorso,
-        ...(prevDriver.docs || {})
-      };
-      const driverObj = {
-        ...prevDriver,
-        dni: prevDriver.dni || dni,
-        nombre: prevDriver.nombre || nombre,
-        telefono: prevDriver.telefono || telefono,
-        email: prevDriver.email || email,
-        docs: mergedDriverDocs,
-        altaDate: prevDriver.altaDate || altaDate
-      };
-      state.profilesByDni.fletero[dni] = driverObj;
-      state.sessions.fletero = driverObj;
-
-      saveState();
-      syncGateVisibility();
-      renderAll();
-      showToast("Ingreso habilitado para " + nombre);
+      const clientObj = { ...(state.sessions.cliente || state.profilesByDni.cliente[dni] || {}), dni, nombre, legalAccepted: true, altaDate };
+      state.sessions.cliente = clientObj; state.profilesByDni.cliente[dni] = clientObj;
+      saveState(); syncGateVisibility(); renderAll(); showToast("Ingreso habilitado para " + nombre);
     }
 
-    function cancelDriverTermsGate() {
-      closeModal("modalDriverTermsGate");
-      switchTab("cliente");
-    }
-
+    function cancelDriverTermsGate() { closeModal("modalDriverTermsGate"); switchTab("cliente"); }
     function confirmDriverTabTerms() {
-      const checked = document.getElementById("acceptDriverTabLegalCheck").checked;
-      if (!checked) {
-        return showToast("Aceptá las condiciones de uso para entrar a Fletero.");
-      }
-      state.driverTermsAccepted = true;
-      saveState();
-      closeModal("modalDriverTermsGate");
+      if (!document.getElementById("acceptDriverTabLegalCheck").checked) return showToast("Aceptá las condiciones de uso para entrar a Fletero.");
+      state.driverTermsAccepted = true; saveState(); closeModal("modalDriverTermsGate");
       state.activeTab = "fletero";
-      ["cliente", "ruta", "fletero"].forEach(t => {
-        document.getElementById("tab-" + t)?.classList.toggle("hidden", t !== "fletero");
-        document.getElementById("nav-" + t)?.classList.toggle("active", t === "fletero");
-      });
-      renderAll();
-      pullLatestFreightFromSupabase();
+      ["cliente", "ruta", "fletero"].forEach(t => { document.getElementById("tab-" + t)?.classList.toggle("hidden", t !== "fletero"); document.getElementById("nav-" + t)?.classList.toggle("active", t === "fletero"); });
+      renderAll(); pullLatestFreightFromSupabase();
     }
 
-    function getCurrentRole() {
-      return state.activeTab === "fletero" ? "fletero" : "cliente";
-    }
-
-    function getPesoConfig() {
-      const code = state.pesoCode || "ARS";
-      return PESO_CURRENCIES[code] || PESO_CURRENCIES.ARS;
-    }
-
-    function formatPesoAmount(amount) {
-      const cfg = getPesoConfig();
-      return `${cfg.symbol}${Number(amount || 0).toLocaleString("es-AR")} ${cfg.code}`;
-    }
-
-    function setPesoCurrency(val) {
-      const [, code] = (val || "$|ARS").split("|");
-      state.pesoCode = code || "ARS";
-      saveState();
-      renderFreightCard();
-      renderDriverSection();
-    }
-
-    function setAppLanguage(lang) {
-      state.lang = I18N_TEXTS[lang] ? lang : "es";
-      saveState();
-      applyLanguageTexts();
-    }
-
+    function getCurrentRole() { return state.activeTab === "fletero" ? "fletero" : "cliente"; }
+    function getPesoConfig() { return PESO_CURRENCIES[state.pesoCode || "ARS"] || PESO_CURRENCIES.ARS; }
+    function formatPesoAmount(amount) { const cfg = getPesoConfig(); return `${cfg.symbol}${Number(amount || 0).toLocaleString("es-AR")} ${cfg.code}`; }
+    function setPesoCurrency(val) { const [, code] = (val || "$|ARS").split("|"); state.pesoCode = code || "ARS"; saveState(); renderFreightCard(); renderDriverSection(); }
+    function setAppLanguage(lang) { state.lang = I18N_TEXTS[lang] ? lang : "es"; saveState(); applyLanguageTexts(); }
     function applyLanguageTexts() {
       const t = I18N_TEXTS[state.lang] || I18N_TEXTS.es;
-      const mapNav = [
-        ["#nav-cliente span:last-child", t.clienteTab],
-        ["#nav-ruta span:last-child", t.rutaTab],
-        ["#nav-fletero span:last-child", t.fleteroTab]
-      ];
-      mapNav.forEach(([sel, txt]) => {
-        const el = document.querySelector(sel);
-        if (el) el.textContent = txt;
-      });
-      const btnPublish = document.getElementById("btnPublishFreight");
-      const btnOffer = document.getElementById("btnSubmitOffer");
-      const btnDownload = document.getElementById("btnDownloadApk");
-      if (btnPublish) btnPublish.textContent = t.publishBtn;
-      if (btnOffer) btnOffer.textContent = t.sendOfferBtn;
-      if (btnDownload) btnDownload.textContent = t.downloadApk;
+      [["#nav-cliente span:last-child", t.clienteTab], ["#nav-ruta span:last-child", t.rutaTab], ["#nav-fletero span:last-child", t.fleteroTab]].forEach(([s, v]) => { const el = document.querySelector(s); if (el) el.textContent = v; });
+      if (document.getElementById("btnPublishFreight")) document.getElementById("btnPublishFreight").textContent = t.publishBtn;
+      if (document.getElementById("btnSubmitOffer")) document.getElementById("btnSubmitOffer").textContent = t.sendOfferBtn;
+      if (document.getElementById("btnDownloadApk")) document.getElementById("btnDownloadApk").textContent = t.downloadApk;
     }
 
     function playAlarmPulse() {
       if (getCurrentRole() !== "fletero") return;
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext; if (!AudioCtx) return;
         const ctx = new AudioCtx();
-        const freqs = [920, 1240, 920];
-        freqs.forEach((f, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sawtooth";
-          osc.frequency.value = f;
-          gain.gain.setValueAtTime(0.14, ctx.currentTime + idx * 0.13);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.13 + 0.12);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + idx * 0.13);
-          osc.stop(ctx.currentTime + idx * 0.13 + 0.13);
-        });
+        [920, 1240, 920].forEach((f, idx) => { const osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = "sawtooth"; osc.frequency.value = f; gain.gain.setValueAtTime(0.14, ctx.currentTime + idx * 0.13); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.13 + 0.12); osc.connect(gain); gain.connect(ctx.destination); osc.start(ctx.currentTime + idx * 0.13); osc.stop(ctx.currentTime + idx * 0.13 + 0.13); });
       } catch (e) {}
     }
-
-    function startConstantAlarmLoop() {
-      stopConstantAlarmLoop();
-      if (getCurrentRole() !== "fletero" || !state.alarmEnabled || !state.freight || state.freight.estado !== "abierto") {
-        return;
-      }
-      playAlarmPulse();
-      constantAlarmInterval = setInterval(() => {
-        if (getCurrentRole() === "fletero" && state.alarmEnabled && state.freight && state.freight.estado === "abierto") {
-          playAlarmPulse();
-        } else {
-          stopConstantAlarmLoop();
-        }
-      }, 2200);
-    }
-
-    function stopConstantAlarmLoop() {
-      if (constantAlarmInterval) {
-        clearInterval(constantAlarmInterval);
-        constantAlarmInterval = null;
-      }
-    }
-
-    function silenceDriverAlarm() {
-      state.alarmEnabled = false;
-      stopConstantAlarmLoop();
-      saveState();
-      renderAll();
-      showToast("Alarma silenciada");
-    }
-
-    function toggleConstantAlarm() {
-      state.alarmEnabled = !state.alarmEnabled;
-      if (state.alarmEnabled) {
-        startConstantAlarmLoop();
-        showToast("Alarma: ON");
-      } else {
-        stopConstantAlarmLoop();
-        showToast("Alarma: OFF");
-      }
-      saveState();
-      renderAll();
-    }
+    function startConstantAlarmLoop() { stopConstantAlarmLoop(); if (getCurrentRole() !== "fletero" || !state.alarmEnabled || !state.freight || state.freight.estado !== "abierto") return; playAlarmPulse(); constantAlarmInterval = setInterval(() => { if (getCurrentRole() === "fletero" && state.alarmEnabled && state.freight && state.freight.estado === "abierto") playAlarmPulse(); else stopConstantAlarmLoop(); }, 2200); }
+    function stopConstantAlarmLoop() { if (constantAlarmInterval) { clearInterval(constantAlarmInterval); constantAlarmInterval = null; } }
+    function silenceDriverAlarm() { state.alarmEnabled = false; stopConstantAlarmLoop(); saveState(); renderAll(); showToast("Alarma silenciada"); }
+    function toggleConstantAlarm() { state.alarmEnabled = !state.alarmEnabled; if (state.alarmEnabled) startConstantAlarmLoop(); else stopConstantAlarmLoop(); saveState(); renderAll(); }
 
     async function uploadFileToBucket(file, folder) {
       if (!supabaseClient || !file) return "";
@@ -2000,603 +1267,165 @@
         const cleanName = `${folder}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
         const { error } = await supabaseClient.storage.from(STORAGE_BUCKET).upload(cleanName, file, { upsert: true });
         if (error) return "";
-        const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(cleanName);
-        return data?.publicUrl || "";
-      } catch (e) {
-        return "";
-      }
+        return supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(cleanName)?.data?.publicUrl || "";
+      } catch (e) { return ""; }
     }
 
     async function syncUserToSupabase(user, role) {
       if (!supabaseClient || !user || !user.dni) return;
       const altaDate = user.altaDate || new Date().toISOString().slice(0, 10);
-      const modStatus = getUserModerationStatus(role, user.dni);
-      try {
-        await supabaseClient.from("usuarios_fletes").upsert({
-          dni: `${role}_${user.dni}`,
-          nombre: user.nombre,
-          rol: role,
-          estado_cuenta: modStatus,
-          foto_perfil_url: user.fotoPerfilUrl || user.docs?.fotoPerfil?.url || null,
-          fecha_alta: altaDate,
-          payload: user,
-          updated_at: new Date().toISOString()
-        });
-      } catch (e) {}
-
-      try {
-        await supabaseClient.from("perfiles").upsert({
-          id: `flete_${role}_${user.dni}`,
-          nombre: user.nombre,
-          dni: user.dni,
-          rol: role === "fletero" ? "chofer" : "pasajero",
-          servicio: "flete",
-          creado_en: altaDate
-        });
-      } catch (e) {}
+      try { await supabaseClient.from("usuarios_fletes").upsert({ dni: `${role}_${user.dni}`, nombre: user.nombre, rol: role, estado_cuenta: getUserModerationStatus(role, user.dni), fecha_alta: altaDate, payload: user, updated_at: new Date().toISOString() }); } catch (e) {}
+      try { await supabaseClient.from("perfiles").upsert({ id: `flete_${role}_${user.dni}`, nombre: user.nombre, dni: user.dni, rol: role === "fletero" ? "chofer" : "pasajero", servicio: "flete", creado_en: altaDate }); } catch (e) {}
     }
 
     async function syncFreightToSupabase(freight) {
       if (!supabaseClient || !freight || !freight.id) return;
       try {
-        const pt = routePoints[simIndex] || routePoints[0];
-        const photos = getCargoPhotosList();
-        await supabaseClient.from("pedidos_flete").upsert({
-          id: freight.id,
-          dni_cliente: freight.clienteDni || state.sessions.cliente?.dni || null,
-          cliente_nombre: freight.clienteNombre || "Cliente",
-          tipo: freight.tipo,
-          origen: freight.origen,
-          destino: freight.destino,
-          detalle: freight.detalle,
-          cargadores_requeridos: freight.cargadores,
-          foto_carga_url: state.cargoPhotoUrl || photos.find(p => p.startsWith("http")) || null,
-          estado: freight.estado,
-          latitud: pt[0],
-          longitud: pt[1],
-          offers_json: freight.offers || [],
-          accepted_offer_id: freight.acceptedOfferId || null,
-          assigned_driver_dni: freight.assignedDriverDni || null
-        });
+        const pt = routePoints[simIndex] || routePoints[0], photos = getCargoPhotosList();
+        await supabaseClient.from("pedidos_flete").upsert({ id: freight.id, dni_cliente: freight.clienteDni || state.sessions.cliente?.dni || null, cliente_nombre: freight.clienteNombre || "Cliente", tipo: freight.tipo, origen: freight.origen, destino: freight.destino, detalle: freight.detalle, cargadores_requeridos: freight.cargadores, foto_carga_url: state.cargoPhotoUrl || photos.find(p => p.startsWith("http")) || null, estado: freight.estado, latitud: pt[0], longitud: pt[1], offers_json: freight.offers || [], accepted_offer_id: freight.acceptedOfferId || null, assigned_driver_dni: freight.assignedDriverDni || null });
       } catch (e) {}
     }
 
     async function pullLatestFreightFromSupabase() {
       if (!supabaseClient) return;
       try {
-        const { data } = await supabaseClient
-          .from("pedidos_flete")
-          .select("*")
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle();
+        const { data } = await supabaseClient.from("pedidos_flete").select("*").order("created_at", { ascending: false }).limit(1).maybeSingle();
         if (data && data.id) {
-          const estadoRemoto = data.estado || "abierto";
-          if (estadoRemoto === "cancelado") {
-            state.freight = null;
-            stopConstantAlarmLoop();
-            saveState();
-            renderFreightCard();
-            renderDriverSection();
-            updateRouteTitle();
-            return;
-          }
-          const remoteOffers = Array.isArray(data.offers_json) ? data.offers_json : (state.freight?.offers || []);
-          state.freight = {
-            ...(state.freight || {}),
-            id: data.id,
-            clienteNombre: data.cliente_nombre || "Cliente",
-            clienteDni: data.dni_cliente || "",
-            tipo: data.tipo || "Flete chico",
-            origen: data.origen || "San Miguel de Tucumán",
-            destino: data.destino || "Santiago del Estero",
-            detalle: data.detalle || "Carga general",
-            cargadores: data.cargadores_requeridos || "1 cargador / ayudante",
-            estado: estadoRemoto,
-            acceptedOfferId: data.accepted_offer_id || null,
-            assignedDriverDni: data.assigned_driver_dni || null,
-            finishedBy: state.freight?.finishedBy || { cliente: false, fletero: false },
-            offers: remoteOffers,
-            messages: state.freight?.messages || [{ sender: "Sistema Vixi", text: "Chat interno habilitado." }]
-          };
-          if (data.foto_carga_url) {
-            state.cargoPhotoUrl = data.foto_carga_url;
-            state.cargoPhotos = Array.isArray(state.cargoPhotos) ? state.cargoPhotos : [];
-            if (!state.cargoPhotos.includes(data.foto_carga_url)) {
-              state.cargoPhotos.push(data.foto_carga_url);
-            }
-          }
-          if (state.freight.estado !== "abierto") {
-            stopConstantAlarmLoop();
-          } else if (getCurrentRole() === "fletero" && state.alarmEnabled) {
-            startConstantAlarmLoop();
-          }
-          ensureAutoTripMovement();
-          saveState();
-          renderFreightCard();
-          renderDriverSection();
-          updateRouteTitle();
+          if ((data.estado || "abierto") === "cancelado") { state.freight = null; stopConstantAlarmLoop(); saveState(); renderFreightCard(); renderDriverSection(); updateRouteTitle(); return; }
+          state.freight = { ...(state.freight || {}), id: data.id, clienteNombre: data.cliente_nombre || "Cliente", clienteDni: data.dni_cliente || "", tipo: data.tipo || "Flete chico", origen: data.origen || "San Miguel de Tucumán", destino: data.destino || "Santiago del Estero", detalle: data.detalle || "Carga general", cargadores: data.cargadores_requeridos || "1 cargador / ayudante", estado: data.estado || "abierto", acceptedOfferId: data.accepted_offer_id || null, assignedDriverDni: data.assigned_driver_dni || null, finishedBy: state.freight?.finishedBy || { cliente: false, fletero: false }, offers: Array.isArray(data.offers_json) ? data.offers_json : (state.freight?.offers || []), messages: state.freight?.messages || [{ sender: "Sistema Vixi", text: "Chat interno habilitado." }] };
+          if (data.foto_carga_url) { state.cargoPhotoUrl = data.foto_carga_url; state.cargoPhotos = state.cargoPhotos || []; if (!state.cargoPhotos.includes(data.foto_carga_url)) state.cargoPhotos.push(data.foto_carga_url); }
+          if (state.freight.estado !== "abierto") stopConstantAlarmLoop(); else if (getCurrentRole() === "fletero" && state.alarmEnabled) startConstantAlarmLoop();
+          ensureAutoTripMovement(); saveState(); renderFreightCard(); renderDriverSection(); updateRouteTitle();
         }
       } catch (e) {}
     }
 
     function saveState() {
-      try {
-        const compactState = {
-          ...state,
-          cargoPhotoData: "",
-          cargoPhotos: (state.cargoPhotos || []).filter(p => typeof p === "string" && p.startsWith("http"))
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(compactState));
-      } catch (e) {}
-      if (state.sessions?.cliente) {
-        syncUserToSupabase(state.sessions.cliente, "cliente");
-      }
-      if (state.sessions?.fletero) {
-        syncUserToSupabase(state.sessions.fletero, "fletero");
-      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, cargoPhotoData: "", cargoPhotos: (state.cargoPhotos || []).filter(p => typeof p === "string" && p.startsWith("http")) })); } catch (e) {}
+      if (state.sessions?.cliente) syncUserToSupabase(state.sessions.cliente, "cliente");
+      if (state.sessions?.fletero) syncUserToSupabase(state.sessions.fletero, "fletero");
     }
 
-    function showToast(msg) {
-      const el = document.getElementById("toastBox");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 3600);
-    }
-
+    function showToast(msg) { const el = document.getElementById("toastBox"); el.textContent = msg; el.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove("show"), 3600); }
     function compressImageFile(file, maxWidth = 1024, quality = 0.72) {
       return new Promise((resolve) => {
-        const img = new Image();
-        const url = URL.createObjectURL(file);
-        img.onload = () => {
-          const scale = Math.min(1, maxWidth / img.width);
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          URL.revokeObjectURL(url);
-          resolve(canvas.toDataURL("image/jpeg", quality));
-        };
-        img.onerror = () => {
-          URL.revokeObjectURL(url);
-          resolve("");
-        };
+        const img = new Image(), url = URL.createObjectURL(file);
+        img.onload = () => { const scale = Math.min(1, maxWidth / img.width), canvas = document.createElement("canvas"); canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale); canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height); URL.revokeObjectURL(url); resolve(canvas.toDataURL("image/jpeg", quality)); };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(""); };
         img.src = url;
       });
     }
-
     async function handleCargoPhoto(e) {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
+      const files = Array.from(e.target.files || []); if (!files.length) return;
       state.cargoPhotos = Array.isArray(state.cargoPhotos) ? [...state.cargoPhotos] : [];
-
       for (const file of files) {
-        const compressedDataUrl = await compressImageFile(file);
-        const uploadedUrl = await uploadFileToBucket(file, "cargas");
-        const bestSrc = uploadedUrl || compressedDataUrl;
-        if (bestSrc && !state.cargoPhotos.includes(bestSrc)) {
-          state.cargoPhotos.push(bestSrc);
-        }
+        const compressedDataUrl = await compressImageFile(file), uploadedUrl = await uploadFileToBucket(file, "cargas"), bestSrc = uploadedUrl || compressedDataUrl;
+        if (bestSrc && !state.cargoPhotos.includes(bestSrc)) state.cargoPhotos.push(bestSrc);
         if (compressedDataUrl) state.cargoPhotoData = compressedDataUrl;
         if (uploadedUrl) state.cargoPhotoUrl = uploadedUrl;
       }
-
-      e.target.value = "";
-      saveState();
-      renderDraftPhotoPreview();
-      renderFreightCard();
-      renderDriverSection();
-      showToast(`${files.length} foto(s) lista(s)`);
-    }
-
-    async function handleRoleFoto(role, e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const statusEl = document.getElementById("clientFotoStatus");
-      statusEl.textContent = "✓ Archivo guardado: " + file.name;
-      statusEl.dataset.fileName = file.name;
-      const uploadedUrl = await uploadFileToBucket(file, `perfiles/${role}`);
-      if (uploadedUrl) {
-        statusEl.dataset.url = uploadedUrl;
-      }
-    }
-
-    async function handleDriverDocUpload(docKey, e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const dni = (document.getElementById("driverDni").value || state.sessions.fletero?.dni || state.gateUser?.dni || "sin_dni").trim();
-      const uploadedUrl = await uploadFileToBucket(file, `fletero_docs/${dni}/${docKey}`);
-      const existing = state.profilesByDni.fletero[dni] || state.sessions.fletero || { docs: {} };
-      existing.docs = existing.docs || {};
-      existing.docs[docKey] = {
-        name: file.name,
-        url: uploadedUrl || "",
-        uploadedAt: new Date().toISOString()
-      };
-      if (dni && dni !== "sin_dni") {
-        state.profilesByDni.fletero[dni] = existing;
-      }
-      if (state.sessions.fletero?.dni === dni || !state.sessions.fletero?.dni) {
-        state.sessions.fletero = { ...(state.sessions.fletero || {}), docs: existing.docs };
-      }
-      saveState();
-      refreshDriverDocStatuses(existing.docs);
-      renderDriverSection();
-      showToast("✓ Archivo guardado: " + file.name);
-    }
-
-    function refreshDriverDocStatuses(docsObj = {}) {
-      DRIVER_DOC_FIELDS.forEach(f => {
-        const el = document.getElementById(f.statusId);
-        if (!el) return;
-        const item = docsObj?.[f.key];
-        el.textContent = item?.name ? `✓ Archivo guardado: ${item.name}` : "";
-      });
+      e.target.value = ""; saveState(); renderDraftPhotoPreview(); renderFreightCard(); renderDriverSection(); showToast(`${files.length} foto(s) lista(s)`);
     }
 
     async function recoverRoleByDni(role) {
-      const recoverInputId = role === "fletero" ? "driverRecoverDni" : "clientRecoverDni";
-      const dni = (document.getElementById(recoverInputId).value || "").trim();
+      const dni = (document.getElementById(role === "fletero" ? "driverRecoverDni" : "clientRecoverDni").value || "").replace(/\D+/g, "").trim();
       if (!dni) return showToast("Ingresá un DNI para recuperar.");
-
       const modStatus = getUserModerationStatus(role, dni);
-      if (modStatus === "bloqueado" || modStatus === "suspendido") {
-        return showToast("Esta cuenta está " + modStatus + ".");
-      }
-
+      if (modStatus === "bloqueado" || modStatus === "suspendido") return showToast("Esta cuenta está " + modStatus + ".");
       let found = state.profilesByDni?.[role]?.[dni] || null;
-      if (!found && supabaseClient) {
-        try {
-          const { data } = await supabaseClient.from("usuarios_fletes").select("*").eq("dni", `${role}_${dni}`).maybeSingle();
-          if (data?.payload) {
-            found = data.payload;
-            state.profilesByDni[role][dni] = found;
-          }
-        } catch (e) {}
-      }
-
-      if (!found) {
-        return showToast("No se encontró ese DNI en " + (role === "fletero" ? "Fletero" : "Cliente") + ".");
-      }
-
-      if (role === "cliente") {
-        state.sessions.cliente = found;
-        if (state.freight && state.freight.estado === "abierto" && state.freight.offers.length === 0) {
-          state.freight.clienteNombre = found.nombre || "Cliente";
-          state.freight.clienteDni = found.dni || "";
-        }
-        document.getElementById("clientDni").value = found.dni || "";
-        document.getElementById("clientNombre").value = found.nombre || "";
-        document.getElementById("clientTelefono").value = found.telefono || "";
-        document.getElementById("clientEmail").value = found.email || "";
-        document.getElementById("clientFotoStatus").textContent = found.fotoName ? `✓ Archivo guardado: ${found.fotoName}` : "";
-        document.getElementById("clientFotoStatus").dataset.fileName = found.fotoName || "";
-        document.getElementById("clientFotoStatus").dataset.url = found.fotoPerfilUrl || "";
-        document.getElementById("acceptClientLegalCheck").checked = Boolean(found.legalAccepted);
-      } else {
-        state.sessions.fletero = found;
-        document.getElementById("driverDni").value = found.dni || "";
-        document.getElementById("driverNombre").value = found.nombre || "";
-        document.getElementById("driverTelefono").value = found.telefono || "";
-        document.getElementById("driverEmail").value = found.email || "";
-        document.getElementById("acceptDriverLegalCheck").checked = Boolean(found.legalAccepted);
-        refreshDriverDocStatuses(found.docs || {});
-      }
-
-      saveState();
-      renderAll();
-      showToast("Cuenta recuperada: " + found.nombre);
+      if (!found && supabaseClient) { try { const { data } = await supabaseClient.from("usuarios_fletes").select("*").eq("dni", `${role}_${dni}`).maybeSingle(); if (data?.payload) { found = data.payload; state.profilesByDni[role][dni] = found; } } catch (e) {} }
+      if (!found) return showToast("No se encontró ese DNI en " + (role === "fletero" ? "Fletero" : "Cliente") + ".");
+      state.sessions[role] = found;
+      if (role === "cliente") { document.getElementById("clientDni").value = found.dni || ""; document.getElementById("clientNombre").value = found.nombre || ""; document.getElementById("acceptClientLegalCheck").checked = Boolean(found.legalAccepted); }
+      else { document.getElementById("driverDni").value = found.dni || ""; document.getElementById("driverNombre").value = found.nombre || ""; document.getElementById("acceptDriverLegalCheck").checked = Boolean(found.legalAccepted); }
+      saveState(); renderAll(); showToast("Cuenta recuperada: " + found.nombre);
     }
 
     function saveClientAuth() {
-      const dni = (document.getElementById("clientDni").value || "").trim();
-      const nombre = (document.getElementById("clientNombre").value || "").trim();
-      const telefono = (document.getElementById("clientTelefono").value || "").trim();
-      const email = (document.getElementById("clientEmail").value || "").trim();
-      const legalAccepted = document.getElementById("acceptClientLegalCheck").checked;
-      const fotoEl = document.getElementById("clientFotoStatus");
+      const dni = (document.getElementById("clientDni").value || "").replace(/\D+/g, "").trim(), nombre = (document.getElementById("clientNombre").value || "").trim(), legalAccepted = document.getElementById("acceptClientLegalCheck").checked;
+      if (!dni || !nombre) return showToast("Completá tu nombre, apellido y DNI.");
+      if (!legalAccepted) return showToast("Aceptá las condiciones de uso de la aplicación.");
       const prev = state.sessions.cliente || state.profilesByDni.cliente[dni] || {};
-      const fotoName = fotoEl.dataset.fileName || prev.fotoName || state.gateUser?.docs?.fotoPerfil?.name || "";
-      const fotoPerfilUrl = fotoEl.dataset.url || prev.fotoPerfilUrl || state.gateUser?.docs?.fotoPerfil?.url || "";
-
-      if (!dni || !nombre) {
-        return showToast("Completá tu nombre, apellido y DNI.");
-      }
-      const modStatus = getUserModerationStatus("cliente", dni);
-      if (modStatus === "bloqueado" || modStatus === "suspendido") {
-        return showToast("Esta cuenta está " + modStatus + ".");
-      }
-      if (!legalAccepted) {
-        return showToast("Aceptá las condiciones de uso de la aplicación.");
-      }
-
-      const sessionObj = {
-        dni,
-        nombre,
-        telefono,
-        email,
-        fotoName,
-        fotoPerfilUrl,
-        legalAccepted: true,
-        altaDate: prev.altaDate || new Date().toISOString().slice(0, 10)
-      };
-
-      state.sessions.cliente = sessionObj;
-      state.profilesByDni.cliente[dni] = sessionObj;
-      if (state.freight && state.freight.estado === "abierto" && state.freight.offers.length === 0) {
-        state.freight.clienteNombre = nombre;
-        state.freight.clienteDni = dni;
-      }
-      saveState();
-      closeModal("modalClientAuth");
-      renderAll();
-      showToast("Cuenta de cliente guardada: " + nombre);
+      const sessionObj = { dni, nombre, legalAccepted: true, altaDate: prev.altaDate || new Date().toISOString().slice(0, 10) };
+      state.sessions.cliente = sessionObj; state.profilesByDni.cliente[dni] = sessionObj;
+      saveState(); closeModal("modalClientAuth"); renderAll(); showToast("Cuenta de cliente guardada: " + nombre);
     }
 
     function getMissingDriverRequirements(driverObj) {
       const missing = [];
       if (!driverObj?.nombre) missing.push("Nombre y apellido");
       if (!driverObj?.dni) missing.push("DNI");
-      const docs = driverObj?.docs || {};
-      DRIVER_DOC_FIELDS.forEach(f => {
-        if (!docs[f.key]?.name) missing.push(f.label);
-      });
       if (!driverObj?.legalAccepted) missing.push("Aceptar condiciones de fletero");
       return missing;
     }
-
-    function hasAllDriverDocuments(driverObj) {
-      return getMissingDriverRequirements(driverObj).length === 0;
-    }
+    function hasAllDriverDocuments(driverObj) { return getMissingDriverRequirements(driverObj).length === 0; }
 
     function saveDriverAuth() {
-      const dni = (document.getElementById("driverDni").value || "").trim();
-      const nombre = (document.getElementById("driverNombre").value || "").trim();
-      const telefono = (document.getElementById("driverTelefono").value || "").trim();
-      const email = (document.getElementById("driverEmail").value || "").trim();
-      const legalAccepted = document.getElementById("acceptDriverLegalCheck").checked;
-      const prev = state.profilesByDni.fletero[dni] || state.sessions.fletero || {};
-
-      if (!dni || !nombre) {
-        return showToast("Completá tu nombre, apellido y DNI de fletero.");
-      }
+      const dni = (document.getElementById("driverDni").value || "").replace(/\D+/g, "").trim(), nombre = (document.getElementById("driverNombre").value || "").trim(), legalAccepted = document.getElementById("acceptDriverLegalCheck").checked;
+      if (!dni || !nombre) return showToast("Completá tu nombre, apellido y DNI de fletero.");
       const modStatus = getUserModerationStatus("fletero", dni);
-      if (modStatus === "bloqueado" || modStatus === "suspendido") {
-        return showToast("Este fletero está " + modStatus + " y no puede operar.");
-      }
-
-      const mergedDocs = {
-        ...(state.gateUser?.docs || {}),
-        ...(prev.docs || {}),
-        ...(state.sessions.fletero?.docs || {})
-      };
-      const driverObj = {
-        dni,
-        nombre,
-        telefono,
-        email,
-        legalAccepted,
-        docs: mergedDocs,
-        altaDate: prev.altaDate || new Date().toISOString().slice(0, 10)
-      };
-
-      state.profilesByDni.fletero[dni] = driverObj;
-      state.sessions.fletero = driverObj;
-      if (legalAccepted) {
-        state.driverTermsAccepted = true;
-      }
+      if (modStatus === "bloqueado" || modStatus === "suspendido") return showToast("Este fletero está " + modStatus + " y no puede operar.");
+      const prev = state.profilesByDni.fletero[dni] || state.sessions.fletero || {};
+      const driverObj = { dni, nombre, legalAccepted, altaDate: prev.altaDate || new Date().toISOString().slice(0, 10) };
+      state.profilesByDni.fletero[dni] = driverObj; state.sessions.fletero = driverObj;
+      if (legalAccepted) state.driverTermsAccepted = true;
       saveState();
-
       const missing = getMissingDriverRequirements(driverObj);
-      if (missing.length) {
-        renderAll();
-        return showToast("Falta en Mi cuenta: " + missing.join(", "));
-      }
-
-      closeModal("modalDriverAuth");
-      renderAll();
-      showToast("Fletero habilitado para ofertar o tomar pedidos: " + nombre);
+      if (missing.length) { renderAll(); return showToast("Falta en Mi cuenta: " + missing.join(", ")); }
+      closeModal("modalDriverAuth"); renderAll(); showToast("Fletero habilitado: " + nombre);
     }
 
     function publishFreight() {
-      try {
-        const clienteSession = state.sessions.cliente;
-        if (!clienteSession?.dni || !clienteSession?.nombre || !clienteSession?.legalAccepted) {
-          openModal("modalClientAuth");
-          return showToast("Completá tu nombre, apellido, DNI y aceptá las condiciones de uso.");
-        }
-        const modStatus = getUserModerationStatus("cliente", clienteSession.dni);
-        if (modStatus === "bloqueado" || modStatus === "suspendido") {
-          return showToast("Tu cuenta de cliente está " + modStatus + ".");
-        }
-
-        const tipo = document.getElementById("fleteTipo").value;
-        const origen = (document.getElementById("fleteOrigen").value || "").trim();
-        const destino = (document.getElementById("fleteDestino").value || "").trim();
-        const detalle = (document.getElementById("fleteDetalle").value || "Carga general").trim();
-        const cargadores = document.getElementById("fleteCargadores").value;
-
-        state.freight = {
-          id: "FLT-" + Math.floor(1000 + Math.random() * 9000),
-          clienteNombre: clienteSession.nombre,
-          clienteDni: clienteSession.dni,
-          tipo,
-          origen,
-          destino,
-          detalle,
-          cargadores,
-          estado: "abierto",
-          acceptedOfferId: null,
-          assignedDriverDni: null,
-          finishedBy: { cliente: false, fletero: false },
-          offers: [],
-          messages: [
-            { sender: "Sistema Vixi", text: `Pedido publicado por ${clienteSession.nombre} (DNI ${clienteSession.dni}). Chat interno habilitado.` }
-          ]
-        };
-
-        state.alarmEnabled = true;
-        updateRouteTitle();
-        saveState();
-        syncFreightToSupabase(state.freight);
-        renderAll();
-        if (getCurrentRole() === "fletero") {
-          startConstantAlarmLoop();
-        } else {
-          stopConstantAlarmLoop();
-        }
-        showToast("Pedido publicado por " + clienteSession.nombre + ".");
-      } catch (err) {
-        showToast("Error al publicar: " + (err?.message || "revisá los datos"));
-      }
+      const clienteSession = state.sessions.cliente;
+      if (!clienteSession?.dni || !clienteSession?.nombre || !clienteSession?.legalAccepted) { openModal("modalClientAuth"); return showToast("Completá tu nombre, apellido, DNI y aceptá las condiciones de uso."); }
+      state.freight = { id: "FLT-" + Math.floor(1000 + Math.random() * 9000), clienteNombre: clienteSession.nombre, clienteDni: clienteSession.dni, tipo: document.getElementById("fleteTipo").value, origen: (document.getElementById("fleteOrigen").value || "").trim(), destino: (document.getElementById("fleteDestino").value || "").trim(), detalle: (document.getElementById("fleteDetalle").value || "Carga general").trim(), cargadores: document.getElementById("fleteCargadores").value, estado: "abierto", acceptedOfferId: null, assignedDriverDni: null, finishedBy: { cliente: false, fletero: false }, offers: [], messages: [{ sender: "Sistema Vixi", text: `Pedido publicado por ${clienteSession.nombre} (DNI ${clienteSession.dni}). Chat interno habilitado.` }] };
+      state.alarmEnabled = true; updateRouteTitle(); saveState(); syncFreightToSupabase(state.freight); renderAll();
+      if (getCurrentRole() === "fletero") startConstantAlarmLoop(); else stopConstantAlarmLoop();
+      showToast("Pedido publicado por " + clienteSession.nombre + ".");
     }
 
     async function submitDriverOffer() {
       const driver = state.sessions.fletero;
-      const modStatus = getUserModerationStatus("fletero", driver?.dni);
-      if (modStatus === "bloqueado" || modStatus === "suspendido") {
-        return showToast("Este fletero está " + modStatus + " y no puede ofertar.");
-      }
-
       const missing = getMissingDriverRequirements(driver);
-      if (missing.length) {
-        openModal("modalDriverAuth");
-        return showToast("Para ofertar, completá en Mi cuenta: " + missing.join(", "));
-      }
-
-      if (!state.freight || state.freight.estado !== "abierto") {
-        return showToast("No hay pedido abierto disponible.");
-      }
-
-      const vehiculo = (document.getElementById("offerVehiculo").value || "Unidad de flete").trim();
-      const cargadores = document.getElementById("offerCargadores").value;
+      if (missing.length) { openModal("modalDriverAuth"); return showToast("Para ofertar, completá en Mi cuenta: " + missing.join(", ")); }
+      if (!state.freight || state.freight.estado !== "abierto") return showToast("No hay pedido abierto disponible.");
       const monto = Number(document.getElementById("offerMonto").value || 0);
       if (monto <= 0) return showToast("Ingresá un monto válido.");
-
-      const offerObj = {
-        id: "OFR-" + Date.now(),
-        fleteroNombre: driver.nombre,
-        fleteroDni: driver.dni,
-        vehiculo,
-        cargadores,
-        monto
-      };
-
+      const offerObj = { id: "OFR-" + Date.now(), fleteroNombre: driver.nombre, fleteroDni: driver.dni, vehiculo: (document.getElementById("offerVehiculo").value || "Unidad de flete").trim(), cargadores: document.getElementById("offerCargadores").value, monto };
       state.freight.offers = [offerObj, ...(state.freight.offers || [])];
-      state.alarmEnabled = false;
-      stopConstantAlarmLoop();
-      saveState();
-      await syncFreightToSupabase(state.freight);
-
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from("ofertas_flete").insert({
-            id: offerObj.id,
-            pedido_id: state.freight.id,
-            dni_fletero: driver.dni,
-            fletero_nombre: offerObj.fleteroNombre,
-            vehiculo: offerObj.vehiculo,
-            cargadores: offerObj.cargadores,
-            monto_ars: offerObj.monto,
-            estado: "pendiente"
-          });
-        } catch (e) {}
-      }
-
-      renderAll();
+      state.alarmEnabled = false; stopConstantAlarmLoop(); saveState(); await syncFreightToSupabase(state.freight); renderAll();
       showToast("Oferta enviada por " + driver.nombre + " (" + formatPesoAmount(monto) + ")");
     }
 
     function acceptOffer(offerId) {
       if (!state.freight) return;
-      const offer = state.freight.offers.find(o => o.id === offerId);
-      if (!offer) return;
-      state.freight.estado = "aceptada";
-      state.freight.acceptedOfferId = offer.id;
-      state.freight.assignedDriverDni = offer.fleteroDni || null;
-      state.freight.finishedBy = { cliente: false, fletero: false };
-      state.alarmEnabled = false;
-      stopConstantAlarmLoop();
-      state.freight.messages.push({
-        sender: "Sistema Vixi",
-        text: `Viaje acordado y aceptado con ${offer.fleteroNombre} (DNI ${offer.fleteroDni || "—"}) por ${formatPesoAmount(offer.monto)}.`
-      });
-      ensureAutoTripMovement();
-      saveState();
-      syncFreightToSupabase(state.freight);
-      renderAll();
-      showToast("Viaje aceptado con " + offer.fleteroNombre + ". GPS activo en ruta.");
+      const offer = state.freight.offers.find(o => o.id === offerId); if (!offer) return;
+      state.freight.estado = "aceptada"; state.freight.acceptedOfferId = offer.id; state.freight.assignedDriverDni = offer.fleteroDni || null; state.freight.finishedBy = { cliente: false, fletero: false };
+      state.alarmEnabled = false; stopConstantAlarmLoop();
+      state.freight.messages.push({ sender: "Sistema Vixi", text: `Viaje acordado y aceptado con ${offer.fleteroNombre} por ${formatPesoAmount(offer.monto)}.` });
+      ensureAutoTripMovement(); saveState(); syncFreightToSupabase(state.freight); renderAll();
     }
 
-    async function cancelarViaje(actor) {
-      const currentFreight = state.freight;
-      if (supabaseClient && currentFreight?.id) {
-        try {
-          await supabaseClient.from("pedidos_flete").update({
-            estado: "cancelado",
-            assigned_driver_dni: null,
-            accepted_offer_id: null
-          }).eq("id", currentFreight.id);
-        } catch (e) {}
-      }
-      stopAutoTripMovement();
-      state.freight = null;
-      state.alarmEnabled = false;
-      stopConstantAlarmLoop();
-      saveState();
-      renderAll();
-      showToast("Viaje cancelado");
+    async function cancelarViaje() {
+      if (supabaseClient && state.freight?.id) { try { await supabaseClient.from("pedidos_flete").update({ estado: "cancelado", assigned_driver_dni: null, accepted_offer_id: null }).eq("id", state.freight.id); } catch (e) {} }
+      stopAutoTripMovement(); state.freight = null; state.alarmEnabled = false; stopConstantAlarmLoop(); saveState(); renderAll(); showToast("Viaje cancelado");
     }
 
     async function sendChatMessage() {
       if (!state.freight) return;
-      const input = document.getElementById("chatInput");
-      const text = (input?.value || "").trim();
-      if (!text) return;
-      const role = getCurrentRole();
-      const session = state.sessions[role];
-      const sender = session?.nombre || (role === "fletero" ? "Fletero" : "Cliente");
-      state.freight.messages.push({ sender, text });
-      input.value = "";
-      saveState();
-
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from("mensajes_flete").insert({
-            pedido_id: state.freight.id,
-            remitente: sender,
-            mensaje: text
-          });
-        } catch (e) {}
-      }
-
-      renderFreightCard();
-      renderDriverSection();
+      const input = document.getElementById("chatInput"), text = (input?.value || "").trim(); if (!text) return;
+      const role = getCurrentRole(), sender = state.sessions[role]?.nombre || (role === "fletero" ? "Fletero" : "Cliente");
+      state.freight.messages.push({ sender, text }); input.value = ""; saveState(); renderFreightCard(); renderDriverSection();
     }
 
     function syncMapVehiclePosition(pt) {
       try {
         if (vehicleMarker) vehicleMarker.setLatLng(pt);
         if (mapInstance && followVehicle) mapInstance.panTo(pt, { animate: true });
-
         if (mapLibreInstance && mapLibreReady) {
-          const lngLat = [pt[1], pt[0]];
           const src = mapLibreInstance.getSource("vixi-vehicle");
-          if (src) {
-            src.setData({
-              type: "FeatureCollection",
-              features: [{ type: "Feature", geometry: { type: "Point", coordinates: lngLat } }]
-            });
-          }
-          if (followVehicle) {
-            mapLibreInstance.easeTo({
-              center: lngLat,
-              pitch: mapTilt25D ? 52 : 0,
-              duration: 900
-            });
-          }
+          if (src) src.setData({ type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Point", coordinates: [pt[1], pt[0]] } }] });
+          if (followVehicle) mapLibreInstance.easeTo({ center: [pt[1], pt[0]], pitch: mapTilt25D ? 52 : 0, duration: 900 });
         }
       } catch (e) {}
     }
@@ -2604,483 +1433,106 @@
     function initMap() {
       try {
         const startPt = routePoints[simIndex] || routePoints[0];
-
         if (window.maplibregl && !mapLibreInstance) {
           try {
-            mapLibreInstance = new maplibregl.Map({
-              container: "map",
-              style: "https://tiles.openfreemap.org/styles/positron",
-              center: [startPt[1], startPt[0]],
-              zoom: 7.2,
-              pitch: mapTilt25D ? 52 : 0,
-              bearing: -14,
-              antialias: false
-            });
+            mapLibreInstance = new maplibregl.Map({ container: "map", style: "https://tiles.openfreemap.org/styles/positron", center: [startPt[1], startPt[0]], zoom: 7.2, pitch: mapTilt25D ? 52 : 0, bearing: -14, antialias: false });
             mapLibreInstance.addControl(new maplibregl.NavigationControl({ showCompass: true }), "top-right");
-
             mapLibreInstance.on("load", () => {
               mapLibreReady = true;
-              const coords = routePoints.map(p => [p[1], p[0]]);
-              mapLibreInstance.addSource("vixi-route", {
-                type: "geojson",
-                data: { type: "Feature", geometry: { type: "LineString", coordinates: coords } }
-              });
-              mapLibreInstance.addLayer({
-                id: "vixi-route-line",
-                type: "line",
-                source: "vixi-route",
-                paint: { "line-color": "#38bdf8", "line-width": 5, "line-dasharray": [2, 1.5] }
-              });
-
-              mapLibreInstance.addSource("vixi-vehicle", {
-                type: "geojson",
-                data: {
-                  type: "FeatureCollection",
-                  features: [{ type: "Feature", geometry: { type: "Point", coordinates: [startPt[1], startPt[0]] } }]
-                }
-              });
-              mapLibreInstance.addLayer({
-                id: "vixi-vehicle-halo",
-                type: "circle",
-                source: "vixi-vehicle",
-                paint: { "circle-radius": 18, "circle-color": "rgba(56, 189, 248, 0.25)" }
-              });
-              mapLibreInstance.addLayer({
-                id: "vixi-vehicle-dot",
-                type: "circle",
-                source: "vixi-vehicle",
-                paint: {
-                  "circle-radius": 9,
-                  "circle-color": "#0ea5e9",
-                  "circle-stroke-width": 3,
-                  "circle-stroke-color": "#ffffff"
-                }
-              });
+              mapLibreInstance.addSource("vixi-route", { type: "geojson", data: { type: "Feature", geometry: { type: "LineString", coordinates: routePoints.map(p => [p[1], p[0]]) } } });
+              mapLibreInstance.addLayer({ id: "vixi-route-line", type: "line", source: "vixi-route", paint: { "line-color": "#38bdf8", "line-width": 5, "line-dasharray": [2, 1.5] } });
+              mapLibreInstance.addSource("vixi-vehicle", { type: "geojson", data: { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Point", coordinates: [startPt[1], startPt[0]] } }] } });
+              mapLibreInstance.addLayer({ id: "vixi-vehicle-dot", type: "circle", source: "vixi-vehicle", paint: { "circle-radius": 9, "circle-color": "#0ea5e9", "circle-stroke-width": 3, "circle-stroke-color": "#ffffff" } });
             });
-          } catch (e) {
-            mapLibreInstance = null;
-          }
+          } catch (e) { mapLibreInstance = null; }
         }
-
         if (!mapLibreInstance && window.L && !mapInstance) {
           mapInstance = L.map("map", { zoomControl: true }).setView(startPt, 7);
-          L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            maxZoom: 19,
-            attribution: "© OpenStreetMap"
-          }).addTo(mapInstance);
-
-          routePolyline = L.polyline(routePoints, {
-            color: "#38bdf8",
-            weight: 4,
-            dashArray: "8, 6"
-          }).addTo(mapInstance);
-
-          L.circleMarker(routePoints[0], { radius: 7, color: "#22c55e", fillColor: "#22c55e", fillOpacity: 1 }).addTo(mapInstance).bindPopup("Origen");
-          L.circleMarker(routePoints[routePoints.length - 1], { radius: 7, color: "#f59e0b", fillColor: "#f59e0b", fillOpacity: 1 }).addTo(mapInstance).bindPopup("Destino");
-
-          vehicleMarker = L.circleMarker(startPt, {
-            radius: 10,
-            color: "#ffffff",
-            weight: 2,
-            fillColor: "#0ea5e9",
-            fillOpacity: 1
-          }).addTo(mapInstance).bindPopup("Flete en movimiento");
+          L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(mapInstance);
+          L.polyline(routePoints, { color: "#38bdf8", weight: 4, dashArray: "8, 6" }).addTo(mapInstance);
+          vehicleMarker = L.circleMarker(startPt, { radius: 10, color: "#ffffff", weight: 2, fillColor: "#0ea5e9", fillOpacity: 1 }).addTo(mapInstance);
         }
-
-        setTimeout(() => {
-          try {
-            if (mapLibreInstance) mapLibreInstance.resize();
-            if (mapInstance) mapInstance.invalidateSize();
-          } catch (e) {}
-        }, 180);
         updateCoordsText(startPt);
       } catch (e) {}
     }
 
-    function toggleMapTilt() {
-      mapTilt25D = !mapTilt25D;
-      const btn = document.getElementById("btnToggleTilt");
-      if (btn) btn.textContent = mapTilt25D ? "📐 2.5D" : "🗺️ Plano";
-      if (mapLibreInstance) {
-        try { mapLibreInstance.easeTo({ pitch: mapTilt25D ? 52 : 0, duration: 500 }); } catch (e) {}
-      }
-      showToast(mapTilt25D ? "Vista inclinada 2.5D activa" : "Vista plana activa");
-    }
-
-    function updateCoordsText(pt) {
-      const el = document.getElementById("coordsReadout");
-      if (el) el.textContent = `Posición: ${pt[0].toFixed(4)}, ${pt[1].toFixed(4)} • Vixi Fletes y Cargas`;
-    }
-
-    function stepMovement() {
-      simIndex = (simIndex + 1) % routePoints.length;
-      const pt = routePoints[simIndex];
-      syncMapVehiclePosition(pt);
-      updateCoordsText(pt);
-    }
-
-    function ensureAutoTripMovement() {
-      const hasActiveTrip = Boolean(
-        state.freight &&
-        (state.freight.estado === "aceptada" || state.freight.estado === "finalizado_parcial")
-      );
-      if (hasActiveTrip && !simTimer) {
-        simTimer = setInterval(stepMovement, 2200);
-      } else if (!hasActiveTrip) {
-        stopAutoTripMovement();
-      }
-    }
-
-    function stopAutoTripMovement() {
-      if (simTimer) {
-        clearInterval(simTimer);
-        simTimer = null;
-      }
-    }
-
-    function toggleFollowCamera() {
-      followVehicle = !followVehicle;
-      document.getElementById("btnToggleFollow").textContent = followVehicle ? "🔓 Libre" : "🎯 Seguir";
-      document.getElementById("gpsFollowBadge").textContent = followVehicle ? "Seguimiento: ACTIVO" : "Seguimiento: LIBRE";
-      if (followVehicle) {
-        syncMapVehiclePosition(routePoints[simIndex] || routePoints[0]);
-      }
-    }
-
-    function centerOnVehicle() {
-      initMap();
-      const pt = routePoints[simIndex] || routePoints[0];
-      if (mapLibreInstance) {
-        try { mapLibreInstance.easeTo({ center: [pt[1], pt[0]], zoom: 8, pitch: mapTilt25D ? 52 : 0 }); } catch (e) {}
-      } else if (mapInstance && vehicleMarker) {
-        mapInstance.setView(vehicleMarker.getLatLng(), 8, { animate: true });
-      }
-    }
-
-    function updateRouteTitle() {
-      const f = state.freight;
-      document.getElementById("routeSummaryText").textContent = f
-        ? `${f.tipo}: ${f.origen} → ${f.destino}`
-        : "Sin viaje activo en ruta";
-    }
+    function toggleMapTilt() { mapTilt25D = !mapTilt25D; if (mapLibreInstance) try { mapLibreInstance.easeTo({ pitch: mapTilt25D ? 52 : 0, duration: 500 }); } catch (e) {} }
+    function updateCoordsText(pt) { const el = document.getElementById("coordsReadout"); if (el) el.textContent = `Posición: ${pt[0].toFixed(4)}, ${pt[1].toFixed(4)} • Vixi Fletes y Cargas`; }
+    function stepMovement() { simIndex = (simIndex + 1) % routePoints.length; const pt = routePoints[simIndex]; syncMapVehiclePosition(pt); updateCoordsText(pt); }
+    function ensureAutoTripMovement() { const active = Boolean(state.freight && (state.freight.estado === "aceptada" || state.freight.estado === "finalizado_parcial")); if (active && !simTimer) simTimer = setInterval(stepMovement, 2200); else if (!active) stopAutoTripMovement(); }
+    function stopAutoTripMovement() { if (simTimer) { clearInterval(simTimer); simTimer = null; } }
+    function toggleFollowCamera() { followVehicle = !followVehicle; document.getElementById("btnToggleFollow").textContent = followVehicle ? "🔓 Libre" : "🎯 Seguir"; document.getElementById("gpsFollowBadge").textContent = followVehicle ? "Seguimiento: ACTIVO" : "Seguimiento: LIBRE"; }
+    function centerOnVehicle() { initMap(); const pt = routePoints[simIndex] || routePoints[0]; if (mapLibreInstance) try { mapLibreInstance.easeTo({ center: [pt[1], pt[0]], zoom: 8, pitch: mapTilt25D ? 52 : 0 }); } catch (e) {} else if (mapInstance && vehicleMarker) mapInstance.setView(vehicleMarker.getLatLng(), 8, { animate: true }); }
+    function updateRouteTitle() { const f = state.freight; document.getElementById("routeSummaryText").textContent = f ? `${f.tipo}: ${f.origen} → ${f.destino}` : "Sin viaje activo en ruta"; }
 
     function switchTab(tabName) {
-      try {
-        if (!hasCompletedEntryGate()) {
-          syncGateVisibility();
-          return;
-        }
-        if (tabName === "fletero" && !state.driverTermsAccepted && !state.sessions.fletero?.legalAccepted) {
-          document.getElementById("acceptDriverTabLegalCheck").checked = false;
-          openModal("modalDriverTermsGate");
-          return;
-        }
-        state.activeTab = tabName;
-        if (tabName !== "fletero") {
-          stopConstantAlarmLoop();
-        }
-        saveState();
-        ["cliente", "ruta", "fletero"].forEach(t => {
-          document.getElementById("tab-" + t)?.classList.toggle("hidden", t !== tabName);
-          document.getElementById("nav-" + t)?.classList.toggle("active", t === tabName);
-        });
-        renderAll();
-        if (tabName === "fletero" && state.alarmEnabled && state.freight && state.freight.estado === "abierto") {
-          startConstantAlarmLoop();
-        }
-        if (tabName === "cliente" || tabName === "fletero") {
-          pullLatestFreightFromSupabase();
-        }
-        if (tabName === "ruta") {
-          initMap();
-        }
-      } catch (err) {
-        showToast("No se pudo cambiar de pestaña.");
-      }
+      if (!hasCompletedEntryGate()) { syncGateVisibility(); return; }
+      if (tabName === "fletero" && !state.driverTermsAccepted && !state.sessions.fletero?.legalAccepted) { document.getElementById("acceptDriverTabLegalCheck").checked = false; openModal("modalDriverTermsGate"); return; }
+      state.activeTab = tabName; if (tabName !== "fletero") stopConstantAlarmLoop(); saveState();
+      ["cliente", "ruta", "fletero"].forEach(t => { document.getElementById("tab-" + t)?.classList.toggle("hidden", t !== tabName); document.getElementById("nav-" + t)?.classList.toggle("active", t === tabName); });
+      renderAll();
+      if (tabName === "fletero" && state.alarmEnabled && state.freight && state.freight.estado === "abierto") startConstantAlarmLoop();
+      if (tabName === "cliente" || tabName === "fletero") pullLatestFreightFromSupabase();
+      if (tabName === "ruta") initMap();
     }
 
     function openModal(id) {
-      if (id === "modalClientAuth") {
-        const c = state.sessions.cliente || state.gateUser || {};
-        document.getElementById("clientDni").value = c?.dni || "";
-        document.getElementById("clientNombre").value = c?.nombre || "";
-        document.getElementById("clientTelefono").value = c?.telefono || "";
-        document.getElementById("clientEmail").value = c?.email || "";
-        document.getElementById("acceptClientLegalCheck").checked = Boolean(c?.legalAccepted);
-        const fotoLabel = c?.fotoName || state.gateUser?.docs?.fotoPerfil?.name || "";
-        document.getElementById("clientFotoStatus").textContent = fotoLabel ? `✓ Archivo guardado: ${fotoLabel}` : "";
-      }
-      if (id === "modalDriverAuth") {
-        const d = state.sessions.fletero || state.gateUser || {};
-        document.getElementById("driverDni").value = d?.dni || "";
-        document.getElementById("driverNombre").value = d?.nombre || "";
-        document.getElementById("driverTelefono").value = d?.telefono || "";
-        document.getElementById("driverEmail").value = d?.email || "";
-        document.getElementById("acceptDriverLegalCheck").checked = Boolean(d?.legalAccepted);
-        const mergedDocs = { ...(state.gateUser?.docs || {}), ...(d?.docs || {}) };
-        refreshDriverDocStatuses(mergedDocs);
-      }
-      if (id === "modalMembership") {
-        const d = state.sessions.fletero;
-        const alta = d?.altaDate || "Hoy";
-        document.getElementById("membershipInfoBox").innerHTML = `
-          <div><b>Alta fletero:</b> ${alta}</div>
-          <div class="muted" style="margin-top:4px;">3 meses gratis desde el alta; luego $50.000 ARS/mes con vencimiento el día 10 de cada mes.</div>
-        `;
-      }
+      if (id === "modalClientAuth") { const c = state.sessions.cliente || state.gateUser || {}; document.getElementById("clientDni").value = c.dni || ""; document.getElementById("clientNombre").value = c.nombre || ""; document.getElementById("acceptClientLegalCheck").checked = Boolean(c.legalAccepted); }
+      if (id === "modalDriverAuth") { const d = state.sessions.fletero || state.gateUser || {}; document.getElementById("driverDni").value = d.dni || ""; document.getElementById("driverNombre").value = d.nombre || ""; document.getElementById("acceptDriverLegalCheck").checked = Boolean(d.legalAccepted); }
+      if (id === "modalMembership") { const d = state.sessions.fletero; document.getElementById("membershipInfoBox").innerHTML = `<div><b>Alta fletero:</b> ${d?.altaDate || "Hoy"}</div><div class="muted" style="margin-top:4px;">6 meses gratis desde el alta; luego $20.000 ARS/mes con corte a partir del día 10 de cada mes.</div>`; }
       document.getElementById(id).classList.add("open");
     }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
     function renderDriverSection() {
-      const f = state.freight;
-      const driver = state.sessions.fletero;
-      const incomingBox = document.getElementById("driverIncomingFreightBox");
-      const offerCard = document.getElementById("driverOfferCard");
-      const assignedChatCard = document.getElementById("driverAssignedChatCard");
-      const docBanner = document.getElementById("driverDocStatusBanner");
-
-      if (!f || f.estado === "cancelado") {
-        incomingBox.innerHTML = `<div class="muted">No hay pedidos publicados en este momento.</div>`;
-        offerCard.classList.add("hidden");
-        assignedChatCard.classList.add("hidden");
-        return;
-      }
-
-      const isAccepted = f.estado === "aceptada" || f.estado === "finalizado_parcial";
-      const isAssignedToCurrentDriver = Boolean(
-        isAccepted && driver?.dni && f.assignedDriverDni && String(driver.dni) === String(f.assignedDriverDni)
-      );
-
-      if (isAccepted && !isAssignedToCurrentDriver) {
-        incomingBox.innerHTML = `<div class="muted">Este pedido ya fue aceptado con otro fletero.</div>`;
-        offerCard.classList.add("hidden");
-        assignedChatCard.classList.add("hidden");
-        return;
-      }
-
-      const photosHtml = renderCargoGalleryHtml();
-      const requesterName = f.clienteNombre || "Cliente";
-      const requesterDniText = f.clienteDni ? ` • DNI ${f.clienteDni}` : "";
-      const requesterThumbsHtml = renderThumbsHtml("cliente", f.clienteDni, requesterName);
-
-      incomingBox.innerHTML = `
-        <div class="offer-box ${isAssignedToCurrentDriver ? "selected-offer" : ""}">
-          <div class="offer-top">
-            <div>
-              <b>${f.tipo} (${f.id})</b> • <span class="badge ${isAssignedToCurrentDriver ? "ok" : ""}">${isAssignedToCurrentDriver ? "Asignado a vos" : "Abierto"}</span>
-              <div class="muted" style="margin-top:4px; color:#ffffff;"><b>Pide:</b> ${requesterName}${requesterDniText} ${requesterThumbsHtml}</div>
-              <div class="muted"><b>Ruta:</b> ${f.origen} → ${f.destino}</div>
-              <div class="muted"><b>Carga:</b> ${f.detalle}</div>
-              <div class="muted"><b>Cargadores:</b> ${f.cargadores}</div>
-            </div>
-          </div>
-          ${photosHtml}
-        </div>
-      `;
-
-      if (isAssignedToCurrentDriver) {
-        offerCard.classList.add("hidden");
-        assignedChatCard.classList.remove("hidden");
-        const msgsHtml = (f.messages || []).map(m => `
-          <div class="msg">
-            <div class="msg-meta">${m.sender}</div>
-            <div>${m.text}</div>
-          </div>
-        `).join("");
-        const driverDone = Boolean(f.finishedBy?.fletero);
-        assignedChatCard.innerHTML = `
-          <div class="card-title">
-            <span>Viaje aceptado • Chat con el cliente</span>
-            <span class="badge ok">${driverDone ? "Finalizado por vos" : "En curso"}</span>
-          </div>
-          <div class="chat-box">${msgsHtml}</div>
-          <div class="grid-2" style="margin-top:8px;">
-            <input id="chatInput" type="text" placeholder="Escribí por chat interno..." />
-            <button class="btn btn-primary btn-sm" onclick="sendChatMessage()">Enviar</button>
-          </div>
-          <button class="btn btn-success" onclick="finalizarViajePorParte('fletero')">✓ Finalizar / Entregado</button>
-          <button class="btn btn-danger" onclick="cancelarViaje('fletero')">↩ Cancelar viaje</button>
-        `;
+      const f = state.freight, driver = state.sessions.fletero, incomingBox = document.getElementById("driverIncomingFreightBox"), offerCard = document.getElementById("driverOfferCard"), assignedChatCard = document.getElementById("driverAssignedChatCard"), docBanner = document.getElementById("driverDocStatusBanner");
+      if (!f || f.estado === "cancelado") { incomingBox.innerHTML = `<div class="muted">No hay pedidos publicados en este momento.</div>`; offerCard.classList.add("hidden"); assignedChatCard.classList.add("hidden"); return; }
+      const isAccepted = f.estado === "aceptada" || f.estado === "finalizado_parcial", isAssigned = Boolean(isAccepted && driver?.dni && f.assignedDriverDni && String(driver.dni) === String(f.assignedDriverDni));
+      if (isAccepted && !isAssigned) { incomingBox.innerHTML = `<div class="muted">Este pedido ya fue aceptado con otro fletero.</div>`; offerCard.classList.add("hidden"); assignedChatCard.classList.add("hidden"); return; }
+      incomingBox.innerHTML = `<div class="offer-box ${isAssigned ? "selected-offer" : ""}"><b>${f.tipo} (${f.id})</b> • <span class="badge ${isAssigned ? "ok" : ""}">${isAssigned ? "Asignado a vos" : "Abierto"}</span><div class="muted" style="margin-top:4px; color:#ffffff;"><b>Pide:</b> ${f.clienteNombre || "Cliente"}${f.clienteDni ? ` • DNI ${f.clienteDni}` : ""} ${renderThumbsHtml("cliente", f.clienteDni, f.clienteNombre)}</div><div class="muted"><b>Ruta:</b> ${f.origen} → ${f.destino}</div><div class="muted"><b>Carga:</b> ${f.detalle} • ${f.cargadores}</div>${renderCargoGalleryHtml()}</div>`;
+      if (isAssigned) {
+        offerCard.classList.add("hidden"); assignedChatCard.classList.remove("hidden");
+        assignedChatCard.innerHTML = `<div class="card-title"><span>Viaje aceptado • Chat con el cliente</span><span class="badge ok">${f.finishedBy?.fletero ? "Finalizado por vos" : "En curso"}</span></div><div class="chat-box">${(f.messages || []).map(m => `<div class="msg"><div class="msg-meta">${m.sender}</div><div>${m.text}</div></div>`).join("")}</div><div class="grid-2" style="margin-top:8px;"><input id="chatInput" type="text" placeholder="Escribí por chat interno..." /><button class="btn btn-primary btn-sm" onclick="sendChatMessage()">Enviar</button></div><button class="btn btn-success" onclick="finalizarViajePorParte('fletero')">✓ Finalizar / Entregado</button><button class="btn btn-danger" onclick="cancelarViaje('fletero')">↩ Cancelar viaje</button>`;
       } else {
-        offerCard.classList.remove("hidden");
-        assignedChatCard.classList.add("hidden");
-        if (docBanner) {
-          const missing = getMissingDriverRequirements(driver);
-          if (!missing.length) {
-            docBanner.innerHTML = `<div class="file-saved-ok">✓ Fletero habilitado para ofertar (${driver.nombre}).</div>`;
-          } else {
-            docBanner.innerHTML = `
-              <div class="muted" style="color:#fde68a;"><b>Falta completar para ofertar:</b> ${missing.join(", ")}.</div>
-              <button type="button" class="btn btn-secondary btn-sm" style="margin-top:8px;" onclick="openModal('modalDriverAuth')">Abrir Mi cuenta y completar</button>
-            `;
-          }
-        }
+        offerCard.classList.remove("hidden"); assignedChatCard.classList.add("hidden");
+        const missing = getMissingDriverRequirements(driver);
+        docBanner.innerHTML = !missing.length ? `<div class="file-saved-ok">✓ Fletero habilitado para ofertar (${driver.nombre}).</div>` : `<div class="muted" style="color:#fde68a;"><b>Falta completar para ofertar:</b> ${missing.join(", ")}.</div><button type="button" class="btn btn-secondary btn-sm" style="margin-top:8px;" onclick="openModal('modalDriverAuth')">Abrir Mi cuenta y completar</button>`;
       }
     }
 
     function renderFreightCard() {
-      const card = document.getElementById("activeFreightCard");
-      const f = state.freight;
-
-      if (!f || f.estado === "cancelado") {
-        card.classList.add("hidden");
-        card.innerHTML = "";
-        return;
-      }
-
+      const card = document.getElementById("activeFreightCard"), f = state.freight;
+      if (!f || f.estado === "cancelado") { card.classList.add("hidden"); card.innerHTML = ""; return; }
       card.classList.remove("hidden");
-      const statusBadgeMap = {
-        abierto: ["Abierto", "badge"],
-        aceptada: ["Viaje aceptado", "badge ok"],
-        finalizado_parcial: ["Pendiente cierre mutuo", "badge"],
-        completado: ["Completado", "badge ok"]
-      };
-      const [stText, stClass] = statusBadgeMap[f.estado] || ["Abierto", "badge"];
-
-      const offersList = (f.estado === "aceptada" || f.estado === "finalizado_parcial") && f.acceptedOfferId
-        ? (f.offers || []).filter(o => o.id === f.acceptedOfferId)
-        : (f.offers || []);
-
-      const offersHtml = offersList.map(o => {
-        const isSelected = f.acceptedOfferId === o.id;
-        const driverDniLabel = o.fleteroDni ? ` • DNI ${o.fleteroDni}` : "";
-        const driverThumbsHtml = renderThumbsHtml("fletero", o.fleteroDni, o.fleteroNombre);
-        return `
-          <div class="offer-box ${isSelected ? "selected-offer" : ""}">
-            <div class="offer-top">
-              <div>
-                <b>Oferta de: ${o.fleteroNombre}${driverDniLabel}</b> ${driverThumbsHtml}
-                <div class="muted">${o.vehiculo} • ${o.cargadores}</div>
-              </div>
-              <div class="price-tag">${formatPesoAmount(o.monto)}</div>
-            </div>
-            ${isSelected
-              ? '<div class="file-saved-ok">✓ Viaje aceptado según acuerdo</div>'
-              : `<button class="btn btn-success btn-sm" style="margin-top:8px;" onclick="acceptOffer('${o.id}')">Aceptar viaje</button>`}
-          </div>
-        `;
-      }).join("");
-
-      const msgsHtml = (f.messages || []).map(m => `
-        <div class="msg">
-          <div class="msg-meta">${m.sender}</div>
-          <div>${m.text}</div>
-        </div>
-      `).join("");
-
-      const photosHtml = renderCargoGalleryHtml();
-      const requesterName = f.clienteNombre || "Cliente";
-      const requesterDniText = f.clienteDni ? ` • DNI ${f.clienteDni}` : "";
-      const requesterThumbsHtml = renderThumbsHtml("cliente", f.clienteDni, requesterName);
+      const offersList = (f.estado === "aceptada" || f.estado === "finalizado_parcial") && f.acceptedOfferId ? (f.offers || []).filter(o => o.id === f.acceptedOfferId) : (f.offers || []);
+      const offersHtml = offersList.map(o => `<div class="offer-box ${f.acceptedOfferId === o.id ? "selected-offer" : ""}"><div class="offer-top"><div><b>Oferta de: ${o.fleteroNombre}${o.fleteroDni ? ` • DNI ${o.fleteroDni}` : ""}</b> ${renderThumbsHtml("fletero", o.fleteroDni, o.fleteroNombre)}<div class="muted">${o.vehiculo} • ${o.cargadores}</div></div><div class="price-tag">${formatPesoAmount(o.monto)}</div></div>${f.acceptedOfferId === o.id ? '<div class="file-saved-ok">✓ Viaje aceptado según acuerdo</div>' : `<button class="btn btn-success btn-sm" style="margin-top:8px;" onclick="acceptOffer('${o.id}')">Aceptar viaje</button>`}</div>`).join("");
       const canClientFinalize = f.estado === "aceptada" || f.estado === "finalizado_parcial";
-
-      card.innerHTML = `
-        <div class="card-title">
-          <span>${f.tipo} (${f.id})</span>
-          <span class="${stClass}">${stText}</span>
-        </div>
-        <div class="muted" style="color:#ffffff;"><b>Pide:</b> ${requesterName}${requesterDniText} ${requesterThumbsHtml}</div>
-        <div class="muted"><b>Ruta:</b> ${f.origen} → ${f.destino}</div>
-        <div class="muted"><b>Carga:</b> ${f.detalle} • <b>${f.cargadores}</b></div>
-        ${photosHtml}
-
-        <div style="margin-top:12px;"><b>${f.estado === "aceptada" || f.estado === "finalizado_parcial" ? "Fletero acordado" : "Ofertas recibidas"}</b></div>
-        ${offersHtml || '<div class="muted">Todavía no hay ofertas.</div>'}
-
-        ${canClientFinalize ? `<button class="btn btn-success" onclick="finalizarViajePorParte('cliente')">✓ Finalizar viaje</button>` : ""}
-        <button class="btn btn-danger" onclick="cancelarViaje('cliente')">↩ Cancelar viaje</button>
-
-        <div style="margin-top:14px;"><b>Chat interno</b></div>
-        <div class="chat-box">${msgsHtml}</div>
-        <div class="grid-2" style="margin-top:8px;">
-          <input id="chatInput" type="text" placeholder="Escribí por chat interno..." />
-          <button class="btn btn-primary btn-sm" onclick="sendChatMessage()">Enviar</button>
-        </div>
-      `;
+      card.innerHTML = `<div class="card-title"><span>${f.tipo} (${f.id})</span><span class="badge ${canClientFinalize ? "ok" : ""}">${canClientFinalize ? "Viaje aceptado" : "Abierto"}</span></div><div class="muted" style="color:#ffffff;"><b>Pide:</b> ${f.clienteNombre || "Cliente"}${f.clienteDni ? ` • DNI ${f.clienteDni}` : ""} ${renderThumbsHtml("cliente", f.clienteDni, f.clienteNombre)}</div><div class="muted"><b>Ruta:</b> ${f.origen} → ${f.destino}</div><div class="muted"><b>Carga:</b> ${f.detalle} • <b>${f.cargadores}</b></div>${renderCargoGalleryHtml()}<div style="margin-top:12px;"><b>${canClientFinalize ? "Fletero acordado" : "Ofertas recibidas"}</b></div>${offersHtml || '<div class="muted">Todavía no hay ofertas.</div>'}${canClientFinalize ? `<button class="btn btn-success" onclick="finalizarViajePorParte('cliente')">✓ Finalizar viaje</button>` : ""}<button class="btn btn-danger" onclick="cancelarViaje('cliente')">↩ Cancelar viaje</button><div style="margin-top:14px;"><b>Chat interno</b></div><div class="chat-box">${(f.messages || []).map(m => `<div class="msg"><div class="msg-meta">${m.sender}</div><div>${m.text}</div></div>`).join("")}</div><div class="grid-2" style="margin-top:8px;"><input id="chatInput" type="text" placeholder="Escribí por chat interno..." /><button class="btn btn-primary btn-sm" onclick="sendChatMessage()">Enviar</button></div>`;
     }
 
     function renderAll() {
-      const clientBtn = document.getElementById("btnClientAccount");
-      if (clientBtn) {
-        const c = state.sessions.cliente;
-        if (c?.nombre) {
-          const t = getUserThumbSummary("cliente", c.dni);
-          clientBtn.textContent = `👤 ${c.nombre} • 👍 ${t.up} / 👎 ${t.down}`;
-        } else {
-          clientBtn.textContent = "🪪 Mi cuenta / DNI";
-        }
+      const c = state.sessions.cliente;
+      if (document.getElementById("btnClientAccount")) {
+        if (c?.nombre) { const t = getUserThumbSummary("cliente", c.dni); document.getElementById("btnClientAccount").textContent = `👤 ${c.nombre} • 👍 ${t.up} / 👎 ${t.down}`; }
+        else document.getElementById("btnClientAccount").textContent = "🪪 Mi cuenta / DNI";
       }
-
-      const driverBtn = document.getElementById("btnDriverAccount");
-      if (driverBtn) {
-        const d = state.sessions.fletero;
-        if (d?.nombre) {
-          const docOk = hasAllDriverDocuments(d);
-          const t = getUserThumbSummary("fletero", d.dni);
-          driverBtn.textContent = `🪪 Mi cuenta (${d.nombre}${docOk ? " • OK" : ""} • 👍 ${t.up} / 👎 ${t.down})`;
-        } else {
-          driverBtn.textContent = "🪪 Mi cuenta";
-        }
+      const d = state.sessions.fletero;
+      if (document.getElementById("btnDriverAccount")) {
+        if (d?.nombre) { const t = getUserThumbSummary("fletero", d.dni); document.getElementById("btnDriverAccount").textContent = `🪪 Mi cuenta (${d.nombre}${hasAllDriverDocuments(d) ? " • OK" : ""} • 👍 ${t.up} / 👎 ${t.down})`; }
+        else document.getElementById("btnDriverAccount").textContent = "🪪 Mi cuenta";
       }
-
-      const alarmBtn = document.getElementById("btnDriverAlarm");
-      if (alarmBtn) {
-        alarmBtn.textContent = state.alarmEnabled ? "🔔 Alarma: ON" : "🔕 Alarma: OFF";
-      }
-
-      const silenceOfferBtn = document.getElementById("btnSilenceOfferAlarm");
-      if (silenceOfferBtn) {
-        silenceOfferBtn.textContent = state.alarmEnabled ? "🔕 Silenciar alarma" : "🔔 Alarma silenciada";
-      }
-
-      const currSel = document.getElementById("currencyPesoSelect");
-      if (currSel && state.pesoCode) {
-        const cfg = getPesoConfig();
-        currSel.value = `${cfg.symbol}|${cfg.code}`;
-      }
-
-      const langSel = document.getElementById("langSelect");
-      if (langSel && state.lang) {
-        langSel.value = state.lang;
-      }
-
-      applyLanguageTexts();
-      updateRouteTitle();
-      ensureAutoTripMovement();
-      renderDraftPhotoPreview();
-      renderFreightCard();
-      renderDriverSection();
+      if (document.getElementById("btnDriverAlarm")) document.getElementById("btnDriverAlarm").textContent = state.alarmEnabled ? "🔔 Alarma: ON" : "🔕 Alarma: OFF";
+      if (document.getElementById("btnSilenceOfferAlarm")) document.getElementById("btnSilenceOfferAlarm").textContent = state.alarmEnabled ? "🔕 Silenciar alarma" : "🔔 Alarma silenciada";
+      applyLanguageTexts(); updateRouteTitle(); ensureAutoTripMovement(); renderDraftPhotoPreview(); renderFreightCard(); renderDriverSection();
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      setupPhotoPanListeners();
-      syncGateVisibility();
+      setupPhotoPanListeners(); syncGateVisibility();
       const initialTab = ["cliente", "ruta", "fletero"].includes(state.activeTab) ? state.activeTab : "cliente";
-      ["cliente", "ruta", "fletero"].forEach(t => {
-        document.getElementById("tab-" + t)?.classList.toggle("hidden", t !== initialTab);
-        document.getElementById("nav-" + t)?.classList.toggle("active", t === initialTab);
-      });
+      ["cliente", "ruta", "fletero"].forEach(t => { document.getElementById("tab-" + t)?.classList.toggle("hidden", t !== initialTab); document.getElementById("nav-" + t)?.classList.toggle("active", t === initialTab); });
       renderAll();
-      if (hasCompletedEntryGate()) {
-        pullLatestFreightFromSupabase();
-        if (initialTab === "ruta") {
-          initMap();
-        }
-        if (initialTab === "fletero" && state.alarmEnabled && state.freight && state.freight.estado === "abierto") {
-          startConstantAlarmLoop();
-        }
-      }
+      if (hasCompletedEntryGate()) { pullLatestFreightFromSupabase(); if (initialTab === "ruta") initMap(); if (initialTab === "fletero" && state.alarmEnabled && state.freight && state.freight.estado === "abierto") startConstantAlarmLoop(); }
     });
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
-    }
   </script>
 </body>
 </html>
