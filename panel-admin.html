@@ -233,28 +233,32 @@
         sbGet("pedidos_viaje_vixi","select=*&limit=100").then(function(r){ viajesData=Array.isArray(r)?r:[]; }).catch(function(){ viajesData=[]; }),
         sbGet("mensajes_viaje","select=*&limit=250").then(function(r){ mensajesData=Array.isArray(r)?r:[]; }).catch(function(){ mensajesData=[]; })
       ]).finally(function(){
-        var el=getArr(K_EL), ov=getOv(), ex=getArr(K_EX), ahora=new Date();
-        var filt = perfiles.filter(function(p){ return el.indexOf(String(p.id))===-1; }).map(function(p){
-          var m=Object.assign({},p,ov[String(p.id)]||{}); if(ex.indexOf(String(p.id))!==-1) m.exento_membresia=true; return m;
-        });
-        usuariosData = filt.map(function(p){
-          var r=String(p.rol||""), esC=r.indexOf("chofer")!==-1||r.indexOf("fletero")!==-1, exP=esExento(p);
-          var f=new Date(p.fecha_aceptacion||p.creado_en||p.created_at||Date.now()); if(isNaN(f.getTime())) f=new Date();
-          var rest=Math.max(0,DIAS_CICLO-Math.max(0,Math.floor((ahora.getTime()-f.getTime())/86400000)));
-          if(exP&&p.bloqueado) p.bloqueado=false; else if(esC&&!exP&&rest<=0&&!p.bloqueado) p.bloqueado=true;
-          return {p:p,esC:esC,exP:exP,f:f,rest:rest};
-        });
-        pagosData = pagos;
-        var tot=usuariosData.length, ch=usuariosData.filter(function(x){return x.esC;}).length, bl=usuariosData.filter(function(x){return Boolean(x.p.bloqueado);}).length;
-        var pc=pagos.filter(pagoOk), sum=pc.reduce(function(a,g){return a+Number(g.monto_ars||0);},0);
-        $("numTotal").textContent=tot; $("numChoferes").textContent=ch; $("numPasajeros").textContent=tot-ch; $("numBloqueados").textContent=bl; $("numRecaudado").textContent="$"+sum.toLocaleString("es-AR");
-        $("subResumenPagos").textContent="Confirmados: "+pc.length+" de "+pagos.length+" • Total: $"+sum.toLocaleString("es-AR")+" ARS.";
-        var sel=$("selDestinatarioChat"), cur=sel.value||"GENERAL";
-        sel.innerHTML=['<option value="GENERAL">Destino: General / Todos</option>'].concat(filt.map(function(p){return '<option value="'+esc(p.id)+'" data-nombre="'+esc(p.nombre||"Usuario")+'">'+esc(p.nombre||"Usuario")+' ('+esc(p.dni||p.id)+')</option>';})).join("");
-        sel.value=cur;
-        vixiRenderUsuarios(); vixiRenderPagos(); vixiRenderViajes(); vixiRenderActividad(); vixiRenderResenas();
-        var h=ahora.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
-        $("estadoSync").innerHTML = errSync ? '<span style="color:#FACC15;">⚠ '+esc(errSync)+' — '+h+'</span>' : '<span style="color:#4ADE80;">✓ Sincronizado '+h+'</span>';
+        try {
+          var el=getArr(K_EL), ov=getOv(), ex=getArr(K_EX), ahora=new Date();
+          var filt = perfiles.filter(function(p){ return el.indexOf(String(p.id))===-1; }).map(function(p){
+            var m=Object.assign({},p,ov[String(p.id)]||{}); if(ex.indexOf(String(p.id))!==-1) m.exento_membresia=true; return m;
+          });
+          usuariosData = filt.map(function(p){
+            var r=String(p.rol||""), esC=r.indexOf("chofer")!==-1||r.indexOf("fletero")!==-1, exP=esExento(p);
+            var f=new Date(p.fecha_aceptacion||p.creado_en||p.created_at||Date.now()); if(isNaN(f.getTime())) f=new Date();
+            var rest=Math.max(0,DIAS_CICLO-Math.max(0,Math.floor((ahora.getTime()-f.getTime())/86400000)));
+            if(exP&&p.bloqueado) p.bloqueado=false; else if(esC&&!exP&&rest<=0&&!p.bloqueado) p.bloqueado=true;
+            return {p:p,esC:esC,exP:exP,f:f,rest:rest};
+          });
+          pagosData = pagos;
+          var tot=usuariosData.length, ch=usuariosData.filter(function(x){return x.esC;}).length, bl=usuariosData.filter(function(x){return Boolean(x.p.bloqueado);}).length;
+          var pc=pagos.filter(pagoOk), sum=pc.reduce(function(a,g){return a+Number(g.monto_ars||0);},0);
+          $("numTotal").textContent=tot; $("numChoferes").textContent=ch; $("numPasajeros").textContent=tot-ch; $("numBloqueados").textContent=bl; $("numRecaudado").textContent="$"+sum.toLocaleString("es-AR");
+          $("subResumenPagos").textContent="Confirmados: "+pc.length+" de "+pagos.length+" • Total: $"+sum.toLocaleString("es-AR")+" ARS.";
+          var sel=$("selDestinatarioChat"), cur=sel.value||"GENERAL";
+          sel.innerHTML=['<option value="GENERAL">Destino: General / Todos</option>'].concat(filt.map(function(p){return '<option value="'+esc(p.id)+'" data-nombre="'+esc(p.nombre||"Usuario")+'">'+esc(p.nombre||"Usuario")+' ('+esc(p.dni||p.id)+')</option>';})).join("");
+          sel.value=cur;
+          vixiRenderUsuarios(); vixiRenderPagos(); vixiRenderViajes(); vixiRenderActividad(); vixiRenderResenas();
+          var h=ahora.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+          $("estadoSync").innerHTML = errSync ? '<span style="color:#FACC15;">⚠ '+esc(errSync)+' — '+h+'</span>' : '<span style="color:#4ADE80;">✓ Sincronizado '+h+'</span>';
+        } catch (e) {
+          $("estadoSync").innerHTML = '<span style="color:#FCA5A5;">Error al renderizar: '+esc(e.message)+'</span>';
+        }
       });
     }
 
@@ -266,17 +270,18 @@
       });
       if(!list.length){ $("listaUsuarios").innerHTML='<div class="fila-item">Sin coincidencias.</div>'; return; }
       $("listaUsuarios").innerHTML=list.map(function(x){
-        var p=x.p, bl=Boolean(p.bloqueado), nom=p.nombre||"Sin nombre", nE=esc(nom.replace(/'/g,""));
+        var p=x.p, bl=Boolean(p.bloqueado), nom=p.nombre||"Sin nombre";
         var b=x.exP?'<span class="badge-exento">Exento</span>':(x.rest<=0&&x.esC?'<span class="badge-alerta">0/'+DIAS_CICLO+'d</span>':'<span class="badge-dias">'+x.rest+'/'+DIAS_CICLO+'d</span>');
-        return '<div class="fila-item"><div><strong>'+esc(nom)+'</strong> • '+(x.esC?"Chofer/Fletero":"Pasajero/Cliente")+'<div class="badges-linea">'+b+(p.servicio?' <span class="badge-ok">'+esc(p.servicio)+'</span>':'')+'</div><div class="fila-sub">DNI: '+esc(p.dni||"-")+' • '+(bl?"BLOQUEADO":"ACTIVO")+'</div></div><div class="acciones-fila"><button type="button" class="btn-rol-mini" onclick="vixiRol(\''+esc(p.id)+'\',\''+(x.esC?"chofer":"pasajero")+'\')">Rol</button>'+(bl?'<button type="button" class="btn-desbloquear" onclick="vixiDesbloq(\''+esc(p.id)+'\',\''+nE+'\')">Desbloquear</button>':'<button type="button" class="btn-bloquear" onclick="vixiBloq(\''+esc(p.id)+'\')">Bloquear</button>')+'<button type="button" class="btn-exento" onclick="vixiEx(\''+esc(p.id)+'\')">Excepción</button><button type="button" class="btn-eliminar" onclick="vixiElim(\''+esc(p.id)+'\',\''+nE+'\')">Eliminar</button></div></div>';
+        return '<div class="fila-item" data-id="'+esc(p.id)+'" data-nom="'+esc(nom)+'" data-rol="'+(x.esC?"chofer":"pasajero")+'"><div class="info"><strong>'+esc(nom)+'</strong> • '+(x.esC?"Chofer/Fletero":"Pasajero/Cliente")+'<div class="badges-linea">'+b+(p.servicio?' <span class="badge-ok">'+esc(p.servicio)+'</span>':'')+'</div><div class="fila-sub">DNI: '+esc(p.dni||"-")+' • '+(bl?"BLOQUEADO":"ACTIVO")+'</div></div><div class="acciones-fila"><button type="button" class="btn-rol-mini" onclick="vixiRolRow(this)">Rol</button>'+(bl?'<button type="button" class="btn-desbloquear" onclick="vixiDesbloqRow(this)">Desbloquear</button>':'<button type="button" class="btn-bloquear" onclick="vixiBloqRow(this)">Bloquear</button>')+'<button type="button" class="btn-exento" onclick="vixiExRow(this)">Excepción</button><button type="button" class="btn-eliminar" onclick="vixiElimRow(this)">Eliminar</button></div></div>';
       }).join("");
     }
 
-    function vixiRol(id,r){var nr=r==="chofer"?"pasajero":"chofer";setOv(id,{rol:nr});sbPatch("perfiles","id=eq."+encodeURIComponent(id),{rol:nr}).finally(vixiSync);}
-    function vixiEx(id){var ex=getArr(K_EX),n=ex.indexOf(id)===-1;setArr(K_EX,n?ex.concat([id]):ex.filter(function(x){return x!==id;}));setOv(id,{exento_membresia:n,bloqueado:n?false:undefined});sbPatch("perfiles","id=eq."+encodeURIComponent(id),n?{exento_membresia:true,bloqueado:false,motivo_bloqueo:null}:{exento_membresia:false}).finally(vixiSync);}
-    function vixiBloq(id){setOv(id,{bloqueado:true,motivo_bloqueo:"Bloqueado"});sbPatch("perfiles","id=eq."+encodeURIComponent(id),{bloqueado:true,motivo_bloqueo:"Bloqueado"}).finally(vixiSync);}
-    function vixiDesbloq(id,nom){var m=confirm("¿Confirmar cobro $20.000 ARS para "+(nom||id)+"?");setOv(id,{bloqueado:false,motivo_bloqueo:null});Promise.all([sbPatch("perfiles","id=eq."+encodeURIComponent(id),{bloqueado:false,motivo_bloqueo:null}),m?sbPost("pagos_membresia",[{perfil_id:id,nombre_usuario:nom||"Chofer VIXI",monto_ars:20000,medio_pago:"confirmado_panel_admin",estado:"aprobado",confirmado_en:new Date().toISOString()}]):Promise.resolve()]).finally(vixiSync);}
-    function vixiElim(id,nom){if(!confirm('¿Eliminar "'+(nom||id)+'"?'))return;var el=getArr(K_EL);el.push(id);setArr(K_EL,el);sbDel("perfiles","id=eq."+encodeURIComponent(id)).finally(vixiSync);}
+    function rowMeta(btn){ var r=btn.closest(".fila-item"); return {id:r.getAttribute("data-id"),nom:r.getAttribute("data-nom"),rol:r.getAttribute("data-rol")}; }
+    function vixiRolRow(btn){var m=rowMeta(btn),nr=m.rol==="chofer"?"pasajero":"chofer";setOv(m.id,{rol:nr});sbPatch("perfiles","id=eq."+encodeURIComponent(m.id),{rol:nr}).finally(vixiSync);}
+    function vixiExRow(btn){var m=rowMeta(btn),ex=getArr(K_EX),n=ex.indexOf(m.id)===-1;setArr(K_EX,n?ex.concat([m.id]):ex.filter(function(x){return x!==m.id;}));setOv(m.id,{exento_membresia:n,bloqueado:n?false:undefined});sbPatch("perfiles","id=eq."+encodeURIComponent(m.id),n?{exento_membresia:true,bloqueado:false,motivo_bloqueo:null}:{exento_membresia:false}).finally(vixiSync);}
+    function vixiBloqRow(btn){var m=rowMeta(btn);setOv(m.id,{bloqueado:true,motivo_bloqueo:"Bloqueado"});sbPatch("perfiles","id=eq."+encodeURIComponent(m.id),{bloqueado:true,motivo_bloqueo:"Bloqueado"}).finally(vixiSync);}
+    function vixiDesbloqRow(btn){var m=rowMeta(btn),ok=confirm("¿Confirmar cobro $20.000 ARS para "+(m.nom||m.id)+"?");setOv(m.id,{bloqueado:false,motivo_bloqueo:null});Promise.all([sbPatch("perfiles","id=eq."+encodeURIComponent(m.id),{bloqueado:false,motivo_bloqueo:null}),ok?sbPost("pagos_membresia",[{perfil_id:m.id,nombre_usuario:m.nom||"Chofer VIXI",monto_ars:20000,medio_pago:"confirmado_panel_admin",estado:"aprobado",confirmado_en:new Date().toISOString()}]):Promise.resolve()]).finally(vixiSync);}
+    function vixiElimRow(btn){var m=rowMeta(btn);if(!confirm('¿Eliminar "'+(m.nom||m.id)+'"?'))return;var el=getArr(K_EL);el.push(m.id);setArr(K_EL,el);sbDel("perfiles","id=eq."+encodeURIComponent(m.id)).finally(vixiSync);}
 
     function vixiRenderPagos(){
       if(!pagosData.length){$("listaPagos").innerHTML='<div class="fila-item">Sin pagos.</div>';return;}
