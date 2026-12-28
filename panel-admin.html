@@ -12,85 +12,34 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #0B0F19; color: #F8FAFC; min-height: 100vh; padding: 14px; }
     .shell { max-width: 980px; margin: 0 auto; }
-    .topbar {
-      background: #101242; border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 16px; padding: 14px 16px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-    }
+    .topbar { background: #101242; border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .topbar h1 { font-size: 18px; font-weight: 900; }
     .topbar span { font-size: 12px; color: #94A3B8; display: block; margin-top: 2px; }
-    .card {
-      background: #141A26; border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 16px; padding: 15px; margin-top: 12px;
-    }
+    .card { background: #141A26; border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 15px; margin-top: 12px; }
     .login-box { max-width: 420px; margin: 36px auto; }
-    .campo {
-      width: 100%; background: #0B0F19; border: 1px solid rgba(255,255,255,0.18);
-      color: #F8FAFC; border-radius: 11px; padding: 12px 13px; font-size: 15px; margin-top: 10px;
-    }
-    .btn-azul {
-      width: 100%; background: #22C55E; color: #052E16; border: none; border-radius: 11px;
-      padding: 12px 14px; font-size: 14px; font-weight: 900; cursor: pointer; margin-top: 12px;
-    }
-    .btn-refresh {
-      background: #1E293B; color: #7DD3FC; border: 1px solid rgba(56,189,248,0.4);
-      border-radius: 11px; padding: 9px 13px; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-    .btn-refresh:disabled { opacity: 0.6; cursor: wait; }
+    .campo { width: 100%; background: #0B0F19; border: 1px solid rgba(255,255,255,0.18); color: #F8FAFC; border-radius: 11px; padding: 12px 13px; font-size: 15px; margin-top: 10px; }
+    .btn-azul { width: 100%; background: #22C55E; color: #052E16; border: none; border-radius: 11px; padding: 12px 14px; font-size: 14px; font-weight: 900; cursor: pointer; margin-top: 12px; }
+    .btn-refresh { background: #1E293B; color: #7DD3FC; border: 1px solid rgba(56,189,248,0.4); border-radius: 11px; padding: 9px 13px; font-size: 12px; font-weight: 800; cursor: pointer; }
     .estado-sync { font-size: 12px; color: #94A3B8; margin-top: 8px; min-height: 18px; font-weight: 700; }
     .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
     @media (min-width: 680px) { .kpis { grid-template-columns: repeat(5, 1fr); } }
-    .kpi {
-      background: #0B0F19; border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 14px; padding: 12px;
-    }
+    .kpi { background: #0B0F19; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 12px; }
     .kpi small { font-size: 11px; color: #94A3B8; display: block; }
     .kpi strong { font-size: 20px; font-weight: 900; color: #38BDF8; margin-top: 4px; display: block; }
-
-    .tabs-bar {
-      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-top: 12px;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-    }
-    .tab-btn {
-      background: #1E293B; color: #CBD5E1; border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 11px; padding: 8px 13px; font-size: 12px; font-weight: 800;
-      cursor: pointer; white-space: nowrap;
-    }
+    .tabs-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-top: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .tab-btn { background: #1E293B; color: #CBD5E1; border: 1px solid rgba(255,255,255,0.14); border-radius: 11px; padding: 8px 13px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
     .tab-btn.activo { background: #2563EB; color: #fff; border-color: #60A5FA; }
-
-    .filtros-bar, .chat-envio-bar {
-      display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center;
-    }
-    .filtros-bar input, .filtros-bar select, .chat-envio-bar input, .chat-envio-bar select {
-      background: #0B0F19; border: 1px solid rgba(255,255,255,0.16);
-      color: #F8FAFC; border-radius: 10px; padding: 8px 12px; font-size: 13px;
-    }
+    .filtros-bar, .chat-envio-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+    .filtros-bar input, .filtros-bar select, .chat-envio-bar input, .chat-envio-bar select { background: #0B0F19; border: 1px solid rgba(255,255,255,0.16); color: #F8FAFC; border-radius: 10px; padding: 8px 12px; font-size: 13px; }
     .filtros-bar input { flex: 1; min-width: 200px; }
     .chat-envio-bar input { flex: 2; min-width: 220px; }
-
-    .fila-item {
-      background: #0B0F19; border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 12px; padding: 12px; margin-top: 8px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-    }
+    .fila-item { background: #0B0F19; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .fila-sub { font-size: 11px; color: #94A3B8; margin-top: 4px; line-height: 1.45; }
     .badges-linea { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-    .badge-dias {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
-      background: rgba(56,189,248,0.15); color: #7DD3FC; border: 1px solid rgba(56,189,248,0.35);
-    }
-    .badge-exento {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
-      background: rgba(168,85,247,0.2); color: #E9D5FF; border: 1px solid rgba(168,85,247,0.45);
-    }
-    .badge-alerta {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
-      background: rgba(239,68,68,0.2); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.45);
-    }
-    .badge-ok {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
-      background: rgba(34,197,94,0.18); color: #4ADE80; border: 1px solid rgba(34,197,94,0.4);
-    }
+    .badge-dias { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: rgba(56,189,248,0.15); color: #7DD3FC; border: 1px solid rgba(56,189,248,0.35); }
+    .badge-exento { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: rgba(168,85,247,0.2); color: #E9D5FF; border: 1px solid rgba(168,85,247,0.45); }
+    .badge-alerta { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: rgba(239,68,68,0.2); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.45); }
+    .badge-ok { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: rgba(34,197,94,0.18); color: #4ADE80; border: 1px solid rgba(34,197,94,0.4); }
     .acciones-fila { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .btn-bloquear { background: rgba(239,68,68,0.2); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.45); border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
     .btn-desbloquear { background: rgba(34,197,94,0.2); color: #86EFAC; border: 1px solid rgba(34,197,94,0.45); border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
@@ -114,27 +63,16 @@
       </div>
     </div>
 
-    <!-- ACCESO -->
     <div class="card login-box" id="boxAcceso">
       <h2>Acceso al panel</h2>
       <div class="fila-sub">Ingresá tu clave para ver usuarios, choferes, fleteros, pagos, chats y calificaciones.</div>
-      <input
-        type="password"
-        id="inpClave"
-        class="campo"
-        inputmode="numeric"
-        placeholder="Ingresá tu clave de acceso"
-        autocomplete="new-password"
-        value=""
-      />
+      <input type="password" id="inpClave" class="campo" inputmode="numeric" placeholder="Ingresá tu clave de acceso" autocomplete="new-password" value="" />
       <button type="button" id="btnIngresar" class="btn-azul">Ingresar</button>
       <div id="lblErrorLogin" class="fila-sub" style="color:#FCA5A5; margin-top:8px;"></div>
     </div>
 
-    <!-- CONTENIDO DEL PANEL -->
     <div id="boxPanel" class="oculto">
       <div id="estadoSync" class="estado-sync">Listo.</div>
-
       <div class="kpis">
         <div class="kpi"><small>Total usuarios</small><strong id="numTotal">0</strong></div>
         <div class="kpi"><small>Choferes / Fleteros</small><strong id="numChoferes">0</strong></div>
@@ -151,10 +89,8 @@
         <button type="button" class="tab-btn" data-tab="resenas" id="tab_resenas">👍👎 Calificaciones</button>
       </div>
 
-      <!-- USUARIOS -->
       <div class="card" id="sec_usuarios">
         <h2>Usuarios registrados (Choferes, Fleteros, Pasajeros y Clientes)</h2>
-        <div class="fila-sub">Ciclo bonificado de 180 días (6 meses) desde el alta.</div>
         <div class="filtros-bar">
           <input type="text" id="filtroUsuarioTxt" placeholder="Buscar por nombre, DNI o servicio..." />
           <select id="filtroUsuarioRol">
@@ -167,20 +103,17 @@
         <div id="listaUsuarios"><div class="fila-item">Sin datos todavía.</div></div>
       </div>
 
-      <!-- PAGOS -->
       <div class="card oculto" id="sec_pagos">
         <h2>Pagos / Membresías ($20.000 ARS/mes • Lemon / GrabrFi / BTC)</h2>
         <div class="fila-sub" id="subResumenPagos">Solo se contabilizan en el total los pagos con estado confirmado/aprobado.</div>
         <div id="listaPagos"><div class="fila-item">Sin pagos registrados.</div></div>
       </div>
 
-      <!-- VIAJES -->
       <div class="card oculto" id="sec_viajes">
         <h2>Pedidos Urbano</h2>
         <div id="listaViajes"><div class="fila-item">Sin pedidos urbanos recientes.</div></div>
       </div>
 
-      <!-- ACTIVIDAD / CHATS -->
       <div class="card oculto" id="sec_actividad">
         <h2>Chats y Motivos de Bloqueo</h2>
         <div class="chat-envio-bar">
@@ -202,7 +135,6 @@
         <div id="listaActividad"><div class="fila-item">Sin actividad.</div></div>
       </div>
 
-      <!-- RESEÑAS -->
       <div class="card oculto" id="sec_resenas">
         <h2>Calificaciones 👍 / 👎</h2>
         <div class="filtros-bar">
@@ -224,7 +156,6 @@
       var SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
       var CLAVE_PANEL = "25003638";
       var DIAS_CICLO_CHOFER = 180;
-
       var EXENTOS_KEY = "vixi_choferes_exentos";
       var ELIMINADOS_KEY = "vixi_perfiles_eliminados_ids";
       var OVERRIDES_KEY = "vixi_perfiles_overrides_v1";
@@ -237,96 +168,49 @@
       var ultimoErrorSync = "";
 
       function $(id) { return document.getElementById(id); }
-
-      function esc(str) {
-        return String(str || "")
-          .replace(/&/g, "&")
-          .replace(/</g, "<")
-          .replace(/>/g, ">")
-          .replace(/"/g, """);
-      }
-
-      function leerJSON(k, def) {
-        try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : def; } catch (e) { return def; }
-      }
-      function guardarJSON(k, v) {
-        try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
-      }
-      function claveMes() {
-        var d = new Date();
-        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
-      }
-
+      function esc(str) { return String(str || "").replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">").replace(/"/g, """); }
+      function leerJSON(k, def) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : def; } catch (e) { return def; } }
+      function guardarJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+      function claveMes() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
       function obtenerLista(k) { var a = leerJSON(k, []); return Array.isArray(a) ? a.map(String) : []; }
       function guardarLista(k, a) { guardarJSON(k, Array.from(new Set(a.map(String)))); }
       function obtenerOverrides() { var o = leerJSON(OVERRIDES_KEY, {}); return o && typeof o === "object" ? o : {}; }
-      function guardarOverride(id, cambios) {
-        var key = String(id);
-        var o = obtenerOverrides();
-        o[key] = Object.assign({}, o[key] || {}, cambios, { actualizadoEn: Date.now() });
-        guardarJSON(OVERRIDES_KEY, o);
-      }
+      function guardarOverride(id, cambios) { var o = obtenerOverrides(); o[String(id)] = Object.assign({}, o[String(id)] || {}, cambios); guardarJSON(OVERRIDES_KEY, o); }
 
       function sbSelect(tabla, query) {
-        return fetch(SUPABASE_URL + "/rest/v1/" + tabla + "?" + query, {
-          headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
-        }).then(function (r) {
-          if (!r.ok) throw new Error(tabla + " HTTP " + r.status);
-          return r.json();
-        });
+        return fetch(SUPABASE_URL + "/rest/v1/" + tabla + "?" + query, { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } })
+          .then(function (r) { if (!r.ok) throw new Error(tabla + " " + r.status); return r.json(); });
       }
-
       function sbUpdate(tabla, filtro, body) {
         return fetch(SUPABASE_URL + "/rest/v1/" + tabla + "?" + filtro, {
           method: "PATCH",
-          headers: {
-            "apikey": SUPABASE_KEY,
-            "Authorization": "Bearer " + SUPABASE_KEY,
-            "Content-Type": "application/json",
-            "Prefer": "return=minimal"
-          },
+          headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "return=minimal" },
           body: JSON.stringify(body)
         }).catch(function () {});
       }
-
       function sbInsert(tabla, body) {
         return fetch(SUPABASE_URL + "/rest/v1/" + tabla, {
           method: "POST",
-          headers: {
-            "apikey": SUPABASE_KEY,
-            "Authorization": "Bearer " + SUPABASE_KEY,
-            "Content-Type": "application/json",
-            "Prefer": "return=minimal"
-          },
+          headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "return=minimal" },
           body: JSON.stringify(body)
         }).catch(function () {});
       }
-
       function sbDelete(tabla, filtro) {
-        return fetch(SUPABASE_URL + "/rest/v1/" + tabla + "?" + filtro, {
-          method: "DELETE",
-          headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
-        }).catch(function () {});
+        return fetch(SUPABASE_URL + "/rest/v1/" + tabla + "?" + filtro, { method: "DELETE", headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } }).catch(function () {});
       }
 
       function cambiarTab(nombre) {
         ["usuarios", "pagos", "viajes", "actividad", "resenas"].forEach(function (t) {
-          var sec = $("sec_" + t);
-          var tab = $("tab_" + t);
-          if (sec) sec.classList.toggle("oculto", t !== nombre);
-          if (tab) tab.classList.toggle("activo", t === nombre);
+          $("sec_" + t).classList.toggle("oculto", t !== nombre);
+          $("tab_" + t).classList.toggle("activo", t === nombre);
         });
       }
 
       function entrarPanel() {
         var inp = $("inpClave");
-        var err = $("lblErrorLogin");
         var val = inp ? String(inp.value || "").replace(/\D/g, "") : "";
-        if (val !== CLAVE_PANEL) {
-          if (err) err.textContent = "Clave incorrecta.";
-          return;
-        }
-        if (err) err.textContent = "";
+        if (val !== CLAVE_PANEL) { $("lblErrorLogin").textContent = "Clave incorrecta."; return; }
+        $("lblErrorLogin").textContent = "";
         if (inp) inp.value = "";
         $("boxAcceso").classList.add("oculto");
         $("boxPanel").classList.remove("oculto");
@@ -344,22 +228,10 @@
       function esChoferExento(p) {
         var idStr = String(p.id);
         var nom = String(p.nombre || "").toLowerCase();
-        return (nom.indexOf("norberto") !== -1 && nom.indexOf("villarreal") !== -1) ||
-               obtenerLista(EXENTOS_KEY).indexOf(idStr) !== -1 ||
-               Boolean(p.exento_membresia);
+        return (nom.indexOf("norberto") !== -1 && nom.indexOf("villarreal") !== -1) || obtenerLista(EXENTOS_KEY).indexOf(idStr) !== -1 || Boolean(p.exento_membresia);
       }
-
-      function pagoConfirmado(g) {
-        var e = String(g.estado || "").toLowerCase().trim();
-        return e === "aprobado" || e === "confirmado" || e === "pagado";
-      }
-
-      function esCalificacion(txt) {
-        return txt.indexOf("[CALIFICACION_URBANO]") !== -1 ||
-               txt.indexOf("[interurbano:calificacion]") !== -1 ||
-               txt.indexOf("[ruta:calificacion]") !== -1 ||
-               txt.indexOf("[fletes:calificacion]") !== -1;
-      }
+      function pagoConfirmado(g) { var e = String(g.estado || "").toLowerCase().trim(); return e === "aprobado" || e === "confirmado" || e === "pagado"; }
+      function esCalificacion(txt) { return txt.indexOf("[CALIFICACION_URBANO]") !== -1 || txt.indexOf("[interurbano:calificacion]") !== -1 || txt.indexOf("[ruta:calificacion]") !== -1 || txt.indexOf("[fletes:calificacion]") !== -1; }
 
       function renderUsuarios() {
         var q = ($("filtroUsuarioTxt").value || "").toLowerCase().trim();
@@ -369,72 +241,31 @@
           if (fRol === "chofer" && !item.esChofer) return false;
           if (fRol === "pasajero" && item.esChofer) return false;
           if (fRol === "bloqueados" && !p.bloqueado) return false;
-          if (!q) return true;
-          return [p.nombre, p.dni, p.rol, p.servicio, p.id].join(" ").toLowerCase().indexOf(q) !== -1;
+          return !q || [p.nombre, p.dni, p.rol, p.servicio, p.id].join(" ").toLowerCase().indexOf(q) !== -1;
         });
-
-        if (!lista.length) {
-          $("listaUsuarios").innerHTML = '<div class="fila-item">No hay usuarios que coincidan.</div>';
-          return;
-        }
-
+        if (!lista.length) { $("listaUsuarios").innerHTML = '<div class="fila-item">No hay usuarios que coincidan.</div>'; return; }
         $("listaUsuarios").innerHTML = lista.map(function (item) {
-          var p = item.perfil;
-          var bloq = Boolean(p.bloqueado);
-          var nom = p.nombre || "Sin nombre";
-          var nomEsc = esc(nom.replace(/'/g, ""));
-          var badge = item.exento
-            ? '<span class="badge-exento">Exento de franquicia</span>'
-            : (item.restantes <= 0 && item.esChofer
-                ? '<span class="badge-alerta">0 de ' + DIAS_CICLO_CHOFER + ' días</span>'
-                : '<span class="badge-dias">' + item.restantes + ' de ' + DIAS_CICLO_CHOFER + ' días</span>');
-
-          return (
-            '<div class="fila-item">' +
-              '<div>' +
-                '<strong>' + esc(nom) + '</strong> • <span style="color:#7DD3FC;">' + (item.esChofer ? "Chofer / Fletero" : "Pasajero / Cliente") + '</span>' +
-                '<div class="badges-linea">' + badge + (p.servicio ? ' <span class="badge-ok">' + esc(p.servicio) + '</span>' : '') + '</div>' +
-                '<div class="fila-sub">DNI: ' + esc(p.dni || "-") + ' • Alta: ' + item.fechaAlta.toLocaleDateString("es-AR") + ' • Estado: ' + (bloq ? "<strong style='color:#F87171;'>BLOQUEADO</strong>" : "<strong style='color:#4ADE80;'>ACTIVO</strong>") + '</div>' +
-              '</div>' +
-              '<div class="acciones-fila">' +
-                '<button type="button" class="btn-rol-mini" data-act="rol" data-id="' + esc(p.id) + '" data-rol="' + (item.esChofer ? "chofer" : "pasajero") + '">' + (item.esChofer ? "Pasar a Pasajero" : "Pasar a Chofer") + '</button>' +
-                (bloq
-                  ? '<button type="button" class="btn-desbloquear" data-act="desbloq" data-id="' + esc(p.id) + '" data-nom="' + nomEsc + '">Desbloquear</button>'
-                  : '<button type="button" class="btn-bloquear" data-act="bloq" data-id="' + esc(p.id) + '" data-nom="' + nomEsc + '">Bloquear</button>') +
-                '<button type="button" class="btn-exento" data-act="exento" data-id="' + esc(p.id) + '">' + (item.exento ? "Quitar excepción" : "Excepción franquicia") + '</button>' +
-                '<button type="button" class="btn-eliminar" data-act="elim" data-id="' + esc(p.id) + '" data-nom="' + nomEsc + '">Eliminar</button>' +
-              '</div>' +
-            '</div>'
-          );
+          var p = item.perfil, bloq = Boolean(p.bloqueado), nom = p.nombre || "Sin nombre", nomEsc = esc(nom.replace(/'/g, ""));
+          var badge = item.exento ? '<span class="badge-exento">Exento de franquicia</span>' : (item.restantes <= 0 && item.esChofer ? '<span class="badge-alerta">0 de ' + DIAS_CICLO_CHOFER + ' días</span>' : '<span class="badge-dias">' + item.restantes + ' de ' + DIAS_CICLO_CHOFER + ' días</span>');
+          return '<div class="fila-item"><div><strong>' + esc(nom) + '</strong> • <span style="color:#7DD3FC;">' + (item.esChofer ? "Chofer / Fletero" : "Pasajero / Cliente") + '</span><div class="badges-linea">' + badge + (p.servicio ? ' <span class="badge-ok">' + esc(p.servicio) + '</span>' : '') + '</div><div class="fila-sub">DNI: ' + esc(p.dni || "-") + ' • Alta: ' + item.fechaAlta.toLocaleDateString("es-AR") + ' • Estado: ' + (bloq ? "<strong style=\'color:#F87171;\'>BLOQUEADO</strong>" : "<strong style=\'color:#4ADE80;\'>ACTIVO</strong>") + '</div></div><div class="acciones-fila"><button type="button" class="btn-rol-mini" data-act="rol" data-id="' + esc(p.id) + '" data-rol="' + (item.esChofer ? "chofer" : "pasajero") + '">' + (item.esChofer ? "Pasar a Pasajero" : "Pasar a Chofer") + '</button>' + (bloq ? '<button type="button" class="btn-desbloquear" data-act="desbloq" data-id="' + esc(p.id) + '" data-nom="' + nomEsc + '">Desbloquear</button>' : '<button type="button" class="btn-bloquear" data-act="bloq" data-id="' + esc(p.id) + '" data-nom="' + nomEsc + '">Bloquear</button>') + '<button type="button" class="btn-exento" data-act="exento" data-id="' + esc(p.id) + '">' + (item.exento ? "Quitar excepción" : "Excepción franquicia") + '</button><button type="button" class="btn-eliminar" data-act="elim" data-id="' + esc(p.id) + '" data-nom="' + nomEsc + '">Eliminar</button></div></div>';
         }).join("");
       }
 
       function renderPagos(pagos, perfiles) {
-        if (!pagos.length) {
-          $("listaPagos").innerHTML = '<div class="fila-item">No hay pagos registrados.</div>';
-          return;
-        }
-        var mapa = {};
-        perfiles.forEach(function (p) { mapa[String(p.id)] = p.nombre || ""; });
+        if (!pagos.length) { $("listaPagos").innerHTML = '<div class="fila-item">No hay pagos registrados.</div>'; return; }
+        var mapa = {}; perfiles.forEach(function (p) { mapa[String(p.id)] = p.nombre || ""; });
         $("listaPagos").innerHTML = pagos.map(function (g) {
-          var conf = pagoConfirmado(g);
-          return '<div class="fila-item"><div><strong>' + esc(g.nombre_usuario || mapa[String(g.perfil_id)] || "Usuario") + '</strong> • $' + Number(g.monto_ars || 20000).toLocaleString("es-AR") + ' ARS<div class="fila-sub">Medio: ' + esc(g.medio_pago || "-") + ' • Estado: ' + (conf ? "<strong style='color:#4ADE80;'>CONFIRMADO</strong>" : esc(g.estado || "pendiente")) + ' • Ref: ' + esc(g.referencia_o_comprobante || "-") + '</div></div></div>';
+          return '<div class="fila-item"><div><strong>' + esc(g.nombre_usuario || mapa[String(g.perfil_id)] || "Usuario") + '</strong> • $' + Number(g.monto_ars || 20000).toLocaleString("es-AR") + ' ARS<div class="fila-sub">Medio: ' + esc(g.medio_pago || "-") + ' • Estado: ' + (pagoConfirmado(g) ? "<strong style=\'color:#4ADE80;\'>CONFIRMADO</strong>" : esc(g.estado || "pendiente")) + ' • Ref: ' + esc(g.referencia_o_comprobante || "-") + '</div></div></div>';
         }).join("");
       }
 
       function renderViajes() {
-        if (!viajesCache.length) {
-          $("listaViajes").innerHTML = '<div class="fila-item">Sin pedidos urbanos recientes.</div>';
-          return;
-        }
-        $("listaViajes").innerHTML = viajesCache.map(function (v) {
-          return '<div class="fila-item"><div><strong>' + esc(v.origen || "?") + ' → ' + esc(v.destino || "?") + '</strong><div class="fila-sub">Estado: ' + esc(v.estado || "-") + ' • Tarifa: $' + Number(v.monto_ars || 0).toLocaleString("es-AR") + ' ARS</div></div></div>';
-        }).join("");
+        if (!viajesCache.length) { $("listaViajes").innerHTML = '<div class="fila-item">Sin pedidos urbanos recientes.</div>'; return; }
+        $("listaViajes").innerHTML = viajesCache.map(function (v) { return '<div class="fila-item"><div><strong>' + esc(v.origen || "?") + ' → ' + esc(v.destino || "?") + '</strong><div class="fila-sub">Estado: ' + esc(v.estado || "-") + ' • Tarifa: $' + Number(v.monto_ars || 0).toLocaleString("es-AR") + ' ARS</div></div></div>'; }).join("");
       }
 
       function renderActividad() {
-        var q = ($("filtroActividadTxt").value || "").toLowerCase().trim();
-        var app = $("filtroActividadApp").value || "todos";
+        var q = ($("filtroActividadTxt").value || "").toLowerCase().trim(), app = $("filtroActividadApp").value || "todos";
         var rows = mensajesCache.filter(function (m) { return !esCalificacion(String(m.mensaje || "")); }).filter(function (m) {
           var txt = String(m.mensaje || "");
           if (app === "urbano" && (txt.indexOf("[interurbano:") !== -1 || txt.indexOf("[ruta:") !== -1 || txt.indexOf("[fletes:") !== -1 || txt.indexOf("[ADMIN_CHAT]") !== -1)) return false;
@@ -448,11 +279,9 @@
       }
 
       function renderResenas() {
-        var q = ($("filtroResenaTxt").value || "").toLowerCase().trim();
-        var p = $("filtroResenaPulgar").value || "todos";
+        var q = ($("filtroResenaTxt").value || "").toLowerCase().trim(), p = $("filtroResenaPulgar").value || "todos";
         var rows = mensajesCache.filter(function (m) { return esCalificacion(String(m.mensaje || "")); }).filter(function (m) {
-          var txt = String(m.mensaje || "");
-          var esDown = txt.indexOf("👎") !== -1;
+          var txt = String(m.mensaje || ""), esDown = txt.indexOf("👎") !== -1;
           if (p === "up" && esDown) return false;
           if (p === "down" && !esDown) return false;
           return !q || txt.toLowerCase().indexOf(q) !== -1;
@@ -461,14 +290,11 @@
       }
 
       function cargarTodo() {
-        var btn = $("btnActualizar");
-        var estado = $("estadoSync");
+        var btn = $("btnActualizar"), estado = $("estadoSync");
         ultimoErrorSync = "";
-        if (btn) { btn.disabled = true; btn.textContent = "↻ Actualizando..."; }
-        if (estado) estado.textContent = "Consultando Supabase...";
-
-        var perfiles = leerJSON(CACHE_PERFILES_KEY, []);
-        var pagos = leerJSON(CACHE_PAGOS_KEY, []);
+        btn.disabled = true; btn.textContent = "↻ Actualizando...";
+        estado.textContent = "Consultando Supabase...";
+        var perfiles = leerJSON(CACHE_PERFILES_KEY, []), pagos = leerJSON(CACHE_PAGOS_KEY, []);
 
         Promise.all([
           sbSelect("perfiles", "select=*").then(function (r) { if (Array.isArray(r)) { perfiles = r; guardarJSON(CACHE_PERFILES_KEY, r); } }).catch(function (e) { ultimoErrorSync = e.message; }),
@@ -476,148 +302,65 @@
           sbSelect("pedidos_viaje_vixi", "select=*&limit=100").then(function (r) { viajesCache = Array.isArray(r) ? r : []; }).catch(function () { viajesCache = []; }),
           sbSelect("mensajes_viaje", "select=*&limit=250").then(function (r) { mensajesCache = Array.isArray(r) ? r : []; }).catch(function () { mensajesCache = []; })
         ]).finally(function () {
-          var elims = obtenerLista(ELIMINADOS_KEY);
-          var ovs = obtenerOverrides();
-          var exs = obtenerLista(EXENTOS_KEY);
-          var ahora = new Date();
-
-          var filtrados = perfiles
-            .filter(function (p) { return elims.indexOf(String(p.id)) === -1; })
-            .map(function (p) {
-              var idStr = String(p.id);
-              var m = Object.assign({}, p, ovs[idStr] || {});
-              if (exs.indexOf(idStr) !== -1) m.exento_membresia = true;
-              return m;
-            });
-
+          var elims = obtenerLista(ELIMINADOS_KEY), ovs = obtenerOverrides(), exs = obtenerLista(EXENTOS_KEY), ahora = new Date();
+          var filtrados = perfiles.filter(function (p) { return elims.indexOf(String(p.id)) === -1; }).map(function (p) {
+            var idStr = String(p.id), m = Object.assign({}, p, ovs[idStr] || {});
+            if (exs.indexOf(idStr) !== -1) m.exento_membresia = true;
+            return m;
+          });
           estadoUsuariosCache = filtrados.map(function (p) {
-            var rol = String(p.rol || "");
-            var esChofer = rol.indexOf("chofer") !== -1 || rol.indexOf("fletero") !== -1;
-            var exento = esChoferExento(p);
-            var fRaw = p.fecha_aceptacion || p.creado_en || p.created_at;
-            var fAlta = fRaw ? new Date(fRaw) : new Date();
+            var rol = String(p.rol || ""), esChofer = rol.indexOf("chofer") !== -1 || rol.indexOf("fletero") !== -1, exento = esChoferExento(p);
+            var fAlta = new Date(p.fecha_aceptacion || p.creado_en || p.created_at || Date.now());
             if (isNaN(fAlta.getTime())) fAlta = new Date();
-            var trans = Math.max(0, Math.floor((ahora.getTime() - fAlta.getTime()) / 86400000));
-            var rest = Math.max(0, DIAS_CICLO_CHOFER - trans);
+            var rest = Math.max(0, DIAS_CICLO_CHOFER - Math.max(0, Math.floor((ahora.getTime() - fAlta.getTime()) / 86400000)));
             if (exento && p.bloqueado) p.bloqueado = false;
             else if (esChofer && !exento && rest <= 0 && !p.bloqueado) p.bloqueado = true;
             return { perfil: p, esChofer: esChofer, exento: exento, fechaAlta: fAlta, restantes: rest };
           });
-
-          var total = estadoUsuariosCache.length;
-          var choferes = estadoUsuariosCache.filter(function (x) { return x.esChofer; }).length;
+          var total = estadoUsuariosCache.length, choferes = estadoUsuariosCache.filter(function (x) { return x.esChofer; }).length;
           var bloq = estadoUsuariosCache.filter(function (x) { return Boolean(x.perfil.bloqueado); }).length;
-          var pConf = pagos.filter(pagoConfirmado);
-          var sumArs = pConf.reduce(function (a, g) { return a + Number(g.monto_ars || 0); }, 0);
-
-          $("numTotal").textContent = String(total);
-          $("numChoferes").textContent = String(choferes);
-          $("numPasajeros").textContent = String(total - choferes);
-          $("numBloqueados").textContent = String(bloq);
-          $("numRecaudado").textContent = "$" + sumArs.toLocaleString("es-AR");
+          var pConf = pagos.filter(pagoConfirmado), sumArs = pConf.reduce(function (a, g) { return a + Number(g.monto_ars || 0); }, 0);
+          $("numTotal").textContent = String(total); $("numChoferes").textContent = String(choferes); $("numPasajeros").textContent = String(total - choferes);
+          $("numBloqueados").textContent = String(bloq); $("numRecaudado").textContent = "$" + sumArs.toLocaleString("es-AR");
           $("subResumenPagos").textContent = "Confirmados: " + pConf.length + " de " + pagos.length + " • Total: $" + sumArs.toLocaleString("es-AR") + " ARS.";
-
-          var sel = $("selDestinatarioChat");
-          if (sel) {
-            var cur = sel.value || "GENERAL";
-            sel.innerHTML = ['<option value="GENERAL">Destino: General / Todos</option>']
-              .concat(filtrados.map(function (p) { return '<option value="' + esc(p.id) + '" data-nombre="' + esc(p.nombre || "Usuario") + '">' + esc(p.nombre || "Usuario") + ' (' + esc(p.dni || p.id) + ')</option>'; }))
-              .join("");
-            sel.value = cur;
-          }
-
-          renderUsuarios();
-          renderPagos(pagos, filtrados);
-          renderViajes();
-          renderActividad();
-          renderResenas();
-
+          var sel = $("selDestinatarioChat"), cur = sel.value || "GENERAL";
+          sel.innerHTML = ['<option value="GENERAL">Destino: General / Todos</option>'].concat(filtrados.map(function (p) { return '<option value="' + esc(p.id) + '" data-nombre="' + esc(p.nombre || "Usuario") + '">' + esc(p.nombre || "Usuario") + ' (' + esc(p.dni || p.id) + ')</option>'; })).join("");
+          sel.value = cur;
+          renderUsuarios(); renderPagos(pagos, filtrados); renderViajes(); renderActividad(); renderResenas();
           var h = ahora.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-          if (estado) {
-            estado.innerHTML = ultimoErrorSync
-              ? '<span style="color:#FACC15;">⚠ Error al leer datos (' + esc(ultimoErrorSync) + ') — ' + h + '</span>'
-              : '<span style="color:#4ADE80;">✓ Sincronizado ' + h + '</span>';
-          }
-          if (btn) { btn.disabled = false; btn.textContent = "↻ Actualizar"; }
+          estado.innerHTML = ultimoErrorSync ? '<span style="color:#FACC15;">⚠ ' + esc(ultimoErrorSync) + ' — ' + h + '</span>' : '<span style="color:#4ADE80;">✓ Sincronizado ' + h + '</span>';
+          btn.disabled = false; btn.textContent = "↻ Actualizar";
         });
       }
 
+      $("btnIngresar").addEventListener("click", entrarPanel);
+      $("btnSalir").addEventListener("click", salirPanel);
+      $("btnActualizar").addEventListener("click", cargarTodo);
+      $("inpClave").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); entrarPanel(); } });
+      $("filtroUsuarioTxt").addEventListener("input", renderUsuarios);
+      $("filtroUsuarioRol").addEventListener("change", renderUsuarios);
+      $("filtroActividadTxt").addEventListener("input", renderActividad);
+      $("filtroActividadApp").addEventListener("change", renderActividad);
+      $("filtroResenaTxt").addEventListener("input", renderResenas);
+      $("filtroResenaPulgar").addEventListener("change", renderResenas);
+      $("btnEnviarChat").addEventListener("click", function () {
+        var txt = ($("inpMensajeAdmin").value || "").trim(); if (!txt) return;
+        var sel = $("selDestinatarioChat"), destId = sel.value || "GENERAL";
+        var destNom = sel.selectedOptions && sel.selectedOptions[0] ? (sel.selectedOptions[0].dataset.nombre || "General") : "General";
+        $("inpMensajeAdmin").value = "";
+        sbInsert("mensajes_viaje", [{ mensaje: destId === "GENERAL" ? "[ADMIN_CHAT] Para todos: " + txt : "[ADMIN_CHAT] Para " + destNom + " (" + destId + "): " + txt }]).finally(cargarTodo);
+      });
       document.addEventListener("click", function (e) {
-        var t = e.target;
-        if (!t) return;
-        if (t.id === "btnIngresar") return entrarPanel();
-        if (t.id === "btnSalir") return salirPanel();
-        if (t.id === "btnActualizar") return cargarTodo();
-        if (t.id === "btnEnviarChat") {
-          var txt = ($("inpMensajeAdmin").value || "").trim();
-          if (!txt) return;
-          var sel = $("selDestinatarioChat");
-          var destId = sel ? sel.value : "GENERAL";
-          var destNom = sel && sel.selectedOptions && sel.selectedOptions[0] ? (sel.selectedOptions[0].dataset.nombre || "General") : "General";
-          var msg = destId === "GENERAL" ? "[ADMIN_CHAT] Para todos: " + txt : "[ADMIN_CHAT] Para " + destNom + " (" + destId + "): " + txt;
-          $("inpMensajeAdmin").value = "";
-          sbInsert("mensajes_viaje", [{ mensaje: msg }]).finally(cargarTodo);
-          return;
-        }
-
-        var tabBtn = t.closest && t.closest("[data-tab]");
+        var tabBtn = e.target.closest && e.target.closest("[data-tab]");
         if (tabBtn) return cambiarTab(tabBtn.getAttribute("data-tab"));
-
-        var actBtn = t.closest && t.closest("[data-act]");
+        var actBtn = e.target.closest && e.target.closest("[data-act]");
         if (!actBtn) return;
-        var act = actBtn.getAttribute("data-act");
-        var id = actBtn.getAttribute("data-id");
-        var nom = actBtn.getAttribute("data-nom") || "";
-
-        if (act === "rol") {
-          var nuevoRol = actBtn.getAttribute("data-rol") === "chofer" ? "pasajero" : "chofer";
-          guardarOverride(id, { rol: nuevoRol });
-          sbUpdate("perfiles", "id=eq." + encodeURIComponent(id), { rol: nuevoRol }).finally(cargarTodo);
-        } else if (act === "exento") {
-          var exs = obtenerLista(EXENTOS_KEY);
-          var nuevo = exs.indexOf(id) === -1;
-          guardarLista(EXENTOS_KEY, nuevo ? exs.concat([id]) : exs.filter(function (x) { return x !== id; }));
-          guardarOverride(id, { exento_membresia: nuevo, bloqueado: nuevo ? false : undefined });
-          sbUpdate("perfiles", "id=eq." + encodeURIComponent(id), nuevo ? { exento_membresia: true, bloqueado: false, motivo_bloqueo: null } : { exento_membresia: false }).finally(cargarTodo);
-        } else if (act === "bloq") {
-          guardarOverride(id, { bloqueado: true, motivo_bloqueo: "Bloqueado desde Panel de Control" });
-          sbUpdate("perfiles", "id=eq." + encodeURIComponent(id), { bloqueado: true, motivo_bloqueo: "Bloqueado desde Panel de Control" }).finally(cargarTodo);
-        } else if (act === "desbloq") {
-          var marcar = confirm("¿Ya verificaste el cobro real de $20.000 ARS para " + (nom || "este chofer") + "?");
-          guardarOverride(id, { bloqueado: false, motivo_bloqueo: null });
-          var p1 = sbUpdate("perfiles", "id=eq." + encodeURIComponent(id), { bloqueado: false, motivo_bloqueo: null });
-          var p2 = marcar
-            ? sbInsert("pagos_membresia", [{ perfil_id: id, nombre_usuario: nom || "Chofer VIXI", monto_ars: 20000, medio_pago: "confirmado_panel_admin", estado: "aprobado", referencia_o_comprobante: "Desbloqueo " + claveMes(), confirmado_en: new Date().toISOString() }])
-            : Promise.resolve();
-          Promise.all([p1, p2]).finally(cargarTodo);
-        } else if (act === "elim") {
-          if (!confirm('¿Eliminar la cuenta de "' + (nom || id) + '"?')) return;
-          var el = obtenerLista(ELIMINADOS_KEY);
-          el.push(id);
-          guardarLista(ELIMINADOS_KEY, el);
-          sbDelete("perfiles", "id=eq." + encodeURIComponent(id)).finally(cargarTodo);
-        }
-      });
-
-      document.addEventListener("input", function (e) {
-        var id = e.target && e.target.id;
-        if (id === "filtroUsuarioTxt") renderUsuarios();
-        if (id === "filtroActividadTxt") renderActividad();
-        if (id === "filtroResenaTxt") renderResenas();
-      });
-
-      document.addEventListener("change", function (e) {
-        var id = e.target && e.target.id;
-        if (id === "filtroUsuarioRol") renderUsuarios();
-        if (id === "filtroActividadApp") renderActividad();
-        if (id === "filtroResenaPulgar") renderResenas();
-      });
-
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" && e.target && e.target.id === "inpClave") {
-          e.preventDefault();
-          entrarPanel();
-        }
+        var act = actBtn.getAttribute("data-act"), id = actBtn.getAttribute("data-id"), nom = actBtn.getAttribute("data-nom") || "";
+        if (act === "rol") { var nr = actBtn.getAttribute("data-rol") === "chofer" ? "pasajero" : "chofer"; guardarOverride(id, { rol: nr }); sbUpdate("perfiles", "id=eq." + encodeURIComponent(id), { rol: nr }).finally(cargarTodo); }
+        else if (act === "exento") { var exs = obtenerLista(EXENTOS_KEY), n = exs.indexOf(id) === -1; guardarLista(EXENTOS_KEY, n ? exs.concat([id]) : exs.filter(function (x) { return x !== id; })); guardarOverride(id, { exento_membresia: n, bloqueado: n ? false : undefined }); sbUpdate("perfiles", "id=eq." + encodeURIComponent(id), n ? { exento_membresia: true, bloqueado: false, motivo_bloqueo: null } : { exento_membresia: false }).finally(cargarTodo); }
+        else if (act === "bloq") { guardarOverride(id, { bloqueado: true, motivo_bloqueo: "Bloqueado desde Panel de Control" }); sbUpdate("perfiles", "id=eq." + encodeURIComponent(id), { bloqueado: true, motivo_bloqueo: "Bloqueado desde Panel de Control" }).finally(cargarTodo); }
+        else if (act === "desbloq") { var m = confirm("¿Ya verificaste el cobro real de $20.000 ARS para " + (nom || "este chofer") + "?"); guardarOverride(id, { bloqueado: false, motivo_bloqueo: null }); Promise.all([sbUpdate("perfiles", "id=eq." + encodeURIComponent(id), { bloqueado: false, motivo_bloqueo: null }), m ? sbInsert("pagos_membresia", [{ perfil_id: id, nombre_usuario: nom || "Chofer VIXI", monto_ars: 20000, medio_pago: "confirmado_panel_admin", estado: "aprobado", referencia_o_comprobante: "Desbloqueo " + claveMes(), confirmado_en: new Date().toISOString() }]) : Promise.resolve()]).finally(cargarTodo); }
+        else if (act === "elim") { if (!confirm('¿Eliminar la cuenta de "' + (nom || id) + '"?')) return; var el = obtenerLista(ELIMINADOS_KEY); el.push(id); guardarLista(ELIMINADOS_KEY, el); sbDelete("perfiles", "id=eq." + encodeURIComponent(id)).finally(cargarTodo); }
       });
     })();
   </script>
