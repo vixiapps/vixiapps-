@@ -82,11 +82,7 @@
       flex-wrap: wrap;
     }
 
-    .brand-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand-left { display: flex; align-items: center; gap: 10px; }
 
     .brand-logo {
       width: 48px;
@@ -98,21 +94,8 @@
       box-shadow: var(--shadow-glow);
     }
 
-    .brand-title {
-      font-size: 18px;
-      font-weight: 800;
-      line-height: 1.15;
-      color: #ffffff;
-      letter-spacing: -0.01em;
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--cyan);
-      letter-spacing: 0.5px;
-      margin-top: 2px;
-    }
+    .brand-title { font-size: 18px; font-weight: 800; line-height: 1.15; color: #ffffff; }
+    .brand-sub { font-size: 12px; font-weight: 800; color: var(--cyan); letter-spacing: 0.5px; margin-top: 2px; }
 
     .pill-btn, a.pill-btn, select.pill-btn {
       background: linear-gradient(180deg, rgba(25, 44, 80, 0.92), rgba(14, 24, 45, 0.95));
@@ -125,31 +108,10 @@
       cursor: pointer;
       text-decoration: none;
       width: auto;
-      transition: transform 0.14s ease, border-color 0.14s ease;
     }
 
-    .pill-btn:active, select.pill-btn:active {
-      transform: scale(0.96);
-      border-color: var(--cyan);
-    }
-
-    select.pill-btn {
-      padding-right: 18px;
-    }
-
-    .panel-toolbar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin: 0 0 12px 0;
-    }
-
-    .container {
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 12px 14px;
-    }
+    .panel-toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 12px 0; }
+    .container { max-width: 640px; margin: 0 auto; padding: 12px 14px; }
 
     .card {
       background: linear-gradient(165deg, rgba(19, 33, 61, 0.92), rgba(11, 20, 38, 0.96));
@@ -158,407 +120,82 @@
       padding: 16px;
       margin-bottom: 14px;
       box-shadow: var(--shadow-card);
-      transform: translateZ(0);
-      animation: cardEnter 0.24s ease-out;
     }
 
-    @keyframes cardEnter {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .card-title { font-size: 15px; font-weight: 800; margin: 0 0 8px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .muted { color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(56, 189, 248, 0.16); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge.ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; border-color: rgba(34, 197, 94, 0.38); }
 
-    .card-title {
-      font-size: 15px;
-      font-weight: 800;
-      margin: 0 0 8px 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .photo-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+    .photo-action-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-card-2); color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer; }
+    .photo-action-btn.camera { border-color: rgba(56, 189, 248, 0.55); background: rgba(14, 165, 233, 0.16); color: #e0f2fe; }
 
-    .muted {
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.45;
-    }
+    .thumb-group { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; }
+    .thumb-btn { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer; border: 1px solid var(--border); background: var(--bg-card-2); color: var(--text); }
+    .thumb-btn.up { border-color: rgba(34, 197, 94, 0.45); color: #4ade80; background: rgba(34, 197, 94, 0.12); }
+    .thumb-btn.down { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; background: rgba(239, 68, 68, 0.12); }
 
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--cyan);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
+    .thumb-choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+    .thumb-choice-btn { padding: 12px; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; border: 1px solid var(--border); background: var(--bg-main); color: var(--text); }
+    .thumb-choice-btn.active.up { border-color: #22c55e; background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .thumb-choice-btn.active.down { border-color: #ef4444; background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
 
-    .badge.ok {
-      background: rgba(34, 197, 94, 0.16);
-      color: #4ade80;
-      border-color: rgba(34, 197, 94, 0.38);
-    }
+    .cargo-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 8px; }
+    .cargo-thumb-btn { padding: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--bg-main); cursor: pointer; aspect-ratio: 4 / 3; }
+    .cargo-thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    .photo-actions-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 4px;
-    }
+    .pan-viewer-stage { width: 100%; height: 360px; overflow: hidden; position: relative; background: #030711; border: 1px solid var(--border); border-radius: 14px; margin-top: 8px; touch-action: none; cursor: grab; display: flex; align-items: center; justify-content: center; }
+    .pan-viewer-stage img { max-width: 100%; max-height: 100%; user-select: none; transform-origin: center center; }
 
-    .photo-action-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 10px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg-card-2);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 4px 0; }
+    input, select, textarea { width: 100%; background: rgba(6, 12, 24, 0.88); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; font-size: 14px; font-family: inherit; }
 
-    .photo-action-btn.camera {
-      border-color: rgba(56, 189, 248, 0.55);
-      background: rgba(14, 165, 233, 0.16);
-      color: #e0f2fe;
-    }
+    .recover-banner { background: rgba(14, 165, 233, 0.13); border: 1px solid rgba(56, 189, 248, 0.38); border-radius: 14px; padding: 11px 13px; margin-bottom: 10px; }
+    .file-saved-ok { color: #4ade80; font-size: 12px; font-weight: 700; margin-top: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    .thumb-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      vertical-align: middle;
-    }
-
-    .thumb-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--bg-card-2);
-      color: var(--text);
-    }
-
-    .thumb-btn.up {
-      border-color: rgba(34, 197, 94, 0.45);
-      color: #4ade80;
-      background: rgba(34, 197, 94, 0.12);
-    }
-
-    .thumb-btn.down {
-      border-color: rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-      background: rgba(239, 68, 68, 0.12);
-    }
-
-    .thumb-choice-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin: 10px 0;
-    }
-
-    .thumb-choice-btn {
-      padding: 12px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--bg-main);
-      color: var(--text);
-    }
-
-    .thumb-choice-btn.active.up {
-      border-color: #22c55e;
-      background: rgba(34, 197, 94, 0.18);
-      color: #4ade80;
-    }
-
-    .thumb-choice-btn.active.down {
-      border-color: #ef4444;
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-    }
-
-    .cargo-gallery {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .cargo-thumb-btn {
-      padding: 0;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      background: var(--bg-main);
-      cursor: pointer;
-      aspect-ratio: 4 / 3;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-      transition: transform 0.16s ease, border-color 0.16s ease;
-    }
-
-    .cargo-thumb-btn:hover {
-      transform: translateY(-2px);
-      border-color: var(--cyan);
-    }
-
-    .cargo-thumb-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .pan-viewer-stage {
-      width: 100%;
-      height: 360px;
-      overflow: hidden;
-      position: relative;
-      background: #030711;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      margin-top: 8px;
-      touch-action: none;
-      cursor: grab;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .pan-viewer-stage:active { cursor: grabbing; }
-    .pan-viewer-stage img {
-      max-width: 100%;
-      max-height: 100%;
-      user-select: none;
-      -webkit-user-drag: none;
-      transform-origin: center center;
-    }
-
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin: 10px 0 4px 0;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      background: rgba(6, 12, 24, 0.88);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 13px;
-      font-size: 14px;
-      font-family: inherit;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
-    }
-
-    .recover-banner {
-      background: rgba(14, 165, 233, 0.13);
-      border: 1px solid rgba(56, 189, 248, 0.38);
-      border-radius: 14px;
-      padding: 11px 13px;
-      margin-bottom: 10px;
-    }
-
-    .file-saved-ok {
-      color: #4ade80;
-      font-size: 12px;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .btn {
-      width: 100%;
-      border: none;
-      border-radius: 14px;
-      padding: 12px 15px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      margin-top: 8px;
-      transition: transform 0.14s ease, filter 0.14s ease;
-    }
-
-    .btn:active { transform: scale(0.98); }
+    .btn { width: 100%; border: none; border-radius: 14px; padding: 12px 15px; font-size: 13px; font-weight: 800; cursor: pointer; margin-top: 8px; }
     .btn-primary { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #031120; box-shadow: var(--shadow-glow); }
     .btn-secondary { background: var(--bg-card-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-success { background: linear-gradient(135deg, #22c55e, #15803d); color: #ffffff; box-shadow: 0 8px 22px rgba(22, 163, 74, 0.28); }
+    .btn-success { background: linear-gradient(135deg, #22c55e, #15803d); color: #ffffff; }
     .btn-warn { background: rgba(245, 158, 11, 0.2); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.45); }
     .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
-    .btn-sm { width: auto; padding: 8px 12px; font-size: 12px; margin-top: 0; }
+    .btn-sm { width: auto; padding: 7px 11px; font-size: 12px; margin-top: 0; }
 
-    #map {
-      width: 100%;
-      height: 330px;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      margin-top: 8px;
-      background: #0b192c;
-      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5);
-    }
-
+    #map { width: 100%; height: 330px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); margin-top: 8px; background: #0b192c; }
     .map-controls { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 
-    .offer-box {
-      background: linear-gradient(155deg, rgba(22, 39, 73, 0.88), rgba(14, 24, 45, 0.94));
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-top: 10px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
-    }
-
-    .offer-box.selected-offer {
-      border-color: #22c55e;
-      background: rgba(34, 197, 94, 0.12);
-    }
-
+    .offer-box { background: linear-gradient(155deg, rgba(22, 39, 73, 0.88), rgba(14, 24, 45, 0.94)); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-top: 10px; }
+    .offer-box.selected-offer { border-color: #22c55e; background: rgba(34, 197, 94, 0.12); }
     .offer-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .price-tag { font-size: 15px; font-weight: 800; color: var(--cyan); white-space: nowrap; }
 
-    .chat-box {
-      max-height: 220px;
-      overflow-y: auto;
-      background: var(--bg-main);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      margin-top: 8px;
+    .pay-card {
+      background: rgba(6, 12, 24, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
     }
+    .pay-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .copy-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #e0f2fe; word-break: break-all; margin-top: 4px; }
 
+    .chat-box { max-height: 220px; overflow-y: auto; background: var(--bg-main); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-top: 8px; }
     .msg { padding: 8px 10px; border-radius: 10px; margin-bottom: 8px; font-size: 13px; background: var(--bg-card-2); }
     .msg-meta { font-size: 10px; color: var(--muted); margin-bottom: 3px; }
 
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 500;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: rgba(7, 13, 26, 0.9);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid var(--border);
-      padding: 7px 6px 11px 6px;
-      box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.55);
-    }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 500; display: grid; grid-template-columns: repeat(3, 1fr); background: rgba(7, 13, 26, 0.9); backdrop-filter: blur(16px); border-top: 1px solid var(--border); padding: 7px 6px 11px 6px; }
+    .nav-item { background: transparent; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; cursor: pointer; padding: 4px; border-radius: 12px; }
+    .nav-item svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .nav-item.active { color: var(--cyan); }
 
-    .nav-item {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 4px;
-      border-radius: 12px;
-      transition: color 0.16s ease, transform 0.16s ease;
-    }
-
-    .nav-item svg {
-      width: 20px;
-      height: 20px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .nav-item.active { color: var(--cyan); transform: translateY(-1px); }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 900;
-      background: rgba(2, 6, 15, 0.92);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-    }
-
+    .modal-backdrop { position: fixed; inset: 0; z-index: 900; background: rgba(2, 6, 15, 0.92); display: none; align-items: center; justify-content: center; padding: 14px; }
     .modal-backdrop.open { display: flex; }
+    .modal-card { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: var(--bg-card); border: 1px solid var(--cyan); border-radius: 18px; padding: 16px; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.75); }
+    .legal-box { background: var(--bg-main); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 12px; line-height: 1.45; color: var(--text); margin-top: 8px; max-height: 180px; overflow-y: auto; }
 
-    .modal-card {
-      width: 100%;
-      max-width: 540px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--bg-card);
-      border: 1px solid var(--cyan);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.75);
-    }
-
-    .legal-box {
-      background: var(--bg-main);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 12px;
-      line-height: 1.45;
-      color: var(--text);
-      margin-top: 8px;
-      max-height: 190px;
-      overflow-y: auto;
-    }
-
-    .toast {
-      position: fixed;
-      top: 76px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 950;
-      background: #0f2942;
-      color: #ffffff;
-      border: 1px solid var(--cyan);
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
-      display: none;
-      max-width: 92vw;
-      text-align: center;
-    }
-
+    .toast { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 950; background: #0f2942; color: #ffffff; border: 1px solid var(--cyan); border-radius: 12px; padding: 10px 16px; font-size: 13px; font-weight: 700; display: none; max-width: 92vw; text-align: center; }
     .toast.show { display: block; }
     .hidden { display: none !important; }
   </style>
@@ -654,7 +291,6 @@
         </div>
 
         <div id="draftPhotoPreview" class="cargo-gallery"></div>
-
         <button class="btn btn-primary" id="btnPublishFreight" onclick="publishFreight()">Publicar pedido de flete</button>
       </div>
 
@@ -669,15 +305,12 @@
           <span class="badge ok" id="gpsFollowBadge">Seguimiento: ACTIVO</span>
         </div>
         <p class="muted" id="routeSummaryText">Ruta: San Miguel de Tucumán → Santiago del Estero</p>
-
         <div id="map"></div>
-
         <div class="map-controls">
           <button class="btn btn-secondary btn-sm" id="btnToggleFollow" onclick="toggleFollowCamera()">🔓 Libre</button>
           <button class="btn btn-secondary btn-sm" onclick="centerOnVehicle()">◎ Centrar ahora</button>
           <button class="btn btn-secondary btn-sm" id="btnToggleTilt" onclick="toggleMapTilt()">📐 2.5D</button>
         </div>
-
         <div class="muted" id="coordsReadout" style="margin-top:8px;">Posición: -26.8083, -65.2176</div>
       </div>
     </section>
@@ -686,14 +319,13 @@
     <section id="tab-fletero" class="hidden">
       <div class="card">
         <div class="panel-toolbar">
+          <button class="pill-btn" id="btnDriverLoginDirect" onclick="openModal('modalDriverAuth')">🚛 Ingresar como fletero</button>
           <button class="pill-btn" id="btnDriverAlarm" onclick="toggleConstantAlarm()">🔔 Alarma: ON</button>
-          <button class="pill-btn" onclick="openModal('modalMembership')">💳 Membresía</button>
+          <button class="pill-btn" onclick="openModal('modalMembership')">💳 Membresía y pagos</button>
           <button class="pill-btn" id="btnDriverAccount" onclick="openModal('modalDriverAuth')">🪪 Mi cuenta</button>
         </div>
 
-        <div class="card-title">
-          <span>Pedido publicado por el cliente</span>
-        </div>
+        <div class="card-title"><span>Pedido publicado por el cliente</span></div>
         <div id="driverIncomingFreightBox"></div>
       </div>
 
@@ -754,7 +386,6 @@
         <span>Foto de carga • Mover y acercar</span>
         <button class="pill-btn" onclick="closeModal('modalPhotoViewer')">✕</button>
       </div>
-      <p class="muted">Arrastrá la imagen para moverla y usá los botones para acercar o alejar y ver bien el ancho, largo y detalle.</p>
       <div class="pan-viewer-stage" id="panViewerStage">
         <img id="panViewerImg" src="" alt="Vista ampliada de carga" />
       </div>
@@ -769,10 +400,7 @@
   <!-- INGRESO SIMPLE POR DNI -->
   <div class="modal-backdrop" id="modalEntryGate">
     <div class="modal-card">
-      <div class="card-title">
-        <span>Ingreso rápido • Vixi Fletes & Cargas</span>
-      </div>
-
+      <div class="card-title"><span>Ingreso rápido • Vixi Fletes & Cargas</span></div>
       <div class="recover-banner">
         <div class="muted" style="color:#ffffff; font-weight:800;">¿Ya estás registrado? Poné solo tu DNI y entrá:</div>
         <div class="grid-2" style="margin-top:6px;">
@@ -781,22 +409,17 @@
         </div>
       </div>
 
-      <p class="muted">Completá tu nombre, apellido y DNI, y aceptá las condiciones de uso.</p>
-
       <label>Nombre y apellido (obligatorio)</label>
       <input id="gateNombre" type="text" placeholder="Ej: Norberto Villarreal" />
 
       <label>DNI (obligatorio)</label>
       <input id="gateDni" type="text" inputmode="numeric" placeholder="Ej: 30123456" />
 
-      <label>Condiciones de uso de la aplicación</label>
-      <div class="legal-box">
-        <b>TÉRMINOS Y CONDICIONES GENERALES DE USO – VIXI FLETES & CARGAS</b><br /><br />
-        <b>1. Intermediación Tecnológica:</b> VIXI Fletes & Cargas conecta de forma independiente a clientes y fleteros; no es empresa de transporte ni operador logístico.<br /><br />
-        <b>2. Identidad:</b> El ingreso requiere nombre, apellido y DNI. Los clientes no abonan membresía.<br /><br />
-        <b>3. Responsabilidad por Cargas y Traslados:</b> La plataforma no responde por pérdida, robo, extravío, demora, rotura o daños en la carga, ni por infracciones o accidentes viales. Queda prohibido el traslado de bienes ilícitos.<br /><br />
-        <b>4. Datos y Seguridad:</b> Los datos y registros del sistema se utilizan para la operación y seguridad de la plataforma.
-      </div>
+      <label>Entrar como</label>
+      <select id="gateRolInicial">
+        <option value="cliente" selected>Cliente (pide fletes — $0)</option>
+        <option value="fletero">Fletero (toma fletes — membresía)</option>
+      </select>
 
       <label style="margin-top:10px;">
         <input type="checkbox" id="gateAcceptLegalCheck" style="width:auto; margin-right:6px;" />
@@ -814,20 +437,16 @@
         <span>Condiciones de uso • Fletero</span>
         <button class="pill-btn" onclick="cancelDriverTermsGate()">✕</button>
       </div>
-      <p class="muted">Para usar la solapa Fletero debés aceptar las condiciones de uso de fletero.</p>
-
+      <p class="muted">Para usar la solapa Fletero debés aceptar las condiciones de uso y registrar tu perfil de fletero.</p>
       <div class="legal-box">
         <b>TÉRMINOS Y CONDICIONES PARA FLETEROS – VIXI FLETES & CARGAS</b><br /><br />
-        <b>1. Actuación Independiente:</b> El fletero opera por cuenta propia y bajo su exclusiva responsabilidad civil, vial, aduanera y laboral.<br /><br />
-        <b>2. Membresía:</b> 6 meses bonificados desde el alta y luego $20.000 ARS/mes con corte a partir del día 10 de cada mes (sujeto a ajustes por disponibilidad operativa y tracción).
+        El fletero opera por cuenta propia y bajo su exclusiva responsabilidad civil, vial y laboral. Membresía: 6 meses bonificados desde el alta y luego $20.000 ARS/mes con corte a partir del día 10 de cada mes (sujeto a ajustes por disponibilidad operativa y tracción).
       </div>
-
       <label style="margin-top:10px;">
         <input type="checkbox" id="acceptDriverTabLegalCheck" style="width:auto; margin-right:6px;" />
         Acepto las condiciones de uso de fletero.
       </label>
-
-      <button class="btn btn-success" onclick="confirmDriverTabTerms()">Continuar en Fletero</button>
+      <button class="btn btn-success" onclick="confirmDriverTabTerms()">Continuar y loguear Fletero</button>
     </div>
   </div>
 
@@ -838,22 +457,17 @@
         <span id="ratingModalTitle">Calificar viaje</span>
         <button class="pill-btn" onclick="closeModal('modalRating')">✕</button>
       </div>
-      <p class="muted" id="ratingModalSubtitle">Elegí 👍 (buena) o 👎 (mala) y dejá una reseña breve.</p>
-
-      <label>Calificación</label>
       <div class="thumb-choice-row">
         <button type="button" class="thumb-choice-btn active up" id="btnThumbUpChoice" onclick="selectThumbChoice('up')">👍 Buena</button>
         <button type="button" class="thumb-choice-btn down" id="btnThumbDownChoice" onclick="selectThumbChoice('down')">👎 Mala</button>
       </div>
-
-      <label>Reseña breve (por qué 👍 o 👎)</label>
-      <textarea id="ratingReviewInput" rows="3" maxlength="180" placeholder="Ej: Cumplió horario y cuidó la carga / Llegó tarde y maltrató la carga."></textarea>
-
+      <label>Reseña breve</label>
+      <textarea id="ratingReviewInput" rows="3" maxlength="180" placeholder="Ej: Cumplió horario y cuidó la carga."></textarea>
       <button class="btn btn-success" onclick="submitTripRating()">Guardar calificación y reseña</button>
     </div>
   </div>
 
-  <!-- MODAL VER RESEÑAS GUARDADAS -->
+  <!-- MODAL VER RESEÑAS -->
   <div class="modal-backdrop" id="modalReviewsList">
     <div class="modal-card">
       <div class="card-title">
@@ -879,80 +493,99 @@
           <button class="btn btn-primary btn-sm" onclick="recoverRoleByDni('cliente')">Recuperar por DNI</button>
         </div>
       </div>
-
       <label>Nombre y apellido</label>
       <input id="clientNombre" type="text" placeholder="Ej: Norberto Villarreal" />
-
       <label>DNI</label>
       <input id="clientDni" type="text" inputmode="numeric" placeholder="Ej: 30123456" />
-
       <label style="margin-top:10px;">
         <input type="checkbox" id="acceptClientLegalCheck" style="width:auto; margin-right:6px;" />
         Acepto las condiciones de uso de la aplicación.
       </label>
-
       <button class="btn btn-success" onclick="saveClientAuth()">Guardar cuenta</button>
     </div>
   </div>
 
-  <!-- MODAL MI CUENTA / HABILITACIÓN FLETERO -->
+  <!-- MODAL LOGIN / HABILITACIÓN FLETERO -->
   <div class="modal-backdrop" id="modalDriverAuth">
     <div class="modal-card">
       <div class="card-title">
-        <span>Mi cuenta • Habilitación de Fletero</span>
+        <span>Ingreso y Habilitación • Fletero</span>
         <button class="pill-btn" onclick="closeModal('modalDriverAuth')">✕</button>
       </div>
-
       <div class="recover-banner">
-        <div class="muted" style="color:#ffffff; font-weight:700;">¿Ya te registraste como fletero?</div>
+        <div class="muted" style="color:#ffffff; font-weight:700;">¿Ya sos fletero registrado? Entrá por DNI:</div>
         <div class="grid-2" style="margin-top:6px;">
           <input id="driverRecoverDni" type="text" inputmode="numeric" placeholder="Ingresá tu DNI" />
-          <button class="btn btn-primary btn-sm" onclick="recoverRoleByDni('fletero')">Recuperar por DNI</button>
+          <button class="btn btn-primary btn-sm" onclick="recoverRoleByDni('fletero')">Entrar / Recuperar</button>
         </div>
       </div>
 
-      <label>Nombre y apellido</label>
+      <label>Nombre y apellido del fletero</label>
       <input id="driverNombre" type="text" placeholder="Ej: Juancito Pérez" />
-
-      <label>DNI</label>
+      <label>DNI del fletero</label>
       <input id="driverDni" type="text" inputmode="numeric" placeholder="Ej: 28445112" />
 
       <div class="offer-box" style="margin-top:12px;">
         <div class="muted" style="color:#ffffff;">
-          <b>Membresía fletero ($20.000 ARS/mes):</b> <b>6 meses gratis</b> desde que te anotás; después corre a partir del <b>día 10 de cada mes</b> en ARS (Lemon / CVU / Alias) o pagos internacionales en USD (GrabrFi SWIFT / ACH / USDT Polygon) o Bitcoin.<br />
-          <span style="color:#94A3B8;">Sujeto a disponibilidad operativa y tracción; la bonificación y el arancel mensual pueden ajustarse previa notificación.</span>
+          <b>Registro obligatorio de membresía:</b> Al guardar quedás registrado como <b>Fletero</b> con <b>6 meses gratis</b> desde el alta y luego <b>$20.000 ARS/mes</b> (corte día 10, sujeto a ajustes por disponibilidad operativa y tracción).
         </div>
-      </div>
-
-      <label>Condiciones de uso de la aplicación para fleteros</label>
-      <div class="legal-box">
-        <b>TÉRMINOS Y CONDICIONES GENERALES DE USO – VIXI FLETES & CARGAS</b><br /><br />
-        El fletero declara que actúa por cuenta propia, que la documentación de su unidad y seguros están al día bajo su exclusiva responsabilidad y que acepta las condiciones de uso para tomar pedidos o hacer ofertas.
       </div>
 
       <label style="margin-top:10px;">
         <input type="checkbox" id="acceptDriverLegalCheck" style="width:auto; margin-right:6px;" />
-        Acepto las condiciones de uso de la aplicación para operar como fletero.
+        Acepto las condiciones de uso y la obligación de membresía de fletero.
       </label>
-
-      <button class="btn btn-success" onclick="saveDriverAuth()">Guardar y habilitar</button>
+      <button class="btn btn-success" onclick="saveDriverAuth()">Registrarme y habilitar Fletero</button>
+      <button class="btn btn-primary" type="button" onclick="closeModal('modalDriverAuth'); openModal('modalMembership');">Ver datos de pago de membresía</button>
     </div>
   </div>
 
-  <!-- MODAL MEMBRESÍA -->
+  <!-- MODAL MEMBRESÍA COMPLETA (BANNER GRANDE + COPIAR + PAGO) -->
   <div class="modal-backdrop" id="modalMembership">
     <div class="modal-card">
       <div class="card-title">
-        <span>Membresía Vixi Fletes & Cargas</span>
+        <span>Membresía Fletero • Vixi Fletes & Cargas</span>
         <button class="pill-btn" onclick="closeModal('modalMembership')">✕</button>
       </div>
-      <p class="muted">
-        • <b>Cliente:</b> $0.<br />
-        • <b>Fletero:</b> <b>6 meses gratis</b> desde el alta. Luego <b>$20.000 ARS / mes</b> con corte a partir del <b>día 10</b> de cada mes.<br />
-        • Medios: <b>Lemon (ARS)</b> o <b>GrabrFi (USD)</b>.<br />
-        • Nota técnica: la duración de la bonificación y el arancel mensual pueden revisarse según disponibilidad operativa y tracción de la plataforma.
-      </p>
+
       <div class="offer-box" id="membershipInfoBox"></div>
+
+      <div class="pay-card">
+        <div class="pay-row">
+          <b>🇦🇷 Lemon / Transferencia ARS ($20.000 ARS/mes)</b>
+          <button type="button" class="pill-btn" onclick="copyPayText('vixi.fletes.lemon', 'Alias Lemon')">Copiar</button>
+        </div>
+        <div class="copy-val">Alias: vixi.fletes.lemon • CVU: 0000003100098765432101</div>
+      </div>
+
+      <div class="pay-card">
+        <div class="pay-row">
+          <b>🇺🇸 GrabrFi USD / ACH / SWIFT</b>
+          <button type="button" class="pill-btn" onclick="copyPayText('VIXI FLETES LLC - ACH 026073150', 'Datos GrabrFi')">Copiar</button>
+        </div>
+        <div class="copy-val">Titular: VIXI FLETES LLC • Routing ACH: 026073150 • USDT Polygon</div>
+      </div>
+
+      <div class="pay-card">
+        <div class="pay-row">
+          <b>₿ Bitcoin (BTC)</b>
+          <button type="button" class="pill-btn" onclick="copyPayText('bc1qvixifleteswallet000000000000000', 'Wallet BTC')">Copiar</button>
+        </div>
+        <div class="copy-val">bc1qvixifleteswallet000000000000000</div>
+      </div>
+
+      <label>Informar comprobante / referencia de pago</label>
+      <div class="grid-2">
+        <select id="payMedioSelect">
+          <option value="Lemon ARS">Lemon ARS</option>
+          <option value="GrabrFi USD">GrabrFi USD</option>
+          <option value="USDT Polygon">USDT Polygon</option>
+          <option value="Bitcoin">Bitcoin</option>
+        </select>
+        <input id="payRefInput" type="text" placeholder="N° comprobante o TXID" />
+      </div>
+      <button class="btn btn-success" onclick="submitMembershipPayment()">Informar pago para verificación</button>
+      <div class="file-saved-ok" id="paySubmitStatus"></div>
       <button class="btn btn-primary" onclick="closeModal('modalMembership')">Entendido</button>
     </div>
   </div>
@@ -967,24 +600,12 @@
       : null;
 
     const STORAGE_KEY = "vixi_fletes_cargas_state_v14";
-    const LEGACY_STORAGE_KEYS = [
-      "vixi_fletes_cargas_state_v13",
-      "vixi_fletes_cargas_state_v12",
-      "vixi_fletes_cargas_state_v11",
-      "vixi_fletes_cargas_state_v10",
-      "vixi_fletes_cargas_state_v9",
-      "vixi_fletes_cargas_state_v8"
-    ];
+    const LEGACY_STORAGE_KEYS = ["vixi_fletes_cargas_state_v13", "vixi_fletes_cargas_state_v12", "vixi_fletes_cargas_state_v11"];
 
     const PESO_CURRENCIES = {
-      "ARS": { symbol: "$", code: "ARS" },
-      "MXN": { symbol: "$", code: "MXN" },
-      "COP": { symbol: "$", code: "COP" },
-      "CLP": { symbol: "$", code: "CLP" },
-      "UYU": { symbol: "$", code: "UYU" },
-      "DOP": { symbol: "$", code: "DOP" },
-      "BOB": { symbol: "$", code: "BOB" },
-      "PHP": { symbol: "₱", code: "PHP" }
+      "ARS": { symbol: "$", code: "ARS" }, "MXN": { symbol: "$", code: "MXN" }, "COP": { symbol: "$", code: "COP" },
+      "CLP": { symbol: "$", code: "CLP" }, "UYU": { symbol: "$", code: "UYU" }, "DOP": { symbol: "$", code: "DOP" },
+      "BOB": { symbol: "$", code: "BOB" }, "PHP": { symbol: "₱", code: "PHP" }
     };
 
     const I18N_TEXTS = {
@@ -994,47 +615,54 @@
     };
 
     const DEFAULT_STATE = {
-      entryCompleted: false,
-      driverTermsAccepted: false,
-      activeTab: "cliente",
-      alarmEnabled: true,
-      pesoCode: "ARS",
-      lang: "es",
-      gateUser: { nombre: "", dni: "", legalAccepted: false },
-      sessions: { cliente: null, fletero: null },
-      profilesByDni: { cliente: {}, fletero: {} },
-      moderationByUser: {},
-      ratingsByUser: {},
-      cargoPhotos: [],
-      cargoPhotoData: "",
-      cargoPhotoUrl: "",
-      freight: null
+      entryCompleted: false, driverTermsAccepted: false, activeTab: "cliente", alarmEnabled: true,
+      pesoCode: "ARS", lang: "es", gateUser: { nombre: "", dni: "", legalAccepted: false },
+      sessions: { cliente: null, fletero: null }, profilesByDni: { cliente: {}, fletero: {} },
+      moderationByUser: {}, ratingsByUser: {}, cargoPhotos: [], cargoPhotoData: "", cargoPhotoUrl: "", freight: null
     };
 
     let state = loadState();
-    let constantAlarmInterval = null;
-    let mapInstance = null;
-    let mapLibreInstance = null;
-    let mapLibreReady = false;
-    let mapTilt25D = true;
-    let vehicleMarker = null;
-    let simTimer = null;
-    let simIndex = 0;
-    let followVehicle = true;
-    let pendingRatingContext = null;
-    let selectedThumbValue = "up";
-
+    let constantAlarmInterval = null, mapInstance = null, mapLibreInstance = null, mapLibreReady = false, mapTilt25D = true;
+    let vehicleMarker = null, simTimer = null, simIndex = 0, followVehicle = true, pendingRatingContext = null, selectedThumbValue = "up";
     const FREIGHT_APK_URL = "https://github.com/vixiapps/vixiapps-/releases/download/fletes/Vixi.Fletes.apk";
 
     function installFreightApp() {
       const link = document.createElement("a");
-      link.href = FREIGHT_APK_URL;
-      link.setAttribute("download", "");
-      link.setAttribute("rel", "noopener");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      link.href = FREIGHT_APK_URL; link.setAttribute("download", ""); link.setAttribute("rel", "noopener");
+      document.body.appendChild(link); link.click(); document.body.removeChild(link);
       showToast("Descargando APK...");
+    }
+
+    function copyPayText(val, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).catch(() => {});
+      }
+      showToast("Copiado: " + label);
+    }
+
+    async function submitMembershipPayment() {
+      const d = state.sessions.fletero || state.gateUser || {};
+      const medio = document.getElementById("payMedioSelect").value;
+      const ref = (document.getElementById("payRefInput").value || "").trim();
+      if (!ref) return showToast("Ingresá el número de comprobante o TXID.");
+
+      const payload = {
+        perfil_id: d.dni ? `flete_fletero_${d.dni}` : null,
+        dni: d.dni || null,
+        nombre_usuario: d.nombre || "Fletero",
+        medio_pago: medio,
+        moneda_origen: medio.includes("USD") || medio.includes("USDT") || medio.includes("Bitcoin") ? "USD" : "ARS",
+        monto_ars: 20000,
+        referencia_o_comprobante: ref,
+        estado: "pendiente"
+      };
+
+      if (supabaseClient) {
+        try { await supabaseClient.from("pagos_membresia").insert(payload); } catch (e) {}
+      }
+      document.getElementById("payRefInput").value = "";
+      document.getElementById("paySubmitStatus").textContent = `✓ Pago informado (${medio} • ${ref}). Pendiente de aprobación en Panel Admin.`;
+      showToast("Comprobante enviado a revisión");
     }
 
     let viewerScale = 1, viewerOffsetX = 0, viewerOffsetY = 0, viewerDragging = false, viewerDragStartX = 0, viewerDragStartY = 0;
@@ -1046,38 +674,21 @@
       if (!list.length && state.cargoPhotoUrl) list.push(state.cargoPhotoUrl);
       return list;
     }
-
     function renderCargoGalleryHtml() {
       const photos = getCargoPhotosList();
       if (!photos.length) return "";
-      const thumbs = photos.map((src, idx) => `<button type="button" class="cargo-thumb-btn" onclick="openCargoPhotoViewer(${idx})"><img src="${src}" alt="Foto de carga ${idx + 1}" /></button>`).join("");
-      return `<div class="muted" style="margin-top:8px;"><b>Fotos de la carga (${photos.length}) — tocá para mover y acercar:</b></div><div class="cargo-gallery">${thumbs}</div>`;
+      return `<div class="muted" style="margin-top:8px;"><b>Fotos de la carga (${photos.length}) — tocá para mover y acercar:</b></div><div class="cargo-gallery">${photos.map((src, idx) => `<button type="button" class="cargo-thumb-btn" onclick="openCargoPhotoViewer(${idx})"><img src="${src}" alt="Foto de carga ${idx + 1}" /></button>`).join("")}</div>`;
     }
-
     function renderDraftPhotoPreview() {
       const box = document.getElementById("draftPhotoPreview");
-      if (!box) return;
-      const photos = getCargoPhotosList();
-      box.innerHTML = photos.map((src, idx) => `<button type="button" class="cargo-thumb-btn" onclick="openCargoPhotoViewer(${idx})"><img src="${src}" alt="Vista previa ${idx + 1}" /></button>`).join("");
+      if (box) box.innerHTML = getCargoPhotosList().map((src, idx) => `<button type="button" class="cargo-thumb-btn" onclick="openCargoPhotoViewer(${idx})"><img src="${src}" alt="Vista previa ${idx + 1}" /></button>`).join("");
     }
-
-    function applyPhotoViewerTransform() {
-      const img = document.getElementById("panViewerImg");
-      if (img) img.style.transform = `translate(${viewerOffsetX}px, ${viewerOffsetY}px) scale(${viewerScale})`;
-    }
-    function openCargoPhotoViewer(index = 0) {
-      const photos = getCargoPhotosList();
-      const src = photos[index] || photos[0];
-      if (!src) return;
-      document.getElementById("panViewerImg").src = src;
-      resetPhotoViewer();
-      openModal("modalPhotoViewer");
-    }
+    function applyPhotoViewerTransform() { const img = document.getElementById("panViewerImg"); if (img) img.style.transform = `translate(${viewerOffsetX}px, ${viewerOffsetY}px) scale(${viewerScale})`; }
+    function openCargoPhotoViewer(index = 0) { const p = getCargoPhotosList(); if (!p.length) return; document.getElementById("panViewerImg").src = p[index] || p[0]; resetPhotoViewer(); openModal("modalPhotoViewer"); }
     function zoomPhotoViewer(delta) { viewerScale = Math.min(4, Math.max(1, Number((viewerScale + delta).toFixed(2)))); if (viewerScale === 1) { viewerOffsetX = 0; viewerOffsetY = 0; } applyPhotoViewerTransform(); }
     function resetPhotoViewer() { viewerScale = 1; viewerOffsetX = 0; viewerOffsetY = 0; applyPhotoViewerTransform(); }
     function setupPhotoPanListeners() {
-      const stage = document.getElementById("panViewerStage");
-      if (!stage) return;
+      const stage = document.getElementById("panViewerStage"); if (!stage) return;
       stage.addEventListener("pointerdown", (e) => { viewerDragging = true; viewerDragStartX = e.clientX - viewerOffsetX; viewerDragStartY = e.clientY - viewerOffsetY; stage.setPointerCapture(e.pointerId); });
       stage.addEventListener("pointermove", (e) => { if (!viewerDragging) return; viewerOffsetX = e.clientX - viewerDragStartX; viewerOffsetY = e.clientY - viewerDragStartY; applyPhotoViewerTransform(); });
       stage.addEventListener("pointerup", () => { viewerDragging = false; });
@@ -1090,16 +701,7 @@
         if (!raw) for (const k of LEGACY_STORAGE_KEYS) { const c = localStorage.getItem(k); if (c) { raw = c; break; } }
         if (!raw) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
-        const merged = {
-          ...structuredClone(DEFAULT_STATE),
-          ...parsed,
-          gateUser: { ...structuredClone(DEFAULT_STATE.gateUser), ...(parsed.gateUser || {}) },
-          sessions: { ...structuredClone(DEFAULT_STATE.sessions), ...(parsed.sessions || {}) },
-          profilesByDni: { ...structuredClone(DEFAULT_STATE.profilesByDni), ...(parsed.profilesByDni || {}) },
-          moderationByUser: { ...(parsed.moderationByUser || {}) },
-          ratingsByUser: { ...(parsed.ratingsByUser || {}) },
-          cargoPhotos: Array.isArray(parsed.cargoPhotos) ? parsed.cargoPhotos : []
-        };
+        const merged = { ...structuredClone(DEFAULT_STATE), ...parsed, gateUser: { ...structuredClone(DEFAULT_STATE.gateUser), ...(parsed.gateUser || {}) }, sessions: { ...structuredClone(DEFAULT_STATE.sessions), ...(parsed.sessions || {}) }, profilesByDni: { ...structuredClone(DEFAULT_STATE.profilesByDni), ...(parsed.profilesByDni || {}) }, moderationByUser: { ...(parsed.moderationByUser || {}) }, ratingsByUser: { ...(parsed.ratingsByUser || {}) }, cargoPhotos: Array.isArray(parsed.cargoPhotos) ? parsed.cargoPhotos : [] };
         if (merged.sessions?.cliente?.dni && merged.sessions?.cliente?.nombre) merged.entryCompleted = true;
         return merged;
       } catch (e) { return structuredClone(DEFAULT_STATE); }
@@ -1107,9 +709,7 @@
 
     function applyFoundProfile(found, roleHint = "cliente") {
       if (!found || !found.dni) return;
-      const cleanDni = String(found.dni).trim();
-      const targetRole = roleHint === "fletero" ? "fletero" : "cliente";
-      const altaDate = found.altaDate || new Date().toISOString().slice(0, 10);
+      const cleanDni = String(found.dni).trim(), targetRole = roleHint === "fletero" ? "fletero" : "cliente", altaDate = found.altaDate || new Date().toISOString().slice(0, 10);
       const normalized = { ...found, dni: cleanDni, nombre: found.nombre || "Usuario", legalAccepted: true, altaDate };
       state.profilesByDni[targetRole][cleanDni] = normalized;
       state.sessions[targetRole] = normalized;
@@ -1122,38 +722,22 @@
       if (!dni) return showToast("Ingresá tu DNI para buscarte en la base.");
       const modClient = getUserModerationStatus("cliente", dni), modDriver = getUserModerationStatus("fletero", dni);
       if (modClient === "bloqueado" || modDriver === "bloqueado" || modClient === "suspendido" || modDriver === "suspendido") return showToast("Este DNI está bloqueado o suspendido.");
-
-      let found = state.profilesByDni?.cliente?.[dni] || state.profilesByDni?.fletero?.[dni] || (state.sessions?.cliente?.dni === dni ? state.sessions.cliente : null) || (state.sessions?.fletero?.dni === dni ? state.sessions.fletero : null) || (state.gateUser?.dni === dni ? state.gateUser : null);
-      const foundRole = state.profilesByDni?.fletero?.[dni] ? "fletero" : "cliente";
-
-      if (!found && supabaseClient) {
-        try {
-          const { data: cRow } = await supabaseClient.from("usuarios_fletes").select("*").eq("dni", `cliente_${dni}`).maybeSingle();
-          if (cRow) {
-            if (cRow.estado_cuenta === "bloqueado" || cRow.estado_cuenta === "suspendido") return showToast("Este DNI está " + cRow.estado_cuenta + " en la base.");
-            found = cRow.payload || { dni, nombre: cRow.nombre, altaDate: cRow.fecha_alta };
-            found.dni = dni;
-          }
-        } catch (e) {}
-      }
-
+      let found = state.profilesByDni?.fletero?.[dni] || state.profilesByDni?.cliente?.[dni] || (state.sessions?.fletero?.dni === dni ? state.sessions.fletero : null) || (state.sessions?.cliente?.dni === dni ? state.sessions.cliente : null) || (state.gateUser?.dni === dni ? state.gateUser : null);
+      const foundRole = state.profilesByDni?.fletero?.[dni] || state.sessions?.fletero?.dni === dni ? "fletero" : "cliente";
       if (!found) return showToast("No encontramos ese DNI todavía. Completá nombre y DNI abajo.");
-      applyFoundProfile(found, foundRole);
-      saveState(); syncGateVisibility(); renderAll(); pullLatestFreightFromSupabase();
+      applyFoundProfile(found, foundRole); saveState(); syncGateVisibility(); renderAll(); pullLatestFreightFromSupabase();
       showToast("Bienvenido de nuevo, " + found.nombre + " (DNI " + dni + ")");
     }
 
     function getUserKey(role, dni) { return `${role}_${String(dni || "").trim()}`; }
     function getUserModerationStatus(role, dni) { const d = String(dni || "").trim(); return d ? (state.moderationByUser?.[getUserKey(role, d)] || "activo") : "activo"; }
     function getUserThumbSummary(role, dni) {
-      const d = String(dni || "").trim();
-      if (!d) return { up: 0, down: 0, reviews: [] };
+      const d = String(dni || "").trim(); if (!d) return { up: 0, down: 0, reviews: [] };
       const list = state.ratingsByUser?.[getUserKey(role, d)] || [];
       return { up: list.filter(i => i.thumb === "up").length, down: list.filter(i => i.thumb === "down").length, reviews: list };
     }
     function renderThumbsHtml(role, dni, labelName = "") {
-      const d = String(dni || "").trim();
-      if (!d) return "";
+      const d = String(dni || "").trim(); if (!d) return "";
       const s = getUserThumbSummary(role, d), safeName = (labelName || d).replace(/'/g, "");
       return `<span class="thumb-group"><button type="button" class="thumb-btn up" onclick="openReviewsModal('${role}','${d}','${safeName}')">👍 ${s.up}</button><button type="button" class="thumb-btn down" onclick="openReviewsModal('${role}','${d}','${safeName}')">👎 ${s.down}</button></span>`;
     }
@@ -1213,17 +797,29 @@
     function submitEntryGate() {
       const nombre = (document.getElementById("gateNombre").value || "").trim();
       const dni = (document.getElementById("gateDni").value || "").replace(/\D+/g, "").trim();
+      const rolInicial = document.getElementById("gateRolInicial")?.value || "cliente";
       const legalAccepted = document.getElementById("gateAcceptLegalCheck").checked;
       if (!nombre || !dni) return showToast("Nombre, apellido y DNI son obligatorios.");
-      const modStatus = getUserModerationStatus("cliente", dni);
-      if (modStatus === "bloqueado" || modStatus === "suspendido") return showToast("Este DNI está " + modStatus + " y no puede ingresar.");
       if (!legalAccepted) return showToast("Aceptá las condiciones de uso de la aplicación para entrar.");
       const altaDate = new Date().toISOString().slice(0, 10);
       state.gateUser = { nombre, dni, legalAccepted: true, altaDate };
       state.entryCompleted = true;
       const clientObj = { ...(state.sessions.cliente || state.profilesByDni.cliente[dni] || {}), dni, nombre, legalAccepted: true, altaDate };
       state.sessions.cliente = clientObj; state.profilesByDni.cliente[dni] = clientObj;
-      saveState(); syncGateVisibility(); renderAll(); showToast("Ingreso habilitado para " + nombre);
+      if (rolInicial === "fletero") {
+        const driverObj = { ...(state.sessions.fletero || state.profilesByDni.fletero[dni] || {}), dni, nombre, legalAccepted: true, altaDate };
+        state.sessions.fletero = driverObj; state.profilesByDni.fletero[dni] = driverObj;
+        state.driverTermsAccepted = true;
+        state.activeTab = "fletero";
+      }
+      saveState(); syncGateVisibility();
+      if (rolInicial === "fletero") {
+        switchTab("fletero");
+        openModal("modalMembership");
+      } else {
+        renderAll();
+      }
+      showToast("Ingreso habilitado para " + nombre);
     }
 
     function cancelDriverTermsGate() { closeModal("modalDriverTermsGate"); switchTab("cliente"); }
@@ -1232,7 +828,9 @@
       state.driverTermsAccepted = true; saveState(); closeModal("modalDriverTermsGate");
       state.activeTab = "fletero";
       ["cliente", "ruta", "fletero"].forEach(t => { document.getElementById("tab-" + t)?.classList.toggle("hidden", t !== "fletero"); document.getElementById("nav-" + t)?.classList.toggle("active", t === "fletero"); });
-      renderAll(); pullLatestFreightFromSupabase();
+      renderAll();
+      if (!state.sessions.fletero?.dni) openModal("modalDriverAuth");
+      pullLatestFreightFromSupabase();
     }
 
     function getCurrentRole() { return state.activeTab === "fletero" ? "fletero" : "cliente"; }
@@ -1330,15 +928,19 @@
     async function recoverRoleByDni(role) {
       const dni = (document.getElementById(role === "fletero" ? "driverRecoverDni" : "clientRecoverDni").value || "").replace(/\D+/g, "").trim();
       if (!dni) return showToast("Ingresá un DNI para recuperar.");
-      const modStatus = getUserModerationStatus(role, dni);
-      if (modStatus === "bloqueado" || modStatus === "suspendido") return showToast("Esta cuenta está " + modStatus + ".");
-      let found = state.profilesByDni?.[role]?.[dni] || null;
-      if (!found && supabaseClient) { try { const { data } = await supabaseClient.from("usuarios_fletes").select("*").eq("dni", `${role}_${dni}`).maybeSingle(); if (data?.payload) { found = data.payload; state.profilesByDni[role][dni] = found; } } catch (e) {} }
-      if (!found) return showToast("No se encontró ese DNI en " + (role === "fletero" ? "Fletero" : "Cliente") + ".");
-      state.sessions[role] = found;
-      if (role === "cliente") { document.getElementById("clientDni").value = found.dni || ""; document.getElementById("clientNombre").value = found.nombre || ""; document.getElementById("acceptClientLegalCheck").checked = Boolean(found.legalAccepted); }
-      else { document.getElementById("driverDni").value = found.dni || ""; document.getElementById("driverNombre").value = found.nombre || ""; document.getElementById("acceptDriverLegalCheck").checked = Boolean(found.legalAccepted); }
-      saveState(); renderAll(); showToast("Cuenta recuperada: " + found.nombre);
+      let found = state.profilesByDni?.[role]?.[dni] || (role === "fletero" && state.sessions.cliente?.dni === dni ? { ...state.sessions.cliente, legalAccepted: true } : null);
+      if (!found && supabaseClient) {
+        try {
+          const { data } = await supabaseClient.from("usuarios_fletes").select("*").eq("dni", `${role}_${dni}`).maybeSingle();
+          if (data?.payload) { found = data.payload; state.profilesByDni[role][dni] = found; }
+        } catch (e) {}
+      }
+      if (!found) return showToast("No se encontró ese DNI. Completá nombre y DNI abajo.");
+      state.sessions[role] = { ...found, dni, legalAccepted: true, altaDate: found.altaDate || new Date().toISOString().slice(0, 10) };
+      if (role === "fletero") state.driverTermsAccepted = true;
+      saveState(); renderAll();
+      if (role === "fletero") { closeModal("modalDriverAuth"); openModal("modalMembership"); }
+      showToast("Cuenta recuperada: " + found.nombre);
     }
 
     function saveClientAuth() {
@@ -1363,8 +965,6 @@
     function saveDriverAuth() {
       const dni = (document.getElementById("driverDni").value || "").replace(/\D+/g, "").trim(), nombre = (document.getElementById("driverNombre").value || "").trim(), legalAccepted = document.getElementById("acceptDriverLegalCheck").checked;
       if (!dni || !nombre) return showToast("Completá tu nombre, apellido y DNI de fletero.");
-      const modStatus = getUserModerationStatus("fletero", dni);
-      if (modStatus === "bloqueado" || modStatus === "suspendido") return showToast("Este fletero está " + modStatus + " y no puede operar.");
       const prev = state.profilesByDni.fletero[dni] || state.sessions.fletero || {};
       const driverObj = { dni, nombre, legalAccepted, altaDate: prev.altaDate || new Date().toISOString().slice(0, 10) };
       state.profilesByDni.fletero[dni] = driverObj; state.sessions.fletero = driverObj;
@@ -1372,7 +972,8 @@
       saveState();
       const missing = getMissingDriverRequirements(driverObj);
       if (missing.length) { renderAll(); return showToast("Falta en Mi cuenta: " + missing.join(", ")); }
-      closeModal("modalDriverAuth"); renderAll(); showToast("Fletero habilitado: " + nombre);
+      closeModal("modalDriverAuth"); renderAll(); openModal("modalMembership");
+      showToast("Fletero registrado y habilitado: " + nombre);
     }
 
     function publishFreight() {
@@ -1478,8 +1079,15 @@
 
     function openModal(id) {
       if (id === "modalClientAuth") { const c = state.sessions.cliente || state.gateUser || {}; document.getElementById("clientDni").value = c.dni || ""; document.getElementById("clientNombre").value = c.nombre || ""; document.getElementById("acceptClientLegalCheck").checked = Boolean(c.legalAccepted); }
-      if (id === "modalDriverAuth") { const d = state.sessions.fletero || state.gateUser || {}; document.getElementById("driverDni").value = d.dni || ""; document.getElementById("driverNombre").value = d.nombre || ""; document.getElementById("acceptDriverLegalCheck").checked = Boolean(d.legalAccepted); }
-      if (id === "modalMembership") { const d = state.sessions.fletero; document.getElementById("membershipInfoBox").innerHTML = `<div><b>Alta fletero:</b> ${d?.altaDate || "Hoy"}</div><div class="muted" style="margin-top:4px;">6 meses gratis desde el alta; luego $20.000 ARS/mes con corte a partir del día 10 de cada mes.</div>`; }
+      if (id === "modalDriverAuth") { const d = state.sessions.fletero || state.gateUser || {}; document.getElementById("driverDni").value = d.dni || ""; document.getElementById("driverNombre").value = d.nombre || ""; document.getElementById("acceptDriverLegalCheck").checked = Boolean(d.legalAccepted || state.driverTermsAccepted); }
+      if (id === "modalMembership") {
+        const d = state.sessions.fletero || state.gateUser || {};
+        document.getElementById("membershipInfoBox").innerHTML = `
+          <div><b>Fletero:</b> ${d.nombre || "Sin registrar"} • <b>DNI:</b> ${d.dni || "—"}</div>
+          <div style="margin-top:4px;"><b>Alta fletero:</b> ${d.altaDate || "Hoy"} • <b>Arancel:</b> $20.000 ARS/mes (6 meses gratis)</div>
+          <div class="muted" style="margin-top:4px;">Corte a partir del día 10 de cada mes. Sujeto a ajustes por disponibilidad operativa y tracción.</div>
+        `;
+      }
       document.getElementById(id).classList.add("open");
     }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
@@ -1496,7 +1104,7 @@
       } else {
         offerCard.classList.remove("hidden"); assignedChatCard.classList.add("hidden");
         const missing = getMissingDriverRequirements(driver);
-        docBanner.innerHTML = !missing.length ? `<div class="file-saved-ok">✓ Fletero habilitado para ofertar (${driver.nombre}).</div>` : `<div class="muted" style="color:#fde68a;"><b>Falta completar para ofertar:</b> ${missing.join(", ")}.</div><button type="button" class="btn btn-secondary btn-sm" style="margin-top:8px;" onclick="openModal('modalDriverAuth')">Abrir Mi cuenta y completar</button>`;
+        docBanner.innerHTML = !missing.length ? `<div class="file-saved-ok">✓ Fletero registrado y habilitado (${driver.nombre} • DNI ${driver.dni}).</div>` : `<div class="muted" style="color:#fde68a;"><b>Falta loguear como fletero:</b> ${missing.join(", ")}.</div><button type="button" class="btn btn-secondary btn-sm" style="margin-top:8px;" onclick="openModal('modalDriverAuth')">Ingresar como fletero</button>`;
       }
     }
 
@@ -1520,6 +1128,9 @@
       if (document.getElementById("btnDriverAccount")) {
         if (d?.nombre) { const t = getUserThumbSummary("fletero", d.dni); document.getElementById("btnDriverAccount").textContent = `🪪 Mi cuenta (${d.nombre}${hasAllDriverDocuments(d) ? " • OK" : ""} • 👍 ${t.up} / 👎 ${t.down})`; }
         else document.getElementById("btnDriverAccount").textContent = "🪪 Mi cuenta";
+      }
+      if (document.getElementById("btnDriverLoginDirect")) {
+        document.getElementById("btnDriverLoginDirect").textContent = d?.dni ? `🚛 Fletero: ${d.nombre}` : "🚛 Ingresar como fletero";
       }
       if (document.getElementById("btnDriverAlarm")) document.getElementById("btnDriverAlarm").textContent = state.alarmEnabled ? "🔔 Alarma: ON" : "🔕 Alarma: OFF";
       if (document.getElementById("btnSilenceOfferAlarm")) document.getElementById("btnSilenceOfferAlarm").textContent = state.alarmEnabled ? "🔕 Silenciar alarma" : "🔔 Alarma silenciada";
