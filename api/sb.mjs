@@ -1,17 +1,26 @@
+import https from "node:https";
+
+function getJson(url, headers) {
+  return new Promise((resolve, reject) => {
+    const req = https.get(url, { headers }, (res) => {
+      let body = "";
+      res.on("data", (c) => (body += c));
+      res.on("end", () => resolve({ status: res.statusCode || 500, body }));
+    });
+    req.on("error", reject);
+  });
+}
+
 export default async function handler(req, res) {
   try {
     const raw = (req.url || "").replace(/^\/api\/sb\/?/, "").split("?")[0] || "perfiles";
     const tabla = raw.replace(/[^a-zA-Z0-9_]/g, "") || "perfiles";
-    const r = await fetch(`https://tfgpbrqmvfasjqutfkwc.supabase.co/rest/v1/${tabla}?select=*`, {
-      headers: {
-        apikey: "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV",
-        Authorization: "Bearer sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV"
-      }
-    });
-    const text = await r.text();
+    const key = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
+    const url = `https://tfgpbrqmvfasjqutfkwc.supabase.co/rest/v1/${tabla}?select=*`;
+    const r = await getJson(url, { apikey: key, Authorization: `Bearer ${key}` });
     res.status(r.status);
     res.setHeader("Content-Type", "application/json; charset=utf-8");
-    res.end(text);
+    res.end(r.body);
   } catch (e) {
     res.status(500);
     res.setHeader("Content-Type", "application/json; charset=utf-8");
