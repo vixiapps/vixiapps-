@@ -6,9 +6,8 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>VIXI • Panel de Administración Central</title>
+  <title>VIXI Central • Panel de Control</title>
   <meta name="theme-color" content="#101242" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #0B0F19; color: #F8FAFC; min-height: 100vh; padding: 14px; }
@@ -128,8 +127,8 @@
         autocomplete="new-password"
         value=""
       />
-      <button type="button" class="btn-azul" onclick="entrarPanel()">Ingresar</button>
-      <div id="lblErrorLogin" class="fila-sub" style="color:#FCA5A5;"></div>
+      <button type="button" id="btnIngresar" class="btn-azul">Ingresar</button>
+      <div id="lblErrorLogin" class="fila-sub" style="color:#FCA5A5; margin-top:8px;"></div>
     </div>
 
     <!-- CONTENIDO DEL PANEL -->
@@ -219,29 +218,61 @@
     </div>
   </div>
 
+  <!-- BLOQUE 1: ACCESO INDEPENDIENTE (NUNCA SE BLOQUEA) -->
   <script>
-    const SUPABASE_URL = "https://tfgpbrqmvfasjqutfkwc.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
-    const CLAVE_PANEL = "25003638";
-    const DIAS_CICLO_CHOFER = 180;
-    const CORREO_AVISO = "vixivixiapps@gmail.com";
+    function entrarPanel() {
+      var inp = document.getElementById("inpClave");
+      var err = document.getElementById("lblErrorLogin");
+      var raw = inp ? String(inp.value || "") : "";
+      var limpio = raw.replace(/\D/g, "");
+      if (limpio !== "25003638") {
+        if (err) err.textContent = "Clave incorrecta.";
+        return;
+      }
+      if (err) err.textContent = "";
+      if (inp) inp.value = "";
+      document.getElementById("boxAcceso").classList.add("oculto");
+      document.getElementById("boxPanel").classList.remove("oculto");
+      document.getElementById("btnSalir").classList.remove("oculto");
+      if (typeof cargarTodo === "function") {
+        cargarTodo(true);
+      }
+    }
 
-    const EXENTOS_STORAGE_KEY = "vixi_choferes_exentos";
-    const ELIMINADOS_STORAGE_KEY = "vixi_perfiles_eliminados_ids";
-    const OVERRIDES_STORAGE_KEY = "vixi_perfiles_overrides_v1";
-    const CACHE_PERFILES_KEY = "vixi_panel_perfiles_cache_v1";
-    const CACHE_PAGOS_KEY = "vixi_panel_pagos_cache_v1";
-    const AVISOS_CERO_KEY = "vixi_avisos_100dias_cero";
+    function salirPanel() {
+      document.getElementById("boxPanel").classList.add("oculto");
+      document.getElementById("btnSalir").classList.add("oculto");
+      document.getElementById("boxAcceso").classList.remove("oculto");
+      var inp = document.getElementById("inpClave");
+      if (inp) inp.value = "";
+    }
 
-    const sb = (window.supabase && window.supabase.createClient)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-      : null;
+    document.getElementById("btnIngresar").addEventListener("click", entrarPanel);
+    document.getElementById("inpClave").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        entrarPanel();
+      }
+    });
+  </script>
 
-    let ultimoErrorSync = "";
-    let estadoUsuariosCache = [];
-    let pagosCache = [];
-    let viajesCache = [];
-    let mensajesCache = [];
+  <!-- BLOQUE 2: DATOS SUPABASE Y GESTIÓN -->
+  <script>
+    var SUPABASE_URL = "https://tfgpbrqmvfasjqutfkwc.supabase.co";
+    var SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
+    var DIAS_CICLO_CHOFER = 180;
+
+    var EXENTOS_STORAGE_KEY = "vixi_choferes_exentos";
+    var ELIMINADOS_STORAGE_KEY = "vixi_perfiles_eliminados_ids";
+    var OVERRIDES_STORAGE_KEY = "vixi_perfiles_overrides_v1";
+    var CACHE_PERFILES_KEY = "vixi_panel_perfiles_cache_v1";
+    var CACHE_PAGOS_KEY = "vixi_panel_pagos_cache_v1";
+
+    var ultimoErrorSync = "";
+    var estadoUsuariosCache = [];
+    var pagosCache = [];
+    var viajesCache = [];
+    var mensajesCache = [];
 
     function esc(str) {
       return String(str || "")
@@ -252,326 +283,330 @@
     }
 
     function leerJsonStorage(clave, defecto) {
-      try { const raw = localStorage.getItem(clave); return raw ? JSON.parse(raw) : defecto; } catch (e) { return defecto; }
+      try { var raw = localStorage.getItem(clave); return raw ? JSON.parse(raw) : defecto; } catch (e) { return defecto; }
     }
     function escribirJsonStorage(clave, valor) {
       try { localStorage.setItem(clave, JSON.stringify(valor)); } catch (e) {}
     }
-    function claveMesActual(fecha = new Date()) {
-      return `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}`;
+    function claveMesActual() {
+      var fecha = new Date();
+      return fecha.getFullYear() + "-" + String(fecha.getMonth() + 1).padStart(2, "0");
     }
-    function obtenerExentosLocales() { const arr = leerJsonStorage(EXENTOS_STORAGE_KEY, []); return Array.isArray(arr) ? arr.map(String) : []; }
+    function obtenerExentosLocales() { var arr = leerJsonStorage(EXENTOS_STORAGE_KEY, []); return Array.isArray(arr) ? arr.map(String) : []; }
     function guardarExentosLocales(lista) { escribirJsonStorage(EXENTOS_STORAGE_KEY, Array.from(new Set(lista.map(String)))); }
-    function obtenerEliminadosLocales() { const arr = leerJsonStorage(ELIMINADOS_STORAGE_KEY, []); return Array.isArray(arr) ? arr.map(String) : []; }
+    function obtenerEliminadosLocales() { var arr = leerJsonStorage(ELIMINADOS_STORAGE_KEY, []); return Array.isArray(arr) ? arr.map(String) : []; }
     function guardarEliminadosLocales(lista) { escribirJsonStorage(ELIMINADOS_STORAGE_KEY, Array.from(new Set(lista.map(String)))); }
-    function obtenerOverridesLocales() { const obj = leerJsonStorage(OVERRIDES_STORAGE_KEY, {}); return obj && typeof obj === "object" ? obj : {}; }
+    function obtenerOverridesLocales() { var obj = leerJsonStorage(OVERRIDES_STORAGE_KEY, {}); return obj && typeof obj === "object" ? obj : {}; }
     function guardarOverridePerfil(id, cambios) {
-      const key = String(id);
-      const actuales = obtenerOverridesLocales();
-      actuales[key] = { ...(actuales[key] || {}), ...cambios, actualizadoEn: Date.now() };
+      var key = String(id);
+      var actuales = obtenerOverridesLocales();
+      actuales[key] = Object.assign({}, actuales[key] || {}, cambios, { actualizadoEn: Date.now() });
       escribirJsonStorage(OVERRIDES_STORAGE_KEY, actuales);
     }
 
-    function esChoferExento(perfil) {
-      const idStr = String(perfil.id);
-      const nombreNorm = String(perfil.nombre || "").toLowerCase().trim();
-      const esNorberto = nombreNorm.includes("norberto") && nombreNorm.includes("villarreal");
-      return esNorberto || obtenerExentosLocales().includes(idStr) || Boolean(perfil.exento_membresia);
-    }
-
-    async function alternarExencionChofer(id, nombre) {
-      const idStr = String(id);
-      const exentos = obtenerExentosLocales();
-      const nuevoEstado = !exentos.includes(idStr);
-      guardarExentosLocales(nuevoEstado ? [...exentos, idStr] : exentos.filter(x => x !== idStr));
-      guardarOverridePerfil(idStr, { exento_membresia: nuevoEstado, bloqueado: nuevoEstado ? false : undefined, motivo_bloqueo: nuevoEstado ? null : undefined });
-      if (sb) {
-        try { await sb.from("perfiles").update(nuevoEstado ? { exento_membresia: true, bloqueado: false, motivo_bloqueo: null } : { exento_membresia: false }).eq("id", id); } catch (e) {}
-      }
-      await cargarTodo(true);
-    }
-
-    async function alternarRolUsuario(id, rolActual) {
-      const nuevoRol = rolActual === "chofer" ? "pasajero" : "chofer";
-      guardarOverridePerfil(String(id), { rol: nuevoRol });
-      if (sb) { try { await sb.from("perfiles").update({ rol: nuevoRol }).eq("id", id); } catch (e) {} }
-      await cargarTodo(true);
-    }
-
-    function obtenerFechaAlta(perfil) {
-      const candidata = perfil.fecha_aceptacion || perfil.creado_en || perfil.created_at || null;
-      const d = candidata ? new Date(candidata) : new Date();
-      return Number.isNaN(d.getTime()) ? new Date() : d;
-    }
-
-    function calcularDiasRestantes100(perfil, ahora = new Date()) {
-      const fechaAlta = obtenerFechaAlta(perfil);
-      const transcurridos = Math.max(0, Math.floor((ahora.getTime() - fechaAlta.getTime()) / 86400000));
-      return { fechaAlta, transcurridos, restantes: Math.max(0, DIAS_CICLO_CHOFER - transcurridos) };
-    }
-
-    function pagoEstaConfirmado(pago) {
-      const est = String(pago.estado || "").toLowerCase().trim();
-      return est === "aprobado" || est === "confirmado" || est === "pagado";
-    }
-
-    function entrarPanel() {
-      const val = (document.getElementById("inpClave").value || "").replace(/\D+/g, "").trim();
-      const err = document.getElementById("lblErrorLogin");
-      if (val !== CLAVE_PANEL) {
-        if (err) err.textContent = "Clave incorrecta.";
-        return;
-      }
-      if (err) err.textContent = "";
-      document.getElementById("inpClave").value = "";
-      document.getElementById("boxAcceso").classList.add("oculto");
-      document.getElementById("boxPanel").classList.remove("oculto");
-      document.getElementById("btnSalir").classList.remove("oculto");
-      cargarTodo(true);
-    }
-
-    function salirPanel() {
-      document.getElementById("boxPanel").classList.add("oculto");
-      document.getElementById("btnSalir").classList.add("oculto");
-      document.getElementById("boxAcceso").classList.remove("oculto");
-      document.getElementById("inpClave").value = "";
-    }
-
-    function cambiarTab(nombre) {
-      ["usuarios", "pagos", "viajes", "actividad", "resenas"].forEach(t => {
-        document.getElementById("sec_" + t)?.classList.toggle("oculto", t !== nombre);
-        document.getElementById("tab_" + t)?.classList.toggle("activo", t === nombre);
+    function sbSelect(tabla, query) {
+      return fetch(SUPABASE_URL + "/rest/v1/" + tabla + "?" + query, {
+        headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
+      }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
       });
     }
 
-    async function cargarTodo(mostrarFeedback = false) {
-      const btn = document.getElementById("btnActualizar");
-      const estadoEl = document.getElementById("estadoSync");
+    function sbUpdate(tabla, filtro, body) {
+      return fetch(SUPABASE_URL + "/rest/v1/" + tabla + "?" + filtro, {
+        method: "PATCH",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify(body)
+      }).catch(function () {});
+    }
+
+    function sbInsert(tabla, body) {
+      return fetch(SUPABASE_URL + "/rest/v1/" + tabla, {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify(body)
+      }).catch(function () {});
+    }
+
+    function sbDelete(tabla, filtro) {
+      return fetch(SUPABASE_URL + "/rest/v1/" + tabla + "?" + filtro, {
+        method: "DELETE",
+        headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
+      }).catch(function () {});
+    }
+
+    function esChoferExento(perfil) {
+      var idStr = String(perfil.id);
+      var nombreNorm = String(perfil.nombre || "").toLowerCase().trim();
+      var esNorberto = nombreNorm.indexOf("norberto") !== -1 && nombreNorm.indexOf("villarreal") !== -1;
+      return esNorberto || obtenerExentosLocales().indexOf(idStr) !== -1 || Boolean(perfil.exento_membresia);
+    }
+
+    function alternarExencionChofer(id) {
+      var idStr = String(id);
+      var exentos = obtenerExentosLocales();
+      var nuevoEstado = exentos.indexOf(idStr) === -1;
+      guardarExentosLocales(nuevoEstado ? exentos.concat([idStr]) : exentos.filter(function (x) { return x !== idStr; }));
+      guardarOverridePerfil(idStr, { exento_membresia: nuevoEstado, bloqueado: nuevoEstado ? false : undefined, motivo_bloqueo: nuevoEstado ? null : undefined });
+      sbUpdate("perfiles", "id=eq." + encodeURIComponent(idStr), nuevoEstado ? { exento_membresia: true, bloqueado: false, motivo_bloqueo: null } : { exento_membresia: false })
+        .finally(function () { cargarTodo(false); });
+    }
+
+    function alternarRolUsuario(id, rolActual) {
+      var idStr = String(id);
+      var nuevoRol = rolActual === "chofer" ? "pasajero" : "chofer";
+      guardarOverridePerfil(idStr, { rol: nuevoRol });
+      sbUpdate("perfiles", "id=eq." + encodeURIComponent(idStr), { rol: nuevoRol })
+        .finally(function () { cargarTodo(false); });
+    }
+
+    function obtenerFechaAlta(perfil) {
+      var candidata = perfil.fecha_aceptacion || perfil.creado_en || perfil.created_at || null;
+      var d = candidata ? new Date(candidata) : new Date();
+      return isNaN(d.getTime()) ? new Date() : d;
+    }
+
+    function calcularDiasRestantes100(perfil, ahora) {
+      var fechaAlta = obtenerFechaAlta(perfil);
+      var transcurridos = Math.max(0, Math.floor((ahora.getTime() - fechaAlta.getTime()) / 86400000));
+      return { fechaAlta: fechaAlta, transcurridos: transcurridos, restantes: Math.max(0, DIAS_CICLO_CHOFER - transcurridos) };
+    }
+
+    function pagoEstaConfirmado(pago) {
+      var est = String(pago.estado || "").toLowerCase().trim();
+      return est === "aprobado" || est === "confirmado" || est === "pagado";
+    }
+
+    function cambiarTab(nombre) {
+      ["usuarios", "pagos", "viajes", "actividad", "resenas"].forEach(function (t) {
+        var sec = document.getElementById("sec_" + t);
+        var tab = document.getElementById("tab_" + t);
+        if (sec) sec.classList.toggle("oculto", t !== nombre);
+        if (tab) tab.classList.toggle("activo", t === nombre);
+      });
+    }
+
+    function cargarTodo() {
+      var btn = document.getElementById("btnActualizar");
+      var estadoEl = document.getElementById("estadoSync");
       ultimoErrorSync = "";
       if (btn) { btn.disabled = true; btn.textContent = "↻ Actualizando..."; }
       if (estadoEl) estadoEl.textContent = "Consultando y sincronizando datos...";
 
-      let perfiles = leerJsonStorage(CACHE_PERFILES_KEY, []);
-      let pagos = leerJsonStorage(CACHE_PAGOS_KEY, []);
+      var perfiles = leerJsonStorage(CACHE_PERFILES_KEY, []);
+      var pagos = leerJsonStorage(CACHE_PAGOS_KEY, []);
 
-      if (!sb) {
-        ultimoErrorSync = "Sin cliente Supabase (mostrando caché local).";
-      } else {
-        try {
-          const { data: pRows, error: pErr } = await sb.from("perfiles").select("*");
-          if (pErr) ultimoErrorSync = "Error en perfiles: " + pErr.message;
-          else if (Array.isArray(pRows)) { perfiles = pRows; escribirJsonStorage(CACHE_PERFILES_KEY, perfiles); }
-        } catch (e) { ultimoErrorSync = "Error de red en perfiles."; }
+      Promise.all([
+        sbSelect("perfiles", "select=*").then(function (r) { if (Array.isArray(r)) { perfiles = r; escribirJsonStorage(CACHE_PERFILES_KEY, r); } }).catch(function (e) { ultimoErrorSync = "Perfiles: " + e.message; }),
+        sbSelect("pagos_membresia", "select=*").then(function (r) { if (Array.isArray(r)) { pagos = r; escribirJsonStorage(CACHE_PAGOS_KEY, r); } }).catch(function (e) { ultimoErrorSync = ultimoErrorSync || ("Pagos: " + e.message); }),
+        sbSelect("pedidos_viaje_vixi", "select=*&limit=100").then(function (r) { viajesCache = Array.isArray(r) ? r : []; }).catch(function () { viajesCache = []; }),
+        sbSelect("mensajes_viaje", "select=*&limit=250").then(function (r) { mensajesCache = Array.isArray(r) ? r : []; }).catch(function () { mensajesCache = []; })
+      ]).finally(function () {
+        var eliminadosIds = obtenerEliminadosLocales();
+        var overrides = obtenerOverridesLocales();
+        var exentosIds = obtenerExentosLocales();
+        var ahora = new Date();
 
-        try {
-          const { data: gRows, error: gErr } = await sb.from("pagos_membresia").select("*");
-          if (gErr) ultimoErrorSync = ultimoErrorSync || ("Error en pagos_membresia: " + gErr.message);
-          else if (Array.isArray(gRows)) { pagos = gRows; escribirJsonStorage(CACHE_PAGOS_KEY, pagos); }
-        } catch (e) {}
+        var perfilesFiltrados = perfiles
+          .filter(function (p) { return eliminadosIds.indexOf(String(p.id)) === -1; })
+          .map(function (p) {
+            var idStr = String(p.id);
+            var merged = Object.assign({}, p, overrides[idStr] || {});
+            if (exentosIds.indexOf(idStr) !== -1) merged.exento_membresia = true;
+            return merged;
+          });
 
-        try {
-          const { data: vRows } = await sb.from("pedidos_viaje_vixi").select("*").limit(100);
-          viajesCache = Array.isArray(vRows) ? vRows : [];
-        } catch (e) { viajesCache = []; }
-
-        try {
-          const { data: mRows } = await sb.from("mensajes_viaje").select("*").limit(250);
-          mensajesCache = Array.isArray(mRows) ? mRows : [];
-        } catch (e) { mensajesCache = []; }
-      }
-
-      const eliminadosIds = obtenerEliminadosLocales();
-      const overrides = obtenerOverridesLocales();
-      const exentosIds = obtenerExentosLocales();
-      const ahora = new Date();
-
-      const perfilesFiltrados = perfiles
-        .filter(p => !eliminadosIds.includes(String(p.id)))
-        .map(p => {
-          const idStr = String(p.id);
-          const merged = { ...p, ...(overrides[idStr] || {}) };
-          if (exentosIds.includes(idStr)) merged.exento_membresia = true;
-          return merged;
+        estadoUsuariosCache = perfilesFiltrados.map(function (copia) {
+          var rolStr = String(copia.rol || "");
+          var esChofer = rolStr.indexOf("chofer") !== -1 || rolStr.indexOf("fletero") !== -1;
+          var exento = esChoferExento(copia);
+          var infoDias = calcularDiasRestantes100(copia, ahora);
+          if (exento && copia.bloqueado) { copia.bloqueado = false; copia.motivo_bloqueo = null; }
+          else if (esChofer && !exento && infoDias.restantes <= 0 && !copia.bloqueado) { copia.bloqueado = true; copia.motivo_bloqueo = "Ciclo de 180 días cumplido"; }
+          return { perfil: copia, esChofer: esChofer, exento: exento, infoDias: infoDias };
         });
 
-      estadoUsuariosCache = perfilesFiltrados.map(copia => {
-        const esChofer = String(copia.rol || "").includes("chofer") || String(copia.rol || "").includes("fletero");
-        const exento = esChoferExento(copia);
-        const infoDias = calcularDiasRestantes100(copia, ahora);
-        if (exento && copia.bloqueado) { copia.bloqueado = false; copia.motivo_bloqueo = null; }
-        else if (esChofer && !exento && infoDias.restantes <= 0 && !copia.bloqueado) { copia.bloqueado = true; copia.motivo_bloqueo = "Ciclo de 180 días cumplido"; }
-        return { perfil: copia, esChofer, exento, infoDias };
+        pagosCache = pagos;
+
+        var total = estadoUsuariosCache.length;
+        var choferes = estadoUsuariosCache.filter(function (x) { return x.esChofer; }).length;
+        var pasajeros = total - choferes;
+        var bloqueados = estadoUsuariosCache.filter(function (x) { return Boolean(x.perfil.bloqueado); }).length;
+        var pagosConfirmados = pagos.filter(pagoEstaConfirmado);
+        var totalRecaudado = pagosConfirmados.reduce(function (acc, g) { return acc + Number(g.monto_ars || 0); }, 0);
+
+        document.getElementById("numTotal").textContent = String(total);
+        document.getElementById("numChoferes").textContent = String(choferes);
+        document.getElementById("numPasajeros").textContent = String(pasajeros);
+        document.getElementById("numBloqueados").textContent = String(bloqueados);
+        document.getElementById("numRecaudado").textContent = "$" + totalRecaudado.toLocaleString("es-AR");
+        document.getElementById("subResumenPagos").textContent = "Confirmados: " + pagosConfirmados.length + " de " + pagos.length + " • Total: $" + totalRecaudado.toLocaleString("es-AR") + " ARS.";
+
+        poblarDestinatariosChat(perfilesFiltrados);
+        renderUsuariosActuales();
+        renderPagos(pagos, perfilesFiltrados);
+        renderViajes();
+        renderActividad();
+        renderResenas();
+
+        var horaTxt = ahora.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        if (estadoEl) estadoEl.innerHTML = ultimoErrorSync ? '<span style="color:#FACC15;">⚠ ' + esc(ultimoErrorSync) + ' (' + horaTxt + ')</span>' : '<span style="color:#4ADE80;">✓ Sincronizado ' + horaTxt + '</span>';
+        if (btn) { btn.disabled = false; btn.textContent = "↻ Actualizar"; }
       });
-
-      pagosCache = pagos;
-
-      const total = estadoUsuariosCache.length;
-      const choferes = estadoUsuariosCache.filter(x => x.esChofer).length;
-      const pasajeros = total - choferes;
-      const bloqueados = estadoUsuariosCache.filter(x => Boolean(x.perfil.bloqueado)).length;
-      const pagosConfirmados = pagos.filter(pagoEstaConfirmado);
-      const totalRecaudado = pagosConfirmados.reduce((acc, g) => acc + Number(g.monto_ars || 0), 0);
-
-      document.getElementById("numTotal").textContent = String(total);
-      document.getElementById("numChoferes").textContent = String(choferes);
-      document.getElementById("numPasajeros").textContent = String(pasajeros);
-      document.getElementById("numBloqueados").textContent = String(bloqueados);
-      document.getElementById("numRecaudado").textContent = "$" + totalRecaudado.toLocaleString("es-AR");
-      document.getElementById("subResumenPagos").textContent = `Confirmados: ${pagosConfirmados.length} de ${pagos.length} • Total: $${totalRecaudado.toLocaleString("es-AR")} ARS.`;
-
-      poblarDestinatariosChat(perfilesFiltrados);
-      renderUsuariosActuales();
-      renderPagos(pagos, perfilesFiltrados);
-      renderViajes();
-      renderActividad();
-      renderResenas();
-
-      const horaTxt = ahora.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      if (estadoEl) estadoEl.innerHTML = ultimoErrorSync ? `<span style="color:#FACC15;">⚠ ${esc(ultimoErrorSync)} (${horaTxt})</span>` : `<span style="color:#4ADE80;">✓ Sincronizado ${horaTxt}</span>`;
-      if (btn) { btn.disabled = false; btn.textContent = "↻ Actualizar"; }
-      if (mostrarFeedback && ultimoErrorSync) alert("Atención: " + ultimoErrorSync);
     }
 
     function poblarDestinatariosChat(perfiles) {
-      const sel = document.getElementById("selDestinatarioChat");
+      var sel = document.getElementById("selDestinatarioChat");
       if (!sel) return;
-      const actual = sel.value || "GENERAL";
-      const opts = ['<option value="GENERAL">Destino: General / Todos</option>'];
-      perfiles.forEach(p => opts.push(`<option value="${esc(p.id)}" data-nombre="${esc(p.nombre || "Usuario")}">${esc(p.nombre || "Usuario")} (${esc(p.dni || p.id)})</option>`));
+      var actual = sel.value || "GENERAL";
+      var opts = ['<option value="GENERAL">Destino: General / Todos</option>'];
+      perfiles.forEach(function (p) { opts.push('<option value="' + esc(p.id) + '" data-nombre="' + esc(p.nombre || "Usuario") + '">' + esc(p.nombre || "Usuario") + ' (' + esc(p.dni || p.id) + ')</option>'); });
       sel.innerHTML = opts.join("");
       sel.value = actual;
     }
 
-    async function enviarMensajeAdmin() {
-      const inp = document.getElementById("inpMensajeAdmin");
-      const sel = document.getElementById("selDestinatarioChat");
-      const txt = (inp?.value || "").trim();
+    function enviarMensajeAdmin() {
+      var inp = document.getElementById("inpMensajeAdmin");
+      var sel = document.getElementById("selDestinatarioChat");
+      var txt = (inp ? inp.value : "").trim();
       if (!txt) return;
-      const destId = sel?.value || "GENERAL";
-      const destNombre = sel?.selectedOptions?.[0]?.dataset?.nombre || "General";
-      const msg = destId === "GENERAL" ? `[ADMIN_CHAT] Para todos: ${txt}` : `[ADMIN_CHAT] Para ${destNombre} (${destId}): ${txt}`;
+      var destId = sel ? sel.value : "GENERAL";
+      var destNombre = sel && sel.selectedOptions && sel.selectedOptions[0] && sel.selectedOptions[0].dataset ? sel.selectedOptions[0].dataset.nombre : "General";
+      var msg = destId === "GENERAL" ? "[ADMIN_CHAT] Para todos: " + txt : "[ADMIN_CHAT] Para " + destNombre + " (" + destId + "): " + txt;
       inp.value = "";
-      if (sb) { try { await sb.from("mensajes_viaje").insert({ mensaje: msg }); } catch (e) {} }
-      await cargarTodo(false);
+      sbInsert("mensajes_viaje", [{ mensaje: msg }]).finally(function () { cargarTodo(false); });
     }
 
     function renderUsuariosActuales() {
-      const q = (document.getElementById("filtroUsuarioTxt")?.value || "").toLowerCase().trim();
-      const fRol = document.getElementById("filtroUsuarioRol")?.value || "todos";
-      const lista = estadoUsuariosCache.filter(({ perfil: p, esChofer }) => {
-        if (fRol === "chofer" && !esChofer) return false;
-        if (fRol === "pasajero" && esChofer) return false;
+      var q = (document.getElementById("filtroUsuarioTxt").value || "").toLowerCase().trim();
+      var fRol = document.getElementById("filtroUsuarioRol").value || "todos";
+      var lista = estadoUsuariosCache.filter(function (item) {
+        var p = item.perfil;
+        if (fRol === "chofer" && !item.esChofer) return false;
+        if (fRol === "pasajero" && item.esChofer) return false;
         if (fRol === "bloqueados" && !p.bloqueado) return false;
         if (!q) return true;
-        return [p.nombre, p.dni, p.rol, p.servicio, p.id].join(" ").toLowerCase().includes(q);
+        return [p.nombre, p.dni, p.rol, p.servicio, p.id].join(" ").toLowerCase().indexOf(q) !== -1;
       });
-      const cont = document.getElementById("listaUsuarios");
-      if (!lista.length) { cont.innerHTML = `<div class="fila-item">No hay usuarios que coincidan.</div>`; return; }
+      var cont = document.getElementById("listaUsuarios");
+      if (!lista.length) { cont.innerHTML = '<div class="fila-item">No hay usuarios que coincidan.</div>'; return; }
 
-      cont.innerHTML = lista.map(({ perfil: p, esChofer, exento, infoDias }) => {
-        const estaBloq = Boolean(p.bloqueado);
-        const nombre = p.nombre || "Sin nombre";
-        const nombreSeguro = nombre.replace(/'/g, "");
-        const badgeDias = exento
-          ? `<span class="badge-exento">Exento de franquicia</span>`
-          : (infoDias.restantes <= 0 && esChofer ? `<span class="badge-alerta">0 de ${DIAS_CICLO_CHOFER} días</span>` : `<span class="badge-dias">${infoDias.restantes} de ${DIAS_CICLO_CHOFER} días</span>`);
-        return `
-          <div class="fila-item">
-            <div>
-              <strong>${esc(nombre)}</strong> • <span style="color:#7DD3FC;">${esChofer ? "Chofer / Fletero" : "Pasajero / Cliente"}</span>
-              <div class="badges-linea">${badgeDias} ${p.servicio ? `<span class="badge-ok">${esc(p.servicio)}</span>` : ""}</div>
-              <div class="fila-sub">DNI: ${esc(p.dni || "-")} • Alta: ${infoDias.fechaAlta.toLocaleDateString("es-AR")} • Estado: ${estaBloq ? "<strong style='color:#F87171;'>BLOQUEADO</strong>" : "<strong style='color:#4ADE80;'>ACTIVO</strong>"}</div>
-            </div>
-            <div class="acciones-fila">
-              <button type="button" class="btn-rol-mini" onclick="alternarRolUsuario('${esc(p.id)}','${esChofer ? "chofer" : "pasajero"}')">${esChofer ? "Pasar a Pasajero" : "Pasar a Chofer"}</button>
-              ${estaBloq ? `<button type="button" class="btn-desbloquear" onclick="desbloquearCuenta('${esc(p.id)}','${esc(nombreSeguro)}')">Desbloquear</button>` : `<button type="button" class="btn-bloquear" onclick="cambiarBloqueo('${esc(p.id)}',true,false,'${esc(nombreSeguro)}')">Bloquear</button>`}
-              <button type="button" class="btn-exento" onclick="alternarExencionChofer('${esc(p.id)}','${esc(nombreSeguro)}')">${exento ? "Quitar excepción" : "Excepción franquicia"}</button>
-              <button type="button" class="btn-eliminar" onclick="eliminarCuenta('${esc(p.id)}','${esc(nombreSeguro)}')">Eliminar</button>
-            </div>
-          </div>`;
+      cont.innerHTML = lista.map(function (item) {
+        var p = item.perfil;
+        var esChofer = item.esChofer;
+        var exento = item.exento;
+        var infoDias = item.infoDias;
+        var estaBloq = Boolean(p.bloqueado);
+        var nombre = p.nombre || "Sin nombre";
+        var nombreSeguro = nombre.replace(/'/g, "");
+        var badgeDias = exento
+          ? '<span class="badge-exento">Exento de franquicia</span>'
+          : (infoDias.restantes <= 0 && esChofer ? '<span class="badge-alerta">0 de ' + DIAS_CICLO_CHOFER + ' días</span>' : '<span class="badge-dias">' + infoDias.restantes + ' de ' + DIAS_CICLO_CHOFER + ' días</span>');
+        return (
+          '<div class="fila-item">' +
+            '<div>' +
+              '<strong>' + esc(nombre) + '</strong> • <span style="color:#7DD3FC;">' + (esChofer ? "Chofer / Fletero" : "Pasajero / Cliente") + '</span>' +
+              '<div class="badges-linea">' + badgeDias + (p.servicio ? ' <span class="badge-ok">' + esc(p.servicio) + '</span>' : '') + '</div>' +
+              '<div class="fila-sub">DNI: ' + esc(p.dni || "-") + ' • Alta: ' + infoDias.fechaAlta.toLocaleDateString("es-AR") + ' • Estado: ' + (estaBloq ? "<strong style='color:#F87171;'>BLOQUEADO</strong>" : "<strong style='color:#4ADE80;'>ACTIVO</strong>") + '</div>' +
+            '</div>' +
+            '<div class="acciones-fila">' +
+              '<button type="button" class="btn-rol-mini" onclick="alternarRolUsuario(\'' + esc(p.id) + '\',\'' + (esChofer ? "chofer" : "pasajero") + '\')">' + (esChofer ? "Pasar a Pasajero" : "Pasar a Chofer") + '</button>' +
+              (estaBloq
+                ? '<button type="button" class="btn-desbloquear" onclick="desbloquearCuenta(\'' + esc(p.id) + '\',\'' + esc(nombreSeguro) + '\')">Desbloquear</button>'
+                : '<button type="button" class="btn-bloquear" onclick="cambiarBloqueo(\'' + esc(p.id) + '\',true,false,\'' + esc(nombreSeguro) + '\')">Bloquear</button>') +
+              '<button type="button" class="btn-exento" onclick="alternarExencionChofer(\'' + esc(p.id) + '\')">' + (exento ? "Quitar excepción" : "Excepción franquicia") + '</button>' +
+              '<button type="button" class="btn-eliminar" onclick="eliminarCuenta(\'' + esc(p.id) + '\',\'' + esc(nombreSeguro) + '\')">Eliminar</button>' +
+            '</div>' +
+          '</div>'
+        );
       }).join("");
     }
 
     function renderPagos(pagos, perfiles) {
-      const cont = document.getElementById("listaPagos");
-      if (!pagos.length) { cont.innerHTML = `<div class="fila-item">No hay pagos registrados.</div>`; return; }
-      const mapa = Object.fromEntries(perfiles.map(p => [String(p.id), p.nombre || ""]));
-      cont.innerHTML = pagos.map(g => {
-        const conf = pagoEstaConfirmado(g);
-        return `<div class="fila-item"><div><strong>${esc(g.nombre_usuario || mapa[String(g.perfil_id)] || "Usuario")}</strong> • $${Number(g.monto_ars || 20000).toLocaleString("es-AR")} ARS<div class="fila-sub">Medio: ${esc(g.medio_pago || "-")} • Estado: ${conf ? "<strong style='color:#4ADE80;'>CONFIRMADO</strong>" : esc(g.estado || "pendiente")} • Ref: ${esc(g.referencia_o_comprobante || "-")}</div></div></div>`;
+      var cont = document.getElementById("listaPagos");
+      if (!pagos.length) { cont.innerHTML = '<div class="fila-item">No hay pagos registrados.</div>'; return; }
+      var mapa = {};
+      perfiles.forEach(function (p) { mapa[String(p.id)] = p.nombre || ""; });
+      cont.innerHTML = pagos.map(function (g) {
+        var conf = pagoEstaConfirmado(g);
+        return '<div class="fila-item"><div><strong>' + esc(g.nombre_usuario || mapa[String(g.perfil_id)] || "Usuario") + '</strong> • $' + Number(g.monto_ars || 20000).toLocaleString("es-AR") + ' ARS<div class="fila-sub">Medio: ' + esc(g.medio_pago || "-") + ' • Estado: ' + (conf ? "<strong style='color:#4ADE80;'>CONFIRMADO</strong>" : esc(g.estado || "pendiente")) + ' • Ref: ' + esc(g.referencia_o_comprobante || "-") + '</div></div></div>';
       }).join("");
     }
 
     function renderViajes() {
-      const cont = document.getElementById("listaViajes");
-      if (!viajesCache.length) { cont.innerHTML = `<div class="fila-item">Sin pedidos urbanos recientes.</div>`; return; }
-      cont.innerHTML = viajesCache.map(v => `<div class="fila-item"><div><strong>${esc(v.origen || "?")} → ${esc(v.destino || "?")}</strong><div class="fila-sub">Estado: ${esc(v.estado || "-")} • Tarifa: $${Number(v.monto_ars || 0).toLocaleString("es-AR")} ARS</div></div></div>`).join("");
+      var cont = document.getElementById("listaViajes");
+      if (!viajesCache.length) { cont.innerHTML = '<div class="fila-item">Sin pedidos urbanos recientes.</div>'; return; }
+      cont.innerHTML = viajesCache.map(function (v) { return '<div class="fila-item"><div><strong>' + esc(v.origen || "?") + ' → ' + esc(v.destino || "?") + '</strong><div class="fila-sub">Estado: ' + esc(v.estado || "-") + ' • Tarifa: $' + Number(v.monto_ars || 0).toLocaleString("es-AR") + ' ARS</div></div></div>'; }).join("");
     }
 
     function esCalificacion(txt) {
-      return txt.includes("[CALIFICACION_URBANO]") || txt.includes("[interurbano:calificacion]") || txt.includes("[ruta:calificacion]") || txt.includes("[fletes:calificacion]");
+      return txt.indexOf("[CALIFICACION_URBANO]") !== -1 || txt.indexOf("[interurbano:calificacion]") !== -1 || txt.indexOf("[ruta:calificacion]") !== -1 || txt.indexOf("[fletes:calificacion]") !== -1;
     }
 
     function renderActividad() {
-      const q = (document.getElementById("filtroActividadTxt")?.value || "").toLowerCase().trim();
-      const app = document.getElementById("filtroActividadApp")?.value || "todos";
-      const rows = mensajesCache.filter(m => !esCalificacion(String(m.mensaje || ""))).filter(m => {
-        const txt = String(m.mensaje || "");
-        if (app === "urbano" && (txt.includes("[interurbano:") || txt.includes("[ruta:") || txt.includes("[fletes:") || txt.includes("[ADMIN_CHAT]"))) return false;
-        if (app === "interurbano" && !txt.includes("[interurbano:")) return false;
-        if (app === "ruta" && !txt.includes("[ruta:")) return false;
-        if (app === "fletes" && !txt.includes("[fletes:")) return false;
-        if (app === "chat_admin" && !txt.includes("[ADMIN_CHAT]") && !txt.includes("BLOQUEO")) return false;
-        return !q || txt.toLowerCase().includes(q);
+      var q = (document.getElementById("filtroActividadTxt").value || "").toLowerCase().trim();
+      var app = document.getElementById("filtroActividadApp").value || "todos";
+      var rows = mensajesCache.filter(function (m) { return !esCalificacion(String(m.mensaje || "")); }).filter(function (m) {
+        var txt = String(m.mensaje || "");
+        if (app === "urbano" && (txt.indexOf("[interurbano:") !== -1 || txt.indexOf("[ruta:") !== -1 || txt.indexOf("[fletes:") !== -1 || txt.indexOf("[ADMIN_CHAT]") !== -1)) return false;
+        if (app === "interurbano" && txt.indexOf("[interurbano:") === -1) return false;
+        if (app === "ruta" && txt.indexOf("[ruta:") === -1) return false;
+        if (app === "fletes" && txt.indexOf("[fletes:") === -1) return false;
+        if (app === "chat_admin" && txt.indexOf("[ADMIN_CHAT]") === -1 && txt.indexOf("BLOQUEO") === -1) return false;
+        return !q || txt.toLowerCase().indexOf(q) !== -1;
       });
-      const cont = document.getElementById("listaActividad");
-      cont.innerHTML = rows.length ? rows.map(m => `<div class="fila-item"><div>${esc(m.mensaje || "")}</div></div>`).join("") : `<div class="fila-item">Sin actividad.</div>`;
+      var cont = document.getElementById("listaActividad");
+      cont.innerHTML = rows.length ? rows.map(function (m) { return '<div class="fila-item"><div>' + esc(m.mensaje || "") + '</div></div>'; }).join("") : '<div class="fila-item">Sin actividad.</div>';
     }
 
     function renderResenas() {
-      const q = (document.getElementById("filtroResenaTxt")?.value || "").toLowerCase().trim();
-      const p = document.getElementById("filtroResenaPulgar")?.value || "todos";
-      const rows = mensajesCache.filter(m => esCalificacion(String(m.mensaje || ""))).filter(m => {
-        const txt = String(m.mensaje || "");
-        const esDown = txt.includes("👎");
+      var q = (document.getElementById("filtroResenaTxt").value || "").toLowerCase().trim();
+      var p = document.getElementById("filtroResenaPulgar").value || "todos";
+      var rows = mensajesCache.filter(function (m) { return esCalificacion(String(m.mensaje || "")); }).filter(function (m) {
+        var txt = String(m.mensaje || "");
+        var esDown = txt.indexOf("👎") !== -1;
         if (p === "up" && esDown) return false;
         if (p === "down" && !esDown) return false;
-        return !q || txt.toLowerCase().includes(q);
+        return !q || txt.toLowerCase().indexOf(q) !== -1;
       });
-      const cont = document.getElementById("listaResenas");
-      cont.innerHTML = rows.length ? rows.map(m => `<div class="fila-item"><div>${esc(m.mensaje || "")}</div></div>`).join("") : `<div class="fila-item">Sin calificaciones.</div>`;
+      var cont = document.getElementById("listaResenas");
+      cont.innerHTML = rows.length ? rows.map(function (m) { return '<div class="fila-item"><div>' + esc(m.mensaje || "") + '</div></div>'; }).join("") : '<div class="fila-item">Sin calificaciones.</div>';
     }
 
-    async function desbloquearCuenta(id, nombre) {
-      const marcarPago = confirm(`¿Ya verificaste el cobro real de $20.000 ARS para ${nombre || "este chofer"}?\n• Aceptar: desbloquea y registra pago CONFIRMADO.\n• Cancelar: solo desbloquea.`);
-      await cambiarBloqueo(id, false, marcarPago, nombre);
+    function desbloquearCuenta(id, nombre) {
+      var marcarPago = confirm("¿Ya verificaste el cobro real de $20.000 ARS para " + (nombre || "este chofer") + "?\n• Aceptar: desbloquea y registra pago CONFIRMADO.\n• Cancelar: solo desbloquea.");
+      cambiarBloqueo(id, false, marcarPago, nombre);
     }
 
-    async function cambiarBloqueo(id, bloquear, registrarPagoConfirmado, nombre = "") {
-      guardarOverridePerfil(String(id), { bloqueado: bloquear, motivo_bloqueo: bloquear ? "Bloqueado desde Panel de Control" : null });
-      if (sb) {
-        try {
-          await sb.from("perfiles").update({ bloqueado: bloquear, motivo_bloqueo: bloquear ? "Bloqueado desde Panel de Control" : null }).eq("id", id);
-          if (registrarPagoConfirmado) {
-            await sb.from("pagos_membresia").insert({ perfil_id: id, nombre_usuario: nombre || "Chofer VIXI", monto_ars: 20000, medio_pago: "confirmado_panel_admin", estado: "aprobado", referencia_o_comprobante: "Desbloqueo " + claveMesActual(), confirmado_en: new Date().toISOString() });
-          }
-        } catch (e) {}
-      }
-      await cargarTodo(false);
+    function cambiarBloqueo(id, bloquear, registrarPagoConfirmado, nombre) {
+      var idStr = String(id);
+      guardarOverridePerfil(idStr, { bloqueado: bloquear, motivo_bloqueo: bloquear ? "Bloqueado desde Panel de Control" : null });
+      var p1 = sbUpdate("perfiles", "id=eq." + encodeURIComponent(idStr), { bloqueado: bloquear, motivo_bloqueo: bloquear ? "Bloqueado desde Panel de Control" : null });
+      var p2 = registrarPagoConfirmado
+        ? sbInsert("pagos_membresia", [{ perfil_id: idStr, nombre_usuario: nombre || "Chofer VIXI", monto_ars: 20000, medio_pago: "confirmado_panel_admin", estado: "aprobado", referencia_o_comprobante: "Desbloqueo " + claveMesActual(), confirmado_en: new Date().toISOString() }])
+        : Promise.resolve();
+      Promise.all([p1, p2]).finally(function () { cargarTodo(false); });
     }
 
-    async function eliminarCuenta(id, nombre) {
-      if (!confirm(`¿Seguro que querés ELIMINAR la cuenta de "${nombre || id}"?`)) return;
-      const eliminados = obtenerEliminadosLocales();
-      eliminados.push(String(id));
+    function eliminarCuenta(id, nombre) {
+      if (!confirm('¿Seguro que querés ELIMINAR la cuenta de "' + (nombre || id) + '"?')) return;
+      var idStr = String(id);
+      var eliminados = obtenerEliminadosLocales();
+      eliminados.push(idStr);
       guardarEliminadosLocales(eliminados);
-      if (sb) { try { await sb.from("perfiles").delete().eq("id", id); } catch (e) {} }
-      await cargarTodo(false);
+      sbDelete("perfiles", "id=eq." + encodeURIComponent(idStr)).finally(function () { cargarTodo(false); });
     }
-
-    document.addEventListener("keydown", e => {
-      if (e.key === "Enter" && e.target && e.target.id === "inpClave") { e.preventDefault(); entrarPanel(); }
-    });
   </script>
 </body>
 </html>
