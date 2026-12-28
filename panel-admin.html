@@ -37,7 +37,7 @@
       border-radius: 11px; padding: 9px 13px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
     .btn-refresh:disabled { opacity: 0.6; cursor: wait; }
-    .estado-sync { font-size: 11px; color: #94A3B8; margin-top: 8px; min-height: 16px; }
+    .estado-sync { font-size: 12px; color: #94A3B8; margin-top: 8px; min-height: 18px; font-weight: 700; }
     .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
     @media (min-width: 680px) { .kpis { grid-template-columns: repeat(5, 1fr); } }
     .kpi {
@@ -109,8 +109,8 @@
         <span>Urbano, Interurbano, Ruta y Fletes & Cargas • Ciclo 180 días (6 meses) + Excepción franquicia</span>
       </div>
       <div class="acciones-fila">
-        <button type="button" id="btnActualizar" class="btn-refresh" onclick="cargarTodo(true)">↻ Actualizar</button>
-        <button type="button" id="btnSalir" class="btn-bloquear oculto" onclick="salirPanel()">Salir</button>
+        <button type="button" id="btnActualizar" class="btn-refresh">↻ Actualizar</button>
+        <button type="button" id="btnSalir" class="btn-bloquear oculto">Salir</button>
       </div>
     </div>
 
@@ -133,7 +133,7 @@
 
     <!-- CONTENIDO DEL PANEL -->
     <div id="boxPanel" class="oculto">
-      <div id="estadoSync" class="estado-sync"></div>
+      <div id="estadoSync" class="estado-sync">Listo.</div>
 
       <div class="kpis">
         <div class="kpi"><small>Total usuarios</small><strong id="numTotal">0</strong></div>
@@ -144,40 +144,40 @@
       </div>
 
       <div class="tabs-bar">
-        <button type="button" class="tab-btn activo" id="tab_usuarios" onclick="cambiarTab('usuarios')">👥 Usuarios</button>
-        <button type="button" class="tab-btn" id="tab_pagos" onclick="cambiarTab('pagos')">💳 Membresías ($20.000 ARS)</button>
-        <button type="button" class="tab-btn" id="tab_viajes" onclick="cambiarTab('viajes')">🚘 Pedidos Urbano</button>
-        <button type="button" class="tab-btn" id="tab_actividad" onclick="cambiarTab('actividad')">💬 Chats y Bloqueos</button>
-        <button type="button" class="tab-btn" id="tab_resenas" onclick="cambiarTab('resenas')">👍👎 Calificaciones</button>
+        <button type="button" class="tab-btn activo" data-tab="usuarios" id="tab_usuarios">👥 Usuarios</button>
+        <button type="button" class="tab-btn" data-tab="pagos" id="tab_pagos">💳 Membresías ($20.000 ARS)</button>
+        <button type="button" class="tab-btn" data-tab="viajes" id="tab_viajes">🚘 Pedidos Urbano</button>
+        <button type="button" class="tab-btn" data-tab="actividad" id="tab_actividad">💬 Chats y Bloqueos</button>
+        <button type="button" class="tab-btn" data-tab="resenas" id="tab_resenas">👍👎 Calificaciones</button>
       </div>
 
       <!-- USUARIOS -->
       <div class="card" id="sec_usuarios">
         <h2>Usuarios registrados (Choferes, Fleteros, Pasajeros y Clientes)</h2>
-        <div class="fila-sub">Ciclo bonificado de 180 días (6 meses) desde el alta. Cada cuenta tiene Bloquear, Eliminar y Excepción franquicia.</div>
+        <div class="fila-sub">Ciclo bonificado de 180 días (6 meses) desde el alta.</div>
         <div class="filtros-bar">
-          <input type="text" id="filtroUsuarioTxt" placeholder="Buscar por nombre, DNI o servicio..." oninput="renderUsuariosActuales()" />
-          <select id="filtroUsuarioRol" onchange="renderUsuariosActuales()">
+          <input type="text" id="filtroUsuarioTxt" placeholder="Buscar por nombre, DNI o servicio..." />
+          <select id="filtroUsuarioRol">
             <option value="todos">Todos</option>
             <option value="chofer">Solo Choferes / Fleteros</option>
             <option value="pasajero">Solo Pasajeros / Clientes</option>
             <option value="bloqueados">Solo Bloqueados</option>
           </select>
         </div>
-        <div id="listaUsuarios"><div class="fila-item">Cargando...</div></div>
+        <div id="listaUsuarios"><div class="fila-item">Sin datos todavía.</div></div>
       </div>
 
       <!-- PAGOS -->
       <div class="card oculto" id="sec_pagos">
         <h2>Pagos / Membresías ($20.000 ARS/mes • Lemon / GrabrFi / BTC)</h2>
         <div class="fila-sub" id="subResumenPagos">Solo se contabilizan en el total los pagos con estado confirmado/aprobado.</div>
-        <div id="listaPagos"><div class="fila-item">Cargando...</div></div>
+        <div id="listaPagos"><div class="fila-item">Sin pagos registrados.</div></div>
       </div>
 
       <!-- VIAJES -->
       <div class="card oculto" id="sec_viajes">
         <h2>Pedidos Urbano</h2>
-        <div id="listaViajes"><div class="fila-item">Cargando...</div></div>
+        <div id="listaViajes"><div class="fila-item">Sin pedidos urbanos recientes.</div></div>
       </div>
 
       <!-- ACTIVIDAD / CHATS -->
@@ -186,11 +186,11 @@
         <div class="chat-envio-bar">
           <select id="selDestinatarioChat"><option value="GENERAL">Destino: General / Todos</option></select>
           <input type="text" id="inpMensajeAdmin" placeholder="Escribí un mensaje o motivo de bloqueo..." />
-          <button type="button" class="btn-desbloquear" onclick="enviarMensajeAdmin()">Enviar</button>
+          <button type="button" id="btnEnviarChat" class="btn-desbloquear">Enviar</button>
         </div>
         <div class="filtros-bar">
-          <input type="text" id="filtroActividadTxt" placeholder="Filtrar mensajes..." oninput="renderActividad()" />
-          <select id="filtroActividadApp" onchange="renderActividad()">
+          <input type="text" id="filtroActividadTxt" placeholder="Filtrar mensajes..." />
+          <select id="filtroActividadApp">
             <option value="todos">Todas las apps</option>
             <option value="urbano">Urbano</option>
             <option value="interurbano">Interurbano</option>
@@ -199,414 +199,427 @@
             <option value="chat_admin">Admin / Bloqueos</option>
           </select>
         </div>
-        <div id="listaActividad"><div class="fila-item">Cargando...</div></div>
+        <div id="listaActividad"><div class="fila-item">Sin actividad.</div></div>
       </div>
 
       <!-- RESEÑAS -->
       <div class="card oculto" id="sec_resenas">
         <h2>Calificaciones 👍 / 👎</h2>
         <div class="filtros-bar">
-          <input type="text" id="filtroResenaTxt" placeholder="Buscar reseña..." oninput="renderResenas()" />
-          <select id="filtroResenaPulgar" onchange="renderResenas()">
+          <input type="text" id="filtroResenaTxt" placeholder="Buscar reseña..." />
+          <select id="filtroResenaPulgar">
             <option value="todos">Todas</option>
             <option value="up">Solo 👍</option>
             <option value="down">Solo 👎</option>
           </select>
         </div>
-        <div id="listaResenas"><div class="fila-item">Cargando...</div></div>
+        <div id="listaResenas"><div class="fila-item">Sin calificaciones.</div></div>
       </div>
     </div>
   </div>
 
-  <!-- BLOQUE 1: ACCESO INDEPENDIENTE (NUNCA SE BLOQUEA) -->
   <script>
-    function entrarPanel() {
-      var inp = document.getElementById("inpClave");
-      var err = document.getElementById("lblErrorLogin");
-      var raw = inp ? String(inp.value || "") : "";
-      var limpio = raw.replace(/\D/g, "");
-      if (limpio !== "25003638") {
-        if (err) err.textContent = "Clave incorrecta.";
-        return;
+    (function () {
+      var SUPABASE_URL = "https://tfgpbrqmvfasjqutfkwc.supabase.co";
+      var SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
+      var CLAVE_PANEL = "25003638";
+      var DIAS_CICLO_CHOFER = 180;
+
+      var EXENTOS_KEY = "vixi_choferes_exentos";
+      var ELIMINADOS_KEY = "vixi_perfiles_eliminados_ids";
+      var OVERRIDES_KEY = "vixi_perfiles_overrides_v1";
+      var CACHE_PERFILES_KEY = "vixi_panel_perfiles_cache_v1";
+      var CACHE_PAGOS_KEY = "vixi_panel_pagos_cache_v1";
+
+      var estadoUsuariosCache = [];
+      var viajesCache = [];
+      var mensajesCache = [];
+      var ultimoErrorSync = "";
+
+      function $(id) { return document.getElementById(id); }
+
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&")
+          .replace(/</g, "<")
+          .replace(/>/g, ">")
+          .replace(/"/g, """);
       }
-      if (err) err.textContent = "";
-      if (inp) inp.value = "";
-      document.getElementById("boxAcceso").classList.add("oculto");
-      document.getElementById("boxPanel").classList.remove("oculto");
-      document.getElementById("btnSalir").classList.remove("oculto");
-      if (typeof cargarTodo === "function") {
-        cargarTodo(true);
+
+      function leerJSON(k, def) {
+        try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : def; } catch (e) { return def; }
       }
-    }
-
-    function salirPanel() {
-      document.getElementById("boxPanel").classList.add("oculto");
-      document.getElementById("btnSalir").classList.add("oculto");
-      document.getElementById("boxAcceso").classList.remove("oculto");
-      var inp = document.getElementById("inpClave");
-      if (inp) inp.value = "";
-    }
-
-    document.getElementById("btnIngresar").addEventListener("click", entrarPanel);
-    document.getElementById("inpClave").addEventListener("keydown", function (e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        entrarPanel();
+      function guardarJSON(k, v) {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
       }
-    });
-  </script>
+      function claveMes() {
+        var d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+      }
 
-  <!-- BLOQUE 2: DATOS SUPABASE Y GESTIÓN -->
-  <script>
-    var SUPABASE_URL = "https://tfgpbrqmvfasjqutfkwc.supabase.co";
-    var SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
-    var DIAS_CICLO_CHOFER = 180;
+      function obtenerLista(k) { var a = leerJSON(k, []); return Array.isArray(a) ? a.map(String) : []; }
+      function guardarLista(k, a) { guardarJSON(k, Array.from(new Set(a.map(String)))); }
+      function obtenerOverrides() { var o = leerJSON(OVERRIDES_KEY, {}); return o && typeof o === "object" ? o : {}; }
+      function guardarOverride(id, cambios) {
+        var key = String(id);
+        var o = obtenerOverrides();
+        o[key] = Object.assign({}, o[key] || {}, cambios, { actualizadoEn: Date.now() });
+        guardarJSON(OVERRIDES_KEY, o);
+      }
 
-    var EXENTOS_STORAGE_KEY = "vixi_choferes_exentos";
-    var ELIMINADOS_STORAGE_KEY = "vixi_perfiles_eliminados_ids";
-    var OVERRIDES_STORAGE_KEY = "vixi_perfiles_overrides_v1";
-    var CACHE_PERFILES_KEY = "vixi_panel_perfiles_cache_v1";
-    var CACHE_PAGOS_KEY = "vixi_panel_pagos_cache_v1";
+      function sbSelect(tabla, query) {
+        return fetch(SUPABASE_URL + "/rest/v1/" + tabla + "?" + query, {
+          headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
+        }).then(function (r) {
+          if (!r.ok) throw new Error(tabla + " HTTP " + r.status);
+          return r.json();
+        });
+      }
 
-    var ultimoErrorSync = "";
-    var estadoUsuariosCache = [];
-    var pagosCache = [];
-    var viajesCache = [];
-    var mensajesCache = [];
+      function sbUpdate(tabla, filtro, body) {
+        return fetch(SUPABASE_URL + "/rest/v1/" + tabla + "?" + filtro, {
+          method: "PATCH",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + SUPABASE_KEY,
+            "Content-Type": "application/json",
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify(body)
+        }).catch(function () {});
+      }
 
-    function esc(str) {
-      return String(str || "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """);
-    }
+      function sbInsert(tabla, body) {
+        return fetch(SUPABASE_URL + "/rest/v1/" + tabla, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + SUPABASE_KEY,
+            "Content-Type": "application/json",
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify(body)
+        }).catch(function () {});
+      }
 
-    function leerJsonStorage(clave, defecto) {
-      try { var raw = localStorage.getItem(clave); return raw ? JSON.parse(raw) : defecto; } catch (e) { return defecto; }
-    }
-    function escribirJsonStorage(clave, valor) {
-      try { localStorage.setItem(clave, JSON.stringify(valor)); } catch (e) {}
-    }
-    function claveMesActual() {
-      var fecha = new Date();
-      return fecha.getFullYear() + "-" + String(fecha.getMonth() + 1).padStart(2, "0");
-    }
-    function obtenerExentosLocales() { var arr = leerJsonStorage(EXENTOS_STORAGE_KEY, []); return Array.isArray(arr) ? arr.map(String) : []; }
-    function guardarExentosLocales(lista) { escribirJsonStorage(EXENTOS_STORAGE_KEY, Array.from(new Set(lista.map(String)))); }
-    function obtenerEliminadosLocales() { var arr = leerJsonStorage(ELIMINADOS_STORAGE_KEY, []); return Array.isArray(arr) ? arr.map(String) : []; }
-    function guardarEliminadosLocales(lista) { escribirJsonStorage(ELIMINADOS_STORAGE_KEY, Array.from(new Set(lista.map(String)))); }
-    function obtenerOverridesLocales() { var obj = leerJsonStorage(OVERRIDES_STORAGE_KEY, {}); return obj && typeof obj === "object" ? obj : {}; }
-    function guardarOverridePerfil(id, cambios) {
-      var key = String(id);
-      var actuales = obtenerOverridesLocales();
-      actuales[key] = Object.assign({}, actuales[key] || {}, cambios, { actualizadoEn: Date.now() });
-      escribirJsonStorage(OVERRIDES_STORAGE_KEY, actuales);
-    }
+      function sbDelete(tabla, filtro) {
+        return fetch(SUPABASE_URL + "/rest/v1/" + tabla + "?" + filtro, {
+          method: "DELETE",
+          headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
+        }).catch(function () {});
+      }
 
-    function sbSelect(tabla, query) {
-      return fetch(SUPABASE_URL + "/rest/v1/" + tabla + "?" + query, {
-        headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
-      }).then(function (r) {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
-      });
-    }
+      function cambiarTab(nombre) {
+        ["usuarios", "pagos", "viajes", "actividad", "resenas"].forEach(function (t) {
+          var sec = $("sec_" + t);
+          var tab = $("tab_" + t);
+          if (sec) sec.classList.toggle("oculto", t !== nombre);
+          if (tab) tab.classList.toggle("activo", t === nombre);
+        });
+      }
 
-    function sbUpdate(tabla, filtro, body) {
-      return fetch(SUPABASE_URL + "/rest/v1/" + tabla + "?" + filtro, {
-        method: "PATCH",
-        headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": "Bearer " + SUPABASE_KEY,
-          "Content-Type": "application/json",
-          "Prefer": "return=minimal"
-        },
-        body: JSON.stringify(body)
-      }).catch(function () {});
-    }
+      function entrarPanel() {
+        var inp = $("inpClave");
+        var err = $("lblErrorLogin");
+        var val = inp ? String(inp.value || "").replace(/\D/g, "") : "";
+        if (val !== CLAVE_PANEL) {
+          if (err) err.textContent = "Clave incorrecta.";
+          return;
+        }
+        if (err) err.textContent = "";
+        if (inp) inp.value = "";
+        $("boxAcceso").classList.add("oculto");
+        $("boxPanel").classList.remove("oculto");
+        $("btnSalir").classList.remove("oculto");
+        cargarTodo();
+      }
 
-    function sbInsert(tabla, body) {
-      return fetch(SUPABASE_URL + "/rest/v1/" + tabla, {
-        method: "POST",
-        headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": "Bearer " + SUPABASE_KEY,
-          "Content-Type": "application/json",
-          "Prefer": "return=minimal"
-        },
-        body: JSON.stringify(body)
-      }).catch(function () {});
-    }
+      function salirPanel() {
+        $("boxPanel").classList.add("oculto");
+        $("btnSalir").classList.add("oculto");
+        $("boxAcceso").classList.remove("oculto");
+        if ($("inpClave")) $("inpClave").value = "";
+      }
 
-    function sbDelete(tabla, filtro) {
-      return fetch(SUPABASE_URL + "/rest/v1/" + tabla + "?" + filtro, {
-        method: "DELETE",
-        headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
-      }).catch(function () {});
-    }
+      function esChoferExento(p) {
+        var idStr = String(p.id);
+        var nom = String(p.nombre || "").toLowerCase();
+        return (nom.indexOf("norberto") !== -1 && nom.indexOf("villarreal") !== -1) ||
+               obtenerLista(EXENTOS_KEY).indexOf(idStr) !== -1 ||
+               Boolean(p.exento_membresia);
+      }
 
-    function esChoferExento(perfil) {
-      var idStr = String(perfil.id);
-      var nombreNorm = String(perfil.nombre || "").toLowerCase().trim();
-      var esNorberto = nombreNorm.indexOf("norberto") !== -1 && nombreNorm.indexOf("villarreal") !== -1;
-      return esNorberto || obtenerExentosLocales().indexOf(idStr) !== -1 || Boolean(perfil.exento_membresia);
-    }
+      function pagoConfirmado(g) {
+        var e = String(g.estado || "").toLowerCase().trim();
+        return e === "aprobado" || e === "confirmado" || e === "pagado";
+      }
 
-    function alternarExencionChofer(id) {
-      var idStr = String(id);
-      var exentos = obtenerExentosLocales();
-      var nuevoEstado = exentos.indexOf(idStr) === -1;
-      guardarExentosLocales(nuevoEstado ? exentos.concat([idStr]) : exentos.filter(function (x) { return x !== idStr; }));
-      guardarOverridePerfil(idStr, { exento_membresia: nuevoEstado, bloqueado: nuevoEstado ? false : undefined, motivo_bloqueo: nuevoEstado ? null : undefined });
-      sbUpdate("perfiles", "id=eq." + encodeURIComponent(idStr), nuevoEstado ? { exento_membresia: true, bloqueado: false, motivo_bloqueo: null } : { exento_membresia: false })
-        .finally(function () { cargarTodo(false); });
-    }
+      function esCalificacion(txt) {
+        return txt.indexOf("[CALIFICACION_URBANO]") !== -1 ||
+               txt.indexOf("[interurbano:calificacion]") !== -1 ||
+               txt.indexOf("[ruta:calificacion]") !== -1 ||
+               txt.indexOf("[fletes:calificacion]") !== -1;
+      }
 
-    function alternarRolUsuario(id, rolActual) {
-      var idStr = String(id);
-      var nuevoRol = rolActual === "chofer" ? "pasajero" : "chofer";
-      guardarOverridePerfil(idStr, { rol: nuevoRol });
-      sbUpdate("perfiles", "id=eq." + encodeURIComponent(idStr), { rol: nuevoRol })
-        .finally(function () { cargarTodo(false); });
-    }
-
-    function obtenerFechaAlta(perfil) {
-      var candidata = perfil.fecha_aceptacion || perfil.creado_en || perfil.created_at || null;
-      var d = candidata ? new Date(candidata) : new Date();
-      return isNaN(d.getTime()) ? new Date() : d;
-    }
-
-    function calcularDiasRestantes100(perfil, ahora) {
-      var fechaAlta = obtenerFechaAlta(perfil);
-      var transcurridos = Math.max(0, Math.floor((ahora.getTime() - fechaAlta.getTime()) / 86400000));
-      return { fechaAlta: fechaAlta, transcurridos: transcurridos, restantes: Math.max(0, DIAS_CICLO_CHOFER - transcurridos) };
-    }
-
-    function pagoEstaConfirmado(pago) {
-      var est = String(pago.estado || "").toLowerCase().trim();
-      return est === "aprobado" || est === "confirmado" || est === "pagado";
-    }
-
-    function cambiarTab(nombre) {
-      ["usuarios", "pagos", "viajes", "actividad", "resenas"].forEach(function (t) {
-        var sec = document.getElementById("sec_" + t);
-        var tab = document.getElementById("tab_" + t);
-        if (sec) sec.classList.toggle("oculto", t !== nombre);
-        if (tab) tab.classList.toggle("activo", t === nombre);
-      });
-    }
-
-    function cargarTodo() {
-      var btn = document.getElementById("btnActualizar");
-      var estadoEl = document.getElementById("estadoSync");
-      ultimoErrorSync = "";
-      if (btn) { btn.disabled = true; btn.textContent = "↻ Actualizando..."; }
-      if (estadoEl) estadoEl.textContent = "Consultando y sincronizando datos...";
-
-      var perfiles = leerJsonStorage(CACHE_PERFILES_KEY, []);
-      var pagos = leerJsonStorage(CACHE_PAGOS_KEY, []);
-
-      Promise.all([
-        sbSelect("perfiles", "select=*").then(function (r) { if (Array.isArray(r)) { perfiles = r; escribirJsonStorage(CACHE_PERFILES_KEY, r); } }).catch(function (e) { ultimoErrorSync = "Perfiles: " + e.message; }),
-        sbSelect("pagos_membresia", "select=*").then(function (r) { if (Array.isArray(r)) { pagos = r; escribirJsonStorage(CACHE_PAGOS_KEY, r); } }).catch(function (e) { ultimoErrorSync = ultimoErrorSync || ("Pagos: " + e.message); }),
-        sbSelect("pedidos_viaje_vixi", "select=*&limit=100").then(function (r) { viajesCache = Array.isArray(r) ? r : []; }).catch(function () { viajesCache = []; }),
-        sbSelect("mensajes_viaje", "select=*&limit=250").then(function (r) { mensajesCache = Array.isArray(r) ? r : []; }).catch(function () { mensajesCache = []; })
-      ]).finally(function () {
-        var eliminadosIds = obtenerEliminadosLocales();
-        var overrides = obtenerOverridesLocales();
-        var exentosIds = obtenerExentosLocales();
-        var ahora = new Date();
-
-        var perfilesFiltrados = perfiles
-          .filter(function (p) { return eliminadosIds.indexOf(String(p.id)) === -1; })
-          .map(function (p) {
-            var idStr = String(p.id);
-            var merged = Object.assign({}, p, overrides[idStr] || {});
-            if (exentosIds.indexOf(idStr) !== -1) merged.exento_membresia = true;
-            return merged;
-          });
-
-        estadoUsuariosCache = perfilesFiltrados.map(function (copia) {
-          var rolStr = String(copia.rol || "");
-          var esChofer = rolStr.indexOf("chofer") !== -1 || rolStr.indexOf("fletero") !== -1;
-          var exento = esChoferExento(copia);
-          var infoDias = calcularDiasRestantes100(copia, ahora);
-          if (exento && copia.bloqueado) { copia.bloqueado = false; copia.motivo_bloqueo = null; }
-          else if (esChofer && !exento && infoDias.restantes <= 0 && !copia.bloqueado) { copia.bloqueado = true; copia.motivo_bloqueo = "Ciclo de 180 días cumplido"; }
-          return { perfil: copia, esChofer: esChofer, exento: exento, infoDias: infoDias };
+      function renderUsuarios() {
+        var q = ($("filtroUsuarioTxt").value || "").toLowerCase().trim();
+        var fRol = $("filtroUsuarioRol").value || "todos";
+        var lista = estadoUsuariosCache.filter(function (item) {
+          var p = item.perfil;
+          if (fRol === "chofer" && !item.esChofer) return false;
+          if (fRol === "pasajero" && item.esChofer) return false;
+          if (fRol === "bloqueados" && !p.bloqueado) return false;
+          if (!q) return true;
+          return [p.nombre, p.dni, p.rol, p.servicio, p.id].join(" ").toLowerCase().indexOf(q) !== -1;
         });
 
-        pagosCache = pagos;
+        if (!lista.length) {
+          $("listaUsuarios").innerHTML = '<div class="fila-item">No hay usuarios que coincidan.</div>';
+          return;
+        }
 
-        var total = estadoUsuariosCache.length;
-        var choferes = estadoUsuariosCache.filter(function (x) { return x.esChofer; }).length;
-        var pasajeros = total - choferes;
-        var bloqueados = estadoUsuariosCache.filter(function (x) { return Boolean(x.perfil.bloqueado); }).length;
-        var pagosConfirmados = pagos.filter(pagoEstaConfirmado);
-        var totalRecaudado = pagosConfirmados.reduce(function (acc, g) { return acc + Number(g.monto_ars || 0); }, 0);
+        $("listaUsuarios").innerHTML = lista.map(function (item) {
+          var p = item.perfil;
+          var bloq = Boolean(p.bloqueado);
+          var nom = p.nombre || "Sin nombre";
+          var nomEsc = esc(nom.replace(/'/g, ""));
+          var badge = item.exento
+            ? '<span class="badge-exento">Exento de franquicia</span>'
+            : (item.restantes <= 0 && item.esChofer
+                ? '<span class="badge-alerta">0 de ' + DIAS_CICLO_CHOFER + ' días</span>'
+                : '<span class="badge-dias">' + item.restantes + ' de ' + DIAS_CICLO_CHOFER + ' días</span>');
 
-        document.getElementById("numTotal").textContent = String(total);
-        document.getElementById("numChoferes").textContent = String(choferes);
-        document.getElementById("numPasajeros").textContent = String(pasajeros);
-        document.getElementById("numBloqueados").textContent = String(bloqueados);
-        document.getElementById("numRecaudado").textContent = "$" + totalRecaudado.toLocaleString("es-AR");
-        document.getElementById("subResumenPagos").textContent = "Confirmados: " + pagosConfirmados.length + " de " + pagos.length + " • Total: $" + totalRecaudado.toLocaleString("es-AR") + " ARS.";
+          return (
+            '<div class="fila-item">' +
+              '<div>' +
+                '<strong>' + esc(nom) + '</strong> • <span style="color:#7DD3FC;">' + (item.esChofer ? "Chofer / Fletero" : "Pasajero / Cliente") + '</span>' +
+                '<div class="badges-linea">' + badge + (p.servicio ? ' <span class="badge-ok">' + esc(p.servicio) + '</span>' : '') + '</div>' +
+                '<div class="fila-sub">DNI: ' + esc(p.dni || "-") + ' • Alta: ' + item.fechaAlta.toLocaleDateString("es-AR") + ' • Estado: ' + (bloq ? "<strong style='color:#F87171;'>BLOQUEADO</strong>" : "<strong style='color:#4ADE80;'>ACTIVO</strong>") + '</div>' +
+              '</div>' +
+              '<div class="acciones-fila">' +
+                '<button type="button" class="btn-rol-mini" data-act="rol" data-id="' + esc(p.id) + '" data-rol="' + (item.esChofer ? "chofer" : "pasajero") + '">' + (item.esChofer ? "Pasar a Pasajero" : "Pasar a Chofer") + '</button>' +
+                (bloq
+                  ? '<button type="button" class="btn-desbloquear" data-act="desbloq" data-id="' + esc(p.id) + '" data-nom="' + nomEsc + '">Desbloquear</button>'
+                  : '<button type="button" class="btn-bloquear" data-act="bloq" data-id="' + esc(p.id) + '" data-nom="' + nomEsc + '">Bloquear</button>') +
+                '<button type="button" class="btn-exento" data-act="exento" data-id="' + esc(p.id) + '">' + (item.exento ? "Quitar excepción" : "Excepción franquicia") + '</button>' +
+                '<button type="button" class="btn-eliminar" data-act="elim" data-id="' + esc(p.id) + '" data-nom="' + nomEsc + '">Eliminar</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
 
-        poblarDestinatariosChat(perfilesFiltrados);
-        renderUsuariosActuales();
-        renderPagos(pagos, perfilesFiltrados);
-        renderViajes();
-        renderActividad();
-        renderResenas();
+      function renderPagos(pagos, perfiles) {
+        if (!pagos.length) {
+          $("listaPagos").innerHTML = '<div class="fila-item">No hay pagos registrados.</div>';
+          return;
+        }
+        var mapa = {};
+        perfiles.forEach(function (p) { mapa[String(p.id)] = p.nombre || ""; });
+        $("listaPagos").innerHTML = pagos.map(function (g) {
+          var conf = pagoConfirmado(g);
+          return '<div class="fila-item"><div><strong>' + esc(g.nombre_usuario || mapa[String(g.perfil_id)] || "Usuario") + '</strong> • $' + Number(g.monto_ars || 20000).toLocaleString("es-AR") + ' ARS<div class="fila-sub">Medio: ' + esc(g.medio_pago || "-") + ' • Estado: ' + (conf ? "<strong style='color:#4ADE80;'>CONFIRMADO</strong>" : esc(g.estado || "pendiente")) + ' • Ref: ' + esc(g.referencia_o_comprobante || "-") + '</div></div></div>';
+        }).join("");
+      }
 
-        var horaTxt = ahora.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        if (estadoEl) estadoEl.innerHTML = ultimoErrorSync ? '<span style="color:#FACC15;">⚠ ' + esc(ultimoErrorSync) + ' (' + horaTxt + ')</span>' : '<span style="color:#4ADE80;">✓ Sincronizado ' + horaTxt + '</span>';
-        if (btn) { btn.disabled = false; btn.textContent = "↻ Actualizar"; }
+      function renderViajes() {
+        if (!viajesCache.length) {
+          $("listaViajes").innerHTML = '<div class="fila-item">Sin pedidos urbanos recientes.</div>';
+          return;
+        }
+        $("listaViajes").innerHTML = viajesCache.map(function (v) {
+          return '<div class="fila-item"><div><strong>' + esc(v.origen || "?") + ' → ' + esc(v.destino || "?") + '</strong><div class="fila-sub">Estado: ' + esc(v.estado || "-") + ' • Tarifa: $' + Number(v.monto_ars || 0).toLocaleString("es-AR") + ' ARS</div></div></div>';
+        }).join("");
+      }
+
+      function renderActividad() {
+        var q = ($("filtroActividadTxt").value || "").toLowerCase().trim();
+        var app = $("filtroActividadApp").value || "todos";
+        var rows = mensajesCache.filter(function (m) { return !esCalificacion(String(m.mensaje || "")); }).filter(function (m) {
+          var txt = String(m.mensaje || "");
+          if (app === "urbano" && (txt.indexOf("[interurbano:") !== -1 || txt.indexOf("[ruta:") !== -1 || txt.indexOf("[fletes:") !== -1 || txt.indexOf("[ADMIN_CHAT]") !== -1)) return false;
+          if (app === "interurbano" && txt.indexOf("[interurbano:") === -1) return false;
+          if (app === "ruta" && txt.indexOf("[ruta:") === -1) return false;
+          if (app === "fletes" && txt.indexOf("[fletes:") === -1) return false;
+          if (app === "chat_admin" && txt.indexOf("[ADMIN_CHAT]") === -1 && txt.indexOf("BLOQUEO") === -1) return false;
+          return !q || txt.toLowerCase().indexOf(q) !== -1;
+        });
+        $("listaActividad").innerHTML = rows.length ? rows.map(function (m) { return '<div class="fila-item"><div>' + esc(m.mensaje || "") + '</div></div>'; }).join("") : '<div class="fila-item">Sin actividad.</div>';
+      }
+
+      function renderResenas() {
+        var q = ($("filtroResenaTxt").value || "").toLowerCase().trim();
+        var p = $("filtroResenaPulgar").value || "todos";
+        var rows = mensajesCache.filter(function (m) { return esCalificacion(String(m.mensaje || "")); }).filter(function (m) {
+          var txt = String(m.mensaje || "");
+          var esDown = txt.indexOf("👎") !== -1;
+          if (p === "up" && esDown) return false;
+          if (p === "down" && !esDown) return false;
+          return !q || txt.toLowerCase().indexOf(q) !== -1;
+        });
+        $("listaResenas").innerHTML = rows.length ? rows.map(function (m) { return '<div class="fila-item"><div>' + esc(m.mensaje || "") + '</div></div>'; }).join("") : '<div class="fila-item">Sin calificaciones.</div>';
+      }
+
+      function cargarTodo() {
+        var btn = $("btnActualizar");
+        var estado = $("estadoSync");
+        ultimoErrorSync = "";
+        if (btn) { btn.disabled = true; btn.textContent = "↻ Actualizando..."; }
+        if (estado) estado.textContent = "Consultando Supabase...";
+
+        var perfiles = leerJSON(CACHE_PERFILES_KEY, []);
+        var pagos = leerJSON(CACHE_PAGOS_KEY, []);
+
+        Promise.all([
+          sbSelect("perfiles", "select=*").then(function (r) { if (Array.isArray(r)) { perfiles = r; guardarJSON(CACHE_PERFILES_KEY, r); } }).catch(function (e) { ultimoErrorSync = e.message; }),
+          sbSelect("pagos_membresia", "select=*").then(function (r) { if (Array.isArray(r)) { pagos = r; guardarJSON(CACHE_PAGOS_KEY, r); } }).catch(function (e) { ultimoErrorSync = ultimoErrorSync || e.message; }),
+          sbSelect("pedidos_viaje_vixi", "select=*&limit=100").then(function (r) { viajesCache = Array.isArray(r) ? r : []; }).catch(function () { viajesCache = []; }),
+          sbSelect("mensajes_viaje", "select=*&limit=250").then(function (r) { mensajesCache = Array.isArray(r) ? r : []; }).catch(function () { mensajesCache = []; })
+        ]).finally(function () {
+          var elims = obtenerLista(ELIMINADOS_KEY);
+          var ovs = obtenerOverrides();
+          var exs = obtenerLista(EXENTOS_KEY);
+          var ahora = new Date();
+
+          var filtrados = perfiles
+            .filter(function (p) { return elims.indexOf(String(p.id)) === -1; })
+            .map(function (p) {
+              var idStr = String(p.id);
+              var m = Object.assign({}, p, ovs[idStr] || {});
+              if (exs.indexOf(idStr) !== -1) m.exento_membresia = true;
+              return m;
+            });
+
+          estadoUsuariosCache = filtrados.map(function (p) {
+            var rol = String(p.rol || "");
+            var esChofer = rol.indexOf("chofer") !== -1 || rol.indexOf("fletero") !== -1;
+            var exento = esChoferExento(p);
+            var fRaw = p.fecha_aceptacion || p.creado_en || p.created_at;
+            var fAlta = fRaw ? new Date(fRaw) : new Date();
+            if (isNaN(fAlta.getTime())) fAlta = new Date();
+            var trans = Math.max(0, Math.floor((ahora.getTime() - fAlta.getTime()) / 86400000));
+            var rest = Math.max(0, DIAS_CICLO_CHOFER - trans);
+            if (exento && p.bloqueado) p.bloqueado = false;
+            else if (esChofer && !exento && rest <= 0 && !p.bloqueado) p.bloqueado = true;
+            return { perfil: p, esChofer: esChofer, exento: exento, fechaAlta: fAlta, restantes: rest };
+          });
+
+          var total = estadoUsuariosCache.length;
+          var choferes = estadoUsuariosCache.filter(function (x) { return x.esChofer; }).length;
+          var bloq = estadoUsuariosCache.filter(function (x) { return Boolean(x.perfil.bloqueado); }).length;
+          var pConf = pagos.filter(pagoConfirmado);
+          var sumArs = pConf.reduce(function (a, g) { return a + Number(g.monto_ars || 0); }, 0);
+
+          $("numTotal").textContent = String(total);
+          $("numChoferes").textContent = String(choferes);
+          $("numPasajeros").textContent = String(total - choferes);
+          $("numBloqueados").textContent = String(bloq);
+          $("numRecaudado").textContent = "$" + sumArs.toLocaleString("es-AR");
+          $("subResumenPagos").textContent = "Confirmados: " + pConf.length + " de " + pagos.length + " • Total: $" + sumArs.toLocaleString("es-AR") + " ARS.";
+
+          var sel = $("selDestinatarioChat");
+          if (sel) {
+            var cur = sel.value || "GENERAL";
+            sel.innerHTML = ['<option value="GENERAL">Destino: General / Todos</option>']
+              .concat(filtrados.map(function (p) { return '<option value="' + esc(p.id) + '" data-nombre="' + esc(p.nombre || "Usuario") + '">' + esc(p.nombre || "Usuario") + ' (' + esc(p.dni || p.id) + ')</option>'; }))
+              .join("");
+            sel.value = cur;
+          }
+
+          renderUsuarios();
+          renderPagos(pagos, filtrados);
+          renderViajes();
+          renderActividad();
+          renderResenas();
+
+          var h = ahora.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          if (estado) {
+            estado.innerHTML = ultimoErrorSync
+              ? '<span style="color:#FACC15;">⚠ Error al leer datos (' + esc(ultimoErrorSync) + ') — ' + h + '</span>'
+              : '<span style="color:#4ADE80;">✓ Sincronizado ' + h + '</span>';
+          }
+          if (btn) { btn.disabled = false; btn.textContent = "↻ Actualizar"; }
+        });
+      }
+
+      document.addEventListener("click", function (e) {
+        var t = e.target;
+        if (!t) return;
+        if (t.id === "btnIngresar") return entrarPanel();
+        if (t.id === "btnSalir") return salirPanel();
+        if (t.id === "btnActualizar") return cargarTodo();
+        if (t.id === "btnEnviarChat") {
+          var txt = ($("inpMensajeAdmin").value || "").trim();
+          if (!txt) return;
+          var sel = $("selDestinatarioChat");
+          var destId = sel ? sel.value : "GENERAL";
+          var destNom = sel && sel.selectedOptions && sel.selectedOptions[0] ? (sel.selectedOptions[0].dataset.nombre || "General") : "General";
+          var msg = destId === "GENERAL" ? "[ADMIN_CHAT] Para todos: " + txt : "[ADMIN_CHAT] Para " + destNom + " (" + destId + "): " + txt;
+          $("inpMensajeAdmin").value = "";
+          sbInsert("mensajes_viaje", [{ mensaje: msg }]).finally(cargarTodo);
+          return;
+        }
+
+        var tabBtn = t.closest && t.closest("[data-tab]");
+        if (tabBtn) return cambiarTab(tabBtn.getAttribute("data-tab"));
+
+        var actBtn = t.closest && t.closest("[data-act]");
+        if (!actBtn) return;
+        var act = actBtn.getAttribute("data-act");
+        var id = actBtn.getAttribute("data-id");
+        var nom = actBtn.getAttribute("data-nom") || "";
+
+        if (act === "rol") {
+          var nuevoRol = actBtn.getAttribute("data-rol") === "chofer" ? "pasajero" : "chofer";
+          guardarOverride(id, { rol: nuevoRol });
+          sbUpdate("perfiles", "id=eq." + encodeURIComponent(id), { rol: nuevoRol }).finally(cargarTodo);
+        } else if (act === "exento") {
+          var exs = obtenerLista(EXENTOS_KEY);
+          var nuevo = exs.indexOf(id) === -1;
+          guardarLista(EXENTOS_KEY, nuevo ? exs.concat([id]) : exs.filter(function (x) { return x !== id; }));
+          guardarOverride(id, { exento_membresia: nuevo, bloqueado: nuevo ? false : undefined });
+          sbUpdate("perfiles", "id=eq." + encodeURIComponent(id), nuevo ? { exento_membresia: true, bloqueado: false, motivo_bloqueo: null } : { exento_membresia: false }).finally(cargarTodo);
+        } else if (act === "bloq") {
+          guardarOverride(id, { bloqueado: true, motivo_bloqueo: "Bloqueado desde Panel de Control" });
+          sbUpdate("perfiles", "id=eq." + encodeURIComponent(id), { bloqueado: true, motivo_bloqueo: "Bloqueado desde Panel de Control" }).finally(cargarTodo);
+        } else if (act === "desbloq") {
+          var marcar = confirm("¿Ya verificaste el cobro real de $20.000 ARS para " + (nom || "este chofer") + "?");
+          guardarOverride(id, { bloqueado: false, motivo_bloqueo: null });
+          var p1 = sbUpdate("perfiles", "id=eq." + encodeURIComponent(id), { bloqueado: false, motivo_bloqueo: null });
+          var p2 = marcar
+            ? sbInsert("pagos_membresia", [{ perfil_id: id, nombre_usuario: nom || "Chofer VIXI", monto_ars: 20000, medio_pago: "confirmado_panel_admin", estado: "aprobado", referencia_o_comprobante: "Desbloqueo " + claveMes(), confirmado_en: new Date().toISOString() }])
+            : Promise.resolve();
+          Promise.all([p1, p2]).finally(cargarTodo);
+        } else if (act === "elim") {
+          if (!confirm('¿Eliminar la cuenta de "' + (nom || id) + '"?')) return;
+          var el = obtenerLista(ELIMINADOS_KEY);
+          el.push(id);
+          guardarLista(ELIMINADOS_KEY, el);
+          sbDelete("perfiles", "id=eq." + encodeURIComponent(id)).finally(cargarTodo);
+        }
       });
-    }
 
-    function poblarDestinatariosChat(perfiles) {
-      var sel = document.getElementById("selDestinatarioChat");
-      if (!sel) return;
-      var actual = sel.value || "GENERAL";
-      var opts = ['<option value="GENERAL">Destino: General / Todos</option>'];
-      perfiles.forEach(function (p) { opts.push('<option value="' + esc(p.id) + '" data-nombre="' + esc(p.nombre || "Usuario") + '">' + esc(p.nombre || "Usuario") + ' (' + esc(p.dni || p.id) + ')</option>'); });
-      sel.innerHTML = opts.join("");
-      sel.value = actual;
-    }
-
-    function enviarMensajeAdmin() {
-      var inp = document.getElementById("inpMensajeAdmin");
-      var sel = document.getElementById("selDestinatarioChat");
-      var txt = (inp ? inp.value : "").trim();
-      if (!txt) return;
-      var destId = sel ? sel.value : "GENERAL";
-      var destNombre = sel && sel.selectedOptions && sel.selectedOptions[0] && sel.selectedOptions[0].dataset ? sel.selectedOptions[0].dataset.nombre : "General";
-      var msg = destId === "GENERAL" ? "[ADMIN_CHAT] Para todos: " + txt : "[ADMIN_CHAT] Para " + destNombre + " (" + destId + "): " + txt;
-      inp.value = "";
-      sbInsert("mensajes_viaje", [{ mensaje: msg }]).finally(function () { cargarTodo(false); });
-    }
-
-    function renderUsuariosActuales() {
-      var q = (document.getElementById("filtroUsuarioTxt").value || "").toLowerCase().trim();
-      var fRol = document.getElementById("filtroUsuarioRol").value || "todos";
-      var lista = estadoUsuariosCache.filter(function (item) {
-        var p = item.perfil;
-        if (fRol === "chofer" && !item.esChofer) return false;
-        if (fRol === "pasajero" && item.esChofer) return false;
-        if (fRol === "bloqueados" && !p.bloqueado) return false;
-        if (!q) return true;
-        return [p.nombre, p.dni, p.rol, p.servicio, p.id].join(" ").toLowerCase().indexOf(q) !== -1;
+      document.addEventListener("input", function (e) {
+        var id = e.target && e.target.id;
+        if (id === "filtroUsuarioTxt") renderUsuarios();
+        if (id === "filtroActividadTxt") renderActividad();
+        if (id === "filtroResenaTxt") renderResenas();
       });
-      var cont = document.getElementById("listaUsuarios");
-      if (!lista.length) { cont.innerHTML = '<div class="fila-item">No hay usuarios que coincidan.</div>'; return; }
 
-      cont.innerHTML = lista.map(function (item) {
-        var p = item.perfil;
-        var esChofer = item.esChofer;
-        var exento = item.exento;
-        var infoDias = item.infoDias;
-        var estaBloq = Boolean(p.bloqueado);
-        var nombre = p.nombre || "Sin nombre";
-        var nombreSeguro = nombre.replace(/'/g, "");
-        var badgeDias = exento
-          ? '<span class="badge-exento">Exento de franquicia</span>'
-          : (infoDias.restantes <= 0 && esChofer ? '<span class="badge-alerta">0 de ' + DIAS_CICLO_CHOFER + ' días</span>' : '<span class="badge-dias">' + infoDias.restantes + ' de ' + DIAS_CICLO_CHOFER + ' días</span>');
-        return (
-          '<div class="fila-item">' +
-            '<div>' +
-              '<strong>' + esc(nombre) + '</strong> • <span style="color:#7DD3FC;">' + (esChofer ? "Chofer / Fletero" : "Pasajero / Cliente") + '</span>' +
-              '<div class="badges-linea">' + badgeDias + (p.servicio ? ' <span class="badge-ok">' + esc(p.servicio) + '</span>' : '') + '</div>' +
-              '<div class="fila-sub">DNI: ' + esc(p.dni || "-") + ' • Alta: ' + infoDias.fechaAlta.toLocaleDateString("es-AR") + ' • Estado: ' + (estaBloq ? "<strong style='color:#F87171;'>BLOQUEADO</strong>" : "<strong style='color:#4ADE80;'>ACTIVO</strong>") + '</div>' +
-            '</div>' +
-            '<div class="acciones-fila">' +
-              '<button type="button" class="btn-rol-mini" onclick="alternarRolUsuario(\'' + esc(p.id) + '\',\'' + (esChofer ? "chofer" : "pasajero") + '\')">' + (esChofer ? "Pasar a Pasajero" : "Pasar a Chofer") + '</button>' +
-              (estaBloq
-                ? '<button type="button" class="btn-desbloquear" onclick="desbloquearCuenta(\'' + esc(p.id) + '\',\'' + esc(nombreSeguro) + '\')">Desbloquear</button>'
-                : '<button type="button" class="btn-bloquear" onclick="cambiarBloqueo(\'' + esc(p.id) + '\',true,false,\'' + esc(nombreSeguro) + '\')">Bloquear</button>') +
-              '<button type="button" class="btn-exento" onclick="alternarExencionChofer(\'' + esc(p.id) + '\')">' + (exento ? "Quitar excepción" : "Excepción franquicia") + '</button>' +
-              '<button type="button" class="btn-eliminar" onclick="eliminarCuenta(\'' + esc(p.id) + '\',\'' + esc(nombreSeguro) + '\')">Eliminar</button>' +
-            '</div>' +
-          '</div>'
-        );
-      }).join("");
-    }
-
-    function renderPagos(pagos, perfiles) {
-      var cont = document.getElementById("listaPagos");
-      if (!pagos.length) { cont.innerHTML = '<div class="fila-item">No hay pagos registrados.</div>'; return; }
-      var mapa = {};
-      perfiles.forEach(function (p) { mapa[String(p.id)] = p.nombre || ""; });
-      cont.innerHTML = pagos.map(function (g) {
-        var conf = pagoEstaConfirmado(g);
-        return '<div class="fila-item"><div><strong>' + esc(g.nombre_usuario || mapa[String(g.perfil_id)] || "Usuario") + '</strong> • $' + Number(g.monto_ars || 20000).toLocaleString("es-AR") + ' ARS<div class="fila-sub">Medio: ' + esc(g.medio_pago || "-") + ' • Estado: ' + (conf ? "<strong style='color:#4ADE80;'>CONFIRMADO</strong>" : esc(g.estado || "pendiente")) + ' • Ref: ' + esc(g.referencia_o_comprobante || "-") + '</div></div></div>';
-      }).join("");
-    }
-
-    function renderViajes() {
-      var cont = document.getElementById("listaViajes");
-      if (!viajesCache.length) { cont.innerHTML = '<div class="fila-item">Sin pedidos urbanos recientes.</div>'; return; }
-      cont.innerHTML = viajesCache.map(function (v) { return '<div class="fila-item"><div><strong>' + esc(v.origen || "?") + ' → ' + esc(v.destino || "?") + '</strong><div class="fila-sub">Estado: ' + esc(v.estado || "-") + ' • Tarifa: $' + Number(v.monto_ars || 0).toLocaleString("es-AR") + ' ARS</div></div></div>'; }).join("");
-    }
-
-    function esCalificacion(txt) {
-      return txt.indexOf("[CALIFICACION_URBANO]") !== -1 || txt.indexOf("[interurbano:calificacion]") !== -1 || txt.indexOf("[ruta:calificacion]") !== -1 || txt.indexOf("[fletes:calificacion]") !== -1;
-    }
-
-    function renderActividad() {
-      var q = (document.getElementById("filtroActividadTxt").value || "").toLowerCase().trim();
-      var app = document.getElementById("filtroActividadApp").value || "todos";
-      var rows = mensajesCache.filter(function (m) { return !esCalificacion(String(m.mensaje || "")); }).filter(function (m) {
-        var txt = String(m.mensaje || "");
-        if (app === "urbano" && (txt.indexOf("[interurbano:") !== -1 || txt.indexOf("[ruta:") !== -1 || txt.indexOf("[fletes:") !== -1 || txt.indexOf("[ADMIN_CHAT]") !== -1)) return false;
-        if (app === "interurbano" && txt.indexOf("[interurbano:") === -1) return false;
-        if (app === "ruta" && txt.indexOf("[ruta:") === -1) return false;
-        if (app === "fletes" && txt.indexOf("[fletes:") === -1) return false;
-        if (app === "chat_admin" && txt.indexOf("[ADMIN_CHAT]") === -1 && txt.indexOf("BLOQUEO") === -1) return false;
-        return !q || txt.toLowerCase().indexOf(q) !== -1;
+      document.addEventListener("change", function (e) {
+        var id = e.target && e.target.id;
+        if (id === "filtroUsuarioRol") renderUsuarios();
+        if (id === "filtroActividadApp") renderActividad();
+        if (id === "filtroResenaPulgar") renderResenas();
       });
-      var cont = document.getElementById("listaActividad");
-      cont.innerHTML = rows.length ? rows.map(function (m) { return '<div class="fila-item"><div>' + esc(m.mensaje || "") + '</div></div>'; }).join("") : '<div class="fila-item">Sin actividad.</div>';
-    }
 
-    function renderResenas() {
-      var q = (document.getElementById("filtroResenaTxt").value || "").toLowerCase().trim();
-      var p = document.getElementById("filtroResenaPulgar").value || "todos";
-      var rows = mensajesCache.filter(function (m) { return esCalificacion(String(m.mensaje || "")); }).filter(function (m) {
-        var txt = String(m.mensaje || "");
-        var esDown = txt.indexOf("👎") !== -1;
-        if (p === "up" && esDown) return false;
-        if (p === "down" && !esDown) return false;
-        return !q || txt.toLowerCase().indexOf(q) !== -1;
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && e.target && e.target.id === "inpClave") {
+          e.preventDefault();
+          entrarPanel();
+        }
       });
-      var cont = document.getElementById("listaResenas");
-      cont.innerHTML = rows.length ? rows.map(function (m) { return '<div class="fila-item"><div>' + esc(m.mensaje || "") + '</div></div>'; }).join("") : '<div class="fila-item">Sin calificaciones.</div>';
-    }
-
-    function desbloquearCuenta(id, nombre) {
-      var marcarPago = confirm("¿Ya verificaste el cobro real de $20.000 ARS para " + (nombre || "este chofer") + "?\n• Aceptar: desbloquea y registra pago CONFIRMADO.\n• Cancelar: solo desbloquea.");
-      cambiarBloqueo(id, false, marcarPago, nombre);
-    }
-
-    function cambiarBloqueo(id, bloquear, registrarPagoConfirmado, nombre) {
-      var idStr = String(id);
-      guardarOverridePerfil(idStr, { bloqueado: bloquear, motivo_bloqueo: bloquear ? "Bloqueado desde Panel de Control" : null });
-      var p1 = sbUpdate("perfiles", "id=eq." + encodeURIComponent(idStr), { bloqueado: bloquear, motivo_bloqueo: bloquear ? "Bloqueado desde Panel de Control" : null });
-      var p2 = registrarPagoConfirmado
-        ? sbInsert("pagos_membresia", [{ perfil_id: idStr, nombre_usuario: nombre || "Chofer VIXI", monto_ars: 20000, medio_pago: "confirmado_panel_admin", estado: "aprobado", referencia_o_comprobante: "Desbloqueo " + claveMesActual(), confirmado_en: new Date().toISOString() }])
-        : Promise.resolve();
-      Promise.all([p1, p2]).finally(function () { cargarTodo(false); });
-    }
-
-    function eliminarCuenta(id, nombre) {
-      if (!confirm('¿Seguro que querés ELIMINAR la cuenta de "' + (nombre || id) + '"?')) return;
-      var idStr = String(id);
-      var eliminados = obtenerEliminadosLocales();
-      eliminados.push(idStr);
-      guardarEliminadosLocales(eliminados);
-      sbDelete("perfiles", "id=eq." + encodeURIComponent(idStr)).finally(function () { cargarTodo(false); });
-    }
+    })();
   </script>
 </body>
 </html>
