@@ -1,6 +1,6 @@
 {
   "rewrites": [
     { "source": "/", "destination": "/panel-admin.html" },
-    { "source": "/panel-admin.html", "destination": "/panel-admin.html" }
+    { "source": "/api/sb/(.*)", "destination": "/api/sb?path=$1" }
   ]
 }
