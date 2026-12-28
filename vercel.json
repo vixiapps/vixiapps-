@@ -1,8 +1,0 @@
-{
-  "rewrites": [
-    {
-      "source": "/api/sb/:path*",
-      "destination": "https://tfgpbrqmvfasjqutfkwc.supabase.co/:path*"
-    }
-  ]
-}
