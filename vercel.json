@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/panel-admin.html" },
+    { "source": "/panel-admin.html", "destination": "/panel-admin.html" }
+  ]
+}
