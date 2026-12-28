@@ -98,8 +98,6 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "https://tfgpbrqmvfasjqutfkwc.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
     const CLAVE_PANEL = "25003638";
     const DIAS_CICLO_CHOFER = 190;
     const MONTO_MEMBRESIA = 20000;
@@ -132,51 +130,14 @@
       document.getElementById("boxAcceso").classList.remove("oculto");
     }
     function limpiarTodoLocal() {
-      [K_EX, K_EL, K_OV, "vixi_panel_perfiles_cache_v1", "vixi_panel_pagos_cache_v1", "vixi_panel_resenas_cache_v1"].forEach(k => {
-        try { localStorage.removeItem(k); } catch {}
-      });
+      [K_EX, K_EL, K_OV].forEach(k => { try { localStorage.removeItem(k); } catch {} });
       cargarTodo();
     }
 
-    function jsonpGet(tabla, limit) {
-      return new Promise((resolve, reject) => {
-        const cb = "vixi_cb_" + Date.now() + "_" + Math.random().toString(36).slice(2);
-        const s = document.createElement("script");
-        const timer = setTimeout(() => { cleanup(); reject(new Error("Timeout " + tabla)); }, 8000);
-        function cleanup() { clearTimeout(timer); delete window[cb]; if (s.parentNode) s.parentNode.removeChild(s); }
-        window[cb] = (data) => { cleanup(); resolve(Array.isArray(data) ? data : []); };
-        const q = limit ? `&limit=${limit}` : "";
-        s.src = `${SUPABASE_URL}/rest/v1/${tabla}?select=*${q}&apikey=${encodeURIComponent(SUPABASE_KEY)}&callback=${cb}`;
-        s.onerror = () => { cleanup(); reject(new Error("JSONP " + tabla)); };
-        document.body.appendChild(s);
-      });
-    }
-
-    async function restGet(tabla, limit) {
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${tabla}?select=*${limit ? `&limit=${limit}` : ""}`, {
-          cache: "no-store",
-          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-        });
-        if (!res.ok) throw new Error(`${tabla} HTTP ${res.status}`);
-        return await res.json();
-      } catch {
-        return await jsonpGet(tabla, limit);
-      }
-    }
-
-    async function restPatch(tabla, id, body) {
-      await fetch(`${SUPABASE_URL}/rest/v1/${tabla}?id=eq.${encodeURIComponent(id)}`, {
-        method: "PATCH",
-        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify(body)
-      }).catch(() => {});
-    }
-    async function restDelete(tabla, id) {
-      await fetch(`${SUPABASE_URL}/rest/v1/${tabla}?id=eq.${encodeURIComponent(id)}`, {
-        method: "DELETE",
-        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-      }).catch(() => {});
+    async function apiGet(tabla) {
+      const res = await fetch(`/api/sb/${tabla}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`${tabla} HTTP ${res.status}`);
+      return res.json();
     }
 
     const getEx = () => rJSON(K_EX, []).map(String);
@@ -191,29 +152,24 @@
       return (n.includes("norberto") && n.includes("villarreal")) || getEx().includes(String(p.id)) || Boolean(p.exento_membresia);
     };
 
-    async function alternarExencion(id) {
+    function alternarExencion(id) {
       const idS = String(id), ex = getEx(), next = !ex.includes(idS);
       setEx(next ? [...ex, idS] : ex.filter(x => x !== idS));
       setOv(idS, { exento_membresia: next, bloqueado: next ? false : undefined });
-      await restPatch("perfiles", id, next ? { exento_membresia: true, bloqueado: false } : { exento_membresia: false });
       cargarTodo();
     }
-    async function alternarRol(id, rolActual) {
+    function alternarRol(id, rolActual) {
       const nuevoRol = rolActual === "chofer" ? "pasajero" : "chofer";
-      const body = nuevoRol === "pasajero" ? { rol: nuevoRol, exento_membresia: false, bloqueado: false } : { rol: nuevoRol };
-      setOv(id, body);
-      await restPatch("perfiles", id, body);
+      setOv(id, nuevoRol === "pasajero" ? { rol: nuevoRol, exento_membresia: false, bloqueado: false } : { rol: nuevoRol });
       cargarTodo();
     }
-    async function cambiarBloqueo(id, bloquear) {
+    function cambiarBloqueo(id, bloquear) {
       setOv(id, { bloqueado: bloquear });
-      await restPatch("perfiles", id, { bloqueado: bloquear });
       cargarTodo();
     }
-    async function eliminarCuenta(id, nombre) {
+    function eliminarCuenta(id, nombre) {
       if (!confirm(`¿Eliminar a "${nombre || id}"?`)) return;
       setEl([...getEl(), String(id)]);
-      await restDelete("perfiles", id);
       cargarTodo();
     }
 
@@ -245,10 +201,10 @@
       resenasCache = [];
 
       const [p, fletes, pg, ms] = await Promise.allSettled([
-        restGet("perfiles"),
-        restGet("usuarios_fletes"),
-        restGet("pagos_membresia"),
-        restGet("mensajes_viaje", 250)
+        apiGet("perfiles"),
+        apiGet("usuarios_fletes"),
+        apiGet("pagos_membresia"),
+        apiGet("mensajes_viaje")
       ]);
 
       if (p.status === "fulfilled" && Array.isArray(p.value)) {
@@ -264,12 +220,12 @@
         });
         perfiles = [...map.values()];
       } else {
-        err = p.reason ? p.reason.message : "Failed to fetch";
+        err = p.reason ? p.reason.message : "Error de conexión";
       }
 
       if (pg.status === "fulfilled" && Array.isArray(pg.value)) pagos = pg.value;
       if (ms.status === "fulfilled" && Array.isArray(ms.value)) {
-        resenasCache = ms.value.map(m => String(m.mensaje || "")).filter(esResena).map(texto => ({ app: detectarApp(texto), pulgar: texto.includes("👎") ? "👎" : "👍", texto }));
+        resenasCache = ms.value.slice(0, 250).map(m => String(m.mensaje || "")).filter(esResena).map(texto => ({ app: detectarApp(texto), pulgar: texto.includes("👎") ? "👎" : "👍", texto }));
       }
 
       const el = getEl(), ov = getOv(), ahora = new Date();
