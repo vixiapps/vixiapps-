@@ -4,12 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
   <title>VIXI Central • Panel de Control</title>
-  <meta name="theme-color" content="#101242" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #0B0F19; color: #F8FAFC; min-height: 100vh; padding: 14px; }
     .shell { max-width: 980px; margin: 0 auto; }
     .topbar { background: #101242; border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -55,19 +52,19 @@
     <div class="topbar">
       <div>
         <h1>VIXI Central • Panel de Control</h1>
-        <span>Urbano, Interurbano, Ruta y Fletes & Cargas • Ciclo 180 días (6 meses) + Excepción franquicia</span>
+        <span>Urbano, Interurbano, Ruta y Fletes & Cargas</span>
       </div>
       <div class="acciones-fila">
-        <button type="button" id="btnActualizar" class="btn-refresh">↻ Actualizar</button>
-        <button type="button" id="btnSalir" class="btn-bloquear oculto">Salir</button>
+        <button type="button" class="btn-refresh" onclick="vixiSync()">↻ Actualizar</button>
+        <button type="button" id="btnSalir" class="btn-bloquear oculto" onclick="vixiSalir()">Salir</button>
       </div>
     </div>
 
     <div class="card login-box" id="boxAcceso">
       <h2>Acceso al panel</h2>
       <div class="fila-sub">Ingresá tu clave para ver usuarios, choferes, fleteros, pagos, chats y calificaciones.</div>
-      <input type="password" id="inpClave" class="campo" inputmode="numeric" placeholder="Ingresá tu clave de acceso" autocomplete="new-password" value="" />
-      <button type="button" id="btnIngresar" class="btn-azul">Ingresar</button>
+      <input type="password" id="inpClave" class="campo" inputmode="numeric" placeholder="Ingresá tu clave de acceso" autocomplete="new-password" onkeydown="if(event.key==='Enter'){event.preventDefault();vixiLogin();}" />
+      <button type="button" class="btn-azul" onclick="vixiLogin()">Ingresar</button>
       <div id="lblErrorLogin" class="fila-sub" style="color:#FCA5A5; margin-top:8px;"></div>
     </div>
 
@@ -82,18 +79,18 @@
       </div>
 
       <div class="tabs-bar">
-        <button type="button" class="tab-btn activo" data-tab="usuarios" id="tab_usuarios">👥 Usuarios</button>
-        <button type="button" class="tab-btn" data-tab="pagos" id="tab_pagos">💳 Membresías ($20.000 ARS)</button>
-        <button type="button" class="tab-btn" data-tab="viajes" id="tab_viajes">🚘 Pedidos Urbano</button>
-        <button type="button" class="tab-btn" data-tab="actividad" id="tab_actividad">💬 Chats y Bloqueos</button>
-        <button type="button" class="tab-btn" data-tab="resenas" id="tab_resenas">👍👎 Calificaciones</button>
+        <button type="button" class="tab-btn activo" id="tab_usuarios" onclick="vixiTab('usuarios')">👥 Usuarios</button>
+        <button type="button" class="tab-btn" id="tab_pagos" onclick="vixiTab('pagos')">💳 Membresías ($20.000 ARS)</button>
+        <button type="button" class="tab-btn" id="tab_viajes" onclick="vixiTab('viajes')">🚘 Pedidos Urbano</button>
+        <button type="button" class="tab-btn" id="tab_actividad" onclick="vixiTab('actividad')">💬 Chats y Bloqueos</button>
+        <button type="button" class="tab-btn" id="tab_resenas" onclick="vixiTab('resenas')">👍👎 Calificaciones</button>
       </div>
 
       <div class="card" id="sec_usuarios">
-        <h2>Usuarios registrados (Choferes, Fleteros, Pasajeros y Clientes)</h2>
+        <h2>Usuarios registrados</h2>
         <div class="filtros-bar">
-          <input type="text" id="filtroUsuarioTxt" placeholder="Buscar por nombre, DNI o servicio..." />
-          <select id="filtroUsuarioRol">
+          <input type="text" id="filtroUsuarioTxt" placeholder="Buscar por nombre, DNI o servicio..." oninput="vixiRenderUsuarios()" />
+          <select id="filtroUsuarioRol" onchange="vixiRenderUsuarios()">
             <option value="todos">Todos</option>
             <option value="chofer">Solo Choferes / Fleteros</option>
             <option value="pasajero">Solo Pasajeros / Clientes</option>
@@ -104,8 +101,8 @@
       </div>
 
       <div class="card oculto" id="sec_pagos">
-        <h2>Pagos / Membresías ($20.000 ARS/mes • Lemon / GrabrFi / BTC)</h2>
-        <div class="fila-sub" id="subResumenPagos">Solo se contabilizan en el total los pagos con estado confirmado/aprobado.</div>
+        <h2>Pagos / Membresías ($20.000 ARS/mes)</h2>
+        <div class="fila-sub" id="subResumenPagos">Solo se contabilizan pagos confirmados/aprobados.</div>
         <div id="listaPagos"><div class="fila-item">Sin pagos registrados.</div></div>
       </div>
 
@@ -119,11 +116,11 @@
         <div class="chat-envio-bar">
           <select id="selDestinatarioChat"><option value="GENERAL">Destino: General / Todos</option></select>
           <input type="text" id="inpMensajeAdmin" placeholder="Escribí un mensaje o motivo de bloqueo..." />
-          <button type="button" id="btnEnviarChat" class="btn-desbloquear">Enviar</button>
+          <button type="button" class="btn-desbloquear" onclick="vixiEnviarChat()">Enviar</button>
         </div>
         <div class="filtros-bar">
-          <input type="text" id="filtroActividadTxt" placeholder="Filtrar mensajes..." />
-          <select id="filtroActividadApp">
+          <input type="text" id="filtroActividadTxt" placeholder="Filtrar mensajes..." oninput="vixiRenderActividad()" />
+          <select id="filtroActividadApp" onchange="vixiRenderActividad()">
             <option value="todos">Todas las apps</option>
             <option value="urbano">Urbano</option>
             <option value="interurbano">Interurbano</option>
@@ -138,8 +135,8 @@
       <div class="card oculto" id="sec_resenas">
         <h2>Calificaciones 👍 / 👎</h2>
         <div class="filtros-bar">
-          <input type="text" id="filtroResenaTxt" placeholder="Buscar reseña..." />
-          <select id="filtroResenaPulgar">
+          <input type="text" id="filtroResenaTxt" placeholder="Buscar reseña..." oninput="vixiRenderResenas()" />
+          <select id="filtroResenaPulgar" onchange="vixiRenderResenas()">
             <option value="todos">Todas</option>
             <option value="up">Solo 👍</option>
             <option value="down">Solo 👎</option>
@@ -151,218 +148,172 @@
   </div>
 
   <script>
-    (function () {
-      var SUPABASE_URL = "https://tfgpbrqmvfasjqutfkwc.supabase.co";
-      var SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
-      var CLAVE_PANEL = "25003638";
-      var DIAS_CICLO_CHOFER = 180;
-      var EXENTOS_KEY = "vixi_choferes_exentos";
-      var ELIMINADOS_KEY = "vixi_perfiles_eliminados_ids";
-      var OVERRIDES_KEY = "vixi_perfiles_overrides_v1";
-      var CACHE_PERFILES_KEY = "vixi_panel_perfiles_cache_v1";
-      var CACHE_PAGOS_KEY = "vixi_panel_pagos_cache_v1";
+    var SB_URL = "https://tfgpbrqmvfasjqutfkwc.supabase.co";
+    var SB_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
+    var CLAVE_OK = "25003638";
+    var DIAS_CICLO = 180;
+    var K_EX = "vixi_choferes_exentos";
+    var K_EL = "vixi_perfiles_eliminados_ids";
+    var K_OV = "vixi_perfiles_overrides_v1";
+    var K_CP = "vixi_panel_perfiles_cache_v1";
+    var K_CG = "vixi_panel_pagos_cache_v1";
 
-      var estadoUsuariosCache = [];
-      var viajesCache = [];
-      var mensajesCache = [];
-      var ultimoErrorSync = "";
+    var usuariosData = [], pagosData = [], viajesData = [], mensajesData = [], errSync = "";
 
-      function $(id) { return document.getElementById(id); }
-      function esc(str) { return String(str || "").replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">").replace(/"/g, """); }
-      function leerJSON(k, def) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : def; } catch (e) { return def; } }
-      function guardarJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-      function claveMes() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
-      function obtenerLista(k) { var a = leerJSON(k, []); return Array.isArray(a) ? a.map(String) : []; }
-      function guardarLista(k, a) { guardarJSON(k, Array.from(new Set(a.map(String)))); }
-      function obtenerOverrides() { var o = leerJSON(OVERRIDES_KEY, {}); return o && typeof o === "object" ? o : {}; }
-      function guardarOverride(id, cambios) { var o = obtenerOverrides(); o[String(id)] = Object.assign({}, o[String(id)] || {}, cambios); guardarJSON(OVERRIDES_KEY, o); }
+    function $(id) { return document.getElementById(id); }
+    function esc(s) { return String(s || "").replace(/&/g,"&").replace(/</g,"<").replace(/>/g,">").replace(/"/g,"""); }
+    function rJSON(k, d) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
+    function wJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function getArr(k) { var a = rJSON(k, []); return Array.isArray(a) ? a.map(String) : []; }
+    function setArr(k, a) { wJSON(k, Array.from(new Set(a.map(String)))); }
+    function getOv() { var o = rJSON(K_OV, {}); return o && typeof o === "object" ? o : {}; }
+    function setOv(id, c) { var o = getOv(); o[String(id)] = Object.assign({}, o[String(id)] || {}, c); wJSON(K_OV, o); }
 
-      function sbSelect(tabla, query) {
-        return fetch(SUPABASE_URL + "/rest/v1/" + tabla + "?" + query, { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } })
-          .then(function (r) { if (!r.ok) throw new Error(tabla + " " + r.status); return r.json(); });
-      }
-      function sbUpdate(tabla, filtro, body) {
-        return fetch(SUPABASE_URL + "/rest/v1/" + tabla + "?" + filtro, {
-          method: "PATCH",
-          headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "return=minimal" },
-          body: JSON.stringify(body)
-        }).catch(function () {});
-      }
-      function sbInsert(tabla, body) {
-        return fetch(SUPABASE_URL + "/rest/v1/" + tabla, {
-          method: "POST",
-          headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "return=minimal" },
-          body: JSON.stringify(body)
-        }).catch(function () {});
-      }
-      function sbDelete(tabla, filtro) {
-        return fetch(SUPABASE_URL + "/rest/v1/" + tabla + "?" + filtro, { method: "DELETE", headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } }).catch(function () {});
-      }
+    function vixiLogin() {
+      var inp = $("inpClave"), err = $("lblErrorLogin");
+      var v = inp ? String(inp.value || "").replace(/\D/g, "") : "";
+      if (v !== CLAVE_OK) { if (err) err.textContent = "Clave incorrecta."; return; }
+      if (err) err.textContent = "";
+      if (inp) inp.value = "";
+      $("boxAcceso").classList.add("oculto");
+      $("boxPanel").classList.remove("oculto");
+      $("btnSalir").classList.remove("oculto");
+      vixiSync();
+    }
 
-      function cambiarTab(nombre) {
-        ["usuarios", "pagos", "viajes", "actividad", "resenas"].forEach(function (t) {
-          $("sec_" + t).classList.toggle("oculto", t !== nombre);
-          $("tab_" + t).classList.toggle("activo", t === nombre);
-        });
-      }
+    function vixiSalir() {
+      $("boxPanel").classList.add("oculto");
+      $("btnSalir").classList.add("oculto");
+      $("boxAcceso").classList.remove("oculto");
+      if ($("inpClave")) $("inpClave").value = "";
+    }
 
-      function entrarPanel() {
-        var inp = $("inpClave");
-        var val = inp ? String(inp.value || "").replace(/\D/g, "") : "";
-        if (val !== CLAVE_PANEL) { $("lblErrorLogin").textContent = "Clave incorrecta."; return; }
-        $("lblErrorLogin").textContent = "";
-        if (inp) inp.value = "";
-        $("boxAcceso").classList.add("oculto");
-        $("boxPanel").classList.remove("oculto");
-        $("btnSalir").classList.remove("oculto");
-        cargarTodo();
-      }
-
-      function salirPanel() {
-        $("boxPanel").classList.add("oculto");
-        $("btnSalir").classList.add("oculto");
-        $("boxAcceso").classList.remove("oculto");
-        if ($("inpClave")) $("inpClave").value = "";
-      }
-
-      function esChoferExento(p) {
-        var idStr = String(p.id);
-        var nom = String(p.nombre || "").toLowerCase();
-        return (nom.indexOf("norberto") !== -1 && nom.indexOf("villarreal") !== -1) || obtenerLista(EXENTOS_KEY).indexOf(idStr) !== -1 || Boolean(p.exento_membresia);
-      }
-      function pagoConfirmado(g) { var e = String(g.estado || "").toLowerCase().trim(); return e === "aprobado" || e === "confirmado" || e === "pagado"; }
-      function esCalificacion(txt) { return txt.indexOf("[CALIFICACION_URBANO]") !== -1 || txt.indexOf("[interurbano:calificacion]") !== -1 || txt.indexOf("[ruta:calificacion]") !== -1 || txt.indexOf("[fletes:calificacion]") !== -1; }
-
-      function renderUsuarios() {
-        var q = ($("filtroUsuarioTxt").value || "").toLowerCase().trim();
-        var fRol = $("filtroUsuarioRol").value || "todos";
-        var lista = estadoUsuariosCache.filter(function (item) {
-          var p = item.perfil;
-          if (fRol === "chofer" && !item.esChofer) return false;
-          if (fRol === "pasajero" && item.esChofer) return false;
-          if (fRol === "bloqueados" && !p.bloqueado) return false;
-          return !q || [p.nombre, p.dni, p.rol, p.servicio, p.id].join(" ").toLowerCase().indexOf(q) !== -1;
-        });
-        if (!lista.length) { $("listaUsuarios").innerHTML = '<div class="fila-item">No hay usuarios que coincidan.</div>'; return; }
-        $("listaUsuarios").innerHTML = lista.map(function (item) {
-          var p = item.perfil, bloq = Boolean(p.bloqueado), nom = p.nombre || "Sin nombre", nomEsc = esc(nom.replace(/'/g, ""));
-          var badge = item.exento ? '<span class="badge-exento">Exento de franquicia</span>' : (item.restantes <= 0 && item.esChofer ? '<span class="badge-alerta">0 de ' + DIAS_CICLO_CHOFER + ' días</span>' : '<span class="badge-dias">' + item.restantes + ' de ' + DIAS_CICLO_CHOFER + ' días</span>');
-          return '<div class="fila-item"><div><strong>' + esc(nom) + '</strong> • <span style="color:#7DD3FC;">' + (item.esChofer ? "Chofer / Fletero" : "Pasajero / Cliente") + '</span><div class="badges-linea">' + badge + (p.servicio ? ' <span class="badge-ok">' + esc(p.servicio) + '</span>' : '') + '</div><div class="fila-sub">DNI: ' + esc(p.dni || "-") + ' • Alta: ' + item.fechaAlta.toLocaleDateString("es-AR") + ' • Estado: ' + (bloq ? "<strong style=\'color:#F87171;\'>BLOQUEADO</strong>" : "<strong style=\'color:#4ADE80;\'>ACTIVO</strong>") + '</div></div><div class="acciones-fila"><button type="button" class="btn-rol-mini" data-act="rol" data-id="' + esc(p.id) + '" data-rol="' + (item.esChofer ? "chofer" : "pasajero") + '">' + (item.esChofer ? "Pasar a Pasajero" : "Pasar a Chofer") + '</button>' + (bloq ? '<button type="button" class="btn-desbloquear" data-act="desbloq" data-id="' + esc(p.id) + '" data-nom="' + nomEsc + '">Desbloquear</button>' : '<button type="button" class="btn-bloquear" data-act="bloq" data-id="' + esc(p.id) + '" data-nom="' + nomEsc + '">Bloquear</button>') + '<button type="button" class="btn-exento" data-act="exento" data-id="' + esc(p.id) + '">' + (item.exento ? "Quitar excepción" : "Excepción franquicia") + '</button><button type="button" class="btn-eliminar" data-act="elim" data-id="' + esc(p.id) + '" data-nom="' + nomEsc + '">Eliminar</button></div></div>';
-        }).join("");
-      }
-
-      function renderPagos(pagos, perfiles) {
-        if (!pagos.length) { $("listaPagos").innerHTML = '<div class="fila-item">No hay pagos registrados.</div>'; return; }
-        var mapa = {}; perfiles.forEach(function (p) { mapa[String(p.id)] = p.nombre || ""; });
-        $("listaPagos").innerHTML = pagos.map(function (g) {
-          return '<div class="fila-item"><div><strong>' + esc(g.nombre_usuario || mapa[String(g.perfil_id)] || "Usuario") + '</strong> • $' + Number(g.monto_ars || 20000).toLocaleString("es-AR") + ' ARS<div class="fila-sub">Medio: ' + esc(g.medio_pago || "-") + ' • Estado: ' + (pagoConfirmado(g) ? "<strong style=\'color:#4ADE80;\'>CONFIRMADO</strong>" : esc(g.estado || "pendiente")) + ' • Ref: ' + esc(g.referencia_o_comprobante || "-") + '</div></div></div>';
-        }).join("");
-      }
-
-      function renderViajes() {
-        if (!viajesCache.length) { $("listaViajes").innerHTML = '<div class="fila-item">Sin pedidos urbanos recientes.</div>'; return; }
-        $("listaViajes").innerHTML = viajesCache.map(function (v) { return '<div class="fila-item"><div><strong>' + esc(v.origen || "?") + ' → ' + esc(v.destino || "?") + '</strong><div class="fila-sub">Estado: ' + esc(v.estado || "-") + ' • Tarifa: $' + Number(v.monto_ars || 0).toLocaleString("es-AR") + ' ARS</div></div></div>'; }).join("");
-      }
-
-      function renderActividad() {
-        var q = ($("filtroActividadTxt").value || "").toLowerCase().trim(), app = $("filtroActividadApp").value || "todos";
-        var rows = mensajesCache.filter(function (m) { return !esCalificacion(String(m.mensaje || "")); }).filter(function (m) {
-          var txt = String(m.mensaje || "");
-          if (app === "urbano" && (txt.indexOf("[interurbano:") !== -1 || txt.indexOf("[ruta:") !== -1 || txt.indexOf("[fletes:") !== -1 || txt.indexOf("[ADMIN_CHAT]") !== -1)) return false;
-          if (app === "interurbano" && txt.indexOf("[interurbano:") === -1) return false;
-          if (app === "ruta" && txt.indexOf("[ruta:") === -1) return false;
-          if (app === "fletes" && txt.indexOf("[fletes:") === -1) return false;
-          if (app === "chat_admin" && txt.indexOf("[ADMIN_CHAT]") === -1 && txt.indexOf("BLOQUEO") === -1) return false;
-          return !q || txt.toLowerCase().indexOf(q) !== -1;
-        });
-        $("listaActividad").innerHTML = rows.length ? rows.map(function (m) { return '<div class="fila-item"><div>' + esc(m.mensaje || "") + '</div></div>'; }).join("") : '<div class="fila-item">Sin actividad.</div>';
-      }
-
-      function renderResenas() {
-        var q = ($("filtroResenaTxt").value || "").toLowerCase().trim(), p = $("filtroResenaPulgar").value || "todos";
-        var rows = mensajesCache.filter(function (m) { return esCalificacion(String(m.mensaje || "")); }).filter(function (m) {
-          var txt = String(m.mensaje || ""), esDown = txt.indexOf("👎") !== -1;
-          if (p === "up" && esDown) return false;
-          if (p === "down" && !esDown) return false;
-          return !q || txt.toLowerCase().indexOf(q) !== -1;
-        });
-        $("listaResenas").innerHTML = rows.length ? rows.map(function (m) { return '<div class="fila-item"><div>' + esc(m.mensaje || "") + '</div></div>'; }).join("") : '<div class="fila-item">Sin calificaciones.</div>';
-      }
-
-      function cargarTodo() {
-        var btn = $("btnActualizar"), estado = $("estadoSync");
-        ultimoErrorSync = "";
-        btn.disabled = true; btn.textContent = "↻ Actualizando...";
-        estado.textContent = "Consultando Supabase...";
-        var perfiles = leerJSON(CACHE_PERFILES_KEY, []), pagos = leerJSON(CACHE_PAGOS_KEY, []);
-
-        Promise.all([
-          sbSelect("perfiles", "select=*").then(function (r) { if (Array.isArray(r)) { perfiles = r; guardarJSON(CACHE_PERFILES_KEY, r); } }).catch(function (e) { ultimoErrorSync = e.message; }),
-          sbSelect("pagos_membresia", "select=*").then(function (r) { if (Array.isArray(r)) { pagos = r; guardarJSON(CACHE_PAGOS_KEY, r); } }).catch(function (e) { ultimoErrorSync = ultimoErrorSync || e.message; }),
-          sbSelect("pedidos_viaje_vixi", "select=*&limit=100").then(function (r) { viajesCache = Array.isArray(r) ? r : []; }).catch(function () { viajesCache = []; }),
-          sbSelect("mensajes_viaje", "select=*&limit=250").then(function (r) { mensajesCache = Array.isArray(r) ? r : []; }).catch(function () { mensajesCache = []; })
-        ]).finally(function () {
-          var elims = obtenerLista(ELIMINADOS_KEY), ovs = obtenerOverrides(), exs = obtenerLista(EXENTOS_KEY), ahora = new Date();
-          var filtrados = perfiles.filter(function (p) { return elims.indexOf(String(p.id)) === -1; }).map(function (p) {
-            var idStr = String(p.id), m = Object.assign({}, p, ovs[idStr] || {});
-            if (exs.indexOf(idStr) !== -1) m.exento_membresia = true;
-            return m;
-          });
-          estadoUsuariosCache = filtrados.map(function (p) {
-            var rol = String(p.rol || ""), esChofer = rol.indexOf("chofer") !== -1 || rol.indexOf("fletero") !== -1, exento = esChoferExento(p);
-            var fAlta = new Date(p.fecha_aceptacion || p.creado_en || p.created_at || Date.now());
-            if (isNaN(fAlta.getTime())) fAlta = new Date();
-            var rest = Math.max(0, DIAS_CICLO_CHOFER - Math.max(0, Math.floor((ahora.getTime() - fAlta.getTime()) / 86400000)));
-            if (exento && p.bloqueado) p.bloqueado = false;
-            else if (esChofer && !exento && rest <= 0 && !p.bloqueado) p.bloqueado = true;
-            return { perfil: p, esChofer: esChofer, exento: exento, fechaAlta: fAlta, restantes: rest };
-          });
-          var total = estadoUsuariosCache.length, choferes = estadoUsuariosCache.filter(function (x) { return x.esChofer; }).length;
-          var bloq = estadoUsuariosCache.filter(function (x) { return Boolean(x.perfil.bloqueado); }).length;
-          var pConf = pagos.filter(pagoConfirmado), sumArs = pConf.reduce(function (a, g) { return a + Number(g.monto_ars || 0); }, 0);
-          $("numTotal").textContent = String(total); $("numChoferes").textContent = String(choferes); $("numPasajeros").textContent = String(total - choferes);
-          $("numBloqueados").textContent = String(bloq); $("numRecaudado").textContent = "$" + sumArs.toLocaleString("es-AR");
-          $("subResumenPagos").textContent = "Confirmados: " + pConf.length + " de " + pagos.length + " • Total: $" + sumArs.toLocaleString("es-AR") + " ARS.";
-          var sel = $("selDestinatarioChat"), cur = sel.value || "GENERAL";
-          sel.innerHTML = ['<option value="GENERAL">Destino: General / Todos</option>'].concat(filtrados.map(function (p) { return '<option value="' + esc(p.id) + '" data-nombre="' + esc(p.nombre || "Usuario") + '">' + esc(p.nombre || "Usuario") + ' (' + esc(p.dni || p.id) + ')</option>'; })).join("");
-          sel.value = cur;
-          renderUsuarios(); renderPagos(pagos, filtrados); renderViajes(); renderActividad(); renderResenas();
-          var h = ahora.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-          estado.innerHTML = ultimoErrorSync ? '<span style="color:#FACC15;">⚠ ' + esc(ultimoErrorSync) + ' — ' + h + '</span>' : '<span style="color:#4ADE80;">✓ Sincronizado ' + h + '</span>';
-          btn.disabled = false; btn.textContent = "↻ Actualizar";
-        });
-      }
-
-      $("btnIngresar").addEventListener("click", entrarPanel);
-      $("btnSalir").addEventListener("click", salirPanel);
-      $("btnActualizar").addEventListener("click", cargarTodo);
-      $("inpClave").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); entrarPanel(); } });
-      $("filtroUsuarioTxt").addEventListener("input", renderUsuarios);
-      $("filtroUsuarioRol").addEventListener("change", renderUsuarios);
-      $("filtroActividadTxt").addEventListener("input", renderActividad);
-      $("filtroActividadApp").addEventListener("change", renderActividad);
-      $("filtroResenaTxt").addEventListener("input", renderResenas);
-      $("filtroResenaPulgar").addEventListener("change", renderResenas);
-      $("btnEnviarChat").addEventListener("click", function () {
-        var txt = ($("inpMensajeAdmin").value || "").trim(); if (!txt) return;
-        var sel = $("selDestinatarioChat"), destId = sel.value || "GENERAL";
-        var destNom = sel.selectedOptions && sel.selectedOptions[0] ? (sel.selectedOptions[0].dataset.nombre || "General") : "General";
-        $("inpMensajeAdmin").value = "";
-        sbInsert("mensajes_viaje", [{ mensaje: destId === "GENERAL" ? "[ADMIN_CHAT] Para todos: " + txt : "[ADMIN_CHAT] Para " + destNom + " (" + destId + "): " + txt }]).finally(cargarTodo);
+    function vixiTab(t) {
+      ["usuarios","pagos","viajes","actividad","resenas"].forEach(function(k){
+        $("sec_"+k).classList.toggle("oculto", k!==t);
+        $("tab_"+k).classList.toggle("activo", k===t);
       });
-      document.addEventListener("click", function (e) {
-        var tabBtn = e.target.closest && e.target.closest("[data-tab]");
-        if (tabBtn) return cambiarTab(tabBtn.getAttribute("data-tab"));
-        var actBtn = e.target.closest && e.target.closest("[data-act]");
-        if (!actBtn) return;
-        var act = actBtn.getAttribute("data-act"), id = actBtn.getAttribute("data-id"), nom = actBtn.getAttribute("data-nom") || "";
-        if (act === "rol") { var nr = actBtn.getAttribute("data-rol") === "chofer" ? "pasajero" : "chofer"; guardarOverride(id, { rol: nr }); sbUpdate("perfiles", "id=eq." + encodeURIComponent(id), { rol: nr }).finally(cargarTodo); }
-        else if (act === "exento") { var exs = obtenerLista(EXENTOS_KEY), n = exs.indexOf(id) === -1; guardarLista(EXENTOS_KEY, n ? exs.concat([id]) : exs.filter(function (x) { return x !== id; })); guardarOverride(id, { exento_membresia: n, bloqueado: n ? false : undefined }); sbUpdate("perfiles", "id=eq." + encodeURIComponent(id), n ? { exento_membresia: true, bloqueado: false, motivo_bloqueo: null } : { exento_membresia: false }).finally(cargarTodo); }
-        else if (act === "bloq") { guardarOverride(id, { bloqueado: true, motivo_bloqueo: "Bloqueado desde Panel de Control" }); sbUpdate("perfiles", "id=eq." + encodeURIComponent(id), { bloqueado: true, motivo_bloqueo: "Bloqueado desde Panel de Control" }).finally(cargarTodo); }
-        else if (act === "desbloq") { var m = confirm("¿Ya verificaste el cobro real de $20.000 ARS para " + (nom || "este chofer") + "?"); guardarOverride(id, { bloqueado: false, motivo_bloqueo: null }); Promise.all([sbUpdate("perfiles", "id=eq." + encodeURIComponent(id), { bloqueado: false, motivo_bloqueo: null }), m ? sbInsert("pagos_membresia", [{ perfil_id: id, nombre_usuario: nom || "Chofer VIXI", monto_ars: 20000, medio_pago: "confirmado_panel_admin", estado: "aprobado", referencia_o_comprobante: "Desbloqueo " + claveMes(), confirmado_en: new Date().toISOString() }]) : Promise.resolve()]).finally(cargarTodo); }
-        else if (act === "elim") { if (!confirm('¿Eliminar la cuenta de "' + (nom || id) + '"?')) return; var el = obtenerLista(ELIMINADOS_KEY); el.push(id); guardarLista(ELIMINADOS_KEY, el); sbDelete("perfiles", "id=eq." + encodeURIComponent(id)).finally(cargarTodo); }
+    }
+
+    function sbGet(tabla, q) {
+      return fetch(SB_URL + "/rest/v1/" + tabla + "?" + q, {
+        headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY }
+      }).then(function(r){ if(!r.ok) throw new Error(tabla+" "+r.status); return r.json(); });
+    }
+    function sbPatch(tabla, f, b) {
+      return fetch(SB_URL + "/rest/v1/" + tabla + "?" + f, {
+        method:"PATCH", headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"return=minimal"}, body:JSON.stringify(b)
+      }).catch(function(){});
+    }
+    function sbPost(tabla, b) {
+      return fetch(SB_URL + "/rest/v1/" + tabla, {
+        method:"POST", headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"return=minimal"}, body:JSON.stringify(b)
+      }).catch(function(){});
+    }
+    function sbDel(tabla, f) {
+      return fetch(SB_URL + "/rest/v1/" + tabla + "?" + f, {
+        method:"DELETE", headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY}
+      }).catch(function(){});
+    }
+
+    function esExento(p) {
+      var id = String(p.id), n = String(p.nombre||"").toLowerCase();
+      return (n.indexOf("norberto")!==-1 && n.indexOf("villarreal")!==-1) || getArr(K_EX).indexOf(id)!==-1 || Boolean(p.exento_membresia);
+    }
+    function pagoOk(g) { var e = String(g.estado||"").toLowerCase().trim(); return e==="aprobado"||e==="confirmado"||e==="pagado"; }
+    function esCal(t) { return t.indexOf("[CALIFICACION_URBANO]")!==-1||t.indexOf("[interurbano:calificacion]")!==-1||t.indexOf("[ruta:calificacion]")!==-1||t.indexOf("[fletes:calificacion]")!==-1; }
+
+    function vixiSync() {
+      errSync = "";
+      $("estadoSync").textContent = "Consultando Supabase...";
+      var perfiles = rJSON(K_CP, []), pagos = rJSON(K_CG, []);
+      Promise.all([
+        sbGet("perfiles","select=*").then(function(r){ if(Array.isArray(r)){ perfiles=r; wJSON(K_CP,r); } }).catch(function(e){ errSync=e.message; }),
+        sbGet("pagos_membresia","select=*").then(function(r){ if(Array.isArray(r)){ pagos=r; wJSON(K_CG,r); } }).catch(function(e){ errSync=errSync||e.message; }),
+        sbGet("pedidos_viaje_vixi","select=*&limit=100").then(function(r){ viajesData=Array.isArray(r)?r:[]; }).catch(function(){ viajesData=[]; }),
+        sbGet("mensajes_viaje","select=*&limit=250").then(function(r){ mensajesData=Array.isArray(r)?r:[]; }).catch(function(){ mensajesData=[]; })
+      ]).finally(function(){
+        var el=getArr(K_EL), ov=getOv(), ex=getArr(K_EX), ahora=new Date();
+        var filt = perfiles.filter(function(p){ return el.indexOf(String(p.id))===-1; }).map(function(p){
+          var m=Object.assign({},p,ov[String(p.id)]||{}); if(ex.indexOf(String(p.id))!==-1) m.exento_membresia=true; return m;
+        });
+        usuariosData = filt.map(function(p){
+          var r=String(p.rol||""), esC=r.indexOf("chofer")!==-1||r.indexOf("fletero")!==-1, exP=esExento(p);
+          var f=new Date(p.fecha_aceptacion||p.creado_en||p.created_at||Date.now()); if(isNaN(f.getTime())) f=new Date();
+          var rest=Math.max(0,DIAS_CICLO-Math.max(0,Math.floor((ahora.getTime()-f.getTime())/86400000)));
+          if(exP&&p.bloqueado) p.bloqueado=false; else if(esC&&!exP&&rest<=0&&!p.bloqueado) p.bloqueado=true;
+          return {p:p,esC:esC,exP:exP,f:f,rest:rest};
+        });
+        pagosData = pagos;
+        var tot=usuariosData.length, ch=usuariosData.filter(function(x){return x.esC;}).length, bl=usuariosData.filter(function(x){return Boolean(x.p.bloqueado);}).length;
+        var pc=pagos.filter(pagoOk), sum=pc.reduce(function(a,g){return a+Number(g.monto_ars||0);},0);
+        $("numTotal").textContent=tot; $("numChoferes").textContent=ch; $("numPasajeros").textContent=tot-ch; $("numBloqueados").textContent=bl; $("numRecaudado").textContent="$"+sum.toLocaleString("es-AR");
+        $("subResumenPagos").textContent="Confirmados: "+pc.length+" de "+pagos.length+" • Total: $"+sum.toLocaleString("es-AR")+" ARS.";
+        var sel=$("selDestinatarioChat"), cur=sel.value||"GENERAL";
+        sel.innerHTML=['<option value="GENERAL">Destino: General / Todos</option>'].concat(filt.map(function(p){return '<option value="'+esc(p.id)+'" data-nombre="'+esc(p.nombre||"Usuario")+'">'+esc(p.nombre||"Usuario")+' ('+esc(p.dni||p.id)+')</option>';})).join("");
+        sel.value=cur;
+        vixiRenderUsuarios(); vixiRenderPagos(); vixiRenderViajes(); vixiRenderActividad(); vixiRenderResenas();
+        var h=ahora.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+        $("estadoSync").innerHTML = errSync ? '<span style="color:#FACC15;">⚠ '+esc(errSync)+' — '+h+'</span>' : '<span style="color:#4ADE80;">✓ Sincronizado '+h+'</span>';
       });
-    })();
+    }
+
+    function vixiRenderUsuarios() {
+      var q=($("filtroUsuarioTxt").value||"").toLowerCase().trim(), fR=$("filtroUsuarioRol").value||"todos";
+      var list=usuariosData.filter(function(x){
+        if(fR==="chofer"&&!x.esC) return false; if(fR==="pasajero"&&x.esC) return false; if(fR==="bloqueados"&&!x.p.bloqueado) return false;
+        return !q || [x.p.nombre,x.p.dni,x.p.rol,x.p.servicio,x.p.id].join(" ").toLowerCase().indexOf(q)!==-1;
+      });
+      if(!list.length){ $("listaUsuarios").innerHTML='<div class="fila-item">Sin coincidencias.</div>'; return; }
+      $("listaUsuarios").innerHTML=list.map(function(x){
+        var p=x.p, bl=Boolean(p.bloqueado), nom=p.nombre||"Sin nombre", nE=esc(nom.replace(/'/g,""));
+        var b=x.exP?'<span class="badge-exento">Exento</span>':(x.rest<=0&&x.esC?'<span class="badge-alerta">0/'+DIAS_CICLO+'d</span>':'<span class="badge-dias">'+x.rest+'/'+DIAS_CICLO+'d</span>');
+        return '<div class="fila-item"><div><strong>'+esc(nom)+'</strong> • '+(x.esC?"Chofer/Fletero":"Pasajero/Cliente")+'<div class="badges-linea">'+b+(p.servicio?' <span class="badge-ok">'+esc(p.servicio)+'</span>':'')+'</div><div class="fila-sub">DNI: '+esc(p.dni||"-")+' • '+(bl?"BLOQUEADO":"ACTIVO")+'</div></div><div class="acciones-fila"><button type="button" class="btn-rol-mini" onclick="vixiRol(\''+esc(p.id)+'\',\''+(x.esC?"chofer":"pasajero")+'\')">Rol</button>'+(bl?'<button type="button" class="btn-desbloquear" onclick="vixiDesbloq(\''+esc(p.id)+'\',\''+nE+'\')">Desbloquear</button>':'<button type="button" class="btn-bloquear" onclick="vixiBloq(\''+esc(p.id)+'\')">Bloquear</button>')+'<button type="button" class="btn-exento" onclick="vixiEx(\''+esc(p.id)+'\')">Excepción</button><button type="button" class="btn-eliminar" onclick="vixiElim(\''+esc(p.id)+'\',\''+nE+'\')">Eliminar</button></div></div>';
+      }).join("");
+    }
+
+    function vixiRol(id,r){var nr=r==="chofer"?"pasajero":"chofer";setOv(id,{rol:nr});sbPatch("perfiles","id=eq."+encodeURIComponent(id),{rol:nr}).finally(vixiSync);}
+    function vixiEx(id){var ex=getArr(K_EX),n=ex.indexOf(id)===-1;setArr(K_EX,n?ex.concat([id]):ex.filter(function(x){return x!==id;}));setOv(id,{exento_membresia:n,bloqueado:n?false:undefined});sbPatch("perfiles","id=eq."+encodeURIComponent(id),n?{exento_membresia:true,bloqueado:false,motivo_bloqueo:null}:{exento_membresia:false}).finally(vixiSync);}
+    function vixiBloq(id){setOv(id,{bloqueado:true,motivo_bloqueo:"Bloqueado"});sbPatch("perfiles","id=eq."+encodeURIComponent(id),{bloqueado:true,motivo_bloqueo:"Bloqueado"}).finally(vixiSync);}
+    function vixiDesbloq(id,nom){var m=confirm("¿Confirmar cobro $20.000 ARS para "+(nom||id)+"?");setOv(id,{bloqueado:false,motivo_bloqueo:null});Promise.all([sbPatch("perfiles","id=eq."+encodeURIComponent(id),{bloqueado:false,motivo_bloqueo:null}),m?sbPost("pagos_membresia",[{perfil_id:id,nombre_usuario:nom||"Chofer VIXI",monto_ars:20000,medio_pago:"confirmado_panel_admin",estado:"aprobado",confirmado_en:new Date().toISOString()}]):Promise.resolve()]).finally(vixiSync);}
+    function vixiElim(id,nom){if(!confirm('¿Eliminar "'+(nom||id)+'"?'))return;var el=getArr(K_EL);el.push(id);setArr(K_EL,el);sbDel("perfiles","id=eq."+encodeURIComponent(id)).finally(vixiSync);}
+
+    function vixiRenderPagos(){
+      if(!pagosData.length){$("listaPagos").innerHTML='<div class="fila-item">Sin pagos.</div>';return;}
+      $("listaPagos").innerHTML=pagosData.map(function(g){return '<div class="fila-item"><div><strong>'+esc(g.nombre_usuario||"Usuario")+'</strong> • $'+Number(g.monto_ars||20000).toLocaleString("es-AR")+' ARS<div class="fila-sub">'+(pagoOk(g)?"CONFIRMADO":esc(g.estado||"pendiente"))+'</div></div></div>';}).join("");
+    }
+    function vixiRenderViajes(){
+      if(!viajesData.length){$("listaViajes").innerHTML='<div class="fila-item">Sin viajes.</div>';return;}
+      $("listaViajes").innerHTML=viajesData.map(function(v){return '<div class="fila-item"><div><strong>'+esc(v.origen||"?")+' → '+esc(v.destino||"?")+'</strong><div class="fila-sub">'+esc(v.estado||"-")+'</div></div></div>';}).join("");
+    }
+    function vixiEnviarChat(){
+      var t=($("inpMensajeAdmin").value||"").trim();if(!t)return;
+      var s=$("selDestinatarioChat"),id=s.value||"GENERAL",nom=s.selectedOptions&&s.selectedOptions[0]?(s.selectedOptions[0].dataset.nombre||"General"):"General";
+      $("inpMensajeAdmin").value="";
+      sbPost("mensajes_viaje",[{mensaje:id==="GENERAL"?"[ADMIN_CHAT] Para todos: "+t:"[ADMIN_CHAT] Para "+nom+" ("+id+"): "+t}]).finally(vixiSync);
+    }
+    function vixiRenderActividad(){
+      var q=($("filtroActividadTxt").value||"").toLowerCase().trim(),a=$("filtroActividadApp").value||"todos";
+      var rows=mensajesData.filter(function(m){return !esCal(String(m.mensaje||""));}).filter(function(m){
+        var t=String(m.mensaje||"");
+        if(a==="urbano"&&(t.indexOf("[interurbano:")!==-1||t.indexOf("[ruta:")!==-1||t.indexOf("[fletes:")!==-1||t.indexOf("[ADMIN_CHAT]")!==-1))return false;
+        if(a==="interurbano"&&t.indexOf("[interurbano:")===-1)return false;
+        if(a==="ruta"&&t.indexOf("[ruta:")===-1)return false;
+        if(a==="fletes"&&t.indexOf("[fletes:")===-1)return false;
+        if(a==="chat_admin"&&t.indexOf("[ADMIN_CHAT]")===-1&&t.indexOf("BLOQUEO")===-1)return false;
+        return !q||t.toLowerCase().indexOf(q)!==-1;
+      });
+      $("listaActividad").innerHTML=rows.length?rows.map(function(m){return '<div class="fila-item"><div>'+esc(m.mensaje||"")+'</div></div>';}).join(""):'<div class="fila-item">Sin actividad.</div>';
+    }
+    function vixiRenderResenas(){
+      var q=($("filtroResenaTxt").value||"").toLowerCase().trim(),p=$("filtroResenaPulgar").value||"todos";
+      var rows=mensajesData.filter(function(m){return esCal(String(m.mensaje||""));}).filter(function(m){
+        var t=String(m.mensaje||""),d=t.indexOf("👎")!==-1;
+        if(p==="up"&&d)return false;if(p==="down"&&!d)return false;
+        return !q||t.toLowerCase().indexOf(q)!==-1;
+      });
+      $("listaResenas").innerHTML=rows.length?rows.map(function(m){return '<div class="fila-item"><div>'+esc(m.mensaje||"")+'</div></div>';}).join(""):'<div class="fila-item">Sin calificaciones.</div>';
+    }
   </script>
 </body>
 </html>
