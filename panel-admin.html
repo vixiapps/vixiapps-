@@ -108,17 +108,22 @@
         <h1>Vixi Urbano • Panel de Control</h1>
         <span>Uso exclusivo de administración • Contador 100 días solo choferes + Reseñas (Urbano, Interurbano, Fletes)</span>
       </div>
-      <button type="button" id="btnActualizar" class="btn-refresh" onclick="cargarTodo(true)">↻ Actualizar</button>
+      <div class="acciones-fila">
+        <button type="button" id="btnActualizar" class="btn-refresh" onclick="cargarTodo(true)">↻ Actualizar</button>
+        <button type="button" id="btnSalir" class="btn-bloquear oculto" onclick="salirPanel()">Salir</button>
+      </div>
     </div>
 
     <!-- ACCESO -->
     <div class="card" id="boxAcceso">
       <h2>Acceso al panel</h2>
       <div class="fila-sub">Ingresá tu clave para ver usuarios, choferes, pasajeros, pagos, reseñas y gestionar cuentas.</div>
-      <input type="password" id="inpClave" class="campo" placeholder="Ingresá tu clave de acceso" autocomplete="off" value="" />
-      <div style="margin-top:10px;">
-        <button type="button" class="btn-azul" onclick="entrarPanel()">Ingresar</button>
-      </div>
+      <form onsubmit="event.preventDefault(); entrarPanel();" autocomplete="off">
+        <input type="password" id="inpClave" class="campo" placeholder="Ingresá tu clave de acceso" autocomplete="new-password" value="" />
+        <div style="margin-top:10px;">
+          <button type="submit" class="btn-azul">Ingresar</button>
+        </div>
+      </form>
     </div>
 
     <!-- CONTENIDO DEL PANEL -->
@@ -180,6 +185,13 @@
     let ultimoErrorSync = "";
     let resenasCache = [];
     let appResenaActiva = "todas";
+
+    function limpiarCampoClave() {
+      const inp = document.getElementById("inpClave");
+      if (inp) inp.value = "";
+    }
+    window.addEventListener("DOMContentLoaded", limpiarCampoClave);
+    window.addEventListener("pageshow", limpiarCampoClave);
 
     function leerJsonStorage(clave, defecto) {
       try { const raw = localStorage.getItem(clave); return raw ? JSON.parse(raw) : defecto; } catch (e) { return defecto; }
@@ -277,10 +289,18 @@
     function entrarPanel() {
       const val = (document.getElementById("inpClave").value || "").trim();
       if (val !== CLAVE_PANEL) { alert("Clave incorrecta."); return; }
-      document.getElementById("inpClave").value = "";
+      limpiarCampoClave();
       document.getElementById("boxAcceso").classList.add("oculto");
       document.getElementById("boxPanel").classList.remove("oculto");
+      document.getElementById("btnSalir").classList.remove("oculto");
       cargarTodo(false);
+    }
+
+    function salirPanel() {
+      limpiarCampoClave();
+      document.getElementById("boxPanel").classList.add("oculto");
+      document.getElementById("btnSalir").classList.add("oculto");
+      document.getElementById("boxAcceso").classList.remove("oculto");
     }
 
     function detectarAppResena(texto) {
@@ -336,7 +356,7 @@
           const { data: pRows, error: pErr } = await sb.from("perfiles").select("*");
           if (pErr) ultimoErrorSync = "Error en perfiles: " + pErr.message;
           else if (Array.isArray(pRows)) { perfiles = pRows; escribirJsonStorage(CACHE_PERFILES_KEY, perfiles); }
-        } catch (e) { ultimoErrorSync = "Error de red en perfiles: " + (e.message || e); }
+        } catch (e) { ultimoErrorSync = "Error en perfiles: " + (e.message || e); }
 
         try {
           const { data: gRows, error: gErr } = await sb.from("pagos_membresia").select("*");
@@ -345,7 +365,7 @@
             pagos = [...gRows].sort((a, b) => new Date(b.creado_en || b.confirmado_en || 0) - new Date(a.creado_en || a.confirmado_en || 0));
             escribirJsonStorage(CACHE_PAGOS_KEY, pagos);
           }
-        } catch (e) { ultimoErrorSync = ultimoErrorSync || ("Error de red en pagos_membresia: " + (e.message || e)); }
+        } catch (e) { ultimoErrorSync = ultimoErrorSync || ("Error en pagos_membresia: " + (e.message || e)); }
 
         try {
           const { data: mRows } = await sb.from("mensajes_viaje").select("*").limit(250);
