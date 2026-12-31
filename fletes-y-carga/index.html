@@ -178,8 +178,9 @@
       padding: 12px;
       margin-top: 10px;
     }
-    .pay-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .copy-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #e0f2fe; word-break: break-all; margin-top: 4px; }
+    .pay-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .pay-row:last-of-type { border-bottom: none; }
+    .copy-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #e0f2fe; word-break: break-all; }
 
     .chat-box { max-height: 220px; overflow-y: auto; background: var(--bg-main); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-top: 8px; }
     .msg { padding: 8px 10px; border-radius: 10px; margin-bottom: 8px; font-size: 13px; background: var(--bg-card-2); }
@@ -540,47 +541,47 @@
     </div>
   </div>
 
-  <!-- MODAL MEMBRESÍA COMPLETA (BANNER GRANDE + COPIAR + PAGO) -->
+  <!-- MODAL MEMBRESÍA COMPLETA (6 MESES GRATIS + LEMON & GRABRFI REALES) -->
   <div class="modal-backdrop" id="modalMembership">
     <div class="modal-card">
       <div class="card-title">
-        <span>Membresía Fletero • Vixi Fletes & Cargas</span>
+        <span>Membresía Fletero • Lemon & GrabrFi (USD)</span>
         <button class="pill-btn" onclick="closeModal('modalMembership')">✕</button>
       </div>
 
       <div class="offer-box" id="membershipInfoBox"></div>
 
       <div class="pay-card">
-        <div class="pay-row">
-          <b>🇦🇷 Lemon / Transferencia ARS ($20.000 ARS/mes)</b>
-          <button type="button" class="pill-btn" onclick="copyPayText('vixi.fletes.lemon', 'Alias Lemon')">Copiar</button>
+        <strong style="color:#38bdf8; font-size:13px;">🇦🇷 Datos de cobro Argentina (Lemon):</strong>
+        <div class="pay-row"><span class="copy-val"><b>$lemontag:</b> norber2212</span><button type="button" class="pill-btn" onclick="copyPayText('norber2212', '$lemontag')">Copiar</button></div>
+        <div class="pay-row"><span class="copy-val"><b>Alias:</b> njv2026</span><button type="button" class="pill-btn" onclick="copyPayText('njv2026', 'Alias')">Copiar</button></div>
+        <div class="pay-row"><span class="copy-val"><b>CVU:</b> 0000168300000015976372</span><button type="button" class="pill-btn" onclick="copyPayText('0000168300000015976372', 'CVU')">Copiar</button></div>
+        <div class="muted" style="margin-top:6px;">
+          <b>Monto:</b> $20.000 ARS/mes (pago del 1 al 10 de cada mes, pasados los <b>6 meses gratis</b>).
         </div>
-        <div class="copy-val">Alias: vixi.fletes.lemon • CVU: 0000003100098765432101</div>
       </div>
 
       <div class="pay-card">
-        <div class="pay-row">
-          <b>🇺🇸 GrabrFi USD / ACH / SWIFT</b>
-          <button type="button" class="pill-btn" onclick="copyPayText('VIXI FLETES LLC - ACH 026073150', 'Datos GrabrFi')">Copiar</button>
-        </div>
-        <div class="copy-val">Titular: VIXI FLETES LLC • Routing ACH: 026073150 • USDT Polygon</div>
-      </div>
+        <strong style="color:#38bdf8; font-size:13px;">🌎 Pagos Internacionales en Dólares (GrabrFi - USD):</strong>
+        <div style="color:#7dd3fc; font-weight:800; font-size:12px; margin-top:6px;">Opción 1: USDT (Dólar digital - Red Polygon • Tarifa 0%)</div>
+        <div class="pay-row"><span class="copy-val"><b>Red:</b> Polygon (Mín. 2,00 US$)</span><button type="button" class="pill-btn" onclick="copyPayText('Polygon', 'Red')">Copiar</button></div>
+        <div class="pay-row"><span class="copy-val"><b>Wallet USDT:</b> 0x55c8d3f03304d6bbbdde62cdfe0e7667c84a0dee</span><button type="button" class="pill-btn" onclick="copyPayText('0x55c8d3f03304d6bbbdde62cdfe0e7667c84a0dee', 'Wallet USDT')">Copiar</button></div>
 
-      <div class="pay-card">
-        <div class="pay-row">
-          <b>₿ Bitcoin (BTC)</b>
-          <button type="button" class="pill-btn" onclick="copyPayText('bc1qvixifleteswallet000000000000000', 'Wallet BTC')">Copiar</button>
-        </div>
-        <div class="copy-val">bc1qvixifleteswallet000000000000000</div>
+        <div style="color:#7dd3fc; font-weight:800; font-size:12px; margin-top:8px;">Opción 2: Transferencia Bancaria USD (SWIFT Mundial / ACH EE. UU.)</div>
+        <div class="pay-row"><span class="copy-val"><b>Beneficiario:</b> NORBERTO JOSE VILLARREAL</span><button type="button" class="pill-btn" onclick="copyPayText('NORBERTO JOSE VILLARREAL', 'Beneficiario')">Copiar</button></div>
+        <div class="pay-row"><span class="copy-val"><b>Account Number:</b> 210701218425</span><button type="button" class="pill-btn" onclick="copyPayText('210701218425', 'Account Number')">Copiar</button></div>
+        <div class="pay-row"><span class="copy-val"><b>SWIFT / BIC:</b> LEADUS49</span><button type="button" class="pill-btn" onclick="copyPayText('LEADUS49', 'SWIFT / BIC')">Copiar</button></div>
+        <div class="pay-row"><span class="copy-val"><b>Routing (ABA):</b> 101019644</span><button type="button" class="pill-btn" onclick="copyPayText('101019644', 'Routing (ABA)')">Copiar</button></div>
+        <div class="pay-row"><span class="copy-val"><b>Banco:</b> Lead Bank, 1801 Main Street, Kansas City, MO, 64108, US</span><button type="button" class="pill-btn" onclick="copyPayText('Lead Bank, 1801 Main Street, Kansas City, MO, 64108, US', 'Banco')">Copiar</button></div>
+        <div class="pay-row"><span class="copy-val"><b>Dirección titular:</b> ANTARTIDA, Banda del rio salí, 4109, AR</span><button type="button" class="pill-btn" onclick="copyPayText('ANTARTIDA, Banda del rio salí, 4109, AR', 'Dirección titular')">Copiar</button></div>
       </div>
 
       <label>Informar comprobante / referencia de pago</label>
       <div class="grid-2">
         <select id="payMedioSelect">
-          <option value="Lemon ARS">Lemon ARS</option>
-          <option value="GrabrFi USD">GrabrFi USD</option>
-          <option value="USDT Polygon">USDT Polygon</option>
-          <option value="Bitcoin">Bitcoin</option>
+          <option value="Lemon ARS">Lemon ARS (CVU / Alias)</option>
+          <option value="USDT Polygon">USDT (Red Polygon)</option>
+          <option value="GrabrFi USD">Transferencia Bancaria USD (SWIFT / ACH)</option>
         </select>
         <input id="payRefInput" type="text" placeholder="N° comprobante o TXID" />
       </div>
@@ -651,7 +652,7 @@
         dni: d.dni || null,
         nombre_usuario: d.nombre || "Fletero",
         medio_pago: medio,
-        moneda_origen: medio.includes("USD") || medio.includes("USDT") || medio.includes("Bitcoin") ? "USD" : "ARS",
+        moneda_origen: medio.includes("USD") || medio.includes("USDT") ? "USD" : "ARS",
         monto_ars: 20000,
         referencia_o_comprobante: ref,
         estado: "pendiente"
