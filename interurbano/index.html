@@ -490,7 +490,7 @@
           </div>
           <div class="campo-fecha-wrap">
             <label>Vencimiento</label>
-            <div class="selector-pasajeros" style="color:#7DD3FC;">Manual / al eliminar</div>
+            <div class="selector-pasajeros" style="color:#7DD3FC;">Auto-limpieza al pasar el día</div>
           </div>
         </div>
 
@@ -689,9 +689,26 @@
       <div class="box-membresia" id="estadoMembresiaBox">Cargando estado de membresía...</div>
       <div class="box-membresia">
         <strong style="color:#38BDF8;">🇦🇷 Lemon:</strong>
-        <div class="dato-pago-fila"><span><strong>$lemontag:</strong> norber2212</span><button type="button" class="btn-mini" onclick="copiarDato('norber2212')">Copiar</button></div>
-        <div class="dato-pago-fila"><span><strong>Alias:</strong> njv2026</span><button type="button" class="btn-mini" onclick="copiarDato('njv2026')">Copiar</button></div>
-        <div class="dato-pago-fila"><span><strong>CVU:</strong> 0000168300000015976372</span><button type="button" class="btn-mini" onclick="copiarDato('0000168300000015976372')">Copiar</button></div>
+        <div class="dato-pago-fila"><span class="dato-val-wrap"><strong>$lemontag:</strong> norber2212</span><button type="button" class="btn-mini" onclick="copiarDato('norber2212')">Copiar</button></div>
+        <div class="dato-pago-fila"><span class="dato-val-wrap"><strong>Alias:</strong> njv2026</span><button type="button" class="btn-mini" onclick="copiarDato('njv2026')">Copiar</button></div>
+        <div class="dato-pago-fila"><span class="dato-val-wrap"><strong>CVU:</strong> 0000168300000015976372</span><button type="button" class="btn-mini" onclick="copiarDato('0000168300000015976372')">Copiar</button></div>
+        <div style="color:#CBD5E1; font-size:13.5px; margin-top:6px;">
+          <b>Monto:</b> $20.000 ARS/mes (pago del 1 al 10 de cada mes, pasados los <b>6 meses gratis</b>).
+        </div>
+      </div>
+      <div class="box-membresia">
+        <strong style="color:#38BDF8;">🌎 Pagos Internacionales en Dólares (GrabrFi - USD):</strong>
+        <div style="color:#7DD3FC; font-weight:800; font-size:13px; margin-top:6px;">Opción 1: USDT (Dólar digital - Red Polygon • Tarifa 0%)</div>
+        <div class="dato-pago-fila"><span class="dato-val-wrap"><strong>Red:</strong> Polygon (Mín. 2,00 US$)</span><button type="button" class="btn-mini" onclick="copiarDato('Polygon')">Copiar</button></div>
+        <div class="dato-pago-fila"><span class="dato-val-wrap"><strong>Wallet USDT:</strong> 0x55c8d3f03304d6bbbdde62cdfe0e7667c84a0dee</span><button type="button" class="btn-mini" onclick="copiarDato('0x55c8d3f03304d6bbbdde62cdfe0e7667c84a0dee')">Copiar</button></div>
+
+        <div style="color:#7DD3FC; font-weight:800; font-size:13px; margin-top:8px;">Opción 2: Transferencia Bancaria USD (SWIFT Mundial / ACH EE. UU.)</div>
+        <div class="dato-pago-fila"><span class="dato-val-wrap"><strong>Beneficiario:</strong> NORBERTO JOSE VILLARREAL</span><button type="button" class="btn-mini" onclick="copiarDato('NORBERTO JOSE VILLARREAL')">Copiar</button></div>
+        <div class="dato-pago-fila"><span class="dato-val-wrap"><strong>Account Number:</strong> 210701218425</span><button type="button" class="btn-mini" onclick="copiarDato('210701218425')">Copiar</button></div>
+        <div class="dato-pago-fila"><span class="dato-val-wrap"><strong>SWIFT / BIC:</strong> LEADUS49</span><button type="button" class="btn-mini" onclick="copiarDato('LEADUS49')">Copiar</button></div>
+        <div class="dato-pago-fila"><span class="dato-val-wrap"><strong>Routing (ABA):</strong> 101019644</span><button type="button" class="btn-mini" onclick="copiarDato('101019644')">Copiar</button></div>
+        <div class="dato-pago-fila"><span class="dato-val-wrap"><strong>Banco:</strong> Lead Bank, 1801 Main Street, Kansas City, MO, 64108, US</span><button type="button" class="btn-mini" onclick="copiarDato('Lead Bank, 1801 Main Street, Kansas City, MO, 64108, US')">Copiar</button></div>
+        <div class="dato-pago-fila"><span class="dato-val-wrap"><strong>Dirección titular:</strong> ANTARTIDA, Banda del rio salí, 4109, AR</span><button type="button" class="btn-mini" onclick="copiarDato('ANTARTIDA, Banda del rio salí, 4109, AR')">Copiar</button></div>
       </div>
       <input type="text" id="inpComprobanteMembresia" class="campo-form" placeholder="N° de operación, hash o comprobante" />
       <button type="button" class="btn-principal-celeste" onclick="registrarPagoMembresia()">Informar pago de $20.000 ARS</button>
@@ -717,7 +734,7 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "https://tfgpbrqmvhfasjqufkwc.supabase.co";
+    const SUPABASE_URL = "https://tfgpbrqmvfasjqutfkwc.supabase.co";
     const SUPABASE_KEY = "sb_publishable_4QV3EmhE7GT0vja3PcLEQw_vPyDrqJV";
     const sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
     const COBRO_DATOS = { membresiaArs: 20000, mesesGracia: 6, diaVencimientoMensual: 10 };
@@ -750,6 +767,35 @@
     function silenciarAlarmaReserva() { alarmaSonandoActiva = false; actualizarBotonesSilenciar(); if (timerAlarmaContinua) { clearInterval(timerAlarmaContinua); timerAlarmaContinua = null; } try { if (audioElActivo) { audioElActivo.pause(); audioElActivo.currentTime = 0; audioElActivo = null; } } catch (e) {} }
 
     function obtenerFechaLocalIso(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+    function esFechaVencida(fechaIso) {
+      const f = String(fechaIso || "").trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(f)) return false;
+      return f < obtenerFechaLocalIso(new Date());
+    }
+    function claveDeduplicacionViaje(v) {
+      const o = normalizarRutaLibre(v?.paradas?.[0]?.nombre || "");
+      const d = normalizarRutaLibre(v?.paradas?.[v.paradas.length - 1]?.nombre || "");
+      const fecha = String(v?.fecha || "").trim();
+      const hora = String(v?.horaSalida || "").trim();
+      const precio = Number(v?.precioArs) || 0;
+      const chofer = normalizarRutaLibre(v?.choferNombre || "");
+      return `${o}|${d}|${fecha}|${hora}|${precio}|${chofer}`;
+    }
+    function limpiarYDesduplicarViajes(lista) {
+      const out = [];
+      const vistos = new Set();
+      for (const v of (Array.isArray(lista) ? lista : [])) {
+        if (!v || v.id === "viaje_demo_1") continue;
+        if (!Array.isArray(v.paradas) || v.paradas.length < 2) continue;
+        if (esFechaVencida(v.fecha)) continue;
+        const k = claveDeduplicacionViaje(v);
+        if (vistos.has(k)) continue;
+        vistos.add(k);
+        out.push(v);
+      }
+      return out;
+    }
+
     function normalizarReloj24h(idHh, idMm) { const elHh = document.getElementById(idHh), elMm = document.getElementById(idMm); if (!elHh || !elMm) return; if (elHh.value !== "") elHh.value = String(Math.min(23, Math.max(0, parseInt(elHh.value, 10) || 0))).padStart(2, "0"); if (elMm.value !== "") elMm.value = String(Math.min(59, Math.max(0, parseInt(elMm.value, 10) || 0))).padStart(2, "0"); }
     function leerHora24h(idHh, idMm, fallback = "") { const hhRaw = document.getElementById(idHh)?.value, mmRaw = document.getElementById(idMm)?.value; if (!hhRaw && !mmRaw) return fallback; return `${String(Math.min(23, Math.max(0, parseInt(hhRaw || "0", 10) || 0))).padStart(2, "0")}:${String(Math.min(59, Math.max(0, parseInt(mmRaw || "0", 10) || 0))).padStart(2, "0")}`; }
     function escribirAlmacenSeguro(c, v) { try { localStorage.setItem(c, v); } catch (e) {} try { sessionStorage.setItem(c, v); } catch (e) {} }
@@ -780,10 +826,16 @@
 
     function esCoordenadaValidaMapa(c) { return Array.isArray(c) && c.length === 2 && Number.isFinite(c[0]) && Number.isFinite(c[1]); }
     function cargarViajesPersistidos() {
-      try { const r = JSON.parse(leerAlmacenSeguro(STORAGE_VIAJES_KEY) || "[]"); return Array.isArray(r) ? r.filter(v => v && v.id !== "viaje_demo_1") : []; } catch (e) { return []; }
+      try {
+        const r = JSON.parse(leerAlmacenSeguro(STORAGE_VIAJES_KEY) || "[]");
+        return limpiarYDesduplicarViajes(r);
+      } catch (e) { return []; }
     }
     function cargarReservasPersistidas() {
-      try { const r = JSON.parse(leerAlmacenSeguro(STORAGE_RESERVAS_KEY) || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; }
+      try {
+        const r = JSON.parse(leerAlmacenSeguro(STORAGE_RESERVAS_KEY) || "[]");
+        return Array.isArray(r) ? r.filter(x => x && !esFechaVencida(x.fecha)) : [];
+      } catch (e) { return []; }
     }
 
     let viajesInterurbanos = cargarViajesPersistidos();
@@ -792,8 +844,19 @@
     let contextoCalificacionActual = null, pulgarCartelSeleccionado = null;
     let ultimoErrorSupabase = "";
 
-    function guardarViajesPersistidos() { escribirAlmacenSeguro(STORAGE_VIAJES_KEY, JSON.stringify(viajesInterurbanos.filter(v => v && v.id !== "viaje_demo_1"))); }
-    function guardarReservasPersistidas() { escribirAlmacenSeguro(STORAGE_RESERVAS_KEY, JSON.stringify(misReservas)); }
+    function guardarViajesPersistidos() {
+      viajesInterurbanos = limpiarYDesduplicarViajes(viajesInterurbanos);
+      escribirAlmacenSeguro(STORAGE_VIAJES_KEY, JSON.stringify(viajesInterurbanos));
+    }
+    function guardarReservasPersistidas() {
+      misReservas = (Array.isArray(misReservas) ? misReservas : []).filter(x => x && !esFechaVencida(x.fecha));
+      escribirAlmacenSeguro(STORAGE_RESERVAS_KEY, JSON.stringify(misReservas));
+    }
+
+    async function purgarVencidosEnSupabase() {
+      if (!sb) return;
+      try { await sb.from("viajes_interurbano").delete().lt("fecha", obtenerFechaLocalIso(new Date())); } catch (e) {}
+    }
 
     async function eliminarViajeEnSupabase(v) {
       if (!sb || !v) return;
@@ -822,9 +885,11 @@
 
     async function sincronizarViajesDesdeSupabase() {
       ultimoErrorSupabase = "";
+      viajesInterurbanos = limpiarYDesduplicarViajes(viajesInterurbanos);
       if (!sb) { ultimoErrorSupabase = "Supabase no inicializado"; renderizarViajesFiltrados(); return; }
       try {
-        const { data, error } = await sb.from("viajes_interurbano").select("*").order("id", { ascending: false }).limit(200);
+        await purgarVencidosEnSupabase();
+        const { data, error } = await sb.from("viajes_interurbano").select("*").gte("fecha", obtenerFechaLocalIso(new Date())).order("id", { ascending: false }).limit(200);
         if (error) {
           ultimoErrorSupabase = error.message || "Error al consultar Supabase";
           renderizarViajesFiltrados();
@@ -851,9 +916,8 @@
           };
         });
         const localesSinSubir = viajesInterurbanos.filter(v => v && v.id !== "viaje_demo_1" && !v.supabaseId && !String(v.id).startsWith("sb_"));
-        const mapa = new Map();
-        for (const v of [...remotos, ...localesSinSubir]) mapa.set(v.id, v);
-        viajesInterurbanos = Array.from(mapa.values());
+        const combinados = limpiarYDesduplicarViajes([...remotos, ...localesSinSubir]);
+        viajesInterurbanos = combinados;
         guardarViajesPersistidos();
         renderizarViajesFiltrados();
         renderizarMisViajes();
@@ -911,6 +975,7 @@
     }
 
     function renderizarViajesFiltrados() {
+      viajesInterurbanos = limpiarYDesduplicarViajes(viajesInterurbanos);
       const ori = (document.getElementById("busqOrigen")?.value || "").trim();
       const des = (document.getElementById("busqDestino")?.value || "").trim();
       const cont = document.getElementById("contenedorViajes");
@@ -929,7 +994,7 @@
         const rutaTxt = [ori, des].filter(Boolean).join(" → ") || "tu búsqueda";
         const errHtml = ultimoErrorSupabase ? `<div style="color:#FCA5A5; font-size:14px; margin-top:6px;">Supabase: ${ultimoErrorSupabase}</div>` : "";
         cont.innerHTML = `<div class="viaje-card" style="color:#CBD5E1;">
-          No hay viajes para <strong>${rutaTxt}</strong> (total en memoria: ${viajesInterurbanos.length}).${errHtml}
+          No hay viajes vigentes para <strong>${rutaTxt}</strong>.${errHtml}
         </div>`;
         return;
       }
@@ -1041,6 +1106,7 @@
       const destino = [document.getElementById("pubDestinoRegion").value.trim(), document.getElementById("pubDestinoLocalidad").value.trim(), document.getElementById("pubDestinoCalle").value.trim()].filter(Boolean).join(" • ");
       if (!origen || !destino) { alert("Completá salida y destino."); return; }
       const fecha = document.getElementById("pubFecha").value || hoyIso, horaSalida = leerHora24h("pubHora24Hh", "pubHora24Mm", "08:00");
+      if (esFechaVencida(fecha)) { alert("La fecha de salida ya pasó. Elegí hoy o una fecha futura."); return; }
       const pO = await geocodificarSiEsPosible(origen, coordsFijadas.origin), pD = await geocodificarSiEsPosible(destino, coordsFijadas.dest);
       const paradas = [{ nombre: origen, hora: horaSalida, precioHastaArs: null, coords: pO }, ...obtenerParadasIntermediasFormulario(), { nombre: destino, hora: "Llegada", precioHastaArs: pubPrecioArs, coords: pD }];
       const nuevo = { id: "viaje_" + Date.now(), tipoSentido: "Ida", choferNombre: usuarioActual.nombre || "Chofer Vixi", vehiculo: document.getElementById("pubPatente").value.trim() || "Vehículo habilitado", fecha, horaSalida, horaLlegada: "Llegada", paradas, capacidadTotal: pubAsientos, reservasPorTramo: new Array(Math.max(1, paradas.length - 1)).fill(0), precioArs: pubPrecioArs, modoReserva: document.getElementById("modoManual").checked ? "manual" : "automatica", comentario: document.getElementById("pubComentario").value.trim(), finalizado: false, activoGps: true };
@@ -1048,7 +1114,7 @@
       viajesInterurbanos.unshift(nuevo);
       if (document.getElementById("pubRetornoActivo")?.checked) {
         const vuelta = crearViajeRetornoDesdeIda(nuevo);
-        if (vuelta) { await publicarViajeEnSupabase(vuelta); viajesInterurbanos.unshift(vuelta); }
+        if (vuelta && !esFechaVencida(vuelta.fecha)) { await publicarViajeEnSupabase(vuelta); viajesInterurbanos.unshift(vuelta); }
       }
       guardarViajesPersistidos(); viajeEnSeguimiento = nuevo; await actualizarMapaGpsViaje(nuevo); renderizarMisViajes(); renderizarViajesFiltrados(); iniciarAlarmaContinuaReserva();
       alert(okRemoto ? "Viaje publicado en Supabase y en tu dispositivo." : `Guardado local (Supabase: ${ultimoErrorSupabase || "sin conexión"}).`);
@@ -1061,14 +1127,15 @@
       guardarViajesPersistidos(); renderizarMisViajes(); renderizarViajesFiltrados();
     }
     async function cancelarReservaPasajero(id) { misReservas = misReservas.filter(x => x.id !== id); guardarReservasPersistidas(); renderizarMisViajes(); renderizarViajesFiltrados(); }
-    function construirHtmlListaChofer(lista) { return lista.length ? lista.map(v => `<div class="linea-tiempo-viaje mis-viajes-card"><strong class="mis-viajes-titulo-item">${v.paradas[0].nombre} → ${v.paradas[v.paradas.length - 1].nombre}</strong><div class="mis-viajes-meta">${v.fecha} • ${v.horaSalida} • ${fmtPrecio(v.precioArs)}</div><button type="button" class="btn-eliminar-viaje" onclick="eliminarViajePublicado('${v.id}')">🗑️ Eliminar</button></div>`).join("") : `<div style="color:#94A3B8;">Todavía no cargaste viajes propios.</div>`; }
+    function construirHtmlListaChofer(lista) { return lista.length ? lista.map(v => `<div class="linea-tiempo-viaje mis-viajes-card"><strong class="mis-viajes-titulo-item">${v.paradas[0].nombre} → ${v.paradas[v.paradas.length - 1].nombre}</strong><div class="mis-viajes-meta">${v.fecha} • ${v.horaSalida} • ${fmtPrecio(v.precioArs)}</div><button type="button" class="btn-eliminar-viaje" onclick="eliminarViajePublicado('${v.id}')">🗑️ Eliminar</button></div>`).join("") : `<div style="color:#94A3B8;">Todavía no cargaste viajes vigentes.</div>`; }
     function renderizarMisViajes() {
+      viajesInterurbanos = limpiarYDesduplicarViajes(viajesInterurbanos);
       const pub = viajesInterurbanos.filter(v => v.id !== "viaje_demo_1");
       document.getElementById("txtCantidadPublicadosChofer").textContent = pub.length + " viajes";
       document.getElementById("contenedorViajesChoferEnVista").innerHTML = construirHtmlListaChofer(pub);
       let html = pub.length ? `<div class="mis-viajes-subtitulo" style="color:#38BDF8;">Viajes publicados (${pub.length})</div>` + construirHtmlListaChofer(pub) : "";
       if (misReservas.length) html += `<div class="mis-viajes-subtitulo" style="color:#4ADE80;">Tus reservas (${misReservas.length})</div>` + misReservas.map(r => `<div class="linea-tiempo-viaje mis-viajes-card"><strong class="mis-viajes-titulo-item">${r.tramo}</strong><div class="mis-viajes-meta">${r.fecha} • ${r.hora} • ${r.asientos} asiento(s)</div><button type="button" class="btn-cancelar-mis-viajes" onclick="cancelarReservaPasajero('${r.id}')">✕ Cancelar</button></div>`).join("");
-      document.getElementById("contenedorMisViajes").innerHTML = html || "No tenés viajes publicados ni reservas todavía.";
+      document.getElementById("contenedorMisViajes").innerHTML = html || "No tenés viajes vigentes ni reservas todavía.";
     }
 
     const mapaGps = L.map("mapaInterurbano", { zoomControl: true }).setView([-26.8241, -65.2226], 14);
